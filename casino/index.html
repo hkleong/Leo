@@ -4193,6 +4193,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
             c.save(); c.globalCompositeOperation = "destination-out"; c.beginPath();
             c.moveTo(0, top); c.lineTo(X(.1), top); c.lineTo(X(.19), floor); c.lineTo(X(.19), H); c.lineTo(0, H); c.closePath();
             c.moveTo(W, top); c.lineTo(X(.9), top); c.lineTo(X(.81), floor); c.lineTo(X(.81), H); c.lineTo(W, H); c.closePath();
+            // and behind the walls either side (their inner edges sit at .15 and .85 of the portrait box)
+            c.rect(0, 0, X(.15), H); c.rect(X(.85), 0, W - X(.85), H);
             c.fill(); c.restore();
           }
           else if (!away) c.drawImage(body, 0, 0);
@@ -4473,14 +4475,15 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     const id = { baccarat: "bacScene", room: "rmScene", dt: "dtScene" }[S.view];
     if (id) fitDealerScene(id);
   });
-  // the walls either side of the dealer: they reach from the top of the scene down to the table, and in to just short
-  // of her elbows, so a dealer walking off (or in) disappears behind them instead of being cut off at the picture's edge
+  // the walls either side of the dealer: full height behind the table, and in to just short of her elbows. A dealer
+  // walking off (or in) is wiped where the walls are, so she disappears behind them instead of being cut off at the
+  // picture's edge
   function placeWalls(st) {
     const ws = st.querySelectorAll(".bac-wall"), p = st.querySelector(".bac-dealer-person"), t = st.querySelector(".bac-table");
     if (!ws.length || !p || !t) return;
-    const S = st.getBoundingClientRect(), P = p.getBoundingClientRect(), T = t.getBoundingClientRect(), h = T.top - S.top + 2;
-    ws[0].style.cssText = "width:" + (P.left - S.left + P.width * .15).toFixed(1) + "px;height:" + h.toFixed(1) + "px";
-    ws[1].style.cssText = "width:" + (S.right - P.left - P.width * .85).toFixed(1) + "px;height:" + h.toFixed(1) + "px";
+    const S = st.getBoundingClientRect(), P = p.getBoundingClientRect();
+    ws[0].style.width = (P.left - S.left + P.width * .15).toFixed(1) + "px";
+    ws[1].style.width = (S.right - P.left - P.width * .85).toFixed(1) + "px";
   }
   // the table outline with rounded corners where it steps in around the dealer (measured from the dealer artwork)
   function roundPath(pts, round, r) {
