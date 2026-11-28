@@ -4085,7 +4085,13 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       const parts = $("#bacDealerTemplate").content.cloneNode(true);
       parts.querySelectorAll("[data-scene]").forEach(el => { el.id = prefix + el.dataset.scene; });
       this.stage.prepend(parts);
-      if (SHIFT_TEST) for (const side of ["l", "r"]) { const w = document.createElement("i"); w.className = "bac-wall " + side; w.setAttribute("aria-hidden", "true"); this.stage.appendChild(w); }
+      if (SHIFT_TEST) {
+        for (const side of ["l", "r"]) { const w = document.createElement("i"); w.className = "bac-wall " + side; w.setAttribute("aria-hidden", "true"); this.stage.appendChild(w); }
+        // the table's two raised sides again, in front of the dealer: shown only while she walks, so whatever of her is
+        // behind those parts of the table is hidden by the table itself (the cut-out in the middle stays open)
+        const f = document.createElement("div"); f.className = "bac-table bac-table-front"; f.setAttribute("aria-hidden", "true"); f.innerHTML = "<i></i>";
+        this.stage.appendChild(f);
+      }
       // deal and collect each keep their own decoded artwork; switching action only changes which layer shows
       this.layers = {
         idle: $("#" + prefix + "DealerIdle"),
@@ -4181,6 +4187,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
           else f = -1;
         }
         const away = this.v3Away && ci < 0;
+        const walking = away || (ci >= 0 && (this.v3Act.a === "exit" || this.v3Act.a === "enter"));
+        if (this.stage.classList.contains("walking") !== walking) this.stage.classList.toggle("walking", walking);
         const key = li + "/" + f + "/" + ci + "/" + away;
         if (key !== frame) {
           frame = key;
@@ -4256,7 +4264,11 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     tableCut(action, frame) {
       const t = this.stage.querySelector(".bac-table i"), cuts = DEALER_CUT[this.stage.dataset.dealer];
       const v3 = DEALER_V3[this.stage.dataset.dealer];
-      if (t && this.stage._table && v3) { t.style.clipPath = tablePath(this.stage, v3.cut); return; }
+      if (t && this.stage._table && v3) {
+        t.style.clipPath = tablePath(this.stage, v3.cut);
+        const front = this.stage.querySelector(".bac-table-front i"); if (front) front.style.clipPath = tableSidesPath(this.stage, v3.cut);
+        return;
+      }
       if (!t || !this.stage._table || !cuts) return;
       action = action || this.action || "idle";
       if (frame == null) frame = action === "idle" ? (DEALER_IDLE[this.stage.dataset.dealer] || { rest: 0 }).rest : 0;
@@ -4506,6 +4518,13 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     st._table = { x0: pr.left - tr.left, top: pr.top - tr.top, pw: pr.width, ph: pr.height, W: tr.width, H: tr.height };
     const scene = [bacScene, roomScene, dtScene].find((sc) => sc && sc.stage === st);
     if (scene) scene.tableCut(); else t.style.clipPath = tablePath(st, 234);
+  }
+  // only the table's raised sides, either side of the cut-out (for the copy laid in front of a walking dealer)
+  function tableSidesPath(st, cut) {
+    const g = st._table; if (!g) return "none";
+    const depth = g.top + g.ph * (cut + 1) / 266, r = Math.max(6, g.pw * .06);
+    const L1 = g.x0 + g.pw * .1, L2 = g.x0 + g.pw * .19, R2 = g.x0 + g.pw * .81, R1 = g.x0 + g.pw * .9;
+    return 'path("' + roundPath([[0, 0], [L1, 0], [L2, depth], [L2, g.H], [0, g.H]], [0, 1, 1, 0, 0], r) + " " + roundPath([[g.W, 0], [g.W, g.H], [R2, g.H], [R2, depth], [R1, 0]], [0, 0, 0, 1, 1], r) + '")';
   }
   function tablePath(st, cut) {
     const g = st._table; if (!g) return "none";
