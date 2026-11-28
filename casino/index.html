@@ -320,6 +320,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 .bigwin.landed .bw-skip { opacity: 0; transition: opacity .4s; } .toast .l { color: #ff9a9a; }
 .btable.shuffling .cdring, .btable.shuffling .bresult { visibility: hidden; }
 .stage { position: absolute; inset: 0; z-index: 6; border-radius: 12px; background: rgba(0,0,0,.62); overflow: hidden; pointer-events: none; }
+.stage.walk { background: linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.22) 55%, rgba(0,0,0,.5)); }
 .stage .st-msg { position: absolute; left: 0; right: 0; top: 10px; text-align: center; margin: 0; font: 600 15px/1.3 var(--body); color: var(--win); letter-spacing: .08em; }
 .stage .st-sub { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; margin: 0; font-size: 13px; color: var(--ivory); }
 .stage .sc {
@@ -4007,6 +4008,9 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       sweep: [[7, 0.425, 0.877], [8, 0.369, 0.882], [9, 0.265, 0.88], [10, 0.198, 0.88], [11, 0.114, 0.875], [12, 0.07, 0.87], [13, 0.033, 0.863], [14, 0.025, 0.861], [15, 0.027, 0.859]] },
   }).map(([k, c]) => [k, Object.assign({ cut: 220, body: "art/dealers-v3/" + c.art + "-body.webp", blink: "art/dealers-v3/" + c.art + "-blink.webp",
     clips: { deal: "art/dealers-v3/" + c.art + "-deal.webp", collect: "art/dealers-v3/" + c.art + "-collect.webp" }, clipN: 25, clipCols: 5, clipW: 789, clipH: 532 }, c)]));
+  // preview (?shifttest): at a shoe change table A's dealer stands up and walks off, and walks back in for the new shoe
+  // (exit / enter clips, 62 frames at 12 fps, keyed like the rest; both start / end on her idle pose)
+  if (/[?&]shifttest\b/.test(location.search)) DEALER_V3.A.shift = { exit: "art/dealers-v3/a-exit.webp", enter: "art/dealers-v3/a-enter.webp", n: 62, cols: 8, fps: 12 };
   if (!DEALER_PERSON) document.documentElement.classList.add("no-dealer-person");
   const DEALER_IDLE_COLUMNS = 8;
   const DEALER_IDLE_ROWS = 6;
@@ -4139,6 +4143,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       const body = new Image(), blink = new Image(), look = new Image(), clips = {}, set = this.idleImage = { v3, body, blink, look, clips };
       if (v3.look) look.src = v3.look.src;
       for (const [a, src] of Object.entries(v3.clips || {})) { clips[a] = new Image(); clips[a].src = src; }
+      if (v3.shift) for (const a of ["exit", "enter"]) { clips[a] = new Image(); clips[a].src = v3.shift[a]; }
+      this.v3Away = false; this.v3Act = null;
       const cv = this.layers.idle; cv.style.left = "-6%"; cv.style.width = "112%";
       let n = 0; const done = () => { if (++n === 2 && this.idleImage === set) this.playIdle(); };
       body.onload = blink.onload = done; body.src = v3.body; blink.src = v3.blink;
@@ -4163,22 +4169,25 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
           }
         }
         if (li < 0 && now >= nextAt) { if (!start) start = now; f = Math.floor((now - start) * 24 / 1000); if (f >= v3.n) { f = -1; start = 0; nextAt = now + 3000 + rand(3000); } }
-        // deal / collect clip: 25 frames over one second, then back to the still
-        let ci = -1, clip = null;
+        // deal / collect clip: 25 frames over one second, then back to the still; exit / enter: 62 frames at 12 fps
+        let ci = -1, clip = null, cols = v3.clipCols;
         if (this.v3Act) {
-          ci = Math.floor((now - this.v3Act.t0) * v3.clipN / DEALER_ACTION_MS);
-          clip = clips[this.v3Act.a];
-          if (ci >= v3.clipN || !clip || !clip.naturalWidth) { if (ci >= v3.clipN) this.v3Act = null; ci = -1; }
+          const A = this.v3Act, long = A.a === "exit" || A.a === "enter", N = long ? v3.shift.n : v3.clipN;
+          ci = Math.floor((now - A.t0) * (long ? v3.shift.fps / 1000 : v3.clipN / DEALER_ACTION_MS));
+          clip = clips[A.a]; if (long) cols = v3.shift.cols;
+          if (ci >= N) { this.v3Act = null; if (A.a === "exit") this.v3Away = true; if (A.a === "enter") this.v3Away = false; ci = -1; }
+          else if (!clip || !clip.naturalWidth) ci = -1;
           else f = -1;
         }
-        const key = li + "/" + f + "/" + ci;
+        const away = this.v3Away && ci < 0;
+        const key = li + "/" + f + "/" + ci + "/" + away;
         if (key !== frame) {
           frame = key;
           const c = this.idleContext;
           c.clearRect(0, 0, canvas.width, canvas.height);
-          if (ci >= 0) c.drawImage(clip, (ci % v3.clipCols) * v3.clipW, Math.floor(ci / v3.clipCols) * v3.clipH, v3.clipW, v3.clipH, 0, 0, canvas.width, canvas.height);
-          else c.drawImage(body, 0, 0);
-          if (ci >= 0) {}
+          if (ci >= 0) c.drawImage(clip, (ci % cols) * v3.clipW, Math.floor(ci / cols) * v3.clipH, v3.clipW, v3.clipH, 0, 0, canvas.width, canvas.height);
+          else if (!away) c.drawImage(body, 0, 0);
+          if (ci >= 0 || away) {}
           else if (li >= 0) {
             const [lx, ly, lw, lh] = L.at;
             c.clearRect(lx, Math.max(0, ly), lw, lh + Math.min(0, ly));
@@ -4321,6 +4330,10 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       delete this.stage.dataset.motion;
       this.setArtwork("idle");
     }
+    // shift change: she walks off (and the seat stays empty), then walks back in and sits down
+    leave() { const v3 = DEALER_V3[this.stage.dataset.dealer]; if (v3 && v3.shift && !this.v3Away) this.v3Act = { a: "exit", t0: performance.now() }; }
+    arrive() { const v3 = DEALER_V3[this.stage.dataset.dealer]; if (v3 && v3.shift && (this.v3Away || (this.v3Act && this.v3Act.a === "exit"))) this.v3Act = { a: "enter", t0: performance.now() }; }
+    shiftMs() { const v3 = DEALER_V3[this.stage.dataset.dealer]; return v3 && v3.shift ? v3.shift.n / v3.shift.fps * 1000 : 0; }
     // new artwork: look down at the cards while they are dealt, back up a moment after the last one
     v3Look() {
       if (!DEALER_V3[this.stage.dataset.dealer]) return;
@@ -4861,7 +4874,14 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     tb.showing = true;
     msg($(bacG ? "#bacMsg" : "#dtMsg"), "换牌靴");
     if (bacG) bacRender(); else dtRender();
-    await playShoeChange(tb.burnInfo, $(bacG ? "#bacScene" : "#dtScene"), bacG ? "#bacShoeBox" : "#dtShoeBox", performance.now() + left);
+    // a dealer with exit / enter clips leaves the table for the shoe change and comes back in time for the first hand
+    const scene = bacG ? bacScene : dtScene, walk = scene.shiftMs();
+    let back = 0;
+    if (walk) { scene.leave(); back = setTimeout(() => scene.arrive(), Math.max(walk + 500, left - walk - 400)); }
+    const change = playShoeChange(tb.burnInfo, $(bacG ? "#bacScene" : "#dtScene"), bacG ? "#bacShoeBox" : "#dtShoeBox", performance.now() + left);
+    if (walk) { const st = $(bacG ? "#bacScene" : "#dtScene").querySelector(".stage"); if (st) st.classList.add("walk"); }   // a lighter veil so you can see her go and come back
+    await change;
+    if (walk && scene.v3Away) { clearTimeout(back); scene.arrive(); }
     tb.showing = false;
     msg($(bacG ? "#bacMsg" : "#dtMsg"), tb.burnNote);
     if (bacG) bacRender(); else dtRender();
