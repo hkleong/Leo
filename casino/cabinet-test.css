@@ -614,8 +614,19 @@
 .sync-note .sn-list { margin: 4px 0 14px; padding-left: 18px; font-size: 12px; color: #b9ab8e; line-height: 1.7; }
 .sync-note .btn { width: 100%; }
 
-/* walls either side of the dealer (sized by script): she walks off behind them */
+/* walls either side of the dealer (sized by script): she walks off behind them. They are the same wood panelling as
+   the back wall, standing a little forward of it: darker where the room light does not reach, a rounded edge catching
+   the light from the middle of the table, and a soft shadow thrown onto the panelling behind */
 .bac-wall { position: absolute; top: 0; z-index: 1; pointer-events: none;
-  background: repeating-linear-gradient(90deg, transparent 0 22px, #0000002e 22px 24px), linear-gradient(180deg, #33261a, #241a11 70%, #1b130c); }
-.bac-wall.l { left: 0; border-right: 2px solid #b79a6a; box-shadow: 6px 0 14px -4px #000c, inset -6px 0 10px -6px #0009; }
-.bac-wall.r { right: 0; border-left: 2px solid #b79a6a; box-shadow: -6px 0 14px -4px #000c, inset 6px 0 10px -6px #0009; }
+  background:
+    radial-gradient(130% 70% at var(--lit, 100%) 35%, #8a603a40, transparent 70%),
+    repeating-linear-gradient(var(--dir, 90deg), #3a2a1d 0 34px, #46352680 34px 36px, #3a2a1d 36px 44px),
+    linear-gradient(180deg, #3b2b1e, #33251a 60%, #2a1e14);
+}
+.bac-wall::before { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--dir, 90deg), #061b2280, #0b191f30 55%, transparent); }
+.bac-wall::after { content: ""; position: absolute; top: 0; bottom: 0; width: 7px; border-radius: 4px;
+  background: linear-gradient(var(--dir, 90deg), #1c140d, #4a3626 45%, #6b5039 62%, #3a2a1c 85%, #22180f); }
+.bac-wall.l { left: 0; --lit: 100%; box-shadow: 10px 0 18px -6px #000000b0; }
+.bac-wall.l::after { right: -3px; }
+.bac-wall.r { right: 0; --lit: 0%; --dir: 270deg; box-shadow: -10px 0 18px -6px #000000b0; }
+.bac-wall.r::after { left: -3px; }
