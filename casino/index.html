@@ -4165,7 +4165,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       this.idleContext?.clearRect(0, 0, this.layers.idle.width, this.layers.idle.height);
       const body = new Image(), blink = new Image(), look = new Image(), clips = {}, set = this.idleImage = { v3, body, blink, look, clips };
       if (v3.look) look.src = v3.look.src;
-      const load = (list) => list.map((src) => { const im = new Image(); im.decoding = "async"; im.src = src; return im; });
+      // each sheet is decoded as soon as it arrives, so drawing a frame never waits on (or skips) a decode
+      const load = (list) => list.map((src) => { const im = new Image(); im.decoding = "async"; im.src = src; im.ready = (im.decode ? im.decode() : new Promise((r) => { im.onload = r; })).catch(() => {}); return im; });
       for (const [a, list] of Object.entries(v3.clips || {})) clips[a] = load(list);
       if (v3.shift && this.canWalk) for (const a of ["exit", "enter"]) clips[a] = load(v3.shift[a]);
       const wide = this.canWalk && v3.wide;
@@ -4206,7 +4207,13 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
           ci = Math.floor((now - A.t0) * (long ? v3.shift.fps / 1000 : v3.clipN / DEALER_ACTION_MS));
           if (long) cols = v3.shift.cols;
           if (ci >= N) { this.v3Act = null; if (A.a === "exit") this.v3Away = true; if (A.a === "enter") this.v3Away = false; ci = -1; }
-          else { clip = (clips[A.a] || [])[Math.floor(ci / 9)]; if (!clip || !clip.complete || !clip.naturalWidth) ci = -1; else f = -1; }
+          else {
+            const wideA = this.canWalk && v3.wide && A.a === "exit";
+            clip = (clips[A.a] || [])[Math.floor(ci / (wideA ? v3.wide.per : 9))];
+            // a frame whose sheet is not ready yet: keep the last picture on screen rather than flash back to the still
+            if (!clip || !clip.complete || !clip.naturalWidth) { if (!reduced) this.idleRequest = requestAnimationFrame(paint); return; }
+            f = -1;
+          }
         }
         const away = this.v3Away && ci < 0;
         const walking = away || (ci >= 0 && (this.v3Act.a === "exit" || this.v3Act.a === "enter"));
@@ -4393,6 +4400,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       this.setArtwork("idle");
     }
     // shift change: she walks off (and the seat stays empty), then walks back in and sits down
+    // every sheet of a clip, loaded and decoded
+    clipReady(a) { const l = this.idleImage && this.idleImage.clips && this.idleImage.clips[a]; return Promise.all((l || []).map((im) => im.ready || Promise.resolve())); }
     leave() { const v3 = DEALER_V3[this.stage.dataset.dealer]; if (this.canWalk && v3 && v3.shift && !this.v3Away) this.v3Act = { a: "exit", t0: performance.now() }; }
     arrive() { const v3 = DEALER_V3[this.stage.dataset.dealer]; if (this.canWalk && v3 && v3.shift && (this.v3Away || (this.v3Act && this.v3Act.a === "exit"))) this.v3Act = { a: "enter", t0: performance.now() }; }
     shiftMs() { const v3 = DEALER_V3[this.stage.dataset.dealer]; return this.canWalk && v3 && v3.shift ? v3.shift.n / v3.shift.fps * 1000 : 0; }
@@ -4404,7 +4413,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       this.select(dealer);
       this.v3Away = true;
       const { body, clips } = this.idleImage || {};
-      const ready = [body, ...((clips && clips.enter) || [])].filter(Boolean).map((im) => (im.complete && im.naturalWidth ? Promise.resolve() : new Promise((r) => { im.addEventListener("load", r, { once: true }); im.addEventListener("error", r, { once: true }); })));
+      const ready = [body.decode ? body.decode().catch(() => {}) : Promise.resolve(), ...((clips && clips.enter) || []).map((im) => im.ready || Promise.resolve())];
       return Promise.all(ready).then(() => { if (this.stage.dataset.dealer !== dealer) return; if (walk && !reduced) this.arrive(); else { this.v3Away = false; this.v3Act = null; } });
     }
     // new artwork: look down at the cards while they are dealt, back up a moment after the last one
@@ -5418,7 +5427,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     rm.dealerShown = key;
     while ((rm.busy || roomScene.cardMotion || roomScene.collection) && job === rm.dealerJob) await sleep(200);
     if (job !== rm.dealerJob) return;
-    if (walk && from && !roomScene.v3Away && roomScene.stage.dataset.dealer) { roomScene.leave(); await sleep(RM_WALK + 150); }
+    if (walk && from && !roomScene.v3Away && roomScene.stage.dataset.dealer) { await Promise.race([roomScene.clipReady("exit"), sleep(4000)]); if (job !== rm.dealerJob) return; roomScene.leave(); await sleep(RM_WALK + 150); }
     if (job !== rm.dealerJob) return;
     await roomScene.seat(key, walk);
     rmKicker();
