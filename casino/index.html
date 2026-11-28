@@ -4400,6 +4400,13 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       this.setArtwork("idle");
     }
     // shift change: she walks off (and the seat stays empty), then walks back in and sits down
+    // the dealer's own picture on screen: the canvas, less the extra room a wide exit clip adds either side
+    frameRect() {
+      const r = this.portrait.getBoundingClientRect(), v3 = DEALER_V3[this.stage.dataset.dealer], w = this.canWalk && v3 && v3.wide;
+      if (!w || this.portrait !== this.layers.idle) return r;
+      const fw = 1183 / w.W * r.width;
+      return { x: r.x + w.padL / w.W * r.width, y: r.y, width: fw, height: r.height, left: r.x + w.padL / w.W * r.width, top: r.y };
+    }
     // every sheet of a clip, loaded and decoded
     clipReady(a) { const l = this.idleImage && this.idleImage.clips && this.idleImage.clips[a]; return Promise.all((l || []).map((im) => im.ready || Promise.resolve())); }
     leave() { const v3 = DEALER_V3[this.stage.dataset.dealer]; if (this.canWalk && v3 && v3.shift && !this.v3Away) this.v3Act = { a: "exit", t0: performance.now() }; }
@@ -4432,7 +4439,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       this.felt[side].appendChild(card);
       this.alignCards(card);
       const dest = card.getBoundingClientRect();
-      const body = this.portrait.getBoundingClientRect();
+      const body = this.frameRect();
       const poseAt = (offset, x, y, opacity, angle, scale) => ({
         offset, opacity,
         transform: "translate(" + (body.x + body.width * x - dest.x - dest.width / 2) + "px," +
@@ -4480,7 +4487,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       this.stage.dataset.motion = "collect";
       this.setArtwork("collect");
       const stage = this.stage.getBoundingClientRect();
-      const body = this.portrait.getBoundingClientRect();
+      const body = this.frameRect();
       const animations = [this.portrait.animate(dealerFrames, { duration: DEALER_ACTION_MS }), this.tableAnim("collect", [...Array(24).keys()], DEALER_ACTION_MS) || { cancel() {}, finished: Promise.resolve() }];
       const v3 = DEALER_V3[this.stage.dataset.dealer];
       if (v3 && v3.sweep) {
@@ -4788,7 +4795,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     t.querySelectorAll(".cutcap").forEach((x) => x.remove());
     if (card.animate && scene && scene.portrait && scene.hand && !reduced && t.getClientRects().length) {
       scene.setArtwork("deal");
-      const body = scene.portrait.getBoundingClientRect(), r = card.getBoundingClientRect(), N = 25, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const body = scene.frameRect(), r = card.getBoundingClientRect(), N = 25, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       const at = (x, y) => (body.x + body.width * x - cx).toFixed(1) + "px " + (body.y + body.height * y - cy).toFixed(1) + "px";
       const h = scene.hand, f0 = h[0][0] / N, fl = h[h.length - 1][0] / N;
       card.animate([
