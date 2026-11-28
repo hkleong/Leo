@@ -320,7 +320,6 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 .bigwin.landed .bw-skip { opacity: 0; transition: opacity .4s; } .toast .l { color: #ff9a9a; }
 .btable.shuffling .cdring, .btable.shuffling .bresult { visibility: hidden; }
 .stage { position: absolute; inset: 0; z-index: 6; border-radius: 12px; background: rgba(0,0,0,.62); overflow: hidden; pointer-events: none; }
-.stage.walk { background: linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.22) 55%, rgba(0,0,0,.5)); }
 .stage .st-msg { position: absolute; left: 0; right: 0; top: 10px; text-align: center; margin: 0; font: 600 15px/1.3 var(--body); color: var(--win); letter-spacing: .08em; }
 .stage .st-sub { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; margin: 0; font-size: 13px; color: var(--ivory); }
 .stage .sc {
@@ -4010,7 +4009,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     clips: { deal: "art/dealers-v3/" + c.art + "-deal.webp", collect: "art/dealers-v3/" + c.art + "-collect.webp" }, clipN: 25, clipCols: 5, clipW: 789, clipH: 532 }, c)]));
   // preview (?shifttest): at a shoe change table A's dealer stands up and walks off, and walks back in for the new shoe
   // (exit / enter clips, 62 frames at 12 fps, keyed like the rest; both start / end on her idle pose)
-  if (/[?&]shifttest\b/.test(location.search)) DEALER_V3.A.shift = { exit: "art/dealers-v3/a-exit.webp", enter: "art/dealers-v3/a-enter.webp", n: 62, cols: 8, fps: 12 };
+  const SHIFT_TEST = /[?&]shifttest\b/.test(location.search);
+  if (SHIFT_TEST) DEALER_V3.A.shift = { exit: "art/dealers-v3/a-exit.webp", enter: "art/dealers-v3/a-enter.webp", n: 62, cols: 8, fps: 12 };
   if (!DEALER_PERSON) document.documentElement.classList.add("no-dealer-person");
   const DEALER_IDLE_COLUMNS = 8;
   const DEALER_IDLE_ROWS = 6;
@@ -4085,6 +4085,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       const parts = $("#bacDealerTemplate").content.cloneNode(true);
       parts.querySelectorAll("[data-scene]").forEach(el => { el.id = prefix + el.dataset.scene; });
       this.stage.prepend(parts);
+      if (SHIFT_TEST) for (const side of ["l", "r"]) { const w = document.createElement("i"); w.className = "bac-wall " + side; w.setAttribute("aria-hidden", "true"); this.stage.appendChild(w); }
       // deal and collect each keep their own decoded artwork; switching action only changes which layer shows
       this.layers = {
         idle: $("#" + prefix + "DealerIdle"),
@@ -4186,6 +4187,14 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
           const c = this.idleContext;
           c.clearRect(0, 0, canvas.width, canvas.height);
           if (ci >= 0) c.drawImage(clip, (ci % cols) * v3.clipW, Math.floor(ci / cols) * v3.clipH, v3.clipW, v3.clipH, 0, 0, canvas.width, canvas.height);
+          // walking: the table's sides stand in front of her, so nothing of her shows below its top edge there
+          if (ci >= 0 && (this.v3Act.a === "exit" || this.v3Act.a === "enter")) {
+            const W = canvas.width, H = canvas.height, X = (f) => (f + .06) / 1.12 * W, top = .64 * H, floor = (v3.cut + 12) / 266 * H;
+            c.save(); c.globalCompositeOperation = "destination-out"; c.beginPath();
+            c.moveTo(0, top); c.lineTo(X(.1), top); c.lineTo(X(.19), floor); c.lineTo(X(.19), H); c.lineTo(0, H); c.closePath();
+            c.moveTo(W, top); c.lineTo(X(.9), top); c.lineTo(X(.81), floor); c.lineTo(X(.81), H); c.lineTo(W, H); c.closePath();
+            c.fill(); c.restore();
+          }
           else if (!away) c.drawImage(body, 0, 0);
           if (ci >= 0 || away) {}
           else if (li >= 0) {
@@ -4456,6 +4465,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     // a short scene gives the dealer a little less height so the table in front of her keeps room for the cards
     st.style.setProperty("--portrait-scale", h < 175 ? ".7" : ".78");
     drawDealerTable(st);
+    placeWalls(st);
     ({ bacScene, rmScene: roomScene, dtScene })[id].alignCards();
     placeCut(st);
   }
@@ -4463,6 +4473,15 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     const id = { baccarat: "bacScene", room: "rmScene", dt: "dtScene" }[S.view];
     if (id) fitDealerScene(id);
   });
+  // the walls either side of the dealer: they reach from the top of the scene down to the table, and in to just short
+  // of her elbows, so a dealer walking off (or in) disappears behind them instead of being cut off at the picture's edge
+  function placeWalls(st) {
+    const ws = st.querySelectorAll(".bac-wall"), p = st.querySelector(".bac-dealer-person"), t = st.querySelector(".bac-table");
+    if (!ws.length || !p || !t) return;
+    const S = st.getBoundingClientRect(), P = p.getBoundingClientRect(), T = t.getBoundingClientRect(), h = T.top - S.top + 2;
+    ws[0].style.cssText = "width:" + (P.left - S.left + P.width * .15).toFixed(1) + "px;height:" + h.toFixed(1) + "px";
+    ws[1].style.cssText = "width:" + (S.right - P.left - P.width * .85).toFixed(1) + "px;height:" + h.toFixed(1) + "px";
+  }
   // the table outline with rounded corners where it steps in around the dealer (measured from the dealer artwork)
   function roundPath(pts, round, r) {
     let d = "";
@@ -4874,14 +4893,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     tb.showing = true;
     msg($(bacG ? "#bacMsg" : "#dtMsg"), "换牌靴");
     if (bacG) bacRender(); else dtRender();
-    // a dealer with exit / enter clips leaves the table for the shoe change and comes back in time for the first hand
-    const scene = bacG ? bacScene : dtScene, walk = scene.shiftMs();
-    let back = 0;
-    if (walk) { scene.leave(); back = setTimeout(() => scene.arrive(), Math.max(walk + 500, left - walk - 400)); }
-    const change = playShoeChange(tb.burnInfo, $(bacG ? "#bacScene" : "#dtScene"), bacG ? "#bacShoeBox" : "#dtShoeBox", performance.now() + left);
-    if (walk) { const st = $(bacG ? "#bacScene" : "#dtScene").querySelector(".stage"); if (st) st.classList.add("walk"); }   // a lighter veil so you can see her go and come back
-    await change;
-    if (walk && scene.v3Away) { clearTimeout(back); scene.arrive(); }
+    await playShoeChange(tb.burnInfo, $(bacG ? "#bacScene" : "#dtScene"), bacG ? "#bacShoeBox" : "#dtShoeBox", performance.now() + left);
     tb.showing = false;
     msg($(bacG ? "#bacMsg" : "#dtMsg"), tb.burnNote);
     if (bacG) bacRender(); else dtRender();
@@ -4909,6 +4921,13 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       }
     }
     tb.finalHand = tb.done >= c.hands - 1;
+    // 换人: on hands 20 and 40 of a shoe, right after the last hand is swept, the dealer walks off behind the wall and the
+    // next one walks in and sits down before the deal (same moment on every phone)
+    if (!p.shuffling && p.k > 0 && p.k % 20 === 0 && tb.done === p.k && p.s >= 600 && p.s < 2600 && tb.swapAt !== p.no + ":" + p.k) {
+      tb.swapAt = p.no + ":" + p.k;
+      const scene = game === "bac" ? bacScene : dtScene, walk = scene.shiftMs();
+      if (walk && syncHere(game, tb) && !reduced) { scene.leave(); setTimeout(() => scene.arrive(), Math.max(walk + 400, c.bet - walk - 2400 - p.s)); }
+    }
     // seconds to the next deal
     const next = p.shuffling ? p.start + c.shuffle + c.bet : tb.done >= c.hands ? p.start + c.period + c.shuffle + c.bet : p.start + c.shuffle + tb.done * c.hand + c.bet;
     tb.autoLeft = Math.max(0, Math.ceil((next - t) / 1000));
