@@ -6927,7 +6927,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     if (st.msg !== pr.lastMsg) { pr.lastMsg = st.msg; const d = $("#prTable .pdealerbot"); d.classList.remove("talk"); void d.offsetWidth; d.classList.add("talk"); }
     msg($("#prMsg"), st.msg ? "荷官：" + esc(st.msg) : "");
     // seats, turned so that you sit at the bottom
-    const mySeat = me ? me.seat : 0, pos = (seat, r) => { const k = (seat - mySeat + PR_SEATS) % PR_SEATS, a = (k < 5 ? k : k + 1) / 10 * Math.PI * 2; return [50 - 43 * r * Math.sin(a), 50 + 41 * r * Math.cos(a)]; };   // ten spots round the table: you at the bottom, the AI dealer at the top
+    const mySeat = me ? me.seat : 0, pos = (seat, r) => { const k = (seat - mySeat + PR_SEATS) % PR_SEATS, a = (k < 5 ? k : k + 1) / 10 * Math.PI * 2; const [rx, cy, ry] = prDl.on ? [44, 58, 34] : [43, 50, 41]; return [50 - rx * r * Math.sin(a), cy + ry * r * Math.cos(a)]; };   // ten spots round the table: you at the bottom, the dealer at the top (with the animated dealer the felt sits lower, so the ring does too)
     let h = "";
     // at the showdown the winners' best five cards light up, on their seats and on the board
     const keyOf = (c) => c.r + c.s, lit = new Set();
