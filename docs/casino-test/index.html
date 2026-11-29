@@ -2154,7 +2154,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
         <button class="gtile" type="button" id="lobbySlots"><span class="ico"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="8" width="30" height="34" rx="4"/><rect x="11" y="15" width="22" height="13" rx="2"/><path d="M18.3 15v13M25.7 15v13"/><path d="M13 19h3.5l-2.2 6M20.3 19h3.5l-2.2 6M27.6 19h3.5l-2.2 6" stroke-width="1.6"/><path d="M41 12v14M41 26h-4"/><circle cx="41" cy="10" r="2.6" fill="currentColor"/><path d="M13 34h18" /></svg></span><b>老虎机<span class="lh-x">系列</span></b><small>龙腾财宝 · 宝石瀑布 · 水果转轮 · 深海寻宝 · 雷神之锤 · 幸运 7</small></button>
       </div>
     </div>
-    <div class="lfoot"><button class="verbtn" type="button" data-rules="verSheet">俱乐部 <b>v0.26.8 测试版 2</b> · 更新记录</button></div>
+    <div class="lfoot"><button class="verbtn" type="button" data-rules="verSheet">俱乐部 <b>v0.26.8 测试版 3</b> · 更新记录</button></div>
   </section>
 
   <div class="sheet" id="limitSheet" hidden><div class="sheet-in" role="dialog" aria-label="限红">
@@ -4657,7 +4657,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     $("#bacShoe").textContent = bac.cardsLeft ?? "–";
     $("#bacBetTotal").textContent = fmt(bacTotal());
     $("#bacName").textContent = bac.name;
-    $("#bacLim").textContent = limitText("bac", bac);
+    $("#bacLim").textContent = limitText("bac", bac); sceneMin("#bacScene", "bac", bac);
     $$("#bacTables button").forEach((b) => { b.setAttribute("aria-pressed", String(tables[+b.dataset.t] === bac)); b.disabled = !!bac.showing && tables[+b.dataset.t] !== bac; });
     renderAuto();
   }
@@ -4735,6 +4735,24 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     const keys = game === "dt" ? ["dragon", "tiger", "tie", "suited", "dodd", "deven", "todd", "teven"] : ["player", "banker", "tie", "ppair", "bpair", "either", "perfect", "pdragon", "bdragon"];
     return keys.map((k) => { const l = spotLimit(game, tb, k); return l ? "<tr><td>" + SPOT_NAME[k] + "</td><td>" + fmt(l[0]) + "</td><td>" + fmt(l[1]) + "</td></tr>" : ""; }).join("");
   }
+  // lobby tile: the table minimum takes the top-right corner, the countdown moves down beside the stats
+  function lobbyMin(cdSel, min) {
+    if (!LIMITS_ON) return;
+    const cd = $(cdSel), tile = cd && cd.closest(".btile"); if (!tile || tile.querySelector(".bt-min")) return;
+    tile.querySelector(".bt-head").insertAdjacentHTML("beforeend", '<span class="bt-min">最低 ' + fmt(min) + "</span>");
+    cd.classList.add("low"); tile.appendChild(cd);
+  }
+  // table scene: the minimum in the top-left corner (the dealer's name moves onto the felt)
+  function sceneMin(sel, game, tb) {
+    if (!LIMITS_ON) return;
+    const st = $(sel); if (!st) return;
+    let el = st.querySelector(".bac-minlim");
+    if (!el) { el = document.createElement("button"); el.type = "button"; el.className = "bac-minlim"; st.appendChild(el);
+      el.addEventListener("click", () => (game === "room" ? showLimits("room", null, "联机百家乐") : game === "dt" ? showLimits("dt", dt, "龙虎 " + dt.name + " 桌") : showLimits("bac", bac, "百家乐 " + bac.name + " 桌"))); }
+    const l = spotLimit(game, tb, game === "dt" ? "dragon" : "player");
+    el.textContent = "最低 " + fmt(l[0]);
+  }
+  if (LIMITS_ON) document.documentElement.classList.add("lim-on");
   function showLimits(game, tb, title) {
     $("#limTitle").textContent = title + " 限红";
     $("#limBody").innerHTML = limitRows(game, tb);
@@ -5229,7 +5247,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       drawGrid($("#lr" + i), $("#lrs" + i), place(bigEntries(tb.road), sameW), bigHTML, 8);
       const c = counts(tb.road);
       // until the first hand of a new shoe, the tile shows what was burned
-      if (LIMITS_ON && !$("#lcd" + i).previousElementSibling.querySelector(".bt-lim")) $("#lcd" + i).previousElementSibling.insertAdjacentHTML("beforeend", ' <small class="bt-lim">' + compact(BAC_TIER[tb.name]) + "</small>");
+      lobbyMin("#lcd" + i, bacLimit(BAC_TIER[tb.name], "player")[0]);
       $("#lst" + i).innerHTML = tb.shuffling ? '<i class="burn">换牌靴中…</i>' : !tb.road.length && tb.burnNote
         ? '<i class="burn">' + tb.burnNote.replace("新牌靴 · ", "新牌靴 · ").replace(" · 烧 ", " · 烧 <b>").replace(" 张", "</b> 张") + "</i>"
         : '<i class="P">闲 ' + c.P + '</i><i class="B">庄 ' + c.B + '</i><i class="T">和 ' + c.T + "</i><i>#" + (tb.road.length + 1) + "</i>";
@@ -5237,7 +5255,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     dtTables.forEach((tb, i) => {
       drawGrid($("#ldr" + i), $("#ldrs" + i), place(bigEntries(tb.road), sameW), bigHTML, 8);
       const c = counts(tb.road);
-      if (LIMITS_ON && !$("#ldcd" + i).previousElementSibling.querySelector(".bt-lim")) $("#ldcd" + i).previousElementSibling.insertAdjacentHTML("beforeend", ' <small class="bt-lim">500</small>');
+      lobbyMin("#ldcd" + i, DT_LIMITS.dragon[0]);
       $("#ldst" + i).innerHTML = tb.shuffling ? '<i class="burn">换牌靴中…</i>' : !tb.road.length && tb.burnNote
         ? '<i class="burn">' + tb.burnNote.replace(" · 烧 ", " · 烧 <b>").replace(" 张", "</b> 张") + "</i>"
         : '<i class="B">龙 ' + c.B + '</i><i class="P">虎 ' + c.P + '</i><i class="T">和 ' + c.T + "</i><i>#" + (tb.road.length + 1) + "</i>";
@@ -5275,7 +5293,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     $("#dtShoe").textContent = dt.cardsLeft ?? "–";
     $("#dtBetTotal").textContent = fmt(dtTotal());
     $("#dtName").textContent = dt.name;
-    $("#dtLim").textContent = limitText("dt", dt);
+    $("#dtLim").textContent = limitText("dt", dt); sceneMin("#dtScene", "dt", dt);
     $$("#dtTables button").forEach((b) => { b.setAttribute("aria-pressed", String(dtTables[+b.dataset.t] === dt)); b.disabled = !!dt.showing && dtTables[+b.dataset.t] !== dt; });
     renderAuto();
   }
@@ -5427,7 +5445,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     $("#rmRole").textContent = rm.host ? "你是房主" : "玩家";
     $("#rmNet").innerHTML = rm.net > 0 ? '<span class="w">+' + fmt(rm.net) + "</span>" : rm.net < 0 ? '<span class="l">' + fmt(rm.net) + "</span>" : "0";
     $("#rmCount").textContent = rm.players.length + " 人";
-    $("#rmLim").textContent = limitText("room", null);
+    $("#rmLim").textContent = limitText("room", null); sceneMin("#rmScene", "room", null);
     const cd = $("#rmCd");
     cd.textContent = rm.phase === "bet" ? (rm.paused ? "停" : String(rm.left)) : "…";
     $("#rmLast").hidden = !rm.final; placeCut($("#rmScene"));
