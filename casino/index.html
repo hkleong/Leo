@@ -4748,7 +4748,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   function lobbyMin(cdSel, min) {
     if (!LIMITS_ON) return;
     const cd = $(cdSel), tile = cd && cd.closest(".btile"); if (!tile || tile.querySelector(".bt-min")) return;
-    tile.querySelector(".bt-head").insertAdjacentHTML("beforeend", '<span class="bt-min">最低 ' + fmt(min) + "</span>");
+    tile.insertAdjacentHTML("beforeend", '<span class="lim-tab corner-r" data-tier="' + min + '">' + fmt(min) + "</span>");
     cd.classList.add("low"); tile.appendChild(cd);
   }
   // table scene: the minimum in the top-left corner (the dealer's name moves onto the felt)
@@ -4756,10 +4756,10 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     if (!LIMITS_ON) return;
     const st = $(sel); if (!st) return;
     let el = st.querySelector(".bac-minlim");
-    if (!el) { el = document.createElement("button"); el.type = "button"; el.className = "bac-minlim"; st.appendChild(el);
+    if (!el) { el = document.createElement("button"); el.type = "button"; el.className = "bac-minlim lim-tab corner-l"; st.appendChild(el);
       el.addEventListener("click", () => (game === "room" ? showLimits("room", null, "联机百家乐") : game === "dt" ? showLimits("dt", dt, "龙虎 " + dt.name + " 桌") : showLimits("bac", bac, "百家乐 " + bac.name + " 桌"))); }
     const l = spotLimit(game, tb, game === "dt" ? "dragon" : "player");
-    el.textContent = "最低 " + fmt(l[0]);
+    el.textContent = fmt(l[0]); el.dataset.tier = l[0]; el.setAttribute("aria-label", "最低限额 " + fmt(l[0]) + "，点开看限红");
   }
   if (LIMITS_ON) document.documentElement.classList.add("lim-on");
   function showLimits(game, tb, title) {
