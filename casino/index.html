@@ -7023,13 +7023,14 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     };
     requestAnimationFrame(paint);
   }
-  // she stands behind the table: her waist (88% down her picture) sits just below the felt's top edge
+  // she sits behind the table: her waist line (the table's far edge in her frame, row 627 of 798 → 89.6% down the 700-row
+  // crop) is set on the felt's top edge, so her body stops at the edge and only her hands and forearms lie on the felt
   function prDealerPlace() {
     if (!prDl.on) return;
     const t = $("#prTable"), f = t.querySelector(".pfelt"), box = t.querySelector(".pdealerbot");
     const T = t.getBoundingClientRect(), F = f.getBoundingClientRect(), h = box.getBoundingClientRect().height;
     if (!h) return;
-    box.style.top = Math.round(F.top - T.top + 9 - h * 0.88) + "px";
+    box.style.top = Math.round(F.top - T.top + 6 - h * 0.896) + "px";
   }
   addEventListener("resize", () => { if (S.view === "proom") prDealerPlace(); });
   // play the deal clip (looping) for ms milliseconds from now, or from a moment that has already passed
