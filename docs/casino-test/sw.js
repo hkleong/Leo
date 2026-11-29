@@ -1,6 +1,6 @@
 // Offline support for the 俱乐部 home-screen app.
 // Bump VERSION whenever index.html changes so installed copies pick up the update.
-const VERSION = "gbc-62db996e2e";
+const VERSION = "gbc-cfc86a3548";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png",
   "cabinet-test.css?v=0.27.0", "art/cabinets/NotoSerifSC-cabinet.otf", "art/baccarat-shoe.webp",
   ...["a", "b", "c", "d", "dragon", "tiger"].flatMap(table => ["body", "blink", "deal-0", "deal-1", "deal-2", "collect-0", "collect-1", "collect-2"].map(part => "art/dealers-v3/" + table + "-" + part + ".webp"))];
