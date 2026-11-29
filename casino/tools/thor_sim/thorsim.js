@@ -3,9 +3,11 @@
 const COLS = 6, ROWS = 5;
 function makeThor(cfg, rnd, ante) {
   const w = { ...cfg.W }; if (ante) w.S *= cfg.ANTE_S;
-  const wf = { ...cfg.W, M: cfg.FS_M };                   // free spins use their own reels: more 雷球
+  const wf = { ...cfg.W, M: cfg.FS_M };                   // free spins use their own reels: more 雷球, more gems
+  if (cfg.FS_W) for (const k of ["R", "P", "Y", "E", "B"]) wf[k] = cfg.W[k] * cfg.FS_W;
+  const fsMults = cfg.FS_MULT_SCALE ? cfg.MULTS.map(([v, q]) => [Math.max(2, Math.round(v * cfg.FS_MULT_SCALE)), q]) : cfg.MULTS;
   const ks = Object.keys(w), mt = cfg.MULTS.reduce((a, m) => a + m[1], 0);
-  const mult = () => { let x = rnd() * mt; for (const m of cfg.MULTS) { if ((x -= m[1]) < 0) return m[0]; } return 2; };
+  const mult = () => { const tab = cur === wf ? fsMults : cfg.MULTS; let x = rnd() * mt; for (const m of tab) { if ((x -= m[1]) < 0) return m[0]; } return 2; };
   let cur = w;
   const tot = (o) => ks.reduce((a, k) => a + o[k], 0); const TB = tot(w), TF = tot(wf);
   const draw = () => { let x = rnd() * (cur === w ? TB : TF); for (const k of ks) { if ((x -= cur[k]) < 0) return k === "M" ? { k, v: mult() } : { k }; } return { k: ks[0] }; };
