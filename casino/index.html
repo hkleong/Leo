@@ -2155,6 +2155,11 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     <div class="lfoot"><button class="verbtn" type="button" data-rules="verSheet">俱乐部 <b>v0.26.8</b> · 更新记录</button></div>
   </section>
 
+  <div class="sheet" id="limitSheet" hidden><div class="sheet-in" role="dialog" aria-label="限红">
+    <div class="sheet-head"><h3 id="limTitle">限红</h3><span class="note">每注最低 / 最高</span><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>
+    <table class="limtab"><thead><tr><th>注项</th><th>最低</th><th>最高</th></tr></thead><tbody id="limBody"></tbody></table>
+    <p class="note" style="margin-top:8px">超过最高的筹码放不上去；开牌时低于最低的注会自动退回。</p>
+  </div></div>
   <div class="sheet" id="syncNote" hidden><div class="sheet-in sync-note" role="dialog" aria-label="全球同步牌桌">
     <div class="sheet-head"><h3>🎉 全球同步牌桌上线</h3><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>
     <p class="sn-lead">从现在起，百家乐 A–D 桌与龙虎 A、B 桌全面同步！</p>
@@ -2242,7 +2247,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     <div class="bctl" data-g="bac"></div>
     <div class="bfoot">
       <div>总投注额 <b id="bacBetTotal">0</b><br>余额 <b class="bal-mirror">10,000</b></div>
-      <div class="r"><span>百家乐 <span id="bacName">A</span> 桌 · #<span id="bacHandNo2">1</span> · 牌靴 <span id="bacShoe">416</span></span><span class="tsw" id="bacTables" aria-label="换桌"></span></div>
+      <div class="r"><span>百家乐 <span id="bacName">A</span> 桌 · #<span id="bacHandNo2">1</span> · 牌靴 <span id="bacShoe">416</span> <button class="limlink" id="bacLim" type="button"></button></span><span class="tsw" id="bacTables" aria-label="换桌"></span></div>
     </div>
 
     <div class="sheet" id="menu-bac" hidden><div class="sheet-in" role="dialog" aria-label="百家乐菜单">
@@ -2398,7 +2403,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       <div class="bctl" data-g="rm"></div>
       <div class="bfoot">
         <div>总投注额 <b id="rmBetTotal">0</b><br>余额 <b class="bal-mirror">10,000</b></div>
-        <div class="r"><span>联机百家乐 · <span id="rmRole">房主</span></span><span>本房间输赢 <b id="rmNet">0</b></span></div>
+        <div class="r"><span>联机百家乐 · <span id="rmRole">房主</span> <button class="limlink" id="rmLim" type="button"></button></span><span>本房间输赢 <b id="rmNet">0</b></span></div>
       </div>
     </div>
     <div class="sheet" id="menu-rm" hidden><div class="sheet-in" role="dialog" aria-label="联机房间菜单">
@@ -2714,7 +2719,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     <div class="bctl" data-g="dt"></div>
     <div class="bfoot">
       <div>总投注额 <b id="dtBetTotal">0</b><br>余额 <b class="bal-mirror">10,000</b></div>
-      <div class="r"><span>龙虎 <span id="dtName">A</span> 桌 · #<span id="dtHandNo2">1</span> · 牌靴 <span id="dtShoe">416</span></span><span class="tsw" id="dtTables" aria-label="换桌"></span></div>
+      <div class="r"><span>龙虎 <span id="dtName">A</span> 桌 · #<span id="dtHandNo2">1</span> · 牌靴 <span id="dtShoe">416</span> <button class="limlink" id="dtLim" type="button"></button></span><span class="tsw" id="dtTables" aria-label="换桌"></span></div>
     </div>
     <div class="sheet" id="menu-dt" hidden><div class="sheet-in" role="dialog" aria-label="龙虎菜单">
       <div class="sheet-head"><h3>龙虎</h3><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>
@@ -4650,6 +4655,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     $("#bacShoe").textContent = bac.cardsLeft ?? "–";
     $("#bacBetTotal").textContent = fmt(bacTotal());
     $("#bacName").textContent = bac.name;
+    $("#bacLim").textContent = limitText("bac", bac);
     $$("#bacTables button").forEach((b) => { b.setAttribute("aria-pressed", String(tables[+b.dataset.t] === bac)); b.disabled = !!bac.showing && tables[+b.dataset.t] !== bac; });
     renderAuto();
   }
@@ -4685,18 +4691,67 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     renderRoad(); bacRender();
   }
 
+  /* ---------- 限红 (test build): each table's minimum and maximum per betting spot ----------
+     side-bet maximums ≈ the main maximum ÷ that bet's payout, so no single spot can pay much more than the main bet */
+  const LIMITS_ON = /[?&]limits\b/.test(location.search);
+  const LIMIT_TIERS = {
+    500: { main: [500, 150000], tie: [100, 18000], pair: [100, 13000], either: [100, 30000], perfect: [100, 750], dragon: [100, 5000] },
+    1000: { main: [1000, 250000], tie: [300, 31000], pair: [300, 22000], either: [300, 50000], perfect: [300, 1250], dragon: [300, 8000] },
+    2000: { main: [2000, 500000], tie: [300, 62000], pair: [300, 45000], either: [300, 100000], perfect: [300, 2500], dragon: [300, 16000] },
+    5000: { main: [5000, 1000000], tie: [300, 125000], pair: [300, 90000], either: [300, 200000], perfect: [300, 5000], dragon: [300, 33000] },
+  };
+  // 龙虎 (500): 龙 / 虎 like the main bets, 和 8:1, 同花和 50:1, 单双 1:1 with the side minimum
+  const DT_LIMITS = { dragon: [500, 150000], tiger: [500, 150000], tie: [100, 18000], suited: [100, 3000], dodd: [100, 150000], deven: [100, 150000], todd: [100, 150000], teven: [100, 150000] };
+  const BAC_SPOT = { player: "main", banker: "main", tie: "tie", ppair: "pair", bpair: "pair", either: "either", perfect: "perfect", pdragon: "dragon", bdragon: "dragon" };
+  const BAC_TIER = { A: 1000, B: 1000, C: 2000, D: 2000 }, ROOM_TIER = 5000;
+  const bacLimit = (tier, k) => LIMIT_TIERS[tier][BAC_SPOT[k]];
+  // [min, max] for a spot at a table (null when limits are off)
+  function spotLimit(game, tb, k) {
+    if (!LIMITS_ON) return null;
+    if (game === "dt") return DT_LIMITS[k] || null;
+    if (game === "room") return bacLimit(ROOM_TIER, k);
+    return bacLimit(BAC_TIER[tb.name], k);
+  }
+  const SPOT_NAME = { player: "闲", banker: "庄", tie: "和", ppair: "闲对", bpair: "庄对", either: "任一对子", perfect: "完美对子", pdragon: "闲龙宝", bdragon: "庄龙宝", dragon: "龙", tiger: "虎", suited: "同花和", dodd: "龙单", deven: "龙双", todd: "虎单", teven: "虎双" };
+  // a bet that would go over a spot's maximum is refused
+  function overMax(game, tb, bets, add) {
+    for (const [k, a] of Object.entries(add)) { const l = spotLimit(game, tb, k); if (l && (bets[k] || 0) + a > l[1]) return SPOT_NAME[k] + "最高 " + fmt(l[1]); }
+    return "";
+  }
+  // as the deal starts, anything under a spot's minimum goes back to the player
+  function refundUnderMin(game, tb, bets) {
+    const back = [];
+    for (const k of Object.keys(bets)) { const l = spotLimit(game, tb, k); if (l && bets[k] > 0 && bets[k] < l[0]) { addBank(bets[k]); back.push(SPOT_NAME[k] + " " + fmt(bets[k])); bets[k] = 0; } }
+    return back.length ? "低于最低限红，已退回：" + back.join("、") : "";
+  }
+  // the table's limit line, for the footer and the 限红 sheet
+  function limitText(game, tb) {
+    const l = spotLimit(game, tb, game === "dt" ? "dragon" : "player");
+    return l ? "限红 " + compact(l[0]) + "–" + (l[1] >= 1e6 ? l[1] / 1e6 + "M" : compact(l[1])) : "";
+  }
+  function limitRows(game, tb) {
+    const keys = game === "dt" ? ["dragon", "tiger", "tie", "suited", "dodd", "deven", "todd", "teven"] : ["player", "banker", "tie", "ppair", "bpair", "either", "perfect", "pdragon", "bdragon"];
+    return keys.map((k) => { const l = spotLimit(game, tb, k); return l ? "<tr><td>" + SPOT_NAME[k] + "</td><td>" + fmt(l[0]) + "</td><td>" + fmt(l[1]) + "</td></tr>" : ""; }).join("");
+  }
+  function showLimits(game, tb, title) {
+    $("#limTitle").textContent = title + " 限红";
+    $("#limBody").innerHTML = limitRows(game, tb);
+    $("#limitSheet").hidden = false;
+  }
   // Bets on a live table (百家乐 and 龙虎 share this): place a chip, undo, double, clear, repeat last round.
   function wireTableBets(o) {
     const tb = o.cur, total = () => sumBets(tb().bets), note = (t) => msg($(o.msg), '<span class="l">' + t + "</span>");
     $$(o.spots).forEach((s) => s.addEventListener("click", () => {
       const t = tb(); if (t.busy) return;
       o.clearWins();
+      const over = overMax(o.game, t, t.bets, { [s.dataset[o.attr]]: S.chip }); if (over) { note("超过限红：" + over); return; }
       if (!take(S.chip)) { note("筹码不足"); return; }
       const k = s.dataset[o.attr]; t.bets[k] += S.chip; t.hist.push([k, S.chip]); o.render();
     }));
     $("#" + o.p + "Undo").addEventListener("click", () => { const t = tb(); if (t.busy || !t.hist.length) return; const [k, a] = t.hist.pop(); t.bets[k] = Math.max(0, t.bets[k] - a); addBank(a); o.render(); });
     $("#" + o.p + "Double").addEventListener("click", () => {
       const t = tb(), sum = total(); if (t.busy || !sum) return;
+      const over = overMax(o.game, t, t.bets, { ...t.bets }); if (over) { note("加倍会超过限红：" + over); return; }
       if (!take(sum)) { note("筹码不足，无法加倍"); return; }
       for (const k of o.keys) if (t.bets[k]) { t.hist.push([k, t.bets[k]]); t.bets[k] *= 2; }
       o.render();
@@ -4705,13 +4760,15 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     $("#" + o.p + "Rebet").addEventListener("click", () => {
       const t = tb(); if (t.busy || !t.last) return;
       addBank(total()); t.bets = o.empty(); t.hist = [];
+      const over = overMax(o.game, t, t.bets, t.last); if (over) { note("上局下注超过这桌限红：" + over); o.render(); return; }
       if (!take(sumBets(t.last))) { note("筹码不足，无法重复上局下注"); o.render(); return; }
       Object.assign(t.bets, t.last);
       for (const k of o.keys) if (t.bets[k]) t.hist.push([k, t.bets[k]]);
       o.render();
     });
   }
-  wireTableBets({ p: "bac", spots: "#v-baccarat .spot", attr: "bac", msg: "#bacMsg", keys: BAC_KEYS, empty: emptyBets, cur: () => bac, render: () => bacRender(), clearWins: () => clearWins() });
+  $("#bacLim").addEventListener("click", () => showLimits("bac", bac, "百家乐 " + bac.name + " 桌"));
+  wireTableBets({ game: "bac", p: "bac", spots: "#v-baccarat .spot", attr: "bac", msg: "#bacMsg", keys: BAC_KEYS, empty: emptyBets, cur: () => bac, render: () => bacRender(), clearWins: () => clearWins() });
 
   // Dragon Bonus multiplier (stake included): natural win 1:1, natural tie push, non-natural win by 9..4 pays 30..1
   function dragonMult(x, y, xNat, yNat) {
@@ -4931,6 +4988,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   // a hand that is over by the time we look (phone asleep, page just opened) is settled quietly
   function syncQuiet(game, tb) {
     const hand = tb.plan[tb.done];
+    const back = refundUnderMin(game, tb, tb.bets); if (back) toast((game === "bac" ? "百家乐 " : "龙虎 ") + tb.name + " 桌 · " + back);
     const r = game === "bac" ? settleHand(tb, hand) : dtSettle(tb, hand);
     tb.done++; tb.cardsLeft = tb.left[tb.done - 1];
     if (tb.lastHand) tb.lastHand.swept = true;
@@ -4939,6 +4997,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   // a hand dealt on the clock; late = how far into its deal we already are (cards already out show at once)
   async function syncPlay(game, tb, late) {
     const bacG = game === "bac", scene = bacG ? bacScene : dtScene, hand = tb.plan[tb.done], order = dealOrder(game, hand);
+    const back = refundUnderMin(game, tb, tb.bets);
+    if (back) { if (syncHere(game, tb)) msg($(bacG ? "#bacMsg" : "#dtMsg"), '<span class="l">' + back + "</span>"); toast((bacG ? "百家乐 " : "龙虎 ") + tb.name + " 桌 · " + back); }
     const here = () => syncHere(game, tb), per = DEALER_ACTION_MS + BAC_REVEAL_MS, skip = Math.min(order.length, Math.floor(Math.max(0, late) / per));
     tb.dealing = tb.busy = true;
     if (bacG) { if (tb === bac) bacRender(); } else if (tb === dt) dtRender();
@@ -5167,6 +5227,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       drawGrid($("#lr" + i), $("#lrs" + i), place(bigEntries(tb.road), sameW), bigHTML, 8);
       const c = counts(tb.road);
       // until the first hand of a new shoe, the tile shows what was burned
+      if (LIMITS_ON && !$("#lcd" + i).previousElementSibling.querySelector(".bt-lim")) $("#lcd" + i).previousElementSibling.insertAdjacentHTML("beforeend", ' <small class="bt-lim">' + compact(BAC_TIER[tb.name]) + "</small>");
       $("#lst" + i).innerHTML = tb.shuffling ? '<i class="burn">换牌靴中…</i>' : !tb.road.length && tb.burnNote
         ? '<i class="burn">' + tb.burnNote.replace("新牌靴 · ", "新牌靴 · ").replace(" · 烧 ", " · 烧 <b>").replace(" 张", "</b> 张") + "</i>"
         : '<i class="P">闲 ' + c.P + '</i><i class="B">庄 ' + c.B + '</i><i class="T">和 ' + c.T + "</i><i>#" + (tb.road.length + 1) + "</i>";
@@ -5174,6 +5235,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     dtTables.forEach((tb, i) => {
       drawGrid($("#ldr" + i), $("#ldrs" + i), place(bigEntries(tb.road), sameW), bigHTML, 8);
       const c = counts(tb.road);
+      if (LIMITS_ON && !$("#ldcd" + i).previousElementSibling.querySelector(".bt-lim")) $("#ldcd" + i).previousElementSibling.insertAdjacentHTML("beforeend", ' <small class="bt-lim">500</small>');
       $("#ldst" + i).innerHTML = tb.shuffling ? '<i class="burn">换牌靴中…</i>' : !tb.road.length && tb.burnNote
         ? '<i class="burn">' + tb.burnNote.replace(" · 烧 ", " · 烧 <b>").replace(" 张", "</b> 张") + "</i>"
         : '<i class="B">龙 ' + c.B + '</i><i class="P">虎 ' + c.P + '</i><i class="T">和 ' + c.T + "</i><i>#" + (tb.road.length + 1) + "</i>";
@@ -5211,6 +5273,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     $("#dtShoe").textContent = dt.cardsLeft ?? "–";
     $("#dtBetTotal").textContent = fmt(dtTotal());
     $("#dtName").textContent = dt.name;
+    $("#dtLim").textContent = limitText("dt", dt);
     $$("#dtTables button").forEach((b) => { b.setAttribute("aria-pressed", String(dtTables[+b.dataset.t] === dt)); b.disabled = !!dt.showing && dtTables[+b.dataset.t] !== dt; });
     renderAuto();
   }
@@ -5262,7 +5325,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     const can = () => !dt.showing; can.reason = () => "换牌靴中，稍后再换桌";
     dragSwitch($("#v-dt"), top, can, (d) => { dtUse((dtTables.indexOf(dt) + d + dtTables.length) % dtTables.length); return top(); });
   }
-  wireTableBets({ p: "dt", spots: "#v-dt .spot", attr: "dt", msg: "#dtMsg", keys: DT_KEYS, empty: dtEmpty, cur: () => dt, render: () => dtRender(), clearWins: () => dtClearWins() });
+  $("#dtLim").addEventListener("click", () => showLimits("dt", dt, "龙虎 " + dt.name + " 桌"));
+  wireTableBets({ game: "dt", p: "dt", spots: "#v-dt .spot", attr: "dt", msg: "#dtMsg", keys: DT_KEYS, empty: dtEmpty, cur: () => dt, render: () => dtRender(), clearWins: () => dtClearWins() });
   function dtSettle(tb, hand) {
     const d = dtv(hand.D), t = dtv(hand.T);
     const win = d > t ? "dragon" : t > d ? "tiger" : "tie";
@@ -5361,6 +5425,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     $("#rmRole").textContent = rm.host ? "你是房主" : "玩家";
     $("#rmNet").innerHTML = rm.net > 0 ? '<span class="w">+' + fmt(rm.net) + "</span>" : rm.net < 0 ? '<span class="l">' + fmt(rm.net) + "</span>" : "0";
     $("#rmCount").textContent = rm.players.length + " 人";
+    $("#rmLim").textContent = limitText("room", null);
     const cd = $("#rmCd");
     cd.textContent = rm.phase === "bet" ? (rm.paused ? "停" : String(rm.left)) : "…";
     $("#rmLast").hidden = !rm.final; placeCut($("#rmScene"));
@@ -5579,6 +5644,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     const peer = rm.peer;
     const sameRoom = () => rm.peer === peer;
     const here = () => sameRoom() && S.view === "room";
+    const back = refundUnderMin("room", null, rm.bets); if (back) { rmNote(back); rmPushBets(); }
     const bets = { ...rm.bets }, staked = rmTotal();
     const shown = { P: [], B: [] };
     rm.revealed = shown;
@@ -5647,14 +5713,17 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   }
   // ---- betting ----
   const rmPushBets = () => rmToHost({ t: "bet", bets: rm.bets });
+  $("#rmLim").addEventListener("click", () => showLimits("room", null, "联机百家乐"));
   $$("#v-room .spot").forEach((s) => s.addEventListener("click", () => {
     if (rm.phase !== "bet" || rm.busy) return;
+    const over = overMax("room", null, rm.bets, { [s.dataset.rm]: S.chip }); if (over) { msg($("#rmMsg"), '<span class="l">超过限红：' + over + "</span>"); return; }
     if (!take(S.chip)) { msg($("#rmMsg"), '<span class="l">筹码不足</span>'); return; }
     rm.bets[s.dataset.rm] += S.chip; rm.hist.push([s.dataset.rm, S.chip]); rmRender(); rmPushBets();
   }));
   $("#rmUndo").addEventListener("click", () => { if (rm.phase !== "bet" || !rm.hist.length) return; const [k, a] = rm.hist.pop(); rm.bets[k] = Math.max(0, rm.bets[k] - a); addBank(a); rmRender(); rmPushBets(); });
   $("#rmDouble").addEventListener("click", () => {
     if (rm.phase !== "bet") return; const t = rmTotal(); if (!t) return;
+    const over = overMax("room", null, rm.bets, { ...rm.bets }); if (over) { msg($("#rmMsg"), '<span class="l">加倍会超过限红：' + over + "</span>"); return; }
     if (!take(t)) { msg($("#rmMsg"), '<span class="l">筹码不足，无法加倍</span>'); return; }
     for (const k of RM_KEYS) if (rm.bets[k]) { rm.hist.push([k, rm.bets[k]]); rm.bets[k] *= 2; }
     rmRender(); rmPushBets();
@@ -5663,6 +5732,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   $("#rmRebet").addEventListener("click", () => {
     if (rm.phase !== "bet" || !rm.last) return;
     addBank(rmTotal()); rm.bets = rmEmpty(); rm.hist = [];
+    const over = overMax("room", null, rm.bets, rm.last); if (over) { msg($("#rmMsg"), '<span class="l">上局下注超过限红：' + over + "</span>"); rmRender(); rmPushBets(); return; }
     if (!take(sumBets(rm.last))) { msg($("#rmMsg"), '<span class="l">筹码不足，无法重复上局下注</span>'); rmRender(); rmPushBets(); return; }
     Object.assign(rm.bets, rm.last); for (const k of RM_KEYS) if (rm.bets[k]) rm.hist.push([k, rm.bets[k]]);
     rmRender(); rmPushBets();
