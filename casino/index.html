@@ -4034,7 +4034,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   // ?exitwide=2 (and the test build): the second take of the wide clips
   const WIDE_SET = /[?&]exitwide=2\b/.test(location.search) ? "w2" : "w";
   if (EXIT_WIDE) DEALER_V3.A.wide = { exit: Array.from({ length: 11 }, (_, i) => "art/dealers-v3/a-exit" + WIDE_SET + "-" + i + ".webp"), enter: Array.from({ length: 11 }, (_, i) => "art/dealers-v3/a-enter" + WIDE_SET + "-" + i + ".webp"), per: 6, cols: 2, fw: 1692, fh: 532, padL: 719, W: 2538 };
-  const DEALER_LABEL = { A: "百家乐 A 桌荷官", B: "百家乐 B 桌荷官", C: "百家乐 C 桌荷官", D: "百家乐 D 桌荷官", ROOM: "联机荷官", DRAGON: "龙虎 A 桌荷官", TIGER: "龙虎 B 桌荷官", CAISHEN: "财神爷" };
+  // the online room's dealers: a number and a name each (财神爷 keeps his own)
+  const DEALER_LABEL = { A: "1 号 · 晓雯", B: "2 号 · 诗琪", C: "3 号 · 雅婷", D: "4 号 · 思颖", ROOM: "5 号 · 梦瑶", DRAGON: "6 号 · 欣妍", TIGER: "7 号 · 若曦", CAISHEN: "财神爷" };
   if (!DEALER_PERSON) document.documentElement.classList.add("no-dealer-person");
   const DEALER_IDLE_COLUMNS = 8;
   const DEALER_IDLE_ROWS = 6;
@@ -4242,8 +4243,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
           else if (ci >= 0) { const cell = ci % 9; c.drawImage(clip, (cell % cols) * v3.clipW, Math.floor(cell / cols) * v3.clipH, v3.clipW, v3.clipH, 0, 0, FW, canvas.height); }
           else if (!away) c.drawImage(body, 0, 0);
           // walking: the table's sides stand in front of her, so nothing of her shows below its top edge there
-          // (the wide entrance is left whole: her hands stay over the table as she walks up to it)
-          if (ci >= 0 && (this.v3Act.a === "exit" || (this.v3Act.a === "enter" && !wideNow))) {
+          // (the wide clips are left whole: her hands stay over the table as she walks up to it and away)
+          if (ci >= 0 && !wideNow && (this.v3Act.a === "exit" || this.v3Act.a === "enter")) {
             const W = FW, H = canvas.height, X = (f) => (f + .06) / 1.12 * W, top = .64 * H, floor = (v3.cut + 12) / 266 * H, L0 = -PX, R0 = canvas.width - PX;
             c.save(); c.globalCompositeOperation = "destination-out"; c.beginPath();
             c.moveTo(L0, top); c.lineTo(X(.1), top); c.lineTo(X(.19), floor); c.lineTo(X(.19), H); c.lineTo(L0, H); c.closePath();
@@ -5591,7 +5592,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     const cur = rm.dealer;
     const pend = rm.h && rm.h.pendDealer;
     $("#rmDealerNote").textContent = start ? "开始前，先请一位荷官入座" : pend ? "下一局由 " + DEALER_LABEL[pend] + " 上桌，可以改选" : cur ? "现在是 " + DEALER_LABEL[cur] + "，下一局开始时换班" : "选一位荷官入座";
-    $("#rmDealers").innerHTML = Object.keys(DEALER_LABEL).map((k) => '<button type="button" class="rm-dpick' + (k === cur ? " on" : "") + '" data-dealer="' + k + '"><img src="' + DEALER_V3[k].face + '" alt="" loading="lazy"><b>' + DEALER_LABEL[k] + "</b>" + (k === cur ? "<small>在桌上</small>" : "") + "</button>").join("");
+    $("#rmDealers").innerHTML = Object.keys(DEALER_LABEL).map((k) => '<button type="button" class="rm-dpick' + (k === cur ? " on" : "") + '" data-dealer="' + k + '"><img src="' + DEALER_V3[k].face + '" alt="" loading="lazy"><b>' + DEALER_LABEL[k].split(" · ").pop() + "</b>" + (DEALER_LABEL[k].includes(" · ") ? "<i>" + DEALER_LABEL[k].split(" · ")[0] + "</i>" : "") + (k === cur ? "<small>在桌上</small>" : "") + "</button>").join("");
     rm.pickStart = !!start;
     $("#rmDealerSheet").hidden = false;
   }
