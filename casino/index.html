@@ -6905,7 +6905,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     const st = pr.st, open = (!!pr.peer || pr.practice) && !!st;
     $("#prJoin").hidden = open; $("#prPlay").hidden = !open;
     if (!open) return;
-    prDealerInit();
+    prDealerInit(); prDealerPlace();
     const me = prMe();
     prSaveStack();
     $("#prCodeShow").textContent = pr.practice ? "练习桌" : pr.code;
@@ -6997,8 +6997,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   function prDealerInit() {
     if (!PR_ANIM || prDl.on) return;
     const v = DEALER_V3.ROOM, box = $("#prTable .pdealerbot"); if (!v || !box) return;
-    prDl.on = true; box.classList.add("anim");
-    box.innerHTML = '<canvas class="pd-cv" width="400" height="350"></canvas><b>荷官</b>';
+    prDl.on = true; box.classList.add("anim"); $("#prTable").classList.add("pr-anim");
+    box.innerHTML = '<canvas class="pd-cv" width="400" height="350"></canvas>';
     prDl.cv = box.querySelector("canvas"); prDl.ctx = prDl.cv.getContext("2d");
     const load = (src) => { const im = new Image(); im.decoding = "async"; im.src = src; im.ready = (im.decode ? im.decode() : new Promise((r) => { im.onload = r; })).catch(() => {}); return im; };
     prDl.body = load(v.body); prDl.blink = load(v.blink); prDl.deal = v.clips.deal.map(load); prDl.v = v;
@@ -7023,6 +7023,15 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     };
     requestAnimationFrame(paint);
   }
+  // she stands behind the table: her waist (88% down her picture) sits just below the felt's top edge
+  function prDealerPlace() {
+    if (!prDl.on) return;
+    const t = $("#prTable"), f = t.querySelector(".pfelt"), box = t.querySelector(".pdealerbot");
+    const T = t.getBoundingClientRect(), F = f.getBoundingClientRect(), h = box.getBoundingClientRect().height;
+    if (!h) return;
+    box.style.top = Math.round(F.top - T.top + 9 - h * 0.88) + "px";
+  }
+  addEventListener("resize", () => { if (S.view === "proom") prDealerPlace(); });
   // play the deal clip (looping) for ms milliseconds from now, or from a moment that has already passed
   function prDealerDeal(ms, from) { if (!prDl.on) return; const now = performance.now(), t0 = from == null ? now : from; if (now >= prDl.until) prDl.t0 = t0; prDl.until = Math.max(prDl.until, t0 + ms); }
   // the AI dealer at the top deals: hole cards fly out one at a time, starting left of the button, two rounds
