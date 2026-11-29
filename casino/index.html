@@ -2158,7 +2158,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   <div class="sheet" id="limitSheet" hidden><div class="sheet-in" role="dialog" aria-label="限红">
     <div class="sheet-head"><h3 id="limTitle">限红</h3><span class="note">每注最低 / 最高</span><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>
     <table class="limtab"><thead><tr><th>注项</th><th>最低</th><th>最高</th></tr></thead><tbody id="limBody"></tbody></table>
-    <p class="note" style="margin-top:8px">超过最高的筹码放不上去；开牌时低于最低的注会自动退回。</p>
+    <p class="note" style="margin-top:8px">每个注项第一次下注直接放最低限额，之后按筹码加注；庄闲（龙虎）每次至少加 100，侧注不限。超过最高的筹码放不上去。</p>
   </div></div>
   <div class="sheet" id="syncNote" hidden><div class="sheet-in sync-note" role="dialog" aria-label="全球同步牌桌">
     <div class="sheet-head"><h3>🎉 全球同步牌桌上线</h3><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>
@@ -4713,6 +4713,17 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     return bacLimit(BAC_TIER[tb.name], k);
   }
   const SPOT_NAME = { player: "闲", banker: "庄", tie: "和", ppair: "闲对", bpair: "庄对", either: "任一对子", perfect: "完美对子", pdragon: "闲龙宝", bdragon: "庄龙宝", dragon: "龙", tiger: "虎", suited: "同花和", dodd: "龙单", deven: "龙双", todd: "虎单", teven: "虎双" };
+  // one tap on a spot: the first chips on a spot are raised to its minimum; after that the main bets (闲 / 庄, 龙 / 虎)
+  // grow in hundreds only, side bets by any chip. Returns { add } or { err }.
+  const MAIN_SPOT = { player: 1, banker: 1, dragon: 1, tiger: 1 };
+  function betAdd(game, tb, k, bets, chip) {
+    const l = spotLimit(game, tb, k), cur = bets[k] || 0;
+    if (!l) return { add: chip };
+    let add = cur < l[0] ? Math.max(chip, l[0] - cur) : chip;
+    if (cur >= l[0] && MAIN_SPOT[k] && add % 100) return { err: SPOT_NAME[k] + "每次至少加 100" };
+    if (cur + add > l[1]) return { err: "超过限红：" + SPOT_NAME[k] + "最高 " + fmt(l[1]) };
+    return { add };
+  }
   // a bet that would go over a spot's maximum is refused
   function overMax(game, tb, bets, add) {
     for (const [k, a] of Object.entries(add)) { const l = spotLimit(game, tb, k); if (l && (bets[k] || 0) + a > l[1]) return SPOT_NAME[k] + "最高 " + fmt(l[1]); }
@@ -4762,9 +4773,9 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     $$(o.spots).forEach((s) => s.addEventListener("click", () => {
       const t = tb(); if (t.busy) return;
       o.clearWins();
-      const over = overMax(o.game, t, t.bets, { [s.dataset[o.attr]]: S.chip }); if (over) { note("超过限红：" + over); return; }
-      if (!take(S.chip)) { note("筹码不足"); return; }
-      const k = s.dataset[o.attr]; t.bets[k] += S.chip; t.hist.push([k, S.chip]); o.render();
+      const k = s.dataset[o.attr], r = betAdd(o.game, t, k, t.bets, S.chip); if (r.err) { note(r.err); return; }
+      if (!take(r.add)) { note("筹码不足"); return; }
+      t.bets[k] += r.add; t.hist.push([k, r.add]); o.render();
     }));
     $("#" + o.p + "Undo").addEventListener("click", () => { const t = tb(); if (t.busy || !t.hist.length) return; const [k, a] = t.hist.pop(); t.bets[k] = Math.max(0, t.bets[k] - a); addBank(a); o.render(); });
     $("#" + o.p + "Double").addEventListener("click", () => {
@@ -5734,9 +5745,9 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   $("#rmLim").addEventListener("click", () => showLimits("room", null, "联机百家乐"));
   $$("#v-room .spot").forEach((s) => s.addEventListener("click", () => {
     if (rm.phase !== "bet" || rm.busy) return;
-    const over = overMax("room", null, rm.bets, { [s.dataset.rm]: S.chip }); if (over) { msg($("#rmMsg"), '<span class="l">超过限红：' + over + "</span>"); return; }
-    if (!take(S.chip)) { msg($("#rmMsg"), '<span class="l">筹码不足</span>'); return; }
-    rm.bets[s.dataset.rm] += S.chip; rm.hist.push([s.dataset.rm, S.chip]); rmRender(); rmPushBets();
+    const k = s.dataset.rm, r = betAdd("room", null, k, rm.bets, S.chip); if (r.err) { msg($("#rmMsg"), '<span class="l">' + r.err + "</span>"); return; }
+    if (!take(r.add)) { msg($("#rmMsg"), '<span class="l">筹码不足</span>'); return; }
+    rm.bets[k] += r.add; rm.hist.push([k, r.add]); rmRender(); rmPushBets();
   }));
   $("#rmUndo").addEventListener("click", () => { if (rm.phase !== "bet" || !rm.hist.length) return; const [k, a] = rm.hist.pop(); rm.bets[k] = Math.max(0, rm.bets[k] - a); addBank(a); rmRender(); rmPushBets(); });
   $("#rmDouble").addEventListener("click", () => {
