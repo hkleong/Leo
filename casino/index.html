@@ -4023,7 +4023,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   // the online room's dealer picker: who they are
   // preview (?exitwide): table A's dealer walks off in a wide clip (twice the width) right out of the picture; no walls
   const EXIT_WIDE = /[?&]exitwide\b/.test(location.search);
-  if (EXIT_WIDE) DEALER_V3.A.wide = { exit: Array.from({ length: 11 }, (_, i) => "art/dealers-v3/a-exitw-" + i + ".webp"), per: 6, cols: 2, fw: 1692, fh: 532, padL: 719, W: 2538 };
+  // wide clips: she walks right out of the picture and back in from the far side (each twice the usual width)
+  if (EXIT_WIDE) DEALER_V3.A.wide = { exit: Array.from({ length: 11 }, (_, i) => "art/dealers-v3/a-exitw-" + i + ".webp"), enter: Array.from({ length: 11 }, (_, i) => "art/dealers-v3/a-enterw-" + i + ".webp"), per: 6, cols: 2, fw: 1692, fh: 532, padL: 719, W: 2538 };
   const DEALER_LABEL = { A: "百家乐 A 桌荷官", B: "百家乐 B 桌荷官", C: "百家乐 C 桌荷官", D: "百家乐 D 桌荷官", ROOM: "联机荷官", DRAGON: "龙虎 A 桌荷官", TIGER: "龙虎 B 桌荷官", CAISHEN: "财神爷" };
   if (!DEALER_PERSON) document.documentElement.classList.add("no-dealer-person");
   const DEALER_IDLE_COLUMNS = 8;
@@ -4170,7 +4171,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       for (const [a, list] of Object.entries(v3.clips || {})) clips[a] = load(list);
       if (v3.shift && this.canWalk) for (const a of ["exit", "enter"]) clips[a] = load(v3.shift[a]);
       const wide = this.canWalk && v3.wide;
-      if (wide) clips.exit = load(v3.wide.exit);
+      if (wide) { clips.exit = load(v3.wide.exit); if (v3.wide.enter) clips.enter = load(v3.wide.enter); }
       this.v3Away = false; this.v3Act = null;
       // a wide exit needs a canvas reaching past both sides of the scene (the scene clips it); the dealer's own frame sits padL in
       const cv = this.layers.idle, unit = 112 / 1183;
@@ -4208,7 +4209,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
           if (long) cols = v3.shift.cols;
           if (ci >= N) { this.v3Act = null; if (A.a === "exit") this.v3Away = true; if (A.a === "enter") this.v3Away = false; ci = -1; }
           else {
-            const wideA = this.canWalk && v3.wide && A.a === "exit";
+            const wideA = this.canWalk && v3.wide && v3.wide[A.a];
             clip = (clips[A.a] || [])[Math.floor(ci / (wideA ? v3.wide.per : 9))];
             // a frame whose sheet is not ready yet: keep the last picture on screen rather than flash back to the still
             if (!clip || !clip.complete || !clip.naturalWidth) { if (!reduced) this.idleRequest = requestAnimationFrame(paint); return; }
@@ -4224,7 +4225,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
           const c = this.idleContext;
           c.setTransform(1, 0, 0, 1, 0, 0);
           c.clearRect(0, 0, canvas.width, canvas.height);
-          const wideNow = WD && ci >= 0 && this.v3Act && this.v3Act.a === "exit";
+          const wideNow = WD && ci >= 0 && this.v3Act && !!WD[this.v3Act.a];
           if (wideNow) { const cell = ci % WD.per; c.drawImage(clip, (cell % WD.cols) * WD.fw, Math.floor(cell / WD.cols) * WD.fh, WD.fw, WD.fh, 0, 0, canvas.width, canvas.height); }
           c.translate(PX, 0);
           const FW = body.naturalWidth || 1183;
