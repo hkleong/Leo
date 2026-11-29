@@ -6994,9 +6994,6 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   const PR_ANIM = /[?&]prdealer\b/.test(location.search);
   const prDl = { on: false, cv: null, ctx: null, body: null, blink: null, deal: [], until: 0, t0: 0, blinkAt: 0, frame: "" };
   const PR_CROP = [191, 0, 800, 700];          // x, y, w, h of her frame that shows
-  // the moving arm's outline in her frame (龙虎 B): from her left shoulder down the outside of the arm, under the chest
-  // to the middle where her hands rest, and off the bottom of the picture
-  const PR_ARM = [[0, 330], [400, 330], [440, 470], [470, 560], [560, 600], [600, 650], [600, 798], [0, 798]];
   function prDealerInit() {
     if (!PR_ANIM || prDl.on) return;
     const v = DEALER_V3.TIGER, box = $("#prTable .pdealerbot"); if (!v || !box) return;   // 龙虎 B 桌荷官
@@ -7004,7 +7001,9 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     box.innerHTML = '<canvas class="pd-cv" width="400" height="350"></canvas>';
     prDl.cv = box.querySelector("canvas"); prDl.ctx = prDl.cv.getContext("2d");
     const load = (src) => { const im = new Image(); im.decoding = "async"; im.src = src; im.ready = (im.decode ? im.decode() : new Promise((r) => { im.onload = r; })).catch(() => {}); return im; };
-    prDl.body = load(v.body); prDl.blink = load(v.blink); prDl.deal = v.clips.deal.map(load); prDl.v = v;
+    prDl.body = load(v.body); prDl.blink = load(v.blink); prDl.v = v;
+    // the deal clip, pre-cut so that only her left arm moves (feathered into the still picture)
+    prDl.deal = [0, 1, 2].map((i) => load("art/dealers-v3/tiger-dealL-" + i + ".webp"));
     prDl.blinkAt = performance.now() + 2500;
     const paint = (now) => {
       const { ctx, body, blink, v } = prDl;
@@ -7018,27 +7017,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
           const [cx, cy, cw] = PR_CROP, k = prDl.cv.width / cw;
           ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, prDl.cv.width, prDl.cv.height);
           ctx.setTransform(k, 0, 0, k, -cx * k, -cy * k);
-          if (ci >= 0) {
-            // only her left hand (screen left) deals: the still picture, with the clip laid over just that arm through a
-            // soft mask (left of her middle, below the shoulders), so her head, body and other hand stay still
-            // the arm region is replaced, not overlaid: the still picture with that region cut out, plus the clip through it
-            const mk = () => Object.assign(document.createElement("canvas"), { width: 1183, height: 798 });
-            if (!prDl.mask) {
-              // the arm's region: her left side from the shoulder down, running in under the chest to where her hands rest;
-              // drawn small and scaled up so its edge is soft
-              const sm = Object.assign(document.createElement("canvas"), { width: 74, height: 50 }), sc = sm.getContext("2d"), k = 74 / 1183;
-              sc.fillStyle = "#000"; sc.beginPath();
-              PR_ARM.forEach(([x, y], i) => (i ? sc.lineTo(x * k, y * k) : sc.moveTo(x * k, y * k))); sc.closePath(); sc.fill();
-              const m = prDl.mask = mk(), mc = m.getContext("2d"); mc.imageSmoothingEnabled = true; mc.imageSmoothingQuality = "high"; mc.drawImage(sm, 0, 0, 1183, 798);
-            }
-            const o = prDl.off || (prDl.off = mk()), oc = o.getContext("2d"), b2 = prDl.off2 || (prDl.off2 = mk()), bc = b2.getContext("2d"), cell = ci % 9;
-            bc.globalCompositeOperation = "source-over"; bc.clearRect(0, 0, 1183, 798); bc.drawImage(body, 0, 0);
-            bc.globalCompositeOperation = "destination-out"; bc.drawImage(prDl.mask, 0, 0);
-            oc.globalCompositeOperation = "source-over"; oc.clearRect(0, 0, 1183, 798);
-            oc.drawImage(prDl.deal[Math.floor(ci / 9)], (cell % 3) * v.clipW, Math.floor(cell / 3) * v.clipH, v.clipW, v.clipH, 0, 0, 1183, 798);
-            oc.globalCompositeOperation = "destination-in"; oc.drawImage(prDl.mask, 0, 0);
-            ctx.drawImage(b2, 0, 0); ctx.drawImage(o, 0, 0);
-          }
+          if (ci >= 0) { const cell = ci % 9; ctx.drawImage(prDl.deal[Math.floor(ci / 9)], (cell % 3) * v.clipW, Math.floor(cell / 3) * v.clipH, v.clipW, v.clipH, 0, 0, 1183, 798); }
           else { ctx.drawImage(body, 0, 0); if (bf >= 0 && blink.complete && blink.naturalWidth) { const [ex, ey, ew, eh] = v.eye; ctx.drawImage(blink, bf * ew, 0, ew, eh, ex, ey, ew, eh); } }
         }
       }
