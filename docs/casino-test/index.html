@@ -2154,7 +2154,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
         <button class="gtile" type="button" id="lobbySlots"><span class="ico"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="8" width="30" height="34" rx="4"/><rect x="11" y="15" width="22" height="13" rx="2"/><path d="M18.3 15v13M25.7 15v13"/><path d="M13 19h3.5l-2.2 6M20.3 19h3.5l-2.2 6M27.6 19h3.5l-2.2 6" stroke-width="1.6"/><path d="M41 12v14M41 26h-4"/><circle cx="41" cy="10" r="2.6" fill="currentColor"/><path d="M13 34h18" /></svg></span><b>老虎机<span class="lh-x">系列</span></b><small>龙腾财宝 · 宝石瀑布 · 水果转轮 · 深海寻宝 · 雷神之锤 · 幸运 7</small></button>
       </div>
     </div>
-    <div class="lfoot"><button class="verbtn" type="button" data-rules="verSheet">俱乐部 <b>v0.26.8 测试版 4</b> · 更新记录</button></div>
+    <div class="lfoot"><button class="verbtn" type="button" data-rules="verSheet">俱乐部 <b>v0.26.8 测试版 5</b> · 更新记录</button></div>
   </section>
 
   <div class="sheet" id="limitSheet" hidden><div class="sheet-in" role="dialog" aria-label="限红">
@@ -4750,7 +4750,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   function lobbyMin(cdSel, min) {
     if (!LIMITS_ON) return;
     const cd = $(cdSel), tile = cd && cd.closest(".btile"); if (!tile || tile.querySelector(".bt-min")) return;
-    tile.querySelector(".bt-head").insertAdjacentHTML("beforeend", '<span class="bt-min">最低 ' + fmt(min) + "</span>");
+    tile.insertAdjacentHTML("beforeend", '<span class="lim-tab corner-r" data-tier="' + min + '">' + fmt(min) + "</span>");
     cd.classList.add("low"); tile.appendChild(cd);
   }
   // table scene: the minimum in the top-left corner (the dealer's name moves onto the felt)
@@ -4758,10 +4758,10 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     if (!LIMITS_ON) return;
     const st = $(sel); if (!st) return;
     let el = st.querySelector(".bac-minlim");
-    if (!el) { el = document.createElement("button"); el.type = "button"; el.className = "bac-minlim"; st.appendChild(el);
+    if (!el) { el = document.createElement("button"); el.type = "button"; el.className = "bac-minlim lim-tab corner-l"; st.appendChild(el);
       el.addEventListener("click", () => (game === "room" ? showLimits("room", null, "联机百家乐") : game === "dt" ? showLimits("dt", dt, "龙虎 " + dt.name + " 桌") : showLimits("bac", bac, "百家乐 " + bac.name + " 桌"))); }
     const l = spotLimit(game, tb, game === "dt" ? "dragon" : "player");
-    el.textContent = "最低 " + fmt(l[0]);
+    el.textContent = fmt(l[0]); el.dataset.tier = l[0]; el.setAttribute("aria-label", "最低限额 " + fmt(l[0]) + "，点开看限红");
   }
   if (LIMITS_ON) document.documentElement.classList.add("lim-on");
   function showLimits(game, tb, title) {
