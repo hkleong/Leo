@@ -4242,7 +4242,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
           else if (ci >= 0) { const cell = ci % 9; c.drawImage(clip, (cell % cols) * v3.clipW, Math.floor(cell / cols) * v3.clipH, v3.clipW, v3.clipH, 0, 0, FW, canvas.height); }
           else if (!away) c.drawImage(body, 0, 0);
           // walking: the table's sides stand in front of her, so nothing of her shows below its top edge there
-          if (ci >= 0 && (this.v3Act.a === "exit" || this.v3Act.a === "enter")) {
+          // (the wide entrance is left whole: her hands stay over the table as she walks up to it)
+          if (ci >= 0 && (this.v3Act.a === "exit" || (this.v3Act.a === "enter" && !wideNow))) {
             const W = FW, H = canvas.height, X = (f) => (f + .06) / 1.12 * W, top = .64 * H, floor = (v3.cut + 12) / 266 * H, L0 = -PX, R0 = canvas.width - PX;
             c.save(); c.globalCompositeOperation = "destination-out"; c.beginPath();
             c.moveTo(L0, top); c.lineTo(X(.1), top); c.lineTo(X(.19), floor); c.lineTo(X(.19), H); c.lineTo(L0, H); c.closePath();
