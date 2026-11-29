@@ -649,3 +649,37 @@
 .rm-shift[hidden] { display: none; }
 #v-room .bstats .rm-note { flex: 1 1 0; min-width: 0; margin: 0 4px; font: 500 10.5px/1.3 var(--body); color: #c9b892; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity .4s; }
 #v-room .bstats .rm-note.on { opacity: 1; }
+
+/* 限红 (test build) */
+.limlink { background: none; border: 0; padding: 0 0 0 4px; color: #e7c76f; font: inherit; text-decoration: underline dotted; cursor: pointer; }
+.limlink:empty { display: none; }
+.limtab { width: 100%; border-collapse: collapse; font-size: 13px; }
+.limtab th, .limtab td { padding: 6px 8px; border-bottom: 1px solid #ffffff14; text-align: right; }
+.limtab th:first-child, .limtab td:first-child { text-align: left; }
+.limtab th { color: #b9ab8e; font-weight: 500; }
+
+/* 限红 layout (test build): the minimum top-left in the scene and top-right on lobby tiles; the dealer's name on the
+   felt to the left of the boxes; lobby countdowns beside the stats */
+.lim-on .bac-scene-kicker { inset: calc(var(--table-far) + 10px) auto auto 3%; background: #0b1f18b0; border: 1px solid #d7c08a55; color: #e9d7b0; font-size: 10px; padding: 2px 7px; }
+.lim-on .rm-shift { top: calc(var(--table-far) + 32px); left: 3%; }
+.lim-on .btile > .bt-cd.low { position: absolute; right: 12px; bottom: 30px; z-index: 2; padding: 3px 6px; border-radius: 4px; background: #14110ce6; color: #f0dcae; box-shadow: 0 1px 4px #0008; }
+
+/* the table minimum as a raised tab flush in a corner: straight sides, one rounded lower corner (inside the table it
+   sits top-left and rounds bottom-right; on lobby tiles the mirror image, top-right rounding bottom-left);
+   one colour per level (500 emerald, 1,000 sapphire, 2,000 ruby, 5,000 black-gold) */
+.lim-tab { position: absolute; z-index: 5; top: 0; display: grid; place-items: center; height: 28px; padding: 0 16px 1px 13px; border: 0; color: #fff; cursor: pointer;
+  font: 800 14px/1 var(--mono); letter-spacing: .04em; white-space: nowrap; pointer-events: auto;
+  --c1: #3fc58d; --c2: #0f7a4f; --c3: #05402a;
+  background: radial-gradient(120% 90% at 30% 0%, #ffffff55, transparent 55%), linear-gradient(180deg, var(--c1), var(--c2) 55%, var(--c3));
+  text-shadow: 0 1px 0 #0009, 0 -1px 0 #fff3;
+  box-shadow: inset 0 1px 0 #ffffff80, inset 0 -2px 0 #0000004d, inset 0 0 0 1px #ffffff22, 0 3px 6px #000a; }
+/* gold frame: a bevelled gold line along the two inner sides (the outer sides sit on the corner of the frame) */
+.lim-tab::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 2px;
+  background: linear-gradient(135deg, #fff1b8, #e7c76f 30%, #9a7426 55%, #f3d98c 75%, #8a6420);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.lim-tab.corner-l { left: 0; width: 86px; padding: 0 3px 1px 0; border-radius: 11px 0 14px 0; }
+.lim-tab.corner-r { right: 0; width: 66px; height: 22px; font-size: 12px; padding: 0 0 1px 3px; border-radius: 0 9px 0 12px; }
+.lim-tab[data-tier="1000"] { --c1: #5b9cff; --c2: #1d4fb8; --c3: #0b2463; }
+.lim-tab[data-tier="2000"] { --c1: #ff6b78; --c2: #b3162b; --c3: #5a0611; }
+.lim-tab[data-tier="5000"] { --c1: #3a3328; --c2: #17130d; --c3: #050403; color: #ffd98a; }
+.lim-tab:active { transform: translateY(1px); }
