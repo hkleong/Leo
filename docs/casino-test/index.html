@@ -2154,7 +2154,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
         <button class="gtile" type="button" id="lobbySlots"><span class="ico"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="8" width="30" height="34" rx="4"/><rect x="11" y="15" width="22" height="13" rx="2"/><path d="M18.3 15v13M25.7 15v13"/><path d="M13 19h3.5l-2.2 6M20.3 19h3.5l-2.2 6M27.6 19h3.5l-2.2 6" stroke-width="1.6"/><path d="M41 12v14M41 26h-4"/><circle cx="41" cy="10" r="2.6" fill="currentColor"/><path d="M13 34h18" /></svg></span><b>老虎机<span class="lh-x">系列</span></b><small>龙腾财宝 · 宝石瀑布 · 水果转轮 · 深海寻宝 · 雷神之锤 · 幸运 7</small></button>
       </div>
     </div>
-    <div class="lfoot"><button class="verbtn" type="button" data-rules="verSheet">俱乐部 <b>v0.27.1 测试版 9</b> · 更新记录</button></div>
+    <div class="lfoot"><button class="verbtn" type="button" data-rules="verSheet">俱乐部 <b>v0.27.1 测试版 10</b> · 更新记录</button></div>
   </section>
 
   <div class="sheet" id="limitSheet" hidden><div class="sheet-in" role="dialog" aria-label="限红">
@@ -6994,7 +6994,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
      龙虎 B 桌's dealer from the waist up: she blinks while idle and plays her deal clip while cards go out;
      drawn on a canvas cropped to the middle of her frame (frame space 1183 × 798) */
   const PR_ANIM = true;
-  const prDl = { on: false, cv: null, ctx: null, body: null, blink: null, deal: [], until: 0, t0: 0, blinkAt: 0, frame: "" };
+  const prDl = { period: 1000, on: false, cv: null, ctx: null, body: null, blink: null, deal: [], until: 0, t0: 0, blinkAt: 0, frame: "" };
   const PR_CROP = [191, 0, 800, 700];          // x, y, w, h of her frame that shows
   function prDealerInit() {
     if (!PR_ANIM || prDl.on) return;
@@ -7011,7 +7011,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       const { ctx, body, blink, v } = prDl;
       if (S.view === "proom" && body.complete && body.naturalWidth) {
         let ci = -1, bf = -1;
-        if (now < prDl.until) { ci = Math.floor((now - prDl.t0) * v.clipN / DEALER_ACTION_MS) % v.clipN; const sh = prDl.deal[Math.floor(ci / 9)]; if (!sh || !sh.complete || !sh.naturalWidth) ci = -1; }
+        if (now < prDl.until) { ci = Math.floor((now - prDl.t0) * v.clipN / prDl.period) % v.clipN; const sh = prDl.deal[Math.floor(ci / 9)]; if (!sh || !sh.complete || !sh.naturalWidth) ci = -1; }
         else if (now >= prDl.blinkAt) { bf = Math.floor((now - prDl.blinkAt) * 24 / 1000); if (bf >= v.n) { bf = -1; prDl.blinkAt = now + 3000 + rand(3000); } }
         const key = ci + "/" + bf;
         if (key !== prDl.frame) {
@@ -7038,7 +7038,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   }
   addEventListener("resize", () => { if (S.view === "proom") prDealerPlace(); });
   // play the deal clip (looping) for ms milliseconds from now, or from a moment that has already passed
-  function prDealerDeal(ms, from) { if (!prDl.on) return; const now = performance.now(), t0 = from == null ? now : from; if (now >= prDl.until) prDl.t0 = t0; prDl.until = Math.max(prDl.until, t0 + ms); }
+  // period: how long one swing of her arm takes (quick when the hole cards go round, normal for the board)
+  function prDealerDeal(ms, from, period) { if (!prDl.on) return; const now = performance.now(), t0 = from == null ? now : from; if (now >= prDl.until) { prDl.t0 = t0; prDl.period = period || DEALER_ACTION_MS; } prDl.until = Math.max(prDl.until, t0 + ms); }
   // the AI dealer at the top deals: hole cards fly out one at a time, starting left of the button, two rounds
   const prFrom = () => {
     if (prDl.on) { const d = prDl.cv.getBoundingClientRect(); return [d.left + d.width * .3, d.top + d.height * .9]; }   // from her left hand, the one that deals
@@ -7055,7 +7056,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       pr.dealtHand = st.handNo; pr.dealStart = performance.now() - Math.max(0, (PR_DEAL_GAP * 2 * st.players.filter((p) => p.inHand).length + 700) - (st.dealLeft || 0));
       const n = st.players.filter((p) => p.inHand).length;
       for (let k = 0; k < 2 * n; k++) setTimeout(() => SND.deal(), Math.max(0, pr.dealStart + k * PR_DEAL_GAP - performance.now()));
-      prDealerDeal(Math.max(DEALER_ACTION_MS, 2 * n * PR_DEAL_GAP + 300), pr.dealStart);
+      prDealerDeal(2 * n * PR_DEAL_GAP + 2 * PR_DEAL_GAP, pr.dealStart, 2 * PR_DEAL_GAP);   // hole cards: one quick swing for every two cards
     }
     if (!pr.dealStart || st.handNo !== pr.dealtHand) return;
     const order = st.players.filter((p) => p.inHand).sort((a, b) => ((a.seat - st.button + PR_SEATS - 1) % PR_SEATS) - ((b.seat - st.button + PR_SEATS - 1) % PR_SEATS)), n = order.length;
@@ -7069,7 +7070,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     });
   }
   function prBoardAnim(from, to) {
-    prDealerDeal(DEALER_ACTION_MS);
+    prDealerDeal(DEALER_ACTION_MS, null, DEALER_ACTION_MS);
     const cards = $$("#prBoard .card");
     for (let i = from; i < to; i++) { if (cards[i]) prFly(cards[i], (i - from) * 200, true); setTimeout(() => SND.deal(), (i - from) * 200); setTimeout(() => SND.flip(), (i - from) * 200 + 330); }
   }
