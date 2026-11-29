@@ -4037,6 +4037,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   const WIDE_SET = "w2";
   if (EXIT_WIDE) DEALER_V3.A.wide = { exit: Array.from({ length: 11 }, (_, i) => "art/dealers-v3/a-exit" + WIDE_SET + "-" + i + ".webp"), enter: Array.from({ length: 11 }, (_, i) => "art/dealers-v3/a-enter" + WIDE_SET + "-" + i + ".webp"), per: 6, cols: 2, fw: 1692, fh: 532, padL: 719, W: 2538 };
   // the online room's dealers: a number and a name each (财神爷 keeps his own)
+  const dealerName = (k) => (DEALER_LABEL[k] || "").split(" · ").pop();   // on the table: the name only, no number
   const DEALER_LABEL = { A: "1 号 · 莉莉", B: "2 号 · 娜娜", C: "3 号 · 琪琪", D: "4 号 · 薇薇", ROOM: "5 号 · 甜甜", DRAGON: "6 号 · 菲菲", TIGER: "7 号 · 露露", CAISHEN: "财神爷" };
   if (!DEALER_PERSON) document.documentElement.classList.add("no-dealer-person");
   const DEALER_IDLE_COLUMNS = 8;
@@ -4152,7 +4153,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       this.portrait.parentElement.style.setProperty("--shoe-mouth-x", (sx * 100) + "%");
       this.portrait.parentElement.style.setProperty("--shoe-mouth-y", (sy * 100) + "%");
       const name = { ROOM: "联机", DRAGON: "A 桌", TIGER: "B 桌", CAISHEN: "财神爷" }[dealer] ?? dealer + " 桌";
-      this.stage.querySelector(".bac-scene-kicker").textContent = this.canWalk && DEALER_LABEL[dealer] ? DEALER_LABEL[dealer] : dealer === "CAISHEN" ? name : DEALER_PERSON ? name + "荷官" : name;
+      this.stage.querySelector(".bac-scene-kicker").textContent = this.canWalk && DEALER_LABEL[dealer] ? dealerName(dealer) : dealer === "CAISHEN" ? name : DEALER_PERSON ? name + "荷官" : name;
       if (!nv) for (const action of ["deal", "collect"]) {
         const source = this.art[action];
         this.layers[action].style.setProperty("--dealer-art", 'url("' + source + '")');
@@ -5574,12 +5575,12 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     await roomScene.seat(key, walk);
     rmKicker();
   }
-  const rmKicker = () => { const k = $("#rmScene .bac-scene-kicker"); if (k) k.textContent = rm.dealerShown ? DEALER_LABEL[rm.dealerShown] : "等待荷官入座"; rmShift(); };
+  const rmKicker = () => { const k = $("#rmScene .bac-scene-kicker"); if (k) k.textContent = rm.dealerShown ? dealerName(rm.dealerShown) : "等待荷官入座"; rmShift(); };
   // under the name tag: who takes over at the next round, then the change itself
   function rmShift() {
     let el = $("#rmShift");
     if (!el) { el = document.createElement("span"); el.id = "rmShift"; el.className = "rm-shift"; $("#rmScene").appendChild(el); }
-    const t = rm.nextDealer && rm.nextDealer !== rm.dealer ? "下一局换班 · " + DEALER_LABEL[rm.nextDealer] : rm.swapping && rm.dealer ? "换班中 · " + DEALER_LABEL[rm.dealer] : "";
+    const t = rm.nextDealer && rm.nextDealer !== rm.dealer ? "下一局换班 · " + dealerName(rm.nextDealer) : rm.swapping && rm.dealer ? "换班中 · " + dealerName(rm.dealer) : "";
     el.hidden = true;
     // shown with the other room notices, beside the ask buttons; it stays while the change is pending
     if (t !== (rm.shiftText || "")) {
