@@ -680,7 +680,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 .pr-quick button { border: 1px solid var(--brass-lo); background: transparent; color: var(--ivory); border-radius: 8px; padding: 7px 4px; font-size: 13px; }
 
 /* 雷神之锤 */
-#v-thor { --tc: clamp(38px, min(14.2vw, 7.6vh), 88px); }
+#v-thor { --tc: clamp(38px, min(14.2vw, 7vh), 88px); }
 .btable.tn { justify-content: center; gap: 5px; padding: 8px; position: relative; overflow: hidden; background: radial-gradient(100% 80% at 50% 0%, #2a3a7a, #0a0f2a 60%, #04060f); }
 .tn-sky { position: absolute; inset: 0; pointer-events: none; z-index: -1; background: radial-gradient(60% 40% at 30% 0%, rgba(140,190,255,.5), transparent 70%); opacity: 0; animation: tnsky 7s infinite; }
 .btable.tn.free .tn-sky { animation-duration: 2.6s; }
@@ -718,6 +718,14 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 .tn-ante small { font-size: 10px; opacity: .8; font-weight: 500; }
 .tn-ante[aria-pressed="true"] { color: var(--ink); background: linear-gradient(180deg, #a8e0ff, #2f7fe0); border-color: #d9f2ff; }
 .tn-buy:disabled { opacity: .35; }
+/* the other machines' buy button shares the spin row: two short lines, so the machine still fits one screen */
+.sbuy { display: grid; justify-items: center; gap: 1px; flex: 0 0 auto; padding: 4px 11px; line-height: 1.05; }
+.sbuy small { font-size: 10px; font-weight: 600; }
+.sbuy b { font-size: 13px; }
+.actrow:has(.sbuy) { flex-wrap: nowrap; gap: 6px; }
+.actrow:has(.sbuy) .btn.big { min-width: 0; flex: 1 1 auto; padding-left: 10px; padding-right: 10px; }
+.actrow:has(.sbuy) .autobtn { min-width: 0; padding: 8px 12px; }
+.actrow:has(.sbuy) .spdbtn { min-width: 0; padding: 8px 9px; }
 #v-thor .btn.big { min-width: 0; flex: 1 1 auto; max-width: 50%; }
 .mc-art.thor { background: radial-gradient(circle, #2a3a7a, #070b20); }
 .buy-in { max-width: 380px; text-align: center; }
@@ -907,7 +915,9 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 #v-dragon .btn.big { min-width: 0; flex: 1 1 auto; max-width: 50%; }
 
 /* 宝石瀑布 cascade slot */
-#v-gems { --gc: clamp(40px, min(14.2vw, 8.2vh), 90px); }
+#v-gems { --gc: clamp(40px, min(14.2vw, 7.4vh), 90px); }
+/* short phones (iPhone SE): smaller cells so the whole machine stays on one screen */
+@media (max-height: 600px) { #v-thor { --tc: clamp(30px, min(14.2vw, 5.4vh), 88px); } #v-gems { --gc: clamp(32px, min(14.2vw, 6.3vh), 90px); } }
 .btable.gm { justify-content: center; gap: 6px; padding: 8px; position: relative; overflow: hidden; background: radial-gradient(90% 80% at 50% 30%, #1b2a4a, #0a0f1f 70%); }
 .gm-head { display: flex; justify-content: center; align-items: baseline; gap: 8px; }
 .gm-head b { font-family: var(--display); color: #9fd0ff; font-size: clamp(16px, 2.8vh, 24px); letter-spacing: .14em; text-shadow: 0 0 12px rgba(120,190,255,.6); }
@@ -948,6 +958,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 .slot-top { display: flex; justify-content: center; align-items: baseline; gap: 10px; }
 .slot-top b { font-family: var(--display); font-size: clamp(20px, 3.6vh, 30px); color: var(--brass); letter-spacing: .1em; }
 .slot-cab { --cell: clamp(52px, 11vh, 104px); display: flex; justify-content: center; align-items: center; gap: 6px; }
+@media (max-height: 600px) { .slot-cab { --cell: clamp(44px, 8.8vh, 104px); } }
 .lmarks { display: grid; grid-template-rows: repeat(5, calc(var(--cell) * 3 / 5)); align-items: center; }
 .lmarks i { font: 700 11px/1 var(--mono); font-style: normal; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--brass-lo); color: var(--muted); }
 .lmarks i.on { background: var(--win); color: var(--ink); border-color: var(--win); }
@@ -9372,7 +9383,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   // 买免费旋转 on the machines with a bonus round: a pill next to the speed button and a confirm sheet
   function slotBuy(p, o) {
     const btn = document.createElement("button");
-    btn.className = "btn ghost tn-buy sbuy"; btn.type = "button"; btn.innerHTML = o.label + " <b></b>";
+    btn.className = "btn ghost tn-buy sbuy"; btn.type = "button"; btn.innerHTML = "<small>" + o.label + "</small><b></b>";
     $("#" + p + "Speed").after(btn);
     const sh = document.createElement("div"); sh.className = "sheet"; sh.hidden = true;
     sh.innerHTML = '<div class="sheet-in buy-in" role="dialog" aria-label="' + o.label + '"><div class="sheet-head"><h3>' + o.label + '</h3><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>' +
