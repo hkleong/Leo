@@ -12,11 +12,14 @@ out = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "
 os.makedirs(os.path.join(out, "icons"), exist_ok=True)
 
 src = open(os.path.join(HERE, "index.html"), encoding="utf-8").read()
+# the stylesheet's cache-busting query follows its content, so phones never keep an old copy
+css_ver = hashlib.sha1(open(os.path.join(HERE, "cabinet-test.css"), "rb").read()).hexdigest()[:8]
+src = src.replace("cabinet-test.css?v=0.27.0", "cabinet-test.css?v=" + css_ver)
 open(os.path.join(out, "index.html"), "w", encoding="utf-8").write('<!doctype html>\n<html lang="zh-CN">\n' + src.rstrip() + "\n</html>\n")
 
 # version the service-worker cache by content so every rebuild updates installed apps
 ver = hashlib.sha1(src.encode("utf-8")).hexdigest()[:10]
-sw = open(os.path.join(HERE, "sw.js"), encoding="utf-8").read().replace('const VERSION = "gbc-v1";', 'const VERSION = "gbc-' + ver + '";')
+sw = open(os.path.join(HERE, "sw.js"), encoding="utf-8").read().replace('const VERSION = "gbc-v1";', 'const VERSION = "gbc-' + ver + '";').replace("cabinet-test.css?v=0.27.0", "cabinet-test.css?v=" + css_ver)
 open(os.path.join(out, "sw.js"), "w", encoding="utf-8").write(sw)
 
 shutil.copy(os.path.join(HERE, "manifest.webmanifest"), out)
