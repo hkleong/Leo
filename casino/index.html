@@ -2319,6 +2319,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   </div></div>
   <!-- 联机: one place to open or join a room, or practise against AI -->
   <section id="v-online" class="game" hidden>
+    <div class="on-bg" id="onBg" aria-hidden="true"></div>
     <div class="rm-join on-hub">
       <h2>联机</h2>
       <p class="note">开一个房间，把 6 位房间号发给朋友；或输入朋友的房间号加入（系统会自动认出是哪个游戏）。</p>
@@ -2326,21 +2327,13 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       <div class="on-back" id="onBack" hidden></div>
       <div class="on-games">
         <button class="on-card" type="button" data-on="room"><b>开百家乐房间</b><small>同一副牌、同一条路，各自下注</small></button>
-        <button class="on-card" type="button" data-on="proom"><b>开德州扑克房间</b><small>玩家对玩家 · 最多 9 人 · 抽水 5%</small></button>
+        <button class="on-card" type="button" data-on="proom"><b>开德州扑克房间</b><small>玩家对玩家 · 最多 9 人 · 也能单人对 AI 练习</small></button>
         <button class="on-card" type="button" data-on="sss"><b>开十三张房间</b><small>2–4 人 · 空位 AI 补上 · 也能单人练习</small></button>
         <button class="on-card" type="button" data-on="mj"><b>开麻将房间</b><small>港式 · 四川血战 · 台湾十六张 · 三人快打 · 也能单人练习</small></button>
       </div>
       <p class="rm-or">或者输入朋友的房间号</p>
       <div class="rm-code"><input id="onCode" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="6 位数字"><button class="btn" id="onJoin" type="button">加入</button></div>
       <p class="tmsg" id="onStatus"></p>
-      <div class="on-prac">
-        <b>德州练习桌 · 一个人对 AI</b>
-        <div class="pr-sel">
-          <label class="rm-field"><span>AI 对手</span><select id="onBots"><option value="1">1 个</option><option value="2">2 个</option><option value="3">3 个</option><option value="4">4 个</option><option value="5" selected>5 个</option><option value="6">6 个</option><option value="7">7 个</option><option value="8">8 个（满桌）</option></select></label>
-          <label class="rm-field"><span>盲注</span><select id="onBlinds"><option value="0">10 / 20</option><option value="1" selected>50 / 100</option><option value="2">100 / 200</option><option value="3">500 / 1,000</option><option value="4">1,000 / 2,000</option><option value="5">5,000 / 10,000</option></select></label>
-        </div>
-        <button class="btn" id="onPractice" type="button">开练习桌（带入 100 个大盲，不抽水）</button>
-      </div>
     </div>
   </section>
   <!-- 联机房间: friends at one baccarat table over WebRTC (PeerJS); the host deals -->
@@ -2456,6 +2449,14 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       <p class="rm-or">或者输入朋友的房间号（盲注跟着房主）</p>
       <div class="rm-code"><input id="prCode" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="6 位数字"><button class="btn" id="prJoinBtn" type="button">加入</button></div>
       <p class="tmsg" id="prStatus"></p>
+      <div class="on-prac">
+        <b>练习桌 · 一个人对 AI</b>
+        <div class="pr-sel">
+          <label class="rm-field"><span>AI 对手</span><select id="onBots"><option value="1">1 个</option><option value="2">2 个</option><option value="3">3 个</option><option value="4">4 个</option><option value="5" selected>5 个</option><option value="6">6 个</option><option value="7">7 个</option><option value="8">8 个（满桌）</option></select></label>
+          <span class="note pr-prac-note">盲注用上面选的，带入 100 个大盲，不抽水</span>
+        </div>
+        <button class="btn" id="onPractice" type="button">开练习桌</button>
+      </div>
       <ul class="note rm-tips">
         <li>带入的筹码从你的余额扣，离开房间时桌上剩下的筹码会退回余额。</li>
         <li>发牌由 AI 荷官自动进行，房主和大家一样是普通玩家。房主要一直开着 App（牌局在房主的手机上运行）；至少 2 人就自动开始。每次行动有 25 秒，超时自动让牌或弃牌。</li>
@@ -4065,6 +4066,9 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   const DEALER_LABEL = { A: "1 号 · 莉莉", B: "2 号 · 娜娜", C: "3 号 · 琪琪", D: "4 号 · 薇薇", ROOM: "5 号 · 甜甜", DRAGON: "6 号 · 菲菲", TIGER: "7 号 · 露露",
     ...(MORE_DEALERS ? { M8: "8 号 · 可可", M9: "9 号 · 朵朵", M10: "10 号 · 媛媛", M11: "11 号 · 晶晶", M12: "12 号 · 婷婷", M13: "13 号 · 悠悠" } : {}) };   // 财神爷 is off the roster for now (his art stays in DEALER_V3)
   if (!DEALER_PERSON) document.documentElement.classList.add("no-dealer-person");
+  // the online hub's backdrop: five of the dealers standing in a soft line behind the page
+  { const keys = Object.keys(DEALER_LABEL), pick = [0, 3, 1, 5, 2].map((i) => keys[i % keys.length]), bg = $("#onBg");
+    if (bg) bg.innerHTML = pick.map((k, i) => '<img class="p' + i + '" src="art/dealers-v3/' + DEALER_V3[k].art + '-full.webp" alt="" loading="lazy">').join(""); }
   const DEALER_IDLE_COLUMNS = 8;
   const DEALER_IDLE_ROWS = 6;
   const DEALER_IDLE_FRAME_COUNT = DEALER_IDLE_COLUMNS * DEALER_IDLE_ROWS;
@@ -7240,9 +7244,9 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   }
   function prPractice() {
     if (pr.peer || pr.practice) { go("proom"); return; }
-    const name = (($("#onName").value || "").trim().slice(0, 10)) || "我", bl = +$("#onBlinds").value, n = +$("#onBots").value, buy = PR_BLINDS[bl][1] * 100;
+    const name = (($("#prName").value || $("#onName").value || "").trim().slice(0, 10)) || "我", bl = +$("#prBlinds").value, n = +$("#onBots").value, buy = PR_BLINDS[bl][1] * 100;
     try { localStorage.setItem("gbc-name", name); } catch (e) {}
-    if (!take(buy)) { msg($("#onStatus"), '<span class="l">余额不够带入 ' + fmt(buy) + "，点右上角 + 加余额</span>"); return; }
+    if (!take(buy)) { msg($("#prStatus"), '<span class="l">余额不够带入 ' + fmt(buy) + "，点右上角 + 加余额</span>"); return; }
     const seats = [4, 7, 2, 6, 1, 5, 3, 8];
     pr.practice = true; pr.host = true; pr.code = ""; pr.me = "host";
     pr.g = { practice: true, buyin: buy, blinds: PR_BLINDS[bl], button: -1, board: [], street: "wait", toAct: null, curBet: 0, minRaise: PR_BLINDS[bl][1], raiseSeq: 0, handNo: 0, next: Date.now() + 900, msg: "练习桌开好了，马上发牌",
@@ -7276,7 +7280,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     if (b.dataset.on === "room") { go("room"); if (!rm.peer) rmCreate(); }
     else if (b.dataset.on === "sss") { go("sss"); if (!ssOpen()) ssStatus("选好底分，再点「练习桌」或「开十三张房间」"); }
     else if (b.dataset.on === "mj") { go("mj"); if (!mjOpen()) mjStatus("选好玩法和底，再点「开麻将房间」"); }
-    else { go("proom"); if (!pr.peer && !pr.practice) prStatus("选好盲注和带入筹码，再点「开一个德州房间」"); }
+    else { go("proom"); if (!pr.peer && !pr.practice) prStatus("选好盲注，再点「开一个德州房间」或下面的「开练习桌」"); }
   }));
   function onJoin() {
     onSyncName();
