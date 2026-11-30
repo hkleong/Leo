@@ -1637,7 +1637,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 #v-lobby > .notice { margin-bottom: 8px; }
 @media (prefers-reduced-motion: reduce) { .notice-text { animation: none; transform: translate(0, -50%); } }
 </style>
-<link rel="stylesheet" href="cabinet-test.css?v=41008644">
+<link rel="stylesheet" href="cabinet-test.css?v=2ef5c4e1">
 
 <header class="top">
   <div class="top-in">
@@ -2137,7 +2137,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     </div>
     <div class="lsec">
       <h3>联机 <span class="note">和朋友同桌 · 也可以单人练习</span></h3>
-      <button class="rtile rt-hero" type="button" data-go="online"><span class="rt-row"><span class="rt-face" id="rtFace" aria-hidden="true"><img alt=""><img alt=""></span><span class="rt-txt"><b><span class="rt-ico"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="6"/><circle cx="33" cy="16" r="6"/><path d="M5 38c0-7 5-12 11-12s11 5 11 12M24 30c2-3 5-4 9-4 6 0 10 5 10 12"/></svg></span>联机房间</b><small>百家乐 · 德州扑克 · 十三张 · 麻将（玩家对玩家）· 练习桌（对 AI）</small></span><i aria-hidden="true">›</i></span></button>
+      <button class="rtile" type="button" data-go="online"><span class="ico"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="6"/><circle cx="33" cy="16" r="6"/><path d="M5 38c0-7 5-12 11-12s11 5 11 12M24 30c2-3 5-4 9-4 6 0 10 5 10 12"/></svg></span><span class="rt-txt"><b>联机房间</b><small>百家乐 · 德州扑克 · 十三张 · 麻将（玩家对玩家）· 练习桌（对 AI）</small></span><i aria-hidden="true">›</i></button>
     </div>
     <div class="lsec">
       <h3>龙虎 <span class="note">2 桌 · 全球同步 · 每局 20 秒</span></h3>
@@ -4067,19 +4067,6 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   const DEALER_LABEL = { A: "1 号 · 莉莉", B: "2 号 · 娜娜", C: "3 号 · 琪琪", D: "4 号 · 薇薇", ROOM: "5 号 · 甜甜", DRAGON: "6 号 · 菲菲", TIGER: "7 号 · 露露",
     ...(MORE_DEALERS ? { M8: "8 号 · 可可", M9: "9 号 · 朵朵", M10: "10 号 · 媛媛", M11: "11 号 · 晶晶", M12: "12 号 · 婷婷", M13: "13 号 · 悠悠" } : {}) };   // 财神爷 is off the roster for now (his art stays in DEALER_V3)
   if (!DEALER_PERSON) document.documentElement.classList.add("no-dealer-person");
-  // lobby: the online room's tile shows each dealer's face in turn where its icon was, two seconds each, cross-fading
-  {
-    const faces = Object.keys(DEALER_LABEL).map((k) => "art/dealers-v3/" + DEALER_V3[k].art + "-port.webp"), box = $("#rtFace");
-    if (box && faces.length) {
-      const [im0, im1] = box.querySelectorAll("img"); let i = 0, front = im0;
-      im0.src = faces[0]; im0.classList.add("on"); im1.src = faces[1 % faces.length];
-      setInterval(() => {
-        if (document.hidden || !box.offsetParent) return;
-        i = (i + 1) % faces.length; const back = front === im0 ? im1 : im0;
-        back.src = faces[i]; back.classList.add("on"); front.classList.remove("on"); front = back;
-        setTimeout(() => { const nx = front === im0 ? im1 : im0; nx.src = faces[(i + 1) % faces.length]; }, 700);
-      }, 2000);
-    } }
   const DEALER_IDLE_COLUMNS = 8;
   const DEALER_IDLE_ROWS = 6;
   const DEALER_IDLE_FRAME_COUNT = DEALER_IDLE_COLUMNS * DEALER_IDLE_ROWS;
