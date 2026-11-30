@@ -1637,7 +1637,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 #v-lobby > .notice { margin-bottom: 8px; }
 @media (prefers-reduced-motion: reduce) { .notice-text { animation: none; transform: translate(0, -50%); } }
 </style>
-<link rel="stylesheet" href="cabinet-test.css?v=4f4243d9">
+<link rel="stylesheet" href="cabinet-test.css?v=8377432c">
 
 <header class="top">
   <div class="top-in">
@@ -2181,6 +2181,15 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     <p>约上朋友一起看路、一起押注，见证同一把好牌吧！</p>
     <ul class="sn-list"><li>牌桌全天运转：每局下注 15 秒，百家乐每靴 60 局、龙虎每靴 150 局，换靴洗牌 20 秒</li><li>下注与输赢依然各自记在自己的手机上</li></ul>
     <button class="btn" type="button" data-close>马上入座</button>
+  </div></div>
+  <div class="sheet promo" id="dealerPromo" hidden><div class="sheet-in promo-in" role="dialog" aria-label="联机房可以选荷官了">
+    <button class="iconbtn promo-x" type="button" data-close aria-label="关闭">×</button>
+    <img class="promo-art" src="art/promo-dealers.webp" alt="选择心仪荷官，为你发牌" width="720" height="1195" loading="lazy">
+    <div class="promo-body">
+      <p class="promo-lead">联机房新玩法 · 荷官任你挑</p>
+      <p>在房间里选出心仪的她<br>由她亲手为你发牌，随时可换人</p>
+      <div class="promo-acts"><button class="btn ghost" type="button" data-close>确定</button><button class="btn promo-go" type="button" data-close data-go="online">打开联机房 ›</button></div>
+    </div>
   </div></div>
   <div class="sheet" id="verSheet" hidden><div class="sheet-in" role="dialog" aria-label="更新记录">
     <div class="sheet-head"><h3>更新记录</h3><span class="note">大改版 +0.1.0 · 小版本 +0.0.1</span><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>
@@ -3862,7 +3871,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   const MACHINES = ["dragon", "gems", "fruit", "diver", "thor", "slots"], MACHINE_NAME = { dragon: "龙腾财宝", gems: "宝石瀑布", fruit: "水果转轮", diver: "深海寻宝", thor: "雷神之锤", slots: "幸运 7" };
 
   /* ---------- scrolling announcement (shown until closed; a new text shows again) ---------- */
-  const NOTICE = "✨ 全新高清真人荷官正式回归上桌！百家乐 A–D 桌、龙虎两桌和联机百家乐全部换上高清画面：待机时眨眼微笑，开局亲手从牌靴发牌，开牌后一扫收牌，一举一动清晰自然。欢迎入座，祝您好运连连！";
+  const NOTICE = "✨ 联机百家乐新玩法：7 位佳丽任你挑！在房间里选出心仪的荷官，看她走到桌前坐下、亲手为你发牌；想换个心情，按「换人」下一局就换她上桌。约上朋友开房间，祝您好运连连！";
   const NOTICE_KEY = "gbc-notice-" + NOTICE.length + "-" + [...NOTICE].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 1e9, 7);
   function noticeSetup() {
     let closed = false; try { closed = localStorage.getItem(NOTICE_KEY) === "1"; } catch (e) {}
@@ -5456,6 +5465,14 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   syncAll();
   // tell everyone once that the tables are now shared
   try { if (!localStorage.getItem("gbc-sync-note")) { localStorage.setItem("gbc-sync-note", "1"); setTimeout(() => { $("#syncNote").hidden = false; }, 900); } } catch (e) {}
+  // and once about picking the online room's dealer (after the tables notice, if that one is showing too)
+  try {
+    if (!localStorage.getItem("gbc-dealer-promo")) {
+      localStorage.setItem("gbc-dealer-promo", "1");
+      const open = () => { if ($("#syncNote").hidden) $("#dealerPromo").hidden = false; else setTimeout(open, 500); };
+      setTimeout(open, 1200);
+    }
+  } catch (e) {}
   showLastHand(); bacRender();
   dtShowLast(); dtRender();
 
