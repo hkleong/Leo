@@ -1,8 +1,8 @@
 // Offline support for the 俱乐部 home-screen app.
 // Bump VERSION whenever index.html changes so installed copies pick up the update.
-const VERSION = "gbc-513bf3adff";
+const VERSION = "gbc-95cbc1a419";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png",
-  "cabinet-test.css?v=92bcb0db", "art/cabinets/NotoSerifSC-cabinet.otf", "art/baccarat-shoe.webp",
+  "cabinet-test.css?v=41008644", "art/cabinets/NotoSerifSC-cabinet.otf", "art/baccarat-shoe.webp",
   ...["a", "b", "c", "d", "dragon", "tiger"].flatMap(table => ["body", "blink", "deal-0", "deal-1", "deal-2", "collect-0", "collect-1", "collect-2"].map(part => "art/dealers-v3/" + table + "-" + part + ".webp"))];
 // The online dealer and slot artwork are fetched and cached when first opened.
 
