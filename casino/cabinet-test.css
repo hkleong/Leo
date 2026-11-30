@@ -680,18 +680,25 @@
 /* the table minimum as a raised tab flush in a corner: straight sides, one rounded lower corner (inside the table it
    sits top-left and rounds bottom-right; on lobby tiles the mirror image, top-right rounding bottom-left);
    one colour per level (500 emerald, 1,000 sapphire, 2,000 ruby, 5,000 black-gold) */
-.lim-tab { position: absolute; z-index: 5; top: 0; display: grid; place-items: center; height: 28px; padding: 0 16px 1px 13px; border: 0; color: #fbe7b0; cursor: pointer;
-  font: 800 14px/1 var(--mono); letter-spacing: .04em; white-space: nowrap; pointer-events: auto;
+.lim-tab { position: absolute; z-index: 5; top: 0; display: flex; align-items: center; justify-content: center; height: 28px; padding: 0 16px 1px 13px; border: 0; color: #fbe7b0; cursor: pointer;
+  font: 800 14px/1 var(--mono); letter-spacing: .04em; white-space: nowrap; pointer-events: auto; overflow: hidden;
   --c1: #1f7a54; --c2: #0d4a31;
-  /* matte, like the rest of the black-and-gold UI: a quiet top-to-bottom shade of the tier colour, a thin gold rim */
-  background: linear-gradient(180deg, var(--c1), var(--c2));
-  text-shadow: 0 1px 2px #0008;
-  box-shadow: 0 2px 6px #0009; }
-.lim-tab::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1.5px;
-  background: linear-gradient(180deg, #f3d98c, #b8913e);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-.lim-tab.corner-l { left: 0; width: 116px; height: 38px; font-size: 20px; padding: 0 3px 1px 0; border-radius: 11px 0 18px 0; }
-.lim-tab.corner-r { right: 0; width: 66px; height: 22px; font-size: 12px; padding: 0 0 1px 3px; border-radius: 0 9px 0 12px; }
+  /* matte tier colour with a soft diagonal sheen and a fine pin-stripe, like a card-room plaque */
+  background:
+    linear-gradient(115deg, transparent 30%, #ffffff1c 42%, transparent 54%),
+    repeating-linear-gradient(135deg, #ffffff08 0 2px, transparent 2px 6px),
+    linear-gradient(180deg, var(--c1), var(--c2));
+  text-shadow: 0 1px 2px #0009;
+  box-shadow: inset 0 1px 0 #ffffff26, 0 2px 6px #0009; }
+/* the gold rim runs only along the two inner sides: the outer two sit on the frame's own border */
+.lim-tab::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; border: 0 solid #d9b45e; }
+.lim-tab.corner-l::before { border-right-width: 1.5px; border-bottom-width: 1.5px; }
+.lim-tab.corner-r::before { border-left-width: 1.5px; border-bottom-width: 1.5px; }
+/* a small gold diamond before the amount */
+.lim-tab::after { content: ""; order: -1; width: .32em; height: .32em; margin-right: .38em; background: #e7c76f; transform: rotate(45deg); box-shadow: 0 0 4px #e7c76f88; }
+/* outer corner follows the frame's inner curve (its radius less its 1px border) */
+.lim-tab.corner-l { left: 0; width: 116px; height: 38px; font-size: 20px; padding: 0 3px 1px 0; border-radius: 10px 0 16px 0; }
+.lim-tab.corner-r { right: 0; width: 78px; height: 22px; font-size: 12px; padding: 0 0 1px 3px; border-radius: 0 9px 0 11px; }
 .lim-tab[data-tier="1000"] { --c1: #2c5aa8; --c2: #16336b; }
 .lim-tab[data-tier="2000"] { --c1: #a3263a; --c2: #5e0f1c; }
 .lim-tab[data-tier="5000"] { --c1: #2a241a; --c2: #0e0b07; color: #ffd98a; }
