@@ -1,6 +1,6 @@
 // Offline support for the 俱乐部 home-screen app.
 // Bump VERSION whenever index.html changes so installed copies pick up the update.
-const VERSION = "gbc-caishen-v2";
+const VERSION = "gbc-0.27.9";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png",
   "cabinet-test.css?v=card-holder", "art/cabinets/NotoSerifSC-cabinet.otf", "art/fonts/cinzel-digits.woff2", "art/baccarat-shoe.webp",
   ...["a", "b", "c", "d", "dragon", "tiger"].flatMap(table => ["body", "blink", "deal-0", "deal-1", "deal-2", "collect-0", "collect-1", "collect-2"].map(part => "art/dealers-v3/" + table + "-" + part + ".webp"))];
