@@ -4350,17 +4350,21 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       $("#payPid").textContent = (acDoc && acDoc.pid) || "——";
     }
   }
-  async function acWatch(u) {
-    const { db, F } = FB;
-    const ref = F.doc(db, "users", u.uid);
-    try {
-      const snap = await F.getDoc(ref);
-      if (!snap.exists()) await F.setDoc(ref, { email: u.email || "", name: (u.displayName || (u.email || "").split("@")[0] || "").slice(0, 40), pid: newPid(), chips: 0, created: F.serverTimestamp() });
-    } catch (e) { acFail(e); }
-    acUnsub = F.onSnapshot(ref, (s) => {
+  function acWatch(u) {
+    const { db, F } = FB, ref = F.doc(db, "users", u.uid);
+    let making = false;
+    acUnsub = F.onSnapshot(ref, async (s) => {
+      if (!s.exists()) {
+        // first sign-in: make the account (0 chips) once the server confirms there is none
+        if (s.metadata.fromCache || making) return;
+        making = true;
+        try { await F.setDoc(ref, { email: u.email || "", name: (u.displayName || (u.email || "").split("@")[0] || "").slice(0, 40), pid: newPid(), chips: 0, created: F.serverTimestamp() }); }
+        catch (e) { acFail(e); }
+        return;
+      }
       const before = acDoc && acDoc.chips;
-      acDoc = s.data() || null; acRender();
-      if (acDoc && typeof before === "number" && acDoc.chips > before) {
+      acDoc = s.data(); acRender();
+      if (typeof before === "number" && acDoc.chips > before) {
         toast("🎉 筹码 +" + fmt(acDoc.chips - before));
         $("#chips2").classList.remove("bump"); void $("#chips2").offsetWidth; $("#chips2").classList.add("bump");
       }
