@@ -348,8 +348,8 @@
 .bac-dealer-stage .shoebox::before { content: none; }
 .bac-dealer-stage .shoebox.lift { z-index: 8; }
 /* The rack is anchored at its base. Raise the stack inside the acrylic as cards leave the shoe. */
-#rmScene { --rack-width: clamp(26px, 9vw, 42px); }
-.rm-card-holder {
+.bac-dealer-stage { --rack-width: clamp(26px, 9vw, 42px); }
+.bac-card-rack {
   --rack-fill: 0;
   --stack-rise: calc(var(--rack-fill) * 65%);
   position: absolute;
@@ -361,40 +361,42 @@
   transform: translateY(-100%);
   pointer-events: none;
 }
-.rm-card-holder::after {
+.bac-card-rack::after {
   content: "";
   position: absolute;
   inset: 0;
   background: url("art/baccarat-discard-rack.webp") center / 100% 100% no-repeat;
 }
-.rm-card-holder-stack, .rm-card-holder-stack::before, .rm-card-holder-stack::after {
+.bac-card-rack-stack, .bac-card-rack-stack::before, .bac-card-rack-stack::after {
   position: absolute;
   inset: 0;
-  transition: clip-path .22s ease-out;
 }
-.rm-card-holder-stack {
+.rack-collecting .bac-card-rack-stack,
+.rack-collecting .bac-card-rack-stack::before,
+.rack-collecting .bac-card-rack-stack::after { transition: clip-path .22s ease-out; }
+.bac-card-rack-stack {
   /* The two faces of the paper edges and the red, game-style back on top. */
   clip-path: polygon(13% calc(81.7% - var(--stack-rise)), 59% calc(71.9% - var(--stack-rise)),
     81.7% calc(78.7% - var(--stack-rise)), 81.7% 78.7%, 35.5% 88.6%, 13% 81.7%);
   background: repeating-linear-gradient(104deg, #b29270 0 .7px, #8e6d53 .7px 1.35px);
 }
-.rm-card-holder-stack::before {
+.bac-card-rack-stack::before {
   content: "";
   clip-path: polygon(35.5% calc(88.6% - var(--stack-rise)), 81.7% calc(78.7% - var(--stack-rise)), 81.7% 78.7%, 35.5% 88.6%);
   background: repeating-linear-gradient(73deg, #dfc8a1 0 .7px, #ae8c68 .7px 1.35px);
 }
-.rm-card-holder-stack::after {
+.bac-card-rack-stack::after {
   content: "";
   clip-path: polygon(13% calc(81.7% - var(--stack-rise)), 59% calc(71.9% - var(--stack-rise)),
     81.7% calc(78.7% - var(--stack-rise)), 35.5% calc(88.6% - var(--stack-rise)));
   background: repeating-linear-gradient(45deg, #66252d 0 2px, #914047 2px 3px);
 }
-.rm-card-holder[data-count="0"] .rm-card-holder-stack { visibility: hidden; }
-.rm-card-holder-slot, .rm-card-holder-pocket { position: absolute; left: 53%; width: 0; height: 0; }
-.rm-card-holder-slot { top: 15%; }
-.rm-card-holder-pocket { top: calc(81% - var(--stack-rise)); }
+.bac-card-rack[data-count="0"] .bac-card-rack-stack { visibility: hidden; }
+.bac-card-rack-slot, .bac-card-rack-pocket { position: absolute; left: 53%; width: 0; height: 0; }
+.bac-card-rack-slot { top: 15%; }
+.bac-card-rack-pocket { top: calc(81% - var(--stack-rise)); }
 @media (prefers-reduced-motion: reduce) {
-  .rm-card-holder-stack, .rm-card-holder-stack::before, .rm-card-holder-stack::after { transition: none; }
+  .rack-collecting .bac-card-rack-stack, .rack-collecting .bac-card-rack-stack::before, .rack-collecting .bac-card-rack-stack::after { transition: none; }
 }
 
 .bac-scene-kicker {
@@ -731,7 +733,7 @@
 /* 限红 layout (test build): the minimum top-left in the scene and top-right on lobby tiles; the dealer's name on the
    felt to the left of the boxes; lobby countdowns beside the stats */
 .lim-on .bac-scene-kicker { inset: calc(var(--table-far) + 10px) auto auto 3%; background: #0b1f18b0; border: 1px solid #d7c08a55; color: #e9d7b0; font-size: 10px; padding: 2px 7px; }
-.lim-on #rmScene .bac-scene-kicker { left: calc(3% + var(--rack-width) + 5px); }
+.lim-on .bac-dealer-stage .bac-scene-kicker { left: calc(3% + var(--rack-width) + 5px); }
 .lim-on .rm-shift { top: calc(var(--table-far) + 32px); left: 3%; }
 .lim-on .btile > .bt-cd.low { position: absolute; right: 12px; bottom: 30px; z-index: 2; padding: 3px 6px; border-radius: 4px; background: #14110ce6; color: #f0dcae; box-shadow: 0 1px 4px #0008; }
 
