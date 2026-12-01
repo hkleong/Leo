@@ -347,46 +347,54 @@
 }
 .bac-dealer-stage .shoebox::before { content: none; }
 .bac-dealer-stage .shoebox.lift { z-index: 8; }
-/* Discard tray on the left side of the online table, opposite the shoe. */
+/* The rack is anchored at its base. Raise the stack inside the acrylic as cards leave the shoe. */
+#rmScene { --rack-width: clamp(26px, 9vw, 42px); }
 .rm-card-holder {
+  --rack-fill: 0;
+  --stack-rise: calc(var(--rack-fill) * 65%);
   position: absolute;
   z-index: 4;
-  top: max(calc(var(--table-far) + 7px), calc(var(--table-edge) - 22px));
+  top: max(calc(var(--table-far) + 22px), calc(var(--table-edge) + 2px));
   left: 3%;
-  width: clamp(25px, 9vw, 42px);
-  aspect-ratio: 1.38;
-  transform: rotate(-8deg);
-  border: 1px solid #ac8c60;
-  border-radius: 4px;
-  background: linear-gradient(145deg, #513d2c, #201915 55%, #110d0a);
-  box-shadow: inset 0 1px #dfbe854d, 0 2px 0 #2a1d15, 1px 4px 5px #08120eca;
+  width: var(--rack-width);
+  aspect-ratio: 823 / 1292;
+  transform: translateY(-100%);
   pointer-events: none;
-}
-.rm-card-holder-slot {
-  position: absolute;
-  inset: 14% 19% 21%;
-  border: 1px solid #675442;
-  border-radius: 3px;
-  background: #100e0d;
-  box-shadow: inset 0 2px 3px #060503;
-}
-.rm-card-holder-slot::before {
-  content: "";
-  position: absolute;
-  inset: 14% 13% 20%;
-  border: 1px solid #ded1b1;
-  border-radius: 2px;
-  background: repeating-linear-gradient(45deg, #66252d 0 2px, #914047 2px 3px);
-  box-shadow: 0 1px #d8cbaa, 0 2px #948367, 0 3px #d0bb98;
 }
 .rm-card-holder::after {
   content: "";
   position: absolute;
-  inset: auto 0 0;
-  height: 22%;
-  border-top: 1px solid #99774c;
-  border-radius: 0 0 3px 3px;
-  background: linear-gradient(#6d5136, #3e2b1d);
+  inset: 0;
+  background: url("art/baccarat-discard-rack.webp") center / 100% 100% no-repeat;
+}
+.rm-card-holder-stack, .rm-card-holder-stack::before, .rm-card-holder-stack::after {
+  position: absolute;
+  inset: 0;
+  transition: clip-path .22s ease-out;
+}
+.rm-card-holder-stack {
+  /* The two faces of the paper edges and the red, game-style back on top. */
+  clip-path: polygon(13% calc(81.7% - var(--stack-rise)), 59% calc(71.9% - var(--stack-rise)),
+    81.7% calc(78.7% - var(--stack-rise)), 81.7% 78.7%, 35.5% 88.6%, 13% 81.7%);
+  background: repeating-linear-gradient(104deg, #b29270 0 .7px, #8e6d53 .7px 1.35px);
+}
+.rm-card-holder-stack::before {
+  content: "";
+  clip-path: polygon(35.5% calc(88.6% - var(--stack-rise)), 81.7% calc(78.7% - var(--stack-rise)), 81.7% 78.7%, 35.5% 88.6%);
+  background: repeating-linear-gradient(73deg, #dfc8a1 0 .7px, #ae8c68 .7px 1.35px);
+}
+.rm-card-holder-stack::after {
+  content: "";
+  clip-path: polygon(13% calc(81.7% - var(--stack-rise)), 59% calc(71.9% - var(--stack-rise)),
+    81.7% calc(78.7% - var(--stack-rise)), 35.5% calc(88.6% - var(--stack-rise)));
+  background: repeating-linear-gradient(45deg, #66252d 0 2px, #914047 2px 3px);
+}
+.rm-card-holder[data-count="0"] .rm-card-holder-stack { visibility: hidden; }
+.rm-card-holder-slot, .rm-card-holder-pocket { position: absolute; left: 53%; width: 0; height: 0; }
+.rm-card-holder-slot { top: 15%; }
+.rm-card-holder-pocket { top: calc(81% - var(--stack-rise)); }
+@media (prefers-reduced-motion: reduce) {
+  .rm-card-holder-stack, .rm-card-holder-stack::before, .rm-card-holder-stack::after { transition: none; }
 }
 
 .bac-scene-kicker {
@@ -723,6 +731,7 @@
 /* 限红 layout (test build): the minimum top-left in the scene and top-right on lobby tiles; the dealer's name on the
    felt to the left of the boxes; lobby countdowns beside the stats */
 .lim-on .bac-scene-kicker { inset: calc(var(--table-far) + 10px) auto auto 3%; background: #0b1f18b0; border: 1px solid #d7c08a55; color: #e9d7b0; font-size: 10px; padding: 2px 7px; }
+.lim-on #rmScene .bac-scene-kicker { left: calc(3% + var(--rack-width) + 5px); }
 .lim-on .rm-shift { top: calc(var(--table-far) + 32px); left: 3%; }
 .lim-on .btile > .bt-cd.low { position: absolute; right: 12px; bottom: 30px; z-index: 2; padding: 3px 6px; border-radius: 4px; background: #14110ce6; color: #f0dcae; box-shadow: 0 1px 4px #0008; }
 
