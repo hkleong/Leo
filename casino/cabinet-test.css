@@ -801,3 +801,31 @@
 .od-qr svg { display: block; width: 100%; height: 100%; }
 .od-tag { font: 900 15px/1 var(--mono); letter-spacing: .28em; color: #e7c76f; padding-left: .28em; }
 @media (max-height: 640px) { .on-donate { display: none; } }
+
+/* 咪牌 (table E): the peeling sheet over the betting area, big face-down cards you lift open from an edge */
+.bt-stats:has(.bt-sq) { align-items: center; }
+.bt-stats:has(.bt-sq) i { white-space: nowrap; }
+.bt-sq { margin-left: auto; flex: 0 0 auto; padding: 1px 5px; border-radius: 4px; font: 700 9px/1.3 var(--body); color: #2a1606; background: #e7c76f; white-space: nowrap; }
+.sq-wrap { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 40; translate: -50% 0; width: min(440px, calc(100vw - 16px)); padding: 10px 10px 12px; border-radius: 16px;
+  background: linear-gradient(180deg, #0f3a2acc, #08221aee); border: 1px solid #e7c76f99; box-shadow: 0 16px 40px #000c; touch-action: none; user-select: none; -webkit-user-select: none; }
+.sq-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; color: #e9dfc9; }
+.sq-head b { font: 800 16px/1 var(--display); color: #ffd98a; }
+.sq-head span { flex: 1; font-size: 11px; color: #cbbf9f; }
+.sq-head i { font: 800 15px/1 var(--mono); font-style: normal; color: #ffd98a; }
+.sq-rows { display: flex; justify-content: center; gap: 14px; }
+.sq-side { display: grid; justify-items: center; gap: 4px; }
+.sq-side em { font: 800 13px/1 var(--body); font-style: normal; color: #9cc1ff; } .sq-side.B em { color: #ff9a9a; }
+.sq-cards { display: flex; gap: 8px; }
+.sq-card { position: relative; width: min(84px, 19vw); aspect-ratio: 5 / 7; border-radius: 8px; touch-action: none; cursor: grab; box-shadow: 0 6px 14px #0009; }
+.sq-card.held { cursor: grabbing; scale: 1.04; }
+.sq-face { position: absolute; inset: 0; border-radius: inherit; background: #fbf8f0; color: #161616; overflow: hidden; }
+.sq-card.red .sq-face { color: #c4161c; }
+.sq-face .c1, .sq-face .c2 { position: absolute; font: 800 15px/1 var(--mono); text-align: center; }
+.sq-face .c1 { left: 5px; top: 5px; } .sq-face .c2 { right: 5px; bottom: 5px; rotate: 180deg; }
+.sq-face .mid { position: absolute; inset: 0; display: grid; place-items: center; font-size: 34px; }
+.sq-back { position: absolute; inset: 0; border-radius: inherit; border: 3px solid #f4efe4; background: repeating-linear-gradient(45deg, #7a0f17 0 5px, #9d1b24 5px 10px); }
+.sq-fold { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; }
+.sq-card[data-mode="up"] .sq-fold { background: linear-gradient(180deg, transparent calc((1 - var(--r)) * 100% - 1px), #0006 calc((1 - var(--r)) * 100%), #fff8 calc((1 - var(--r)) * 100% + 3px), transparent calc((1 - var(--r)) * 100% + 10px)); }
+.sq-card[data-mode="left"] .sq-fold { background: linear-gradient(90deg, transparent calc((1 - var(--r)) * 100% - 1px), #0006 calc((1 - var(--r)) * 100%), #fff8 calc((1 - var(--r)) * 100% + 3px), transparent calc((1 - var(--r)) * 100% + 10px)); }
+.sq-card[data-mode="right"] .sq-fold { background: linear-gradient(270deg, transparent calc((1 - var(--r)) * 100% - 1px), #0006 calc((1 - var(--r)) * 100%), #fff8 calc((1 - var(--r)) * 100% + 3px), transparent calc((1 - var(--r)) * 100% + 10px)); }
+.sq-card.open .sq-back { transition: clip-path .35s ease-out; }
