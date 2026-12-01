@@ -86,6 +86,13 @@ html.ios-app .top { padding-top: calc(env(safe-area-inset-top, 0px) + 34px); }
 .addbtn:active { transform: scale(.92); }
 #bank.bump { animation: bump .5s ease-out; }
 @keyframes bump { 30% { transform: scale(1.18); color: #fff3c4; } }
+.chips2 { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; padding-left: 8px; border-left: 1px solid var(--brass-lo); }
+.chips2[hidden] { display: none; }
+.chip2-ic { width: 18px; height: 18px; flex: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+#chips2 { font-family: var(--mono); font-size: 15px; color: var(--ivory); font-variant-numeric: tabular-nums; }
+.pay-in { text-align: center; }
+.pay-qr { display: block; width: min(300px, 78vw, 46dvh); height: auto; margin: 6px auto 10px; }
+.pay-note { margin: 0 0 6px; font-size: 13px; line-height: 1.6; color: var(--muted); }
 .iconbtn { background: none; border: 1px solid var(--brass-lo); border-radius: 50%; width: 24px; height: 24px; padding: 0; font-size: 13px; line-height: 1; color: var(--muted); flex: none; }
 
 /* Main area takes the remaining height; if a screen is really short it scrolls inside, never the page */
@@ -1637,7 +1644,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 #v-lobby > .notice { margin-bottom: 8px; }
 @media (prefers-reduced-motion: reduce) { .notice-text { animation: none; transform: translate(0, -50%); } }
 </style>
-<link rel="stylesheet" href="cabinet-test.css?v=21795d0f-table-racks">
+<link rel="stylesheet" href="cabinet-test.css?v=9e925263-table-racks">
 
 <script>
   // Christmas look (snowy night, lights, snow on the frames): "auto" = 1 December to 1 January, "on" / "off" to force it.
@@ -1662,6 +1669,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       <span class="bank-label">余额</span>
       <span id="bank">10,000</span>
       <button class="iconbtn addbtn" id="addBank" type="button" title="余额增加 100 万" aria-label="余额增加 100 万">+</button>
+      <span class="chips2" id="chips2Box" hidden><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#c8202a"/><circle cx="12" cy="12" r="10.5" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3.3 4.95"/><circle cx="12" cy="12" r="6.4" fill="#e23a40" stroke="#fff" stroke-width="1"/><circle cx="12" cy="12" r="3" fill="#fff" opacity=".9"/></svg><span id="chips2">0</span><button class="iconbtn addbtn" id="addChips2" type="button" title="增加筹码" aria-label="增加筹码" data-rules="paySheet">+</button></span>
       <button class="iconbtn musbtn" id="musicBtn" type="button" title="背景音乐" aria-label="背景音乐" data-rules="musicSheet">♪</button>
     </div>
   </div>
@@ -2203,6 +2211,11 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     </div>
     <div class="pc-dots" id="promoDots"><i class="on"></i><i></i></div>
     <div class="pc-acts"><button class="btn promo-go" type="button" id="promoOk">确认</button></div>
+  </div></div>
+  <div class="sheet" id="paySheet" hidden><div class="sheet-in pay-in" role="dialog" aria-label="增加筹码">
+    <div class="sheet-head"><h3>增加筹码</h3><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>
+    <img class="pay-qr" src="art/pay-qr.webp" alt="付款二维码" width="468" height="522">
+    <p class="pay-note">用任何银行 App 或电子钱包扫码付款<br>付款后把截图发给作者，筹码会加到你的账户</p>
   </div></div>
   <div class="sheet" id="verSheet" hidden><div class="sheet-in" role="dialog" aria-label="更新记录">
     <div class="sheet-head"><h3>更新记录</h3><span class="note">大改版 +0.1.0 · 小版本 +0.0.1</span><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>
@@ -4267,6 +4280,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   const ROOM_ROSTER = (k) => !TABLE_ONLY.has(k) && (MORE_DEALERS || ["A", "B", "C", "D", "ROOM", "DRAGON", "TIGER"].includes(k));
   if (!DEALER_PERSON) document.documentElement.classList.add("no-dealer-person");
   // the online hub's backdrop: one of the new dealers standing behind the page
+  // the second currency (chips bought by scanning the QR); test build only for now
+  if (MORE_DEALERS) { $("#chips2Box").hidden = false; let c2 = 0; try { c2 = +localStorage.getItem("gbc-chips2") || 0; } catch (e) {} $("#chips2").textContent = fmt(c2); }
   if (!MORE_DEALERS) { $("#onBg")?.remove(); $("#v-online .on-donate")?.remove(); }
   else { const bg = $("#onBg"); if (bg) bg.innerHTML = '<img class="p1" src="' + dealerAssetUrl("m12-full", MODEL_EDGE_REVISION) + '" alt="">'; }
   const DEALER_IDLE_COLUMNS = 8;
