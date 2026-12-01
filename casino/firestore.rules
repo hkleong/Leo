@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // the club's own Google account manages every player's chips
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'imperial26club@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+    function isMe(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    match /users/{uid} {
+      allow get: if isMe(uid) || isAdmin();
+      allow list: if isAdmin();
+      // a new player starts with 0 chips and can't pick another email
+      allow create: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['email', 'name', 'pid', 'chips', 'created'])
+        && request.resource.data.chips == 0
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.pid is string && request.resource.data.pid.size() == 6;
+      // players may change their name only; chips change only by the admin
+      allow update: if (isMe(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']))
+        || (isAdmin() && request.resource.data.chips is number && request.resource.data.chips >= 0);
+      allow delete: if isAdmin();
+
+      // every chip change the admin makes is written here too
+      match /ledger/{entry} {
+        allow read: if isMe(uid) || isAdmin();
+        allow create: if isAdmin();
+      }
+    }
+  }
+}

@@ -86,6 +86,7 @@ html.ios-app .top { padding-top: calc(env(safe-area-inset-top, 0px) + 34px); }
 @keyframes bump { 30% { transform: scale(1.18); color: #fff3c4; } }
 .chips2 { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; padding-left: 8px; border-left: 1px solid var(--brass-lo); }
 .chips2[hidden] { display: none; }
+.chips2.out #chips2 { font-family: inherit; font-size: 13px; color: var(--muted); }
 .chip2-ic { width: 18px; height: 18px; flex: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
 #chips2 { font-family: var(--mono); font-size: 15px; color: var(--ivory); font-variant-numeric: tabular-nums; }
 .pay-in { text-align: center; }
@@ -93,8 +94,15 @@ html.ios-app .top { padding-top: calc(env(safe-area-inset-top, 0px) + 34px); }
 .pay-id { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: var(--muted); margin: 10px 0 8px; }
 .pay-id b { font-family: var(--mono); font-size: 18px; letter-spacing: .12em; color: var(--ivory); }
 .pay-id .btn { padding: 3px 10px; font-size: 12px; }
-.pay-redeem { display: flex; gap: 8px; }
-.pay-redeem input { flex: 1; min-width: 0; background: rgba(0,0,0,.35); border: 1px solid var(--brass-lo); border-radius: 6px; color: var(--ivory); padding: 8px 10px; font-size: 16px; }
+.ac-form { display: grid; gap: 8px; text-align: left; }
+.ac-form input { width: 100%; background: rgba(0,0,0,.35); border: 1px solid var(--brass-lo); border-radius: 6px; color: var(--ivory); padding: 9px 10px; font-size: 16px; }
+.ac-row { display: flex; gap: 8px; } .ac-row .btn { flex: 1; padding: 9px 10px; }
+.ac-link { background: none; border: 0; color: var(--muted); text-decoration: underline; font-size: 13px; justify-self: center; padding: 4px; }
+.ac-or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; } .ac-or::before, .ac-or::after { content: ""; flex: 1; border-top: 1px solid var(--brass-lo); }
+.ac-google { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 10px; } .ac-google svg { width: 18px; height: 18px; }
+.ac-me { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); margin-bottom: 2px; }
+#acWho { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-bal { display: inline-flex; align-items: center; gap: 5px; } .ac-bal b { font-family: var(--mono); font-size: 18px; color: var(--ivory); }
 .pay-msg { min-height: 1.4em; margin: 8px 0 0; font-size: 13px; }
 .pay-msg.ok { color: var(--win); } .pay-msg.bad { color: #ff8a80; }
 .pay-note { margin: 0 0 6px; font-size: 13px; line-height: 1.6; color: var(--muted); }
@@ -1674,7 +1682,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       <span class="bank-label">余额</span>
       <span id="bank">10,000</span>
       <button class="iconbtn addbtn" id="addBank" type="button" title="余额增加 100 万" aria-label="余额增加 100 万">+</button>
-      <span class="chips2" id="chips2Box" hidden><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#c8202a"/><circle cx="12" cy="12" r="10.5" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3.3 4.95"/><circle cx="12" cy="12" r="6.4" fill="#e23a40" stroke="#fff" stroke-width="1"/><circle cx="12" cy="12" r="3" fill="#fff" opacity=".9"/></svg><span id="chips2">0</span><button class="iconbtn addbtn" id="addChips2" type="button" title="增加筹码" aria-label="增加筹码" data-rules="paySheet">+</button></span>
+      <span class="chips2" id="chips2Box" hidden><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><symbol id="chip2Sym" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#c8202a"/><circle cx="12" cy="12" r="10.5" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3.3 4.95"/><circle cx="12" cy="12" r="6.4" fill="#e23a40" stroke="#fff" stroke-width="1"/><circle cx="12" cy="12" r="3" fill="#fff" opacity=".9"/></symbol><use href="#chip2Sym"/></svg><span id="chips2">0</span><button class="iconbtn addbtn" id="addChips2" type="button" title="我的账号 · 增加筹码" aria-label="我的账号，增加筹码" data-rules="paySheet">+</button></span>
       <button class="iconbtn musbtn" id="musicBtn" type="button" title="背景音乐" aria-label="背景音乐" data-rules="musicSheet">♪</button>
     </div>
   </div>
@@ -2217,12 +2225,26 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     <div class="pc-dots" id="promoDots"><i class="on"></i><i></i></div>
     <div class="pc-acts"><button class="btn promo-go" type="button" id="promoOk">确认</button></div>
   </div></div>
-  <div class="sheet" id="paySheet" hidden><div class="sheet-in pay-in" role="dialog" aria-label="增加筹码">
-    <div class="sheet-head"><h3>增加筹码</h3><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>
-    <img class="pay-qr" src="art/pay-qr.webp" alt="付款二维码" width="468" height="522">
-    <p class="pay-note">用任何银行 App 或电子钱包扫码付款<br>把付款截图和你的玩家 ID 发给作者，收到兑换码后在下面兑换</p>
-    <div class="pay-id">你的玩家 ID <b id="payPid">——</b><button class="btn ghost" id="payCopyId" type="button">复制</button></div>
-    <div class="pay-redeem"><input id="payCode" type="text" placeholder="粘贴兑换码" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="payRedeem" type="button">兑换</button></div>
+  <div class="sheet" id="paySheet" hidden><div class="sheet-in pay-in" role="dialog" aria-label="我的账号">
+    <div class="sheet-head"><h3 id="payTitle">登录账号</h3><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>
+    <div id="acOut">
+      <p class="pay-note">登录后筹码存在你的账号里，换手机也不会丢</p>
+      <div class="ac-form">
+        <input id="acEmail" type="email" placeholder="邮箱" autocomplete="email" autocapitalize="off" spellcheck="false">
+        <input id="acPass" type="password" placeholder="密码（至少 6 位）" autocomplete="current-password">
+        <div class="ac-row"><button class="btn" id="acLogin" type="button">登录</button><button class="btn ghost" id="acSignup" type="button">注册新账号</button></div>
+        <button class="ac-link" id="acForgot" type="button">忘记密码</button>
+        <div class="ac-or"><span>或</span></div>
+        <button class="btn ghost ac-google" id="acGoogle" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9l3.7-2.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>用 Google 登录</button>
+      </div>
+    </div>
+    <div id="acIn" hidden>
+      <div class="ac-me"><span id="acWho"></span><span class="ac-bal"><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#chip2Sym"/></svg><b id="acChips">0</b></span></div>
+      <div class="pay-id">你的玩家 ID <b id="payPid">——</b><button class="btn ghost" id="payCopyId" type="button">复制</button></div>
+      <img class="pay-qr" src="art/pay-qr.webp" alt="付款二维码" width="468" height="522" loading="lazy">
+      <p class="pay-note">用任何银行 App 或电子钱包扫码付款<br>把付款截图和你的玩家 ID 发给作者，筹码会直接加进你的账号</p>
+      <button class="ac-link" id="acLogout" type="button">退出登录</button>
+    </div>
     <p class="pay-msg" id="payMsg" aria-live="polite"></p>
   </div></div>
   <div class="sheet" id="verSheet" hidden><div class="sheet-in" role="dialog" aria-label="更新记录">
@@ -4057,7 +4079,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       return [$("#v-" + m + " .btable")];
     });
   });
-  const hashView = () => { const h = location.hash.slice(1); return h.startsWith("redeem=") ? "lobby" : h.startsWith("room=") ? "room" : h.startsWith("proom=") ? "proom" : h.startsWith("sss=") ? "sss" : h.startsWith("mj=") ? "mj" : h || "lobby"; };
+  const hashView = () => { const h = location.hash.slice(1); return h.startsWith("room=") ? "room" : h.startsWith("proom=") ? "proom" : h.startsWith("sss=") ? "sss" : h.startsWith("mj=") ? "mj" : h || "lobby"; };
   window.addEventListener("hashchange", () => { show(hashView()); if (hashView() === "room") rmFromHash(); if (hashView() === "proom") prFromHash(); if (hashView() === "sss") ssFromHash(); if (hashView() === "mj") mjFromHash(); });
   $$("[data-rules]").forEach((b) => b.addEventListener("click", () => {
     closePops();
@@ -4289,59 +4311,87 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   if (!DEALER_PERSON) document.documentElement.classList.add("no-dealer-person");
   // the online hub's backdrop: one of the new dealers standing behind the page
   // the second currency (chips bought by scanning the QR); test build only for now
-  // Codes come from admin.html, signed with the author's private key; the app only holds the public key,
-  // so a code can't be made up. Each code names one player ID and can be used once on it.
-  const PAY_PUB = {"kty":"EC","crv":"P-256","x":"8h4w_tM5j2OheYWi_vapAY1nLieoEjhEVQDNh5nsNiM","y":"zGZDlokyRh7pCht0p3wXXh3KXf9z2BkwvNFXQQvJ6mQ"};
-  const LS = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
-  const chips2 = () => Math.max(0, +LS.get("gbc-chips2") || 0);
-  const showChips2 = () => { $("#chips2").textContent = fmt(chips2()); };
-  function playerId() {
-    let p = LS.get("gbc-pid");
-    if (!/^[A-HJ-NP-Z2-9]{6}$/.test(p || "")) {
-      const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r = crypto.getRandomValues(new Uint8Array(6));
-      p = [...r].map((x) => A[x % 32]).join(""); LS.set("gbc-pid", p);
+  // Player accounts (test build for now): Firebase sign-in, chips kept on the account.
+  // Only the admin account can change chips (see firestore.rules); the app just shows them.
+  const FB_CFG = { apiKey: "AIzaSyCgqbJq4RlwQNn47Hnr860b-_qyM6KgM8M", authDomain: "imperialclub-53433.firebaseapp.com", projectId: "imperialclub-53433", storageBucket: "imperialclub-53433.firebasestorage.app", messagingSenderId: "397163161764", appId: "1:397163161764:web:619c47a2576059259ade31" };
+  const FB_SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+  let FB = null, acUser = null, acDoc = null, acUnsub = null;
+  async function fb() {
+    if (FB) return FB;
+    const [app, auth, fs] = await Promise.all(["app", "auth", "firestore"].map((m) => import(FB_SDK + "firebase-" + m + ".js")));
+    const a = app.initializeApp(FB_CFG);
+    FB = { auth: auth.getAuth(a), db: fs.getFirestore(a), A: auth, F: fs };
+    return FB;
+  }
+  const AC_ERR = {
+    "auth/invalid-credential": "邮箱或密码不对", "auth/wrong-password": "邮箱或密码不对", "auth/user-not-found": "这个邮箱还没注册",
+    "auth/email-already-in-use": "这个邮箱已经注册过，请直接登录", "auth/weak-password": "密码至少 6 位", "auth/invalid-email": "邮箱格式不对",
+    "auth/missing-password": "请输入密码", "auth/too-many-requests": "尝试太多次了，请稍后再试", "auth/network-request-failed": "网络不通，请检查网络",
+    "auth/popup-blocked": "弹窗被拦截了，请改用邮箱登录", "auth/popup-closed-by-user": "已取消 Google 登录", "auth/cancelled-popup-request": "已取消 Google 登录",
+    "auth/operation-not-allowed": "这种登录方式还没开启", "auth/configuration-not-found": "登录功能还没开启", "auth/unauthorized-domain": "这个网址还没获得登录授权",
+    "permission-denied": "没有权限读取账号", "unavailable": "连不上服务器，请稍后再试",
+  };
+  const acSay = (t, ok) => { const m = $("#payMsg"); m.textContent = t || ""; m.className = "pay-msg " + (ok ? "ok" : "bad"); };
+  const acFail = (e) => { console.warn(e); acSay(AC_ERR[e && e.code] || "出错了：" + ((e && (e.code || e.message)) || "未知")); };
+  function newPid() {
+    const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r = crypto.getRandomValues(new Uint8Array(6));
+    return [...r].map((x) => A[x % 32]).join("");
+  }
+  function acRender() {
+    const on = !!acUser;
+    $("#acOut").hidden = on; $("#acIn").hidden = !on;
+    $("#payTitle").textContent = on ? "我的账号" : "登录账号";
+    const n = acDoc && typeof acDoc.chips === "number" ? acDoc.chips : null;
+    $("#chips2").textContent = !on ? "登录" : n == null ? "…" : fmt(n);
+    $("#chips2Box").classList.toggle("out", !on);
+    if (on) {
+      $("#acWho").textContent = acUser.email || acUser.displayName || "";
+      $("#acChips").textContent = n == null ? "…" : fmt(n);
+      $("#payPid").textContent = (acDoc && acDoc.pid) || "——";
     }
-    return p;
   }
-  const b64u = (t) => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((t.length + 3) % 4)), (c) => c.charCodeAt(0));
-  async function redeemChips(raw) {
-    const code = decodeURIComponent(String(raw || "").trim().replace(/^.*redeem=/, "")).replace(/\s+/g, "");
-    const m = /^([A-Z0-9]{6})\.(\d{1,9})\.([A-Za-z0-9_-]{6,16})\.([A-Za-z0-9_-]{80,90})$/.exec(code);
-    if (!m) return { ok: false, msg: "兑换码格式不对，请整段复制粘贴" };
-    const [, pid, amt, nonce, sig] = m;
-    if (pid !== playerId()) return { ok: false, msg: "这个兑换码属于玩家 " + pid + "，你的 ID 是 " + playerId() };
-    let used = []; try { used = JSON.parse(LS.get("gbc-chips2-used") || "[]"); } catch (e) {}
-    if (used.includes(nonce)) return { ok: false, msg: "这个兑换码已经用过了" };
-    let good = false;
+  async function acWatch(u) {
+    const { db, F } = FB;
+    const ref = F.doc(db, "users", u.uid);
     try {
-      const key = await crypto.subtle.importKey("jwk", PAY_PUB, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
-      good = await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, b64u(sig), new TextEncoder().encode("gbc1|" + pid + "|" + amt + "|" + nonce));
-    } catch (e) { good = false; }
-    if (!good) return { ok: false, msg: "兑换码无效" };
-    used.push(nonce); LS.set("gbc-chips2-used", JSON.stringify(used));
-    LS.set("gbc-chips2", String(chips2() + +amt)); showChips2();
-    $("#chips2").classList.remove("bump"); void $("#chips2").offsetWidth; $("#chips2").classList.add("bump");
-    return { ok: true, msg: "兑换成功，筹码 +" + fmt(+amt) };
+      const snap = await F.getDoc(ref);
+      if (!snap.exists()) await F.setDoc(ref, { email: u.email || "", name: (u.displayName || (u.email || "").split("@")[0] || "").slice(0, 40), pid: newPid(), chips: 0, created: F.serverTimestamp() });
+    } catch (e) { acFail(e); }
+    acUnsub = F.onSnapshot(ref, (s) => {
+      const before = acDoc && acDoc.chips;
+      acDoc = s.data() || null; acRender();
+      if (acDoc && typeof before === "number" && acDoc.chips > before) {
+        toast("🎉 筹码 +" + fmt(acDoc.chips - before));
+        $("#chips2").classList.remove("bump"); void $("#chips2").offsetWidth; $("#chips2").classList.add("bump");
+      }
+    }, acFail);
   }
-  async function doRedeem(code) {
-    const r = await redeemChips(code), m = $("#payMsg");
-    m.textContent = r.msg; m.className = "pay-msg " + (r.ok ? "ok" : "bad");
-    if (r.ok) { $("#payCode").value = ""; toast("🎉 " + r.msg); }
+  async function acStart() {
+    try { await fb(); } catch (e) { $("#chips2").textContent = "—"; return; }
+    FB.A.onAuthStateChanged(FB.auth, (u) => {
+      if (acUnsub) { acUnsub(); acUnsub = null; }
+      acUser = u; acDoc = null; acRender();
+      if (u) { acSay(""); acWatch(u); }
+    });
   }
-  function redeemFromHash() {
-    if (!location.hash.startsWith("#redeem=")) return;
-    const code = location.hash.slice(8);
-    history.replaceState(null, "", location.pathname + location.search);
-    $("#paySheet").hidden = false; $("#payCode").value = decodeURIComponent(code); doRedeem(code);
+  const acCreds = () => [$("#acEmail").value.trim(), $("#acPass").value];
+  async function acRun(btn, job) {
+    btn.disabled = true; acSay("请稍候…", true);
+    try { await fb(); await job(); } catch (e) { acFail(e); } finally { btn.disabled = false; }
   }
   if (MORE_DEALERS) {
-    $("#chips2Box").hidden = false; showChips2();
-    $("#payPid").textContent = playerId();
-    $("#payCopyId").addEventListener("click", () => { navigator.clipboard?.writeText(playerId()).then(() => { $("#payMsg").textContent = "已复制玩家 ID"; $("#payMsg").className = "pay-msg ok"; }, () => {}); });
-    $("#payRedeem").addEventListener("click", () => doRedeem($("#payCode").value));
-    $("#payCode").addEventListener("keydown", (e) => { if (e.key === "Enter") doRedeem($("#payCode").value); });
-    window.addEventListener("hashchange", redeemFromHash);
-    redeemFromHash();
+    $("#chips2Box").hidden = false; acRender();
+    $("#acLogin").addEventListener("click", (e) => acRun(e.currentTarget, async () => { const [m, p] = acCreds(); await FB.A.signInWithEmailAndPassword(FB.auth, m, p); acSay("已登录", true); }));
+    $("#acPass").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#acLogin").click(); });
+    $("#acSignup").addEventListener("click", (e) => acRun(e.currentTarget, async () => { const [m, p] = acCreds(); await FB.A.createUserWithEmailAndPassword(FB.auth, m, p); acSay("注册成功", true); }));
+    $("#acForgot").addEventListener("click", (e) => acRun(e.currentTarget, async () => {
+      const m = acCreds()[0]; if (!m) return acSay("先在上面填你的邮箱");
+      await FB.A.sendPasswordResetEmail(FB.auth, m); acSay("重设密码的邮件已发到 " + m, true);
+    }));
+    $("#acGoogle").addEventListener("click", (e) => acRun(e.currentTarget, async () => { await FB.A.signInWithPopup(FB.auth, new FB.A.GoogleAuthProvider()); acSay("已登录", true); }));
+    $("#acLogout").addEventListener("click", (e) => acRun(e.currentTarget, async () => { await FB.A.signOut(FB.auth); acSay("已退出登录", true); }));
+    $("#payCopyId").addEventListener("click", () => { const p = acDoc && acDoc.pid; if (p) navigator.clipboard?.writeText(p).then(() => acSay("已复制玩家 ID", true), () => {}); });
+    acStart();
   }
   if (!MORE_DEALERS) { $("#onBg")?.remove(); $("#v-online .on-donate")?.remove(); }
   else { const bg = $("#onBg"); if (bg) bg.innerHTML = '<img class="p1" src="' + dealerAssetUrl("m12-full", MODEL_EDGE_REVISION) + '" alt="">'; }
