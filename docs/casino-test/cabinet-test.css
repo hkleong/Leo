@@ -875,32 +875,33 @@
   filter: drop-shadow(0 1px 1px #0005);
 }
 
-/* the announcements (snow theme): two slides you swipe between, dots, and one 确认 button */
-.promo.xm .promo-in { width: min(440px, 100%, calc((100dvh - 250px) * .8)); max-height: calc(100dvh - 24px); display: flex; flex-direction: column; overflow: hidden; border: 2px solid #ffffff; border-radius: 16px;
-  background: linear-gradient(180deg, #fbfdff, #e4eef6 60%, #d3e2ee); box-shadow: 0 18px 50px #000c, 0 0 0 4px #b0122655, 0 0 30px #ffffff55; }
-.promo.xm .promo-in::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+/* the announcements (snow theme): each a framed card of its own height, wrapping its picture; you swipe between them,
+   with the dots and the 确认 button underneath, outside the cards */
+.promo.xm .promo-in { width: min(440px, 100%, calc((100dvh - 290px) * .8)); max-height: calc(100dvh - 24px); display: flex; flex-direction: column; padding: 0;
+  overflow: visible; border: 0; background: none; box-shadow: none; }
+.pc-track { display: flex; align-items: center; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; min-height: 0; }
+.pc-track::-webkit-scrollbar { display: none; }
+.pc-slide { flex: 0 0 100%; scroll-snap-align: center; display: flex; align-items: center; justify-content: center; padding: 4px 6px; }
+.pc-card { position: relative; width: 100%; overflow: hidden; border: 2px solid #ffffff; border-radius: 16px;
+  background: linear-gradient(180deg, #fbfdff, #e4eef6 60%, #d3e2ee); box-shadow: 0 14px 40px #000c, 0 0 0 3px #b0122655; }
+.pc-card::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
   background-image: radial-gradient(circle, #ffffff 1.6px, transparent 2.2px), radial-gradient(circle, #c9dcea 1.2px, transparent 1.8px);
   background-size: 40px 40px, 27px 27px; background-position: 0 0, 13px 9px; animation: xsnow 10s linear infinite; }
-.promo.xm .promo-in::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 16px; z-index: 3; pointer-events: none;
+.pc-card::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 16px; z-index: 3; pointer-events: none;
   background:
     radial-gradient(circle at 50% 75%, #ff4d5a 3px, #ff4d5a00 5px) 0 0 / 40px 16px repeat-x,
     radial-gradient(circle at 50% 75%, #ffd34d 3px, #ffd34d00 5px) 20px 2px / 40px 16px repeat-x,
     radial-gradient(ellipse 24px 6px at 50% 0, #1f6b3a 92%, transparent) 0 0 / 40px 16px repeat-x; }
-.promo.xm .promo-x { z-index: 4; top: 8px; background: #ffffffd0; color: #8a1020; border-color: #b0122655; }
-.pc-track { position: relative; z-index: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; flex: 1 1 auto; min-height: 0; }
-.pc-track::-webkit-scrollbar { display: none; }
-.pc-slide { flex: 0 0 100%; scroll-snap-align: center; display: flex; flex-direction: column; min-height: 0; padding: 0; overflow-y: auto; }
 /* the picture fills the card right to its frame */
-.pc-art { display: block; width: 100%; height: auto; border-radius: 0; border-bottom: 2px solid #ffffff; }
-.pc-art.tall { width: 100%; }
-.pc-text { padding: 10px 14px 0; text-align: center; }
+.pc-art { position: relative; z-index: 1; display: block; width: 100%; height: auto; border-bottom: 2px solid #ffffff; }
+.pc-text { position: relative; z-index: 1; padding: 10px 14px 14px; text-align: center; }
 .pc-text h3 { margin: 0 0 6px; font: 800 16px/1.35 var(--display); color: #a3111f; }
 .pc-text p { margin: 0; font-size: 13px; line-height: 1.65; color: #2c3a46; }
-.pc-dots { position: relative; z-index: 1; display: flex; justify-content: center; gap: 7px; padding: 8px 0 4px; }
-.pc-dots i { width: 8px; height: 8px; border-radius: 50%; background: #9fb4c4; cursor: pointer; transition: width .2s, background .2s; }
-.pc-dots i.on { width: 20px; border-radius: 4px; background: #b0122f; }
-.pc-acts { position: relative; z-index: 1; padding: 6px 16px 14px; }
-.pc-acts .btn { width: 100%; padding: 9px; border-radius: 12px; font-size: 15px; }
+.pc-dots { display: flex; justify-content: center; gap: 7px; padding: 10px 0 6px; }
+.pc-dots i { width: 8px; height: 8px; border-radius: 50%; background: #ffffff66; cursor: pointer; transition: width .2s, background .2s; }
+.pc-dots i.on { width: 20px; border-radius: 4px; background: #ffffff; }
+.pc-acts { padding: 4px 6px 0; }
+.pc-acts .btn { width: 100%; padding: 10px; border-radius: 12px; font-size: 15px; }
 
 /* ===== Christmas theme (html.theme-xmas): a snowy winter night instead of black and gold =====
    Switched by XMAS_THEME at the top of the page script ("auto" = 1 December to 1 January); everything below only
