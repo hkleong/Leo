@@ -917,7 +917,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 /* 宝石瀑布 cascade slot */
 #v-gems { --gc: clamp(40px, min(14.2vw, 7.4vh), 90px); }
 /* short phones (iPhone SE): smaller cells so the whole machine stays on one screen */
-@media (max-height: 600px) { #v-thor { --tc: clamp(30px, min(14.2vw, 5.4vh), 88px); } #v-gems { --gc: clamp(32px, min(14.2vw, 6.3vh), 90px); } }
+@media (max-height: 600px) { #v-thor { --tc: clamp(30px, min(14.2vw, 5.4vh), 88px); } #v-gems { --gc: clamp(32px, min(14.2vw, 6.3vh), 90px); } #v-diver { --mc: clamp(40px, min(15.6vw, 9.4vh), 100px); } }
 .btable.gm { justify-content: center; gap: 6px; padding: 8px; position: relative; overflow: hidden; background: radial-gradient(90% 80% at 50% 30%, #1b2a4a, #0a0f1f 70%); }
 .gm-head { display: flex; justify-content: center; align-items: baseline; gap: 8px; }
 .gm-head b { font-family: var(--display); color: #9fd0ff; font-size: clamp(16px, 2.8vh, 24px); letter-spacing: .14em; text-shadow: 0 0 12px rgba(120,190,255,.6); }
@@ -1637,14 +1637,26 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 #v-lobby > .notice { margin-bottom: 8px; }
 @media (prefers-reduced-motion: reduce) { .notice-text { animation: none; transform: translate(0, -50%); } }
 </style>
-<link rel="stylesheet" href="cabinet-test.css?v=2ef5c4e1">
+<link rel="stylesheet" href="cabinet-test.css?v=21795d0f-table-racks">
 
+<script>
+  // Christmas look (snowy night, lights, snow on the frames): "auto" = 1 December to 1 January, "on" / "off" to force it.
+  // ?theme=xmas / ?theme=off in the address override it for a quick look.
+  (function () {
+    var XMAS_THEME = "auto";
+    var d = new Date(), q = location.search;
+    var on = XMAS_THEME === "on" || (XMAS_THEME === "auto" && (d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() === 1)));
+    if (/[?&]theme=xmas\b/.test(q)) on = true;
+    if (/[?&]theme=off\b/.test(q)) on = false;
+    document.documentElement.classList.toggle("theme-xmas", on);
+  })();
+</script>
 <header class="top">
   <div class="top-in">
     <button class="brand" data-go="lobby" type="button">俱乐部</button>
     <button class="homebtn" type="button" data-go="lobby" aria-label="回到大厅"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>大厅</span></button>
     <nav class="nav" aria-label="公告">
-      <button type="button" class="nav-ann" data-rules="dealerPromo"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4h4l6 4V6L7 10H3z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>公告</button>
+      <button type="button" class="nav-ann" data-rules="dealerPromo"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="11" rx="1.5"/><path d="M7 8h10M7 11h6"/><path d="M8 15l-2 6M16 15l2 6"/></svg>公告</button>
     </nav>
     <div class="bank">
       <span class="bank-label">余额</span>
@@ -2132,7 +2144,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       <p class="note">纯娱乐模拟：所有筹码都是虚拟的，不涉及真实金钱。<span class="lh-x">规则按国际通行标准设置。</span></p>
     </div>
     <div class="lsec">
-      <h3>百家乐 <span class="note">4 桌 · 全球同步 · 每局 25 秒</span></h3>
+      <h3>百家乐 <span class="note" id="bacLobbyNote">4 桌 · 全球同步 · 每局 25 秒</span></h3>
       <div class="btiles" id="lobbyBac"></div>
     </div>
     <div class="lsec">
@@ -2156,7 +2168,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
         <button class="gtile" type="button" id="lobbySlots"><span class="ico"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="8" width="30" height="34" rx="4"/><rect x="11" y="15" width="22" height="13" rx="2"/><path d="M18.3 15v13M25.7 15v13"/><path d="M13 19h3.5l-2.2 6M20.3 19h3.5l-2.2 6M27.6 19h3.5l-2.2 6" stroke-width="1.6"/><path d="M41 12v14M41 26h-4"/><circle cx="41" cy="10" r="2.6" fill="currentColor"/><path d="M13 34h18" /></svg></span><b>老虎机<span class="lh-x">系列</span></b><small>龙腾财宝 · 宝石瀑布 · 水果转轮 · 深海寻宝 · 雷神之锤 · 幸运 7</small></button>
       </div>
     </div>
-    <div class="lfoot"><button class="verbtn" type="button" data-rules="verSheet">俱乐部 <b>v0.27.8</b> · 更新记录</button></div>
+    <div class="lfoot"><button class="verbtn" type="button" data-rules="verSheet">俱乐部 <b>v0.28.0</b> · 更新记录</button></div>
   </section>
 
   <div class="sheet" id="limitSheet" hidden><div class="sheet-in" role="dialog" aria-label="限红">
@@ -2172,18 +2184,29 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     <ul class="sn-list"><li>牌桌全天运转：每局下注 15 秒，百家乐每靴 60 局、龙虎每靴 150 局，换靴洗牌 20 秒</li><li>下注与输赢依然各自记在自己的手机上</li></ul>
     <button class="btn" type="button" data-close>马上入座</button>
   </div></div>
-  <div class="sheet promo" id="dealerPromo" hidden><div class="sheet-in promo-in" role="dialog" aria-label="联机房可以选荷官了">
-    <button class="iconbtn promo-x" type="button" data-close aria-label="关闭">×</button>
-    <img class="promo-art" src="art/promo-dealers.webp" alt="选择心仪荷官，为你发牌" width="720" height="1195" loading="lazy">
-    <div class="promo-body">
-      <p class="promo-lead">联机房新玩法 · 荷官任你挑</p>
-      <p>在房间里选出心仪的她<br>由她亲手为你发牌，随时可换人</p>
-      <div class="promo-acts"><button class="btn ghost" type="button" data-close>确定</button><button class="btn promo-go" type="button" data-close data-go="online">打开联机房 ›</button></div>
+  <div class="sheet promo xm" id="dealerPromo" hidden><div class="sheet-in promo-in" role="dialog" aria-label="最新公告">
+    <div class="pc-track" id="promoTrack">
+      <section class="pc-slide"><div class="pc-card">
+        <img class="pc-art tall" src="art/promo-squeeze.webp" alt="现在可以咪牌啦！这次，换你自己开牌" width="720" height="900" loading="lazy">
+        <div class="pc-text">
+          <h3>百家乐 E、F 桌 · 现在可以咪牌啦</h3>
+          <p>押哪一方，那一方的牌就盖着送到你面前。按住牌往上或往旁边慢慢拖，先数边、再看点数；对家的牌点一下就翻开。每轮 15 秒，别急着翻，慢慢看才刺激！</p>
+        </div>
+      </div></section>
+      <section class="pc-slide"><div class="pc-card">
+        <img class="pc-art" src="art/promo-xmas.webp" alt="圣诞双星上线，祝各位玩家圣诞快乐" width="1000" height="563" loading="lazy">
+        <div class="pc-text">
+          <h3>圣诞快乐</h3>
+          <p>感谢每一位玩家一路相伴！祝大家圣诞快乐、平安喜乐，愿这个冬天好运连连，惊喜与欢乐常伴左右。</p>
+        </div>
+      </div></section>
     </div>
+    <div class="pc-dots" id="promoDots"><i class="on"></i><i></i></div>
+    <div class="pc-acts"><button class="btn promo-go" type="button" id="promoOk">确认</button></div>
   </div></div>
   <div class="sheet" id="verSheet" hidden><div class="sheet-in" role="dialog" aria-label="更新记录">
     <div class="sheet-head"><h3>更新记录</h3><span class="note">大改版 +0.1.0 · 小版本 +0.0.1</span><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>
-    <ol class="vlist"><li><b>v0.27.8</b><span>顶栏改成「公告」按钮，随时查看最新公告</span></li><li><b>v0.27.7</b><span>联机百家乐：荷官有了艺名，换班时从画面一侧走进走出；财神爷暂时下架</span></li><li><b>v0.27.6</b><span>修正部分画面一屏放不下</span></li><li><b>v0.27.5</b><span>更多老虎机可购买免费旋转；限额牌放大</span></li><li><b>v0.27.4</b><span>老虎机调整：更常中奖，起伏更小</span></li><li><b>v0.27.3</b><span>雷神之锤免费旋转更平稳</span></li><li><b>v0.27.2</b><span>洗牌时也能换桌</span></li><li><b>v0.27.1</b><span>联机换班恢复旧样式；各桌错开洗牌；路单稍后才记结果</span></li><li><b>v0.27.0</b> <i class="vmaj">大改版</i><span>牌桌限红</span></li><li><b>v0.26.8</b><span>十三张开局倒数、可取消准备</span></li><li><b>v0.26.7</b><span>修正荷官画面问题</span></li><li><b>v0.26.6</b><span>财神爷换新动画</span></li><li><b>v0.26.5</b><span>联机百家乐提示换位置</span></li><li><b>v0.26.4</b><span>换荷官不再遮挡画面</span></li><li><b>v0.26.3</b><span>修正荷官动画显示</span></li><li><b>v0.26.2</b><span>新荷官「财神爷」</span></li><li><b>v0.26.1</b><span>换荷官改在下一局</span></li><li><b>v0.26.0</b> <i class="vmaj">大改版</i><span>联机百家乐可选、换荷官</span></li><li><b>v0.25.0</b> <i class="vmaj">大改版</i><span>百家乐、龙虎全球同步牌桌</span></li><li><b>v0.24.3</b><span>荷官新发牌动作</span></li><li><b>v0.24.2</b><span>最后一局切牌卡</span></li><li><b>v0.24.1</b><span>荷官与桌面贴合</span></li><li><b>v0.24.0</b> <i class="vmaj">大改版</i><span>高清真人荷官回归</span></li><li><b>v0.23.0</b> <i class="vmaj">大改版</i><span>麻将新玩法「三人快打」；碰吃杠胡动画</span></li><li><b>v0.22.11</b><span>滚动公告</span></li><li><b>v0.22.10</b><span>荷官暂时下桌，直接显示牌局</span></li><li><b>v0.22.9</b><span>荷官动画优化</span></li><li><b>v0.22.8</b><span>修正荷官画面</span></li><li><b>v0.22.7</b><span>荷官新动画；龙虎新布局</span></li><li><b>v0.22.6</b><span>修正荷官闪烁</span></li><li><b>v0.22.5</b><span>百家乐牌面透视调整</span></li><li><b>v0.22.4</b><span>百家乐画面更大</span></li><li><b>v0.22.3</b><span>百家乐新牌桌造型</span></li><li><b>v0.22.2</b><span>牌桌对齐荷官；一屏放得下</span></li><li><b>v0.22.1</b><span>修正结算显示</span></li><li><b>v0.22.0</b> <i class="vmaj">大改版</i><span>新游戏「麻将」；十三张立体牌桌</span></li><li><b>v0.21.2</b><span>新增五位荷官</span></li><li><b>v0.21.1</b><span>荷官发牌动画；老虎机重绘</span></li><li><b>v0.21.0</b> <i class="vmaj">大改版</i><span>新游戏「十三张」</span></li><li><b>v0.20.2</b><span>收牌动画</span></li><li><b>v0.20.1</b><span>联机百家乐完整路单</span></li><li><b>v0.20.0</b><span>老虎机动画升级</span></li><li><b>v0.19.1</b><span>大奖动画优化</span></li><li><b>v0.19.0</b><span>老虎机中奖特效</span></li><li><b>v0.18.9</b><span>老虎机标题重做</span></li><li><b>v0.18.8</b><span>老虎机布局调整</span></li><li><b>v0.18.7</b><span>性能优化；德州摊牌显示牌型</span></li><li><b>v0.18.6</b><span>雷球动画</span></li><li><b>v0.18.5</b><span>金龙、雷神新动画</span></li><li><b>v0.18.4</b><span>金龙、雷神待机动画</span></li><li><b>v0.18.3</b><span>金龙、雷神奖励动画</span></li><li><b>v0.18.2</b><span>金龙、雷神动画</span></li><li><b>v0.18.1</b><span>龙腾财宝、雷神之锤重绘</span></li><li><b>v0.18.0</b> <i class="vmaj">大改版</i><span>新老虎机「雷神之锤」</span></li><li><b>v0.17.2</b><span>最后一局提醒</span></li><li><b>v0.17.1</b><span>爵士背景音乐；可加自己的歌</span></li><li><b>v0.17.0</b> <i class="vmaj">大改版</i><span>德州联机准备、发牌动画</span></li><li><b>v0.16.4</b><span>免费旋转按开始；修正转盘</span></li><li><b>v0.16.3</b><span>特殊玩法更易触发</span></li><li><b>v0.16.2</b><span>修正 iPhone 音量</span></li><li><b>v0.16.1</b><span>房间开始 / 暂停</span></li><li><b>v0.16.0</b> <i class="vmaj">大改版</i><span>背景音乐与新音效</span></li><li><b>v0.15.1</b><span>牛牛对子规则</span></li><li><b>v0.15.0</b> <i class="vmaj">大改版</i><span>真实录音音效</span></li><li><b>v0.14.9</b><span>音效重做</span></li><li><b>v0.14.8</b><span>洗牌显示调整</span></li><li><b>v0.14.7</b><span>修正联机百家乐</span></li><li><b>v0.14.6</b><span>清理旧代码</span></li><li><b>v0.14.5</b><span>龙虎路单配色</span></li><li><b>v0.14.4</b><span>修正结果公布时机</span></li><li><b>v0.14.3</b><span>龙虎新配色</span></li><li><b>v0.14.2</b><span>龙虎问路</span></li><li><b>v0.14.1</b><span>联机聊天</span></li><li><b>v0.14.0</b> <i class="vmaj">大改版</i><span>德州练习桌；联机合并入口</span></li><li><b>v0.13.0</b> <i class="vmaj">大改版</i><span>德州扑克联机房</span></li><li><b>v0.12.0</b> <i class="vmaj">大改版</i><span>联机房间</span></li><li><b>v0.11.1</b><span>牛牛对子；大厅排版</span></li><li><b>v0.11.0</b> <i class="vmaj">大改版</i><span>新老虎机「深海寻宝」</span></li><li><b>v0.10.0</b> <i class="vmaj">大改版</i><span>新游戏：龙虎、牛牛、水果转轮</span></li><li><b>v0.9.3</b><span>大厅显示洗牌过程</span></li><li><b>v0.9.2</b><span>发牌中可换桌</span></li><li><b>v0.9.1</b><span>滑动换桌更顺</span></li><li><b>v0.9.0</b> <i class="vmaj">大改版</i><span>新老虎机「宝石瀑布」</span></li><li><b>v0.8.10</b><span>加上版本号与更新记录</span></li><li><b>v0.8.9</b><span>金币锁定重转更易出金币，转动更久</span></li><li><b>v0.8.8</b><span>金币锁定更常出现，金币金额调低</span></li><li><b>v0.8.7</b><span>GRAND、MAJOR 数字滚动；大厅选机弹窗</span></li><li><b>v0.8.6</b><span>龙腾财宝中奖率提高；选机弹窗</span></li><li><b>v0.8.5</b><span>金币锁定由玩家旋转，空格有转轮效果</span></li><li><b>v0.8.4</b><span>老虎机直接选每局金额</span></li><li><b>v0.8.3</b><span>老虎机合并为系列；大奖动画 20 秒</span></li><li><b>v0.8.2</b><span>老虎机符号重绘为写实风格</span></li><li><b>v0.8.1</b><span>老虎机加速；大奖动画</span></li><li><b>v0.8.0</b> <i class="vmaj">大改版</i><span>新老虎机「龙腾财宝」：243 路、金币锁定、四级头奖</span></li><li><b>v0.7.2</b><span>老虎机自动旋转</span></li><li><b>v0.7.1</b><span>去掉重置 10,000 按钮</span></li><li><b>v0.7.0</b> <i class="vmaj">大改版</i><span>新游戏：德州扑克、老虎机；滑动换桌；大厅图标</span></li><li><b>v0.6.2</b><span>离开牌桌也照常开局并提示结果</span></li><li><b>v0.6.1</b><span>改名「俱乐部」；换牌靴动画与烧牌</span></li><li><b>v0.6.0</b> <i class="vmaj">大改版</i><span>黑金配色与新图标</span></li><li><b>v0.5.2</b><span>每个游戏加「重复」下注</span></li><li><b>v0.5.1</b><span>+100 万余额按钮；10k、100k 筹码</span></li><li><b>v0.5.0</b> <i class="vmaj">大改版</i><span>所有游戏统一界面；百家乐 4 桌；新游戏三张牌</span></li><li><b>v0.4.4</b><span>修 iPhone 主屏幕底部被裁</span></li><li><b>v0.4.3</b><span>修 iPhone 主屏幕顶部被挡</span></li><li><b>v0.4.2</b><span>21点也从牌靴发牌；修主屏幕位置</span></li><li><b>v0.4.1</b><span>音效；发牌从牌靴飞出并翻牌；筹码居中</span></li><li><b>v0.4.0</b> <i class="vmaj">大改版</i><span>百家乐改成真人桌布局：下三路、问路、龙宝、完美对子</span></li><li><b>v0.3.1</b><span>百家乐改为 15 秒自动开局</span></li><li><b>v0.3.0</b> <i class="vmaj">大改版</i><span>做成可加到主屏幕的 App（离线可用）</span></li><li><b>v0.2.1</b><span>大厅显示路单、路单保存、洗牌按钮</span></li><li><b>v0.2.0</b> <i class="vmaj">大改版</i><span>重新布局：整个画面一屏不用滑动</span></li><li><b>v0.1.4</b><span>21点投降；路单移到上方；筹码栏固定底部</span></li><li><b>v0.1.3</b><span>下注处显示筹码叠；百家乐 30 秒自动开局</span></li><li><b>v0.1.2</b><span>轮盘加分注、街注、角注、线注；修竖屏比例</span></li><li><b>v0.1.1</b><span>百家乐不下注也可发牌，改为大路</span></li><li><b>v0.1.0</b> <i class="vmaj">大改版</i><span>首版：百家乐、21点、轮盘，虚拟筹码</span></li></ol>
+    <ol class="vlist"><li><b>v0.28.0</b> <i class="vmaj">大改版</i><span>圣诞版：雪夜主题与圣诞装饰；百家乐新增 E、F 圣诞咪牌桌（雪儿、铃铃发牌），牌盖着发、自己咪牌；两则新公告；大厅百家乐 B、C 桌换新荷官，牌桌加收牌盒，名牌只显示名字，整个画面滑动换桌；联机页整合德州练习桌、开房按钮统一大小；限额牌新样式</span></li><li><b>v0.27.8</b><span>顶栏改成「公告」按钮，随时查看最新公告</span></li><li><b>v0.27.7</b><span>联机百家乐：荷官有了艺名，换班时从画面一侧走进走出；财神爷暂时下架</span></li><li><b>v0.27.6</b><span>修正部分画面一屏放不下</span></li><li><b>v0.27.5</b><span>更多老虎机可购买免费旋转；限额牌放大</span></li><li><b>v0.27.4</b><span>老虎机调整：更常中奖，起伏更小</span></li><li><b>v0.27.3</b><span>雷神之锤免费旋转更平稳</span></li><li><b>v0.27.2</b><span>洗牌时也能换桌</span></li><li><b>v0.27.1</b><span>联机换班恢复旧样式；各桌错开洗牌；路单稍后才记结果</span></li><li><b>v0.27.0</b> <i class="vmaj">大改版</i><span>牌桌限红</span></li><li><b>v0.26.8</b><span>十三张开局倒数、可取消准备</span></li><li><b>v0.26.7</b><span>修正荷官画面问题</span></li><li><b>v0.26.6</b><span>财神爷换新动画</span></li><li><b>v0.26.5</b><span>联机百家乐提示换位置</span></li><li><b>v0.26.4</b><span>换荷官不再遮挡画面</span></li><li><b>v0.26.3</b><span>修正荷官动画显示</span></li><li><b>v0.26.2</b><span>新荷官「财神爷」</span></li><li><b>v0.26.1</b><span>换荷官改在下一局</span></li><li><b>v0.26.0</b> <i class="vmaj">大改版</i><span>联机百家乐可选、换荷官</span></li><li><b>v0.25.0</b> <i class="vmaj">大改版</i><span>百家乐、龙虎全球同步牌桌</span></li><li><b>v0.24.3</b><span>荷官新发牌动作</span></li><li><b>v0.24.2</b><span>最后一局切牌卡</span></li><li><b>v0.24.1</b><span>荷官与桌面贴合</span></li><li><b>v0.24.0</b> <i class="vmaj">大改版</i><span>高清真人荷官回归</span></li><li><b>v0.23.0</b> <i class="vmaj">大改版</i><span>麻将新玩法「三人快打」；碰吃杠胡动画</span></li><li><b>v0.22.11</b><span>滚动公告</span></li><li><b>v0.22.10</b><span>荷官暂时下桌，直接显示牌局</span></li><li><b>v0.22.9</b><span>荷官动画优化</span></li><li><b>v0.22.8</b><span>修正荷官画面</span></li><li><b>v0.22.7</b><span>荷官新动画；龙虎新布局</span></li><li><b>v0.22.6</b><span>修正荷官闪烁</span></li><li><b>v0.22.5</b><span>百家乐牌面透视调整</span></li><li><b>v0.22.4</b><span>百家乐画面更大</span></li><li><b>v0.22.3</b><span>百家乐新牌桌造型</span></li><li><b>v0.22.2</b><span>牌桌对齐荷官；一屏放得下</span></li><li><b>v0.22.1</b><span>修正结算显示</span></li><li><b>v0.22.0</b> <i class="vmaj">大改版</i><span>新游戏「麻将」；十三张立体牌桌</span></li><li><b>v0.21.2</b><span>新增五位荷官</span></li><li><b>v0.21.1</b><span>荷官发牌动画；老虎机重绘</span></li><li><b>v0.21.0</b> <i class="vmaj">大改版</i><span>新游戏「十三张」</span></li><li><b>v0.20.2</b><span>收牌动画</span></li><li><b>v0.20.1</b><span>联机百家乐完整路单</span></li><li><b>v0.20.0</b><span>老虎机动画升级</span></li><li><b>v0.19.1</b><span>大奖动画优化</span></li><li><b>v0.19.0</b><span>老虎机中奖特效</span></li><li><b>v0.18.9</b><span>老虎机标题重做</span></li><li><b>v0.18.8</b><span>老虎机布局调整</span></li><li><b>v0.18.7</b><span>性能优化；德州摊牌显示牌型</span></li><li><b>v0.18.6</b><span>雷球动画</span></li><li><b>v0.18.5</b><span>金龙、雷神新动画</span></li><li><b>v0.18.4</b><span>金龙、雷神待机动画</span></li><li><b>v0.18.3</b><span>金龙、雷神奖励动画</span></li><li><b>v0.18.2</b><span>金龙、雷神动画</span></li><li><b>v0.18.1</b><span>龙腾财宝、雷神之锤重绘</span></li><li><b>v0.18.0</b> <i class="vmaj">大改版</i><span>新老虎机「雷神之锤」</span></li><li><b>v0.17.2</b><span>最后一局提醒</span></li><li><b>v0.17.1</b><span>爵士背景音乐；可加自己的歌</span></li><li><b>v0.17.0</b> <i class="vmaj">大改版</i><span>德州联机准备、发牌动画</span></li><li><b>v0.16.4</b><span>免费旋转按开始；修正转盘</span></li><li><b>v0.16.3</b><span>特殊玩法更易触发</span></li><li><b>v0.16.2</b><span>修正 iPhone 音量</span></li><li><b>v0.16.1</b><span>房间开始 / 暂停</span></li><li><b>v0.16.0</b> <i class="vmaj">大改版</i><span>背景音乐与新音效</span></li><li><b>v0.15.1</b><span>牛牛对子规则</span></li><li><b>v0.15.0</b> <i class="vmaj">大改版</i><span>真实录音音效</span></li><li><b>v0.14.9</b><span>音效重做</span></li><li><b>v0.14.8</b><span>洗牌显示调整</span></li><li><b>v0.14.7</b><span>修正联机百家乐</span></li><li><b>v0.14.6</b><span>清理旧代码</span></li><li><b>v0.14.5</b><span>龙虎路单配色</span></li><li><b>v0.14.4</b><span>修正结果公布时机</span></li><li><b>v0.14.3</b><span>龙虎新配色</span></li><li><b>v0.14.2</b><span>龙虎问路</span></li><li><b>v0.14.1</b><span>联机聊天</span></li><li><b>v0.14.0</b> <i class="vmaj">大改版</i><span>德州练习桌；联机合并入口</span></li><li><b>v0.13.0</b> <i class="vmaj">大改版</i><span>德州扑克联机房</span></li><li><b>v0.12.0</b> <i class="vmaj">大改版</i><span>联机房间</span></li><li><b>v0.11.1</b><span>牛牛对子；大厅排版</span></li><li><b>v0.11.0</b> <i class="vmaj">大改版</i><span>新老虎机「深海寻宝」</span></li><li><b>v0.10.0</b> <i class="vmaj">大改版</i><span>新游戏：龙虎、牛牛、水果转轮</span></li><li><b>v0.9.3</b><span>大厅显示洗牌过程</span></li><li><b>v0.9.2</b><span>发牌中可换桌</span></li><li><b>v0.9.1</b><span>滑动换桌更顺</span></li><li><b>v0.9.0</b> <i class="vmaj">大改版</i><span>新老虎机「宝石瀑布」</span></li><li><b>v0.8.10</b><span>加上版本号与更新记录</span></li><li><b>v0.8.9</b><span>金币锁定重转更易出金币，转动更久</span></li><li><b>v0.8.8</b><span>金币锁定更常出现，金币金额调低</span></li><li><b>v0.8.7</b><span>GRAND、MAJOR 数字滚动；大厅选机弹窗</span></li><li><b>v0.8.6</b><span>龙腾财宝中奖率提高；选机弹窗</span></li><li><b>v0.8.5</b><span>金币锁定由玩家旋转，空格有转轮效果</span></li><li><b>v0.8.4</b><span>老虎机直接选每局金额</span></li><li><b>v0.8.3</b><span>老虎机合并为系列；大奖动画 20 秒</span></li><li><b>v0.8.2</b><span>老虎机符号重绘为写实风格</span></li><li><b>v0.8.1</b><span>老虎机加速；大奖动画</span></li><li><b>v0.8.0</b> <i class="vmaj">大改版</i><span>新老虎机「龙腾财宝」：243 路、金币锁定、四级头奖</span></li><li><b>v0.7.2</b><span>老虎机自动旋转</span></li><li><b>v0.7.1</b><span>去掉重置 10,000 按钮</span></li><li><b>v0.7.0</b> <i class="vmaj">大改版</i><span>新游戏：德州扑克、老虎机；滑动换桌；大厅图标</span></li><li><b>v0.6.2</b><span>离开牌桌也照常开局并提示结果</span></li><li><b>v0.6.1</b><span>改名「俱乐部」；换牌靴动画与烧牌</span></li><li><b>v0.6.0</b> <i class="vmaj">大改版</i><span>黑金配色与新图标</span></li><li><b>v0.5.2</b><span>每个游戏加「重复」下注</span></li><li><b>v0.5.1</b><span>+100 万余额按钮；10k、100k 筹码</span></li><li><b>v0.5.0</b> <i class="vmaj">大改版</i><span>所有游戏统一界面；百家乐 4 桌；新游戏三张牌</span></li><li><b>v0.4.4</b><span>修 iPhone 主屏幕底部被裁</span></li><li><b>v0.4.3</b><span>修 iPhone 主屏幕顶部被挡</span></li><li><b>v0.4.2</b><span>21点也从牌靴发牌；修主屏幕位置</span></li><li><b>v0.4.1</b><span>音效；发牌从牌靴飞出并翻牌；筹码居中</span></li><li><b>v0.4.0</b> <i class="vmaj">大改版</i><span>百家乐改成真人桌布局：下三路、问路、龙宝、完美对子</span></li><li><b>v0.3.1</b><span>百家乐改为 15 秒自动开局</span></li><li><b>v0.3.0</b> <i class="vmaj">大改版</i><span>做成可加到主屏幕的 App（离线可用）</span></li><li><b>v0.2.1</b><span>大厅显示路单、路单保存、洗牌按钮</span></li><li><b>v0.2.0</b> <i class="vmaj">大改版</i><span>重新布局：整个画面一屏不用滑动</span></li><li><b>v0.1.4</b><span>21点投降；路单移到上方；筹码栏固定底部</span></li><li><b>v0.1.3</b><span>下注处显示筹码叠；百家乐 30 秒自动开局</span></li><li><b>v0.1.2</b><span>轮盘加分注、街注、角注、线注；修竖屏比例</span></li><li><b>v0.1.1</b><span>百家乐不下注也可发牌，改为大路</span></li><li><b>v0.1.0</b> <i class="vmaj">大改版</i><span>首版：百家乐、21点、轮盘，虚拟筹码</span></li></ol>
     <p class="note" style="margin-top:10px">音乐与音效的作者和授权：点右上角 ♪ 查看。</p>
   </div></div>
 
@@ -2199,6 +2222,11 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     <div class="bac-felt-board" aria-hidden="true">
       <div class="bac-felt-zone"><small>闲</small><div class="bac-felt-lane" data-scene="FeltP"></div></div>
       <div class="bac-felt-zone"><small>庄</small><div class="bac-felt-lane" data-scene="FeltB"></div></div>
+    </div>
+    <div class="bac-card-rack" data-scene="DiscardRack" role="img" aria-label="收牌盒，空" data-count="0">
+      <span class="bac-card-rack-stack"></span>
+      <span class="bac-card-rack-slot" aria-hidden="true"></span>
+      <span class="bac-card-rack-pocket" aria-hidden="true"></span>
     </div>
     <div class="cutcard" data-scene="Last" hidden><span>LAST<br>HAND</span></div>
   </template>
@@ -2321,6 +2349,14 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   </div></div>
   <!-- 联机: one place to open or join a room, or practise against AI -->
   <section id="v-online" class="game" hidden>
+    <div class="on-bg" id="onBg" aria-hidden="true"></div>
+    <!-- a placeholder for a donation code (not a real one yet) -->
+    <div class="on-donate" aria-label="赞助作者">
+      <p class="od-lead">喜欢这个游戏吗？</p>
+      <p class="od-sub">欢迎请作者喝杯咖啡<br>支持我们继续更新</p>
+      <div class="od-qr"><svg viewBox="-2 -2 29 29" aria-hidden="true" shape-rendering="crispEdges"><rect x="-2" y="-2" width="29" height="29" fill="#fff"/><g fill="#111"><rect x="0" y="0" width="1" height="1"/><rect x="1" y="0" width="1" height="1"/><rect x="2" y="0" width="1" height="1"/><rect x="3" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="6" y="0" width="1" height="1"/><rect x="10" y="0" width="1" height="1"/><rect x="13" y="0" width="1" height="1"/><rect x="18" y="0" width="1" height="1"/><rect x="19" y="0" width="1" height="1"/><rect x="20" y="0" width="1" height="1"/><rect x="21" y="0" width="1" height="1"/><rect x="22" y="0" width="1" height="1"/><rect x="23" y="0" width="1" height="1"/><rect x="24" y="0" width="1" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="12" y="1" width="1" height="1"/><rect x="15" y="1" width="1" height="1"/><rect x="18" y="1" width="1" height="1"/><rect x="24" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="14" y="2" width="1" height="1"/><rect x="15" y="2" width="1" height="1"/><rect x="16" y="2" width="1" height="1"/><rect x="18" y="2" width="1" height="1"/><rect x="20" y="2" width="1" height="1"/><rect x="21" y="2" width="1" height="1"/><rect x="22" y="2" width="1" height="1"/><rect x="24" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="10" y="3" width="1" height="1"/><rect x="11" y="3" width="1" height="1"/><rect x="12" y="3" width="1" height="1"/><rect x="18" y="3" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="21" y="3" width="1" height="1"/><rect x="22" y="3" width="1" height="1"/><rect x="24" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="11" y="4" width="1" height="1"/><rect x="14" y="4" width="1" height="1"/><rect x="15" y="4" width="1" height="1"/><rect x="18" y="4" width="1" height="1"/><rect x="20" y="4" width="1" height="1"/><rect x="21" y="4" width="1" height="1"/><rect x="22" y="4" width="1" height="1"/><rect x="24" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="13" y="5" width="1" height="1"/><rect x="14" y="5" width="1" height="1"/><rect x="18" y="5" width="1" height="1"/><rect x="24" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="18" y="6" width="1" height="1"/><rect x="19" y="6" width="1" height="1"/><rect x="20" y="6" width="1" height="1"/><rect x="21" y="6" width="1" height="1"/><rect x="22" y="6" width="1" height="1"/><rect x="23" y="6" width="1" height="1"/><rect x="24" y="6" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/><rect x="12" y="7" width="1" height="1"/><rect x="15" y="7" width="1" height="1"/><rect x="16" y="7" width="1" height="1"/><rect x="1" y="8" width="1" height="1"/><rect x="2" y="8" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="11" y="8" width="1" height="1"/><rect x="12" y="8" width="1" height="1"/><rect x="14" y="8" width="1" height="1"/><rect x="15" y="8" width="1" height="1"/><rect x="20" y="8" width="1" height="1"/><rect x="21" y="8" width="1" height="1"/><rect x="24" y="8" width="1" height="1"/><rect x="0" y="9" width="1" height="1"/><rect x="3" y="9" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="5" y="9" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/><rect x="8" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="11" y="9" width="1" height="1"/><rect x="13" y="9" width="1" height="1"/><rect x="14" y="9" width="1" height="1"/><rect x="18" y="9" width="1" height="1"/><rect x="19" y="9" width="1" height="1"/><rect x="22" y="9" width="1" height="1"/><rect x="23" y="9" width="1" height="1"/><rect x="0" y="10" width="1" height="1"/><rect x="1" y="10" width="1" height="1"/><rect x="2" y="10" width="1" height="1"/><rect x="3" y="10" width="1" height="1"/><rect x="5" y="10" width="1" height="1"/><rect x="6" y="10" width="1" height="1"/><rect x="17" y="10" width="1" height="1"/><rect x="22" y="10" width="1" height="1"/><rect x="23" y="10" width="1" height="1"/><rect x="24" y="10" width="1" height="1"/><rect x="0" y="11" width="1" height="1"/><rect x="3" y="11" width="1" height="1"/><rect x="5" y="11" width="1" height="1"/><rect x="7" y="11" width="1" height="1"/><rect x="8" y="11" width="1" height="1"/><rect x="9" y="11" width="1" height="1"/><rect x="10" y="11" width="1" height="1"/><rect x="11" y="11" width="1" height="1"/><rect x="14" y="11" width="1" height="1"/><rect x="16" y="11" width="1" height="1"/><rect x="24" y="11" width="1" height="1"/><rect x="0" y="12" width="1" height="1"/><rect x="2" y="12" width="1" height="1"/><rect x="4" y="12" width="1" height="1"/><rect x="6" y="12" width="1" height="1"/><rect x="7" y="12" width="1" height="1"/><rect x="8" y="12" width="1" height="1"/><rect x="9" y="12" width="1" height="1"/><rect x="10" y="12" width="1" height="1"/><rect x="11" y="12" width="1" height="1"/><rect x="13" y="12" width="1" height="1"/><rect x="16" y="12" width="1" height="1"/><rect x="17" y="12" width="1" height="1"/><rect x="18" y="12" width="1" height="1"/><rect x="19" y="12" width="1" height="1"/><rect x="21" y="12" width="1" height="1"/><rect x="23" y="12" width="1" height="1"/><rect x="24" y="12" width="1" height="1"/><rect x="0" y="13" width="1" height="1"/><rect x="1" y="13" width="1" height="1"/><rect x="2" y="13" width="1" height="1"/><rect x="3" y="13" width="1" height="1"/><rect x="5" y="13" width="1" height="1"/><rect x="6" y="13" width="1" height="1"/><rect x="9" y="13" width="1" height="1"/><rect x="10" y="13" width="1" height="1"/><rect x="13" y="13" width="1" height="1"/><rect x="15" y="13" width="1" height="1"/><rect x="17" y="13" width="1" height="1"/><rect x="18" y="13" width="1" height="1"/><rect x="19" y="13" width="1" height="1"/><rect x="20" y="13" width="1" height="1"/><rect x="22" y="13" width="1" height="1"/><rect x="23" y="13" width="1" height="1"/><rect x="24" y="13" width="1" height="1"/><rect x="0" y="14" width="1" height="1"/><rect x="1" y="14" width="1" height="1"/><rect x="2" y="14" width="1" height="1"/><rect x="5" y="14" width="1" height="1"/><rect x="6" y="14" width="1" height="1"/><rect x="10" y="14" width="1" height="1"/><rect x="11" y="14" width="1" height="1"/><rect x="14" y="14" width="1" height="1"/><rect x="18" y="14" width="1" height="1"/><rect x="19" y="14" width="1" height="1"/><rect x="21" y="14" width="1" height="1"/><rect x="22" y="14" width="1" height="1"/><rect x="3" y="15" width="1" height="1"/><rect x="10" y="15" width="1" height="1"/><rect x="12" y="15" width="1" height="1"/><rect x="13" y="15" width="1" height="1"/><rect x="16" y="15" width="1" height="1"/><rect x="18" y="15" width="1" height="1"/><rect x="21" y="15" width="1" height="1"/><rect x="1" y="16" width="1" height="1"/><rect x="2" y="16" width="1" height="1"/><rect x="5" y="16" width="1" height="1"/><rect x="7" y="16" width="1" height="1"/><rect x="11" y="16" width="1" height="1"/><rect x="13" y="16" width="1" height="1"/><rect x="18" y="16" width="1" height="1"/><rect x="19" y="16" width="1" height="1"/><rect x="21" y="16" width="1" height="1"/><rect x="23" y="16" width="1" height="1"/><rect x="9" y="17" width="1" height="1"/><rect x="10" y="17" width="1" height="1"/><rect x="12" y="17" width="1" height="1"/><rect x="14" y="17" width="1" height="1"/><rect x="16" y="17" width="1" height="1"/><rect x="17" y="17" width="1" height="1"/><rect x="18" y="17" width="1" height="1"/><rect x="20" y="17" width="1" height="1"/><rect x="21" y="17" width="1" height="1"/><rect x="23" y="17" width="1" height="1"/><rect x="0" y="18" width="1" height="1"/><rect x="1" y="18" width="1" height="1"/><rect x="2" y="18" width="1" height="1"/><rect x="3" y="18" width="1" height="1"/><rect x="4" y="18" width="1" height="1"/><rect x="5" y="18" width="1" height="1"/><rect x="6" y="18" width="1" height="1"/><rect x="8" y="18" width="1" height="1"/><rect x="9" y="18" width="1" height="1"/><rect x="10" y="18" width="1" height="1"/><rect x="12" y="18" width="1" height="1"/><rect x="13" y="18" width="1" height="1"/><rect x="14" y="18" width="1" height="1"/><rect x="15" y="18" width="1" height="1"/><rect x="16" y="18" width="1" height="1"/><rect x="18" y="18" width="1" height="1"/><rect x="20" y="18" width="1" height="1"/><rect x="24" y="18" width="1" height="1"/><rect x="0" y="19" width="1" height="1"/><rect x="6" y="19" width="1" height="1"/><rect x="18" y="19" width="1" height="1"/><rect x="19" y="19" width="1" height="1"/><rect x="22" y="19" width="1" height="1"/><rect x="23" y="19" width="1" height="1"/><rect x="0" y="20" width="1" height="1"/><rect x="2" y="20" width="1" height="1"/><rect x="3" y="20" width="1" height="1"/><rect x="4" y="20" width="1" height="1"/><rect x="6" y="20" width="1" height="1"/><rect x="8" y="20" width="1" height="1"/><rect x="10" y="20" width="1" height="1"/><rect x="12" y="20" width="1" height="1"/><rect x="13" y="20" width="1" height="1"/><rect x="16" y="20" width="1" height="1"/><rect x="18" y="20" width="1" height="1"/><rect x="20" y="20" width="1" height="1"/><rect x="23" y="20" width="1" height="1"/><rect x="0" y="21" width="1" height="1"/><rect x="2" y="21" width="1" height="1"/><rect x="3" y="21" width="1" height="1"/><rect x="4" y="21" width="1" height="1"/><rect x="6" y="21" width="1" height="1"/><rect x="8" y="21" width="1" height="1"/><rect x="10" y="21" width="1" height="1"/><rect x="12" y="21" width="1" height="1"/><rect x="13" y="21" width="1" height="1"/><rect x="16" y="21" width="1" height="1"/><rect x="17" y="21" width="1" height="1"/><rect x="21" y="21" width="1" height="1"/><rect x="23" y="21" width="1" height="1"/><rect x="24" y="21" width="1" height="1"/><rect x="0" y="22" width="1" height="1"/><rect x="2" y="22" width="1" height="1"/><rect x="3" y="22" width="1" height="1"/><rect x="4" y="22" width="1" height="1"/><rect x="6" y="22" width="1" height="1"/><rect x="10" y="22" width="1" height="1"/><rect x="12" y="22" width="1" height="1"/><rect x="13" y="22" width="1" height="1"/><rect x="14" y="22" width="1" height="1"/><rect x="18" y="22" width="1" height="1"/><rect x="19" y="22" width="1" height="1"/><rect x="20" y="22" width="1" height="1"/><rect x="21" y="22" width="1" height="1"/><rect x="24" y="22" width="1" height="1"/><rect x="0" y="23" width="1" height="1"/><rect x="6" y="23" width="1" height="1"/><rect x="10" y="23" width="1" height="1"/><rect x="12" y="23" width="1" height="1"/><rect x="13" y="23" width="1" height="1"/><rect x="14" y="23" width="1" height="1"/><rect x="15" y="23" width="1" height="1"/><rect x="17" y="23" width="1" height="1"/><rect x="18" y="23" width="1" height="1"/><rect x="20" y="23" width="1" height="1"/><rect x="23" y="23" width="1" height="1"/><rect x="24" y="23" width="1" height="1"/><rect x="0" y="24" width="1" height="1"/><rect x="1" y="24" width="1" height="1"/><rect x="2" y="24" width="1" height="1"/><rect x="3" y="24" width="1" height="1"/><rect x="4" y="24" width="1" height="1"/><rect x="5" y="24" width="1" height="1"/><rect x="6" y="24" width="1" height="1"/><rect x="8" y="24" width="1" height="1"/><rect x="9" y="24" width="1" height="1"/><rect x="11" y="24" width="1" height="1"/><rect x="13" y="24" width="1" height="1"/><rect x="14" y="24" width="1" height="1"/><rect x="16" y="24" width="1" height="1"/><rect x="17" y="24" width="1" height="1"/><rect x="19" y="24" width="1" height="1"/><rect x="20" y="24" width="1" height="1"/><rect x="22" y="24" width="1" height="1"/><rect x="23" y="24" width="1" height="1"/></g></svg></div>
+      <b class="od-tag">DONATE</b>
+    </div>
     <div class="rm-join on-hub">
       <h2>联机</h2>
       <p class="note">开一个房间，把 6 位房间号发给朋友；或输入朋友的房间号加入（系统会自动认出是哪个游戏）。</p>
@@ -2328,21 +2364,13 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       <div class="on-back" id="onBack" hidden></div>
       <div class="on-games">
         <button class="on-card" type="button" data-on="room"><b>开百家乐房间</b><small>同一副牌、同一条路，各自下注</small></button>
-        <button class="on-card" type="button" data-on="proom"><b>开德州扑克房间</b><small>玩家对玩家 · 最多 9 人 · 抽水 5%</small></button>
+        <button class="on-card" type="button" data-on="proom"><b>开德州扑克房间</b><small>玩家对玩家 · 最多 9 人 · 也能单人对 AI 练习</small></button>
         <button class="on-card" type="button" data-on="sss"><b>开十三张房间</b><small>2–4 人 · 空位 AI 补上 · 也能单人练习</small></button>
         <button class="on-card" type="button" data-on="mj"><b>开麻将房间</b><small>港式 · 四川血战 · 台湾十六张 · 三人快打 · 也能单人练习</small></button>
       </div>
       <p class="rm-or">或者输入朋友的房间号</p>
       <div class="rm-code"><input id="onCode" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="6 位数字"><button class="btn" id="onJoin" type="button">加入</button></div>
       <p class="tmsg" id="onStatus"></p>
-      <div class="on-prac">
-        <b>德州练习桌 · 一个人对 AI</b>
-        <div class="pr-sel">
-          <label class="rm-field"><span>AI 对手</span><select id="onBots"><option value="1">1 个</option><option value="2">2 个</option><option value="3">3 个</option><option value="4">4 个</option><option value="5" selected>5 个</option><option value="6">6 个</option><option value="7">7 个</option><option value="8">8 个（满桌）</option></select></label>
-          <label class="rm-field"><span>盲注</span><select id="onBlinds"><option value="0">10 / 20</option><option value="1" selected>50 / 100</option><option value="2">100 / 200</option><option value="3">500 / 1,000</option><option value="4">1,000 / 2,000</option><option value="5">5,000 / 10,000</option></select></label>
-        </div>
-        <button class="btn" id="onPractice" type="button">开练习桌（带入 100 个大盲，不抽水）</button>
-      </div>
     </div>
   </section>
   <!-- 联机房间: friends at one baccarat table over WebRTC (PeerJS); the host deals -->
@@ -2434,8 +2462,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     <div class="sheet" id="rules-rm" hidden><div class="sheet-in" role="dialog" aria-label="联机房间说明">
       <div class="sheet-head"><h3>联机房间</h3><span class="note">百家乐 · Punto Banco</span><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>
       <ul>
-        <li>开房间的人得到一个 6 位房间号，把它（或分享链接）发给朋友，朋友在「联机」里输入就能加入，最多 8 人。房间开好时是暂停的，人到齐后房主按「开始」：先从 7 位荷官里选一位，她走进来坐好就开局；之后房主随时可以「暂停」（正在发的那一局会发完）。</li>
-        <li>换人：房主按「换人」再选一位荷官，下一局开始时换班——现在的荷官起身走进墙后，新荷官从另一边走出来坐下，倒数照常进行，不影响下注。换班前还可以改选或取消。所有人都会看到同一位荷官。</li>
+        <li>开房间的人得到一个 6 位房间号，把它（或分享链接）发给朋友，朋友在「联机」里输入就能加入，最多 8 人。房间开好时是暂停的，人到齐后房主按「开始」：先选一位荷官，等荷官入座后开局；之后房主随时可以「暂停」（正在发的那一局会发完）。</li>
+        <li>换人：房主按「换人」再选一位荷官，下一局开始时换班——当前荷官离场，新荷官入座，倒数照常进行，不影响下注。换班前还可以改选或取消。所有人都会看到同一位荷官。</li>
         <li>AI 荷官自动洗牌发牌（8 副牌，每 20 秒开一局），房主也是普通玩家；牌局在房主的手机上运行，所以房主要一直开着 App。所有人看到同一手牌和同一条大路。</li>
         <li>每个人用自己的余额下注、自己结算，赔率和百家乐一样：闲 1:1、庄 0.95:1、和 8:1、闲对 / 庄对 11:1。</li>
         <li>桌上会显示每个人押在哪里和本房间的输赢；可以发表情和短句。</li>
@@ -2458,6 +2486,14 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       <p class="rm-or">或者输入朋友的房间号（盲注跟着房主）</p>
       <div class="rm-code"><input id="prCode" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="6 位数字"><button class="btn" id="prJoinBtn" type="button">加入</button></div>
       <p class="tmsg" id="prStatus"></p>
+      <div class="on-prac">
+        <b>练习桌 · 一个人对 AI</b>
+        <div class="pr-sel">
+          <label class="rm-field"><span>AI 对手</span><select id="onBots"><option value="1">1 个</option><option value="2">2 个</option><option value="3">3 个</option><option value="4">4 个</option><option value="5" selected>5 个</option><option value="6">6 个</option><option value="7">7 个</option><option value="8">8 个（满桌）</option></select></label>
+          <span class="note pr-prac-note">盲注用上面选的，带入 100 个大盲，不抽水</span>
+        </div>
+        <button class="btn" id="onPractice" type="button">开练习桌</button>
+      </div>
       <ul class="note rm-tips">
         <li>带入的筹码从你的余额扣，离开房间时桌上剩下的筹码会退回余额。</li>
         <li>发牌由 AI 荷官自动进行，房主和大家一样是普通玩家。房主要一直开着 App（牌局在房主的手机上运行）；至少 2 人就自动开始。每次行动有 25 秒，超时自动让牌或弃牌。</li>
@@ -3861,8 +3897,26 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   const MACHINES = ["dragon", "gems", "fruit", "diver", "thor", "slots"], MACHINE_NAME = { dragon: "龙腾财宝", gems: "宝石瀑布", fruit: "水果转轮", diver: "深海寻宝", thor: "雷神之锤", slots: "幸运 7" };
 
   /* ---------- scrolling announcement (shown until closed; a new text shows again) ---------- */
-  const NOTICE = "✨ 联机百家乐新玩法：7 位佳丽任你挑！在房间里选出心仪的荷官，看她走到桌前坐下、亲手为你发牌；想换个心情，按「换人」下一局就换她上桌。约上朋友开房间，祝您好运连连！";
+  const NOTICE = "🎄 祝大家圣诞快乐！感谢一路相伴，愿这个冬天平安喜乐、好运连连，惊喜与欢乐常伴 ❄🎁";
   const NOTICE_KEY = "gbc-notice-" + NOTICE.length + "-" + [...NOTICE].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 1e9, 7);
+  const DEALER_PROMO_KEY = NOTICE_KEY + "-popup";
+  function openDealerPromo() {
+    $("#dealerPromo").hidden = false;
+    const tr = $("#promoTrack"); if (tr) tr.scrollLeft = 0;
+    try { localStorage.setItem(DEALER_PROMO_KEY, "1"); } catch (e) {}
+  }
+  // the announcements slide left / right; the dots follow and can be tapped
+  { const tr = $("#promoTrack"), dots = $$("#promoDots i");
+    if (tr) {
+      tr.addEventListener("scroll", () => { const k = Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth)); dots.forEach((d, n) => d.classList.toggle("on", n === k)); }, { passive: true });
+      dots.forEach((d, n) => d.addEventListener("click", () => tr.scrollTo({ left: n * tr.clientWidth, behavior: "smooth" })));
+      // 确认 moves on to the next announcement; on the last one it closes
+      $("#promoOk").addEventListener("click", () => {
+        const k = Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth));
+        if (k < dots.length - 1) tr.scrollTo({ left: (k + 1) * tr.clientWidth, behavior: "smooth" });
+        else $("#dealerPromo").hidden = true;
+      });
+    } }
   function noticeSetup() {
     let closed = false; try { closed = localStorage.getItem(NOTICE_KEY) === "1"; } catch (e) {}
     $$(".notice").forEach((bar) => {
@@ -3899,7 +3953,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     closePops();
     if (v === "roulette") drawWheel();
     if (v === "baccarat") {
-      bacScene.select(bac.name);
+      selectBaccaratDealer();
       if (bac.inDeal) drawInDeal(bac); else if (!bac.showing && !bacScene.collection) showLastHand();
       renderRoad(); bacRender();
     }
@@ -3944,7 +3998,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     const setX = (els, x, ms, ease) => els.forEach((e) => { e.style.transition = ms ? "transform " + ms + "ms " + (ease || "ease-out") + ", opacity " + ms + "ms" : "none"; e.style.transform = x ? "translateX(" + x + "px)" : ""; e.style.opacity = x ? String(Math.max(0.35, 1 - Math.abs(x) / W())) : ""; });
     root.addEventListener("touchstart", (e) => {
       const t = e.touches[0];
-      ok = e.touches.length === 1 && !e.target.closest(blockSel || ".chipwrap, .autowrap, .sheet, .road-scroll, .bb-wrap");
+      ok = e.touches.length === 1 && !e.target.closest(blockSel || ".chipwrap, .autowrap, .sheet, .road-scroll, .bb-wrap, .sq-dock, .sq-tap");
       sx = t.clientX; sy = t.clientY; st = Date.now(); drag = false; dx = 0;
     }, { passive: true });
     root.addEventListener("touchmove", (e) => {
@@ -3984,7 +4038,11 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   });
   const hashView = () => { const h = location.hash.slice(1); return h.startsWith("room=") ? "room" : h.startsWith("proom=") ? "proom" : h.startsWith("sss=") ? "sss" : h.startsWith("mj=") ? "mj" : h || "lobby"; };
   window.addEventListener("hashchange", () => { show(hashView()); if (hashView() === "room") rmFromHash(); if (hashView() === "proom") prFromHash(); if (hashView() === "sss") ssFromHash(); if (hashView() === "mj") mjFromHash(); });
-  $$("[data-rules]").forEach((b) => b.addEventListener("click", () => { closePops(); $("#" + b.dataset.rules).hidden = false; }));
+  $$("[data-rules]").forEach((b) => b.addEventListener("click", () => {
+    closePops();
+    if (b.dataset.rules === "dealerPromo") openDealerPromo();
+    else $("#" + b.dataset.rules).hidden = false;
+  }));
   $$(".sheet").forEach((sh) => sh.addEventListener("click", (e) => {
     if (e.target === sh || e.target.closest("[data-close]")) sh.hidden = true;
   }));
@@ -3998,10 +4056,11 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   const sumBets = (o) => Object.values(o).reduce((a, b) => a + b, 0);
   const AUTO = 15;
   let dtTables = [], dt = null;            // Dragon Tiger tables (set up further down)
-  const TABLE_NAMES = ["A", "B", "C", "D"];
-  const tables = TABLE_NAMES.map((name, i) => ({
-    name, shoe: new Shoe(8), road: [], autoLeft: AUTO, busy: false, syncOff: i * 381250,   // shoes a quarter apart, countdowns 6 s apart
-    bets: emptyBets(), hist: [], last: null, lastHand: null,
+  // ?squeeze (and the test build): a fifth table, E, where the players peel (咪) the cards open themselves
+  const SQUEEZE_ON = !/[?&]squeeze=0\b/.test(location.search);
+  const tables = Object.entries({ A: "A", B: "M8", C: "M12", D: "D", ...(SQUEEZE_ON ? { E: "CHRISTMAS1", F: "CHRISTMAS3" } : {}) }).map(([name, dealer], i) => ({
+    name, dealer, shoe: new Shoe(8), road: [], autoLeft: AUTO, busy: false, syncOff: i * 381250,   // shoes a quarter apart, countdowns 6 s apart
+    bets: emptyBets(), hist: [], last: null, lastHand: null, squeeze: name === "E" || name === "F",
   }));
   let bac = tables[0];
   const DEALER_FRAME_COUNT = 24;
@@ -4014,7 +4073,95 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   // where her hand presses it onto the felt, then slides into its box;
   // shoe: fraction of the portrait box; sweep: her left fingertips while she collects, frame by frame.
   const DEALER_PERSON = true;
-  const sheets = (name, n) => Array.from({ length: Math.ceil(n / 9) }, (_, i) => "art/dealers-v3/" + name + "-" + i + ".webp");
+  const MODEL_EDGE_REVISION = "full-frame-1";
+  const dealerAssetUrl = (name, revision = "") => "art/dealers-v3/" + name + ".webp" + (revision ? "?v=" + revision : "");
+  const sheets = (name, n, revision) => Array.from({ length: Math.ceil(n / 9) }, (_, i) => dealerAssetUrl(name + "-" + i, revision));
+  const wideShift = (art, take = "", revision) => {
+    const wideSheets = action => Array.from({ length: 11 }, (_, i) => dealerAssetUrl(art + "-" + action + take + "-" + i, revision));
+    return { exit: wideSheets("exit"), enter: wideSheets("enter"), per: 6, cols: 2, fw: 1692, fh: 532, padL: 719, W: 2538 };
+  };
+  const updatedDealerMotion = art => ({
+    motionArt: art + "-motion", motionRevision: MODEL_EDGE_REVISION,
+    body: dealerAssetUrl(art + "-motion-body", MODEL_EDGE_REVISION),
+    face: dealerAssetUrl(art + "-face", MODEL_EDGE_REVISION),
+    idle: { n: 62, fps: 12 }, clipW: 592, clipH: 399, bankerRelease: 9, portraitScale: 1, previousPortraitScale: .91, smoothMotion: true,
+    wide: { ...wideShift(art + "-motion", "", art === "m8" ? "walk-video-1" : MODEL_EDGE_REVISION), fw: 1116, fh: 351 },
+  });
+  const DEALER_TABLE_PROFILES = {
+    "M8": [
+      [-0.68929,0.6425], [-0.38697,0.6425], [-0.35949,0.64378], [0.05276,0.64505],
+      [0.08024,0.64887], [0.10772,0.6616], [0.1352,0.69216], [0.16269,0.73545],
+      [0.19017,0.76855], [0.21765,0.79147], [0.24514,0.80165], [0.27262,0.80547],
+      [0.71235,0.80547], [0.73983,0.80293], [0.76731,0.79656], [0.7948,0.78128],
+      [0.82228,0.75454], [0.84976,0.71889], [0.87725,0.67943], [0.90473,0.65651],
+      [0.93221,0.64632], [0.9597,0.6425], [1.59181,0.6425],
+    ],
+    "M9": [
+      [-0.63262,0.65143], [-0.345,0.65143], [-0.31885,0.65264], [0.07336,0.65385],
+      [0.09951,0.65749], [0.12565,0.6696], [0.1518,0.69867], [0.17795,0.73986],
+      [0.20409,0.77135], [0.23024,0.79315], [0.25639,0.80284], [0.28254,0.80648],
+      [0.70089,0.80648], [0.72704,0.80406], [0.75319,0.798], [0.77934,0.78346],
+      [0.80548,0.75802], [0.83163,0.72411], [0.85778,0.68656], [0.88392,0.66475],
+      [0.91007,0.65506], [0.93622,0.65143], [1.53761,0.65143],
+    ],
+    "M10": [
+      [-0.6978,0.63543], [-0.39331,0.63543], [-0.36563,0.63671], [0.04959,0.638],
+      [0.07727,0.64184], [0.10495,0.65467], [0.13264,0.68544], [0.16032,0.72905],
+      [0.188,0.76239], [0.21568,0.78547], [0.24336,0.79573], [0.27104,0.79958],
+      [0.71394,0.79958], [0.74162,0.79701], [0.76931,0.7906], [0.79699,0.77521],
+      [0.82467,0.74828], [0.85235,0.71237], [0.88003,0.67262], [0.90771,0.64954],
+      [0.93539,0.63928], [0.96307,0.63543], [1.59975,0.63543],
+    ],
+    "M11": [
+      [-0.66896,0.64451], [-0.37188,0.64451], [-0.34488,0.64576], [0.06023,0.64701],
+      [0.08723,0.65077], [0.11424,0.66328], [0.14125,0.6933], [0.16825,0.73584],
+      [0.19526,0.76837], [0.22227,0.79089], [0.24928,0.8009], [0.27628,0.80466],
+      [0.70839,0.80466], [0.7354,0.80215], [0.76241,0.7959], [0.78941,0.78088],
+      [0.81642,0.75461], [0.84343,0.71958], [0.87043,0.68079], [0.89744,0.65827],
+      [0.92445,0.64826], [0.95145,0.64451], [1.57261,0.64451],
+    ],
+    "M12": [
+      [-0.62375,0.64828], [-0.33872,0.64828], [-0.31281,0.64948], [0.07588,0.65068],
+      [0.10179,0.65428], [0.1277,0.66629], [0.15362,0.6951], [0.17953,0.73591],
+      [0.20544,0.76712], [0.23135,0.78873], [0.25727,0.79833], [0.28318,0.80193],
+      [0.69778,0.80193], [0.72369,0.79953], [0.7496,0.79353], [0.77551,0.77913],
+      [0.80142,0.75392], [0.82734,0.7203], [0.85325,0.68309], [0.87916,0.66148],
+      [0.90507,0.65188], [0.93099,0.64828], [1.52697,0.64828],
+    ],
+    "M13": [
+      [-0.67614,0.6454], [-0.37716,0.6454], [-0.34998,0.64666], [0.05771,0.64792],
+      [0.08488,0.65169], [0.11206,0.66429], [0.13924,0.69451], [0.16642,0.73732],
+      [0.1936,0.77005], [0.22078,0.79272], [0.24796,0.80279], [0.27514,0.80657],
+      [0.71001,0.80657], [0.73719,0.80405], [0.76437,0.79775], [0.79155,0.78264],
+      [0.81873,0.7562], [0.84591,0.72095], [0.87308,0.68191], [0.90026,0.65925],
+      [0.92744,0.64918], [0.95462,0.6454], [1.57975,0.6454],
+    ],
+    "CHRISTMAS1": [
+      [-0.63609,0.66165], [-0.06805,0.66165], [-0.041,0.66291], [0.09425,0.66291],
+      [0.1213,0.66667], [0.14835,0.68045], [0.1754,0.71053], [0.20245,0.75313],
+      [0.2295,0.78697], [0.25655,0.80827], [0.2836,0.81955], [0.31065,0.82331],
+      [0.74345,0.82331], [0.7705,0.8208], [0.79755,0.81454], [0.8246,0.7995],
+      [0.85165,0.77193], [0.90575,0.69674], [0.9328,0.67419], [0.95985,0.66416],
+      [0.9869,0.6604], [1.60904,0.6604],
+    ],
+    "CHRISTMAS3": [
+      [-0.63609,0.66165], [-0.06805,0.66165], [-0.041,0.66291], [0.09425,0.66291],
+      [0.1213,0.66667], [0.14835,0.68045], [0.1754,0.71053], [0.20245,0.75313],
+      [0.2295,0.78697], [0.25655,0.80952], [0.2836,0.81955], [0.31065,0.82331],
+      [0.74345,0.82331], [0.7705,0.8208], [0.79755,0.81454], [0.8246,0.79825],
+      [0.85165,0.77193], [0.90575,0.69674], [0.9328,0.67419], [0.95985,0.66416],
+      [0.9869,0.6604], [1.60904,0.6604],
+    ],
+    "THANOS": [
+      [-0.55178,0.61441], [-0.04054,0.61441], [-0.0162,0.61554], [0.10553,0.61554],
+      [0.12987,0.61892], [0.15422,0.63133], [0.17856,0.6584], [0.20291,0.69674],
+      [0.22725,0.72719], [0.2516,0.74749], [0.27594,0.75652], [0.30029,0.7599],
+      [0.32463,0.7599], [0.34898,0.7599], [0.37332,0.7599], [0.61677,0.7599],
+      [0.64112,0.7599], [0.66546,0.7599], [0.68981,0.7599], [0.71415,0.75764],
+      [0.7385,0.75201], [0.76284,0.73734], [0.78719,0.71366], [0.83587,0.64599],
+      [0.86022,0.62569], [0.88456,0.61667], [0.90891,0.61328], [1.46884,0.61328],
+    ],
+  };
   const DEALER_V3 = Object.fromEntries(Object.entries({
     A: { cut: 209, art: "a", n: 12, eye: [467, 70, 165, 136], hands: [[5, 0.854, 0.848], [9, 0.572, 0.869], [13, 0.29, 0.889]], shoe: [0.896, 0.848],
       sweep: [[7, 0.413, 0.877], [8, 0.346, 0.885], [9, 0.263, 0.885], [10, 0.18, 0.885], [11, 0.104, 0.877], [12, 0.052, 0.87], [13, 0.018, 0.863], [14, 0.008, 0.859], [15, 0.007, 0.859], [16, 0.012, 0.856]] },
@@ -4030,26 +4177,98 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       sweep: [[7, 0.456, 0.863], [8, 0.377, 0.87], [9, 0.314, 0.873], [10, 0.229, 0.87], [11, 0.174, 0.866], [12, 0.115, 0.859], [13, 0.088, 0.854], [14, 0.071, 0.847], [15, 0.069, 0.847], [16, 0.069, 0.847]] },
     TIGER: { cut: 209.7, art: "tiger", n: 12, eye: [492, 134, 124, 112], hands: [[6, 0.934, 0.825], [11, 0.622, 0.86], [16, 0.311, 0.894]], shoe: [0.986, 0.825],
       sweep: [[7, 0.425, 0.877], [8, 0.369, 0.882], [9, 0.265, 0.88], [10, 0.198, 0.88], [11, 0.114, 0.875], [12, 0.07, 0.87], [13, 0.033, 0.863], [14, 0.025, 0.861], [15, 0.027, 0.859]] },
+    // Dealers 8–13 share the updated motion format.
+    M8: { tableEdgeY: 642.7, cut: 208.1, art: "m8", ...updatedDealerMotion("m8"), hands: [[6, 0.863, 0.897], [8, 0.738, 0.897], [9, 0.596, 0.855], [11, 0.475, 0.865], [13, 0.135, 0.917], [14, 0.076, 0.915]], shoe: [0.899, 0.897],
+      sweep: [[4, 0.348, 0.835], [5, 0.285, 0.832], [6, 0.182, 0.880], [7, 0.061, 0.900]] },
+    M9: { tableEdgeY: 644.6, cut: 208.7, art: "m9", ...updatedDealerMotion("m9"), hands: [[6, 0.865, 0.895], [8, 0.736, 0.900], [9, 0.586, 0.855], [11, 0.475, 0.860], [13, 0.169, 0.912], [14, 0.093, 0.912]], shoe: [0.901, 0.895],
+      sweep: [[4, 0.382, 0.835], [5, 0.326, 0.832], [6, 0.243, 0.865], [7, 0.122, 0.905], [8, 0.015, 0.887]] },
+    M10: { tableEdgeY: 642.1, cut: 208.0, art: "m10", ...updatedDealerMotion("m10"), hands: [[6, 0.878, 0.910], [8, 0.742, 0.897], [9, 0.615, 0.857], [11, 0.480, 0.864], [13, 0.204, 0.945], [15, 0.099, 0.946]], shoe: [0.914, 0.910],
+      sweep: [[4, 0.323, 0.832], [5, 0.275, 0.832], [6, 0.206, 0.872], [7, 0.081, 0.920]] },
+    M11: { tableEdgeY: 644.1, cut: 208.4, art: "m11", ...updatedDealerMotion("m11"), hands: [[6, 0.879, 0.890], [8, 0.742, 0.893], [9, 0.595, 0.852], [11, 0.465, 0.859], [13, 0.162, 0.915], [14, 0.074, 0.912]], shoe: [0.915, 0.890],
+      sweep: [[4, 0.345, 0.835], [5, 0.299, 0.835], [6, 0.209, 0.867], [7, 0.078, 0.890]] },
+    M12: { tableEdgeY: 644.9, cut: 208.8, art: "m12", ...updatedDealerMotion("m12"), hands: [[6, 0.895, 0.890], [8, 0.757, 0.895], [9, 0.605, 0.855], [11, 0.450, 0.868], [12, 0.236, 0.878], [13, 0.095, 0.915]], shoe: [0.931, 0.890],
+      sweep: [[4, 0.340, 0.830], [5, 0.301, 0.832], [6, 0.242, 0.842], [7, 0.145, 0.877], [8, 0.051, 0.892]] },
+    M13: { tableEdgeY: 643.6, cut: 208.2, art: "m13", ...updatedDealerMotion("m13"), hands: [[6, 0.843, 0.922], [8, 0.681, 0.910], [9, 0.566, 0.850], [11, 0.465, 0.867], [13, 0.201, 0.922], [15, 0.079, 0.932]], shoe: [0.879, 0.922],
+      sweep: [[4, 0.321, 0.832], [5, 0.277, 0.832], [6, 0.198, 0.887], [7, 0.059, 0.922]] },
     // 财神爷 (online room only): seated at the table like the others
-    CAISHEN: { cut: 213.2, art: "caishen", n: 12, eye: [380, 66, 349, 188], hands: [[6, 0.787, 0.814], [12, 0.541, 0.831], [17, 0.296, 0.849]], shoe: [0.821, 0.814],
-      sweep: [[8, 0.428, 0.849], [9, 0.373, 0.856], [10, 0.335, 0.859], [11, 0.278, 0.86], [12, 0.245, 0.856], [13, 0.205, 0.851], [14, 0.188, 0.849], [15, 0.179, 0.847], [16, 0.178, 0.847]] },
-  }).map(([k, c]) => [k, Object.assign({ cut: 220, body: "art/dealers-v3/" + c.art + "-body.webp", blink: "art/dealers-v3/" + c.art + "-blink.webp",
-    // every clip comes in small 3 × 3 sheets (iPhones mis-draw very large images): frame i is sheet ⌊i/9⌋, cell i % 9
-    clips: { deal: sheets(c.art + "-deal", 25), collect: sheets(c.art + "-collect", 25) }, clipN: 25, clipCols: 3, clipW: 789, clipH: 532,
-    // walking off and on (online room only): 62 frames at 12 fps each, starting / ending on her idle pose
-    shift: { exit: sheets(c.art + "-exit", 62), enter: sheets(c.art + "-enter", 62), n: 62, cols: 3, fps: 12 },
-    face: "art/dealers-v3/" + c.art + "-face.webp" }, c)]));
+    CAISHEN: { cut: 213.2, art: "caishen-v3", face: "art/dealers-v3/caishen-face.webp",
+      idle: { n: 62, fps: 12 }, clipW: 592, clipH: 399, wide: { ...wideShift("caishen-v3"), fw: 1269, fh: 399 },
+      hands: [[5, 0.801, 0.835], [8, 0.717, 0.837], [12, 0.491, 0.825], [15, 0.187, 0.842], [17, 0.167, 0.849]], shoe: [0.851, 0.835],
+      sweep: [[7, 0.411, 0.836], [8, 0.371, 0.838], [9, 0.276, 0.845], [10, 0.207, 0.847], [11, 0.150, 0.851], [12, 0.116, 0.852], [13, 0.116, 0.852]] },
+    THANOS: { tableEdgeY: 631.9, cut: 213.2, art: "thanos", face: "art/dealers-v3/thanos-face.webp",
+      idle: { n: 62, fps: 12 }, clipW: 592, clipH: 399, portraitScale: 1.1, previousPortraitScale: 1, smoothMotion: true,
+      wide: { ...wideShift("thanos-walk2"), fw: 1269, fh: 399 },
+      hands: [[5, .76, .86], [8, .67, .86], [10, .55, .86], [12, .36, .86], [14, .27, .86]], shoe: [.82, .86],
+      sweep: [[4, .36, .78], [6, .28, .81], [8, .20, .83], [10, .17, .83], [12, .20, .83], [14, .28, .82], [16, .36, .81]] },
+    // final green-screen set (2026-12-01): her waist already sits on the standard table edge, so no scaling or lift
+    CHRISTMAS1: { cut: 209, art: "christmas1f", idle: { n: 62, fps: 12 }, clipW: 592, clipH: 399, smoothMotion: true,
+      wide: { ...wideShift("christmas1f"), fw: 1116, fh: 351 },
+      hands: [[5, 0.863, 0.827], [9, 0.587, 0.859], [13, 0.311, 0.891]], shoe: [0.907, 0.827],
+      sweep: [[10, 0.369, 0.907], [11, 0.288, 0.92], [12, 0.237, 0.921], [13, 0.188, 0.919], [14, 0.149, 0.912], [15, 0.14, 0.911], [16, 0.141, 0.909], [17, 0.152, 0.896], [18, 0.216, 0.865], [19, 0.287, 0.833]] },
+    CHRISTMAS3: { cut: 209, art: "christmas3f", idle: { n: 62, fps: 12 }, clipW: 592, clipH: 399, smoothMotion: true,
+      wide: { ...wideShift("christmas3f"), fw: 1116, fh: 351 },
+      hands: [[6, 0.866, 0.811], [10, 0.585, 0.848], [15, 0.303, 0.886]], shoe: [0.909, 0.811],
+      sweep: [[10, 0.342, 0.91], [11, 0.28, 0.92], [12, 0.215, 0.922], [13, 0.139, 0.914], [14, 0.113, 0.907], [15, 0.111, 0.906], [16, 0.112, 0.906], [17, 0.148, 0.886]] },
+  }).map(([key, dealer]) => {
+    const art = dealer.art, motionArt = dealer.motionArt || art, revision = dealer.motionRevision;
+    // every dealer sits behind the same table outline as dealers 1–7 (the per-video outlines changed the table's shape
+    // from one dealer to the next)
+    dealer.tableProfile = null;
+    if (revision === MODEL_EDGE_REVISION) {
+      const shiftY = 22 / 798;
+      dealer.cut += 266 * shiftY * dealer.previousPortraitScale;
+      dealer.hands = dealer.hands.map(([frame, x, y]) => [frame, x, y + shiftY]);
+      dealer.sweep = dealer.sweep.map(([frame, x, y]) => [frame, x, y + shiftY]);
+      dealer.shoe = [dealer.shoe[0], dealer.shoe[1] + shiftY];
+    }
+    if (dealer.previousPortraitScale != null) {
+      const oldScale = dealer.previousPortraitScale, newScale = dealer.portraitScale;
+      const oldTop = (1 - oldScale) * .4, newTop = (1 - newScale) * .4;
+      dealer.cut = 266 * (newTop + ((dealer.cut / 266 - oldTop) / oldScale) * newScale);
+    }
+    if (dealer.tableEdgeY != null) {
+      const scale = dealer.portraitScale ?? 1;
+      const top = (1 - scale) * .4;
+      // Place the felt just above the original green-screen table edge.
+      dealer.cut = 266 * (top + scale * (dealer.tableEdgeY - 2) / 798) - 1;
+    }
+    // the same table for everyone: dealers whose waist sits lower in their video than dealers 1–7 are lifted until it
+    // meets the standard table edge (cut 209), so the felt's dip has one depth and width for every dealer
+    if (dealer.cut > 209.8) { dealer.lift = (dealer.cut - 209) / 266; dealer.cut = 209; }
+    return [key, Object.assign({
+      body: "art/dealers-v3/" + art + "-body.webp", blink: "art/dealers-v3/" + art + "-blink.webp",
+      // Every standard sheet holds up to nine frames in a 3 × 3 grid.
+      clips: { deal: sheets(motionArt + "-deal", 25, revision), collect: sheets(motionArt + "-collect", 25, revision),
+        ...(dealer.idle ? { idle: sheets(motionArt + "-idle", dealer.idle.n, revision) } : {}) },
+      clipN: 25, clipCols: 3, clipW: 789, clipH: 532,
+      // Walking off and on (online room only): 62 frames at 12 fps.
+      shift: { exit: sheets(art + "-exit", 62), enter: sheets(art + "-enter", 62), n: 62, cols: 3, fps: 12 },
+      face: "art/dealers-v3/" + art + "-face.webp",
+    }, dealer)];
+  }));
   // the online room's dealer picker: who they are
+  // ?moredealers (and the test build): dealers 8–13 join the online room's roster
+  const MORE_DEALERS = /[?&]moredealers\b/.test(location.search);
   // preview (?exitwide): table A's dealer walks off in a wide clip (twice the width) right out of the picture; no walls
   const EXIT_WIDE = !/[?&]exitwide=0\b/.test(location.search);   // on by default; ?exitwide=0 brings back the walls
   // wide clips: she walks right out of the picture and back in from the far side (each twice the usual width)
   // ?exitwide=2: the second take of table A's wide clips; ?exitwide=3 (and the test build): the 32:9 takes for dealers 1–7
   const WIDE_SET = /[?&]exitwide=2\b/.test(location.search) ? "w2" : /[?&]exitwide=1\b/.test(location.search) ? "w" : "w3";
-  if (EXIT_WIDE) for (const key of WIDE_SET === "w3" ? ["A", "B", "C", "D", "ROOM", "DRAGON", "TIGER"] : ["A"]) { const a = DEALER_V3[key].art; DEALER_V3[key].wide = { exit: Array.from({ length: 11 }, (_, i) => "art/dealers-v3/" + a + "-exit" + WIDE_SET + "-" + i + ".webp"), enter: Array.from({ length: 11 }, (_, i) => "art/dealers-v3/" + a + "-enter" + WIDE_SET + "-" + i + ".webp"), per: 6, cols: 2, fw: 1692, fh: 532, padL: 719, W: 2538 }; }
+  if (EXIT_WIDE) for (const key of WIDE_SET === "w3" ? ["A", "B", "C", "D", "ROOM", "DRAGON", "TIGER"] : ["A"]) DEALER_V3[key].wide = wideShift(DEALER_V3[key].art, WIDE_SET);
+  // dealers whose wide walk clips were already cut at the table edge when they were made
+  const CLEAN_WALK = new Set(["A", "B", "C", "D", "ROOM", "DRAGON", "TIGER", "CHRISTMAS1", "CHRISTMAS3"]);   // the Christmas clips have the table in them
   // the online room's dealers: a number and a name each
   const dealerName = (k) => (DEALER_LABEL[k] || "").split(" · ").pop();   // on the table: the name only, no number
-  const DEALER_LABEL = { A: "1 号 · 莉莉", B: "2 号 · 娜娜", C: "3 号 · 琪琪", D: "4 号 · 薇薇", ROOM: "5 号 · 甜甜", DRAGON: "6 号 · 菲菲", TIGER: "7 号 · 露露" };   // 财神爷 is off the roster for now (his art stays in DEALER_V3)
+  const DEALER_LABEL = { A: "1 号 · 莉莉", B: "2 号 · 娜娜", C: "3 号 · 琪琪", D: "4 号 · 薇薇", ROOM: "5 号 · 甜甜", DRAGON: "6 号 · 菲菲", TIGER: "7 号 · 露露",
+    M8: "8 号 · 可可", M9: "9 号 · 朵朵", M10: "10 号 · 媛媛", M11: "11 号 · 晶晶", M12: "12 号 · 婷婷", M13: "13 号 · 悠悠", CAISHEN: "财神爷", THANOS: "灭霸", CHRISTMAS1: "圣诞 · 雪儿", CHRISTMAS3: "圣诞 · 铃铃" };
+  // dealers who only deal at their own lobby table (E, F), not in the online room's picker
+  const TABLE_ONLY = new Set(["CHRISTMAS1", "CHRISTMAS3"]);
+  // the online room's picker: dealers 1–7, and (test build, ?moredealers) 8–13, 财神爷 and 灭霸 as well
+  const ROOM_ROSTER = (k) => !TABLE_ONLY.has(k) && (MORE_DEALERS || ["A", "B", "C", "D", "ROOM", "DRAGON", "TIGER"].includes(k));
   if (!DEALER_PERSON) document.documentElement.classList.add("no-dealer-person");
+  // the online hub's backdrop: one of the new dealers standing behind the page
+  if (!MORE_DEALERS) { $("#onBg")?.remove(); $("#v-online .on-donate")?.remove(); }
+  else { const bg = $("#onBg"); if (bg) bg.innerHTML = '<img class="p1" src="' + dealerAssetUrl("m12-full", MODEL_EDGE_REVISION) + '" alt="">'; }
   const DEALER_IDLE_COLUMNS = 8;
   const DEALER_IDLE_ROWS = 6;
   const DEALER_IDLE_FRAME_COUNT = DEALER_IDLE_COLUMNS * DEALER_IDLE_ROWS;
@@ -4115,6 +4334,11 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     card.appendChild(flipCard(data));
     return card;
   }
+  function dealerPortraitFit(dealer) {
+    const scale = dealer?.portraitScale ?? 1;
+    // Keep the portrait centered and its hands within the original dealers' tabletop area.
+    return { scale, x: (1 - scale) * .5, y: (1 - scale) * .4 - (dealer?.lift || 0) };
+  }
   class DealerScene {
     constructor(prefix, sides = ["P", "B"], labels = ["闲", "庄"], score = cards => bt(cards)) {
       this.score = score;
@@ -4142,6 +4366,9 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       this.idleRequest = null;
       this.portrait = this.layers.deal;
       this.felt = { P: $("#" + prefix + "FeltP"), B: $("#" + prefix + "FeltB") };
+      this.discardRack = $("#" + prefix + "DiscardRack");
+      this.discardSlot = this.discardRack.querySelector(".bac-card-rack-slot");
+      this.discardPocket = this.discardRack.querySelector(".bac-card-rack-pocket");
       this.results = { P: $("#" + prefix + sides[0]), B: $("#" + prefix + sides[1]) };
       this.totals = { P: $("#" + prefix + sides[0] + "T"), B: $("#" + prefix + sides[1] + "T") };
       this.stage.querySelectorAll(".bac-felt-zone small").forEach((label, i) => { label.textContent = labels[i]; });
@@ -4149,7 +4376,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       this.collection = null;
       this.setOpen(false);
     }
-    select(dealer) {
+    select(dealer, nameTag) {
       if (this.stage.dataset.dealer === dealer) {
         if (!this.cardMotion && !this.collection) this.setArtwork("idle");
         return;
@@ -4160,10 +4387,13 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       const nv = DEALER_V3[dealer];
       this.hand = nv && nv.hands ? nv.hands : DEALER_HANDS[dealer];
       const [, x, y] = this.hand[0], [sx, sy] = nv && nv.shoe ? nv.shoe : [x, y];
-      this.portrait.parentElement.style.setProperty("--shoe-mouth-x", (sx * 100) + "%");
-      this.portrait.parentElement.style.setProperty("--shoe-mouth-y", (sy * 100) + "%");
+      const fit = dealerPortraitFit(nv);
+      const person = this.portrait.parentElement;
+      person.style.setProperty("--shoe-mouth-x", ((fit.x + sx * fit.scale) * 100) + "%");
+      // never lower than dealer 1's shoe, so it always stays clear of the banker box below it
+      person.style.setProperty("--shoe-mouth-y", (Math.min(.848, fit.y + sy * fit.scale) * 100) + "%");
       const name = { ROOM: "联机", DRAGON: "A 桌", TIGER: "B 桌", CAISHEN: "财神爷" }[dealer] ?? dealer + " 桌";
-      this.stage.querySelector(".bac-scene-kicker").textContent = this.canWalk && DEALER_LABEL[dealer] ? dealerName(dealer) : dealer === "CAISHEN" ? name : DEALER_PERSON ? name + "荷官" : name;
+      this.stage.querySelector(".bac-scene-kicker").textContent = nameTag ?? (DEALER_LABEL[dealer] ? dealerName(dealer) : dealer === "CAISHEN" ? name : DEALER_PERSON ? name + "荷官" : name);
       if (!nv) for (const action of ["deal", "collect"]) {
         const source = this.art[action];
         this.layers[action].style.setProperty("--dealer-art", 'url("' + source + '")');
@@ -4190,29 +4420,56 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       if (v3.look) look.src = v3.look.src;
       // each sheet is decoded as soon as it arrives, so drawing a frame never waits on (or skips) a decode
       const load = (list) => list.map((src) => { const im = new Image(); im.decoding = "async"; im.src = src; im.ready = (im.decode ? im.decode() : new Promise((r) => { im.onload = r; })).catch(() => {}); return im; });
-      for (const [a, list] of Object.entries(v3.clips || {})) clips[a] = load(list);
-      if (v3.shift && this.canWalk) for (const a of ["exit", "enter"]) clips[a] = load(v3.shift[a]);
       const wide = this.canWalk && v3.wide;
-      if (wide) { clips.exit = load(v3.wide.exit); if (v3.wide.enter) clips.enter = load(v3.wide.enter); }
+      if (this.canWalk && v3.shift) for (const a of ["enter", "exit"]) clips[a] = load((wide && wide[a]) || v3.shift[a]);
+      for (const [a, list] of Object.entries(v3.clips || {})) clips[a] = load(list);
       this.v3Away = false; this.v3Act = null;
       // a wide exit needs a canvas reaching past both sides of the scene (the scene clips it); the dealer's own frame sits padL in
       const cv = this.layers.idle, unit = 112 / 1183;
       if (wide) { cv.style.left = (-6 - v3.wide.padL * unit).toFixed(3) + "%"; cv.style.width = (v3.wide.W * unit).toFixed(3) + "%"; }
       else { cv.style.left = "-6%"; cv.style.width = "112%"; }
-      let n = 0; const done = () => { if (++n === 2 && this.idleImage === set) this.playIdle(); };
-      body.onload = blink.onload = done; body.src = v3.body; blink.src = v3.blink;
+      let pending = v3.idle ? 1 : 2;
+      const done = () => { if (--pending === 0 && this.idleImage === set) this.playIdle(); };
+      body.onload = blink.onload = done;
+      body.src = v3.body;
+      if (!v3.idle) blink.src = v3.blink;
     }
-    // new artwork: she holds perfectly still and only her eyes move — a blink every 3–6 s, 11 frames at 24 fps
+    // Between hands, play a short idle clip or blink over the still portrait.
     playIdleV3() {
-      const canvas = this.layers.idle, { v3, body, blink, look, clips } = this.idleImage, [ex, ey, ew, eh] = v3.eye, L = v3.look;
-      if (!body.naturalWidth || !blink.naturalWidth || this.idleRequest !== null) return;
+      const canvas = this.layers.idle, { v3, body, blink, look, clips } = this.idleImage, L = v3.look;
+      if (!body.naturalWidth || (!v3.idle && !blink.naturalWidth) || this.idleRequest !== null) return;
       const WD = this.canWalk && v3.wide, PX = WD ? WD.padL : 0;
       if (canvas.width !== (WD ? WD.W : body.naturalWidth)) canvas.width = WD ? WD.W : body.naturalWidth;
       if (canvas.height !== body.naturalHeight) canvas.height = body.naturalHeight;
       this.tableCut("idle");
+      const { clipW: w, clipH: h, clipCols } = v3;
+      const fit = dealerPortraitFit(v3), FW = body.naturalWidth;
+      const c = this.idleContext;
+      const sheetFor = (action, index) => clips[action]?.[Math.floor(index / 9)];
+      const loaded = image => image?.complete && image.naturalWidth;
+      const drawFrame = (image, index, cols) => {
+        if (image === body) { c.drawImage(body, 0, 0); return; }
+        const cell = index % 9;
+        c.drawImage(image, (cell % cols) * w, Math.floor(cell / cols) * h, w, h, 0, 0, FW, canvas.height);
+      };
+      const drawSmooth = (action, index, count, mix) => {
+        // The idle loop starts from the still pose and returns to it.
+        const first = index === 0 ? body : sheetFor(action, index);
+        if (!loaded(first)) { drawFrame(body, 0, clipCols); return; }
+        const next = index + 1 === count ? body : sheetFor(action, index + 1);
+        if (!mix || !loaded(next)) { drawFrame(first, index, clipCols); return; }
+        // Add the weighted transparent frames so their shared area keeps its opacity.
+        c.save();
+        c.globalAlpha = 1 - mix;
+        drawFrame(first, index, clipCols);
+        c.globalCompositeOperation = "lighter";
+        c.globalAlpha = mix;
+        drawFrame(next, index + 1, clipCols);
+        c.restore();
+      };
       let frame = "", start = 0, nextAt = performance.now() + 2000 + rand(2500), li = -1, lt = 0;
       const paint = (now) => {
-        let f = -1;
+        let f = -1, idleProgress = 0, clipProgress = 0;
         // head turn: step through at 12 fps; hold while she is still looking at cards, then turn back
         if (L && look.naturalWidth && (this.lookWant || li >= 0)) {
           if (li < 0) { li = 0; lt = now; }
@@ -4222,12 +4479,21 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
             li++; if (li >= L.n) { li = -1; nextAt = now + 2500 + rand(3000); break; }
           }
         }
-        if (li < 0 && now >= nextAt) { if (!start) start = now; f = Math.floor((now - start) * 24 / 1000); if (f >= v3.n) { f = -1; start = 0; nextAt = now + 3000 + rand(3000); } }
+        if (v3.smoothMotion && (this.v3Act || this.v3Away)) {
+          start = 0;
+          nextAt = now + 2000;
+        } else if (li < 0 && now >= nextAt) {
+          if (!start) start = now;
+          idleProgress = (now - start) * (v3.idle ? v3.idle.fps : 24) / 1000;
+          f = Math.floor(idleProgress);
+          if (f >= (v3.idle ? v3.idle.n : v3.n)) { f = -1; start = 0; nextAt = now + 3000 + rand(3000); }
+        }
         // deal / collect clip: 25 frames over one second, then back to the still; exit / enter: 62 frames at 12 fps
         let ci = -1, clip = null, cols = v3.clipCols;
         if (this.v3Act) {
           const A = this.v3Act, long = A.a === "exit" || A.a === "enter", N = long ? v3.shift.n : v3.clipN;
-          ci = Math.floor((now - A.t0) * (long ? v3.shift.fps / 1000 : v3.clipN / DEALER_ACTION_MS));
+          clipProgress = Math.max(0, now - A.t0) * (long ? v3.shift.fps / 1000 : v3.clipN / DEALER_ACTION_MS);
+          ci = Math.floor(clipProgress);
           if (long) cols = v3.shift.cols;
           if (ci >= N) { this.v3Act = null; if (A.a === "exit") this.v3Away = true; if (A.a === "enter") this.v3Away = false; ci = -1; }
           else {
@@ -4238,23 +4504,35 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
             f = -1;
           }
         }
+        const action = ci >= 0 ? this.v3Act.a : "";
         const away = this.v3Away && ci < 0;
-        const walking = away || (ci >= 0 && (this.v3Act.a === "exit" || this.v3Act.a === "enter"));
+        const walking = away || action === "exit" || action === "enter";
         if (this.stage.classList.contains("walking") !== walking) this.stage.classList.toggle("walking", walking);
-        const key = li + "/" + f + "/" + ci + "/" + away;
+        const smooth = v3.smoothMotion && !walking && ci < 0 && f >= 0;
+        const fraction = ci >= 0 ? clipProgress - ci : idleProgress - f;
+        const mix = smooth ? Math.floor(fraction * 4) / 4 : 0;
+        const key = li + "/" + f + "/" + action + "/" + ci + "/" + away + "/" + mix;
         if (key !== frame) {
           frame = key;
-          const c = this.idleContext;
+          if (v3.tableProfile) this.tableCut(away ? "exit" : action, away ? 61 : ci);
           c.setTransform(1, 0, 0, 1, 0, 0);
           c.clearRect(0, 0, canvas.width, canvas.height);
+          c.save();
+          if (fit.scale !== 1 || fit.y) {
+            c.setTransform(fit.scale, 0, 0, fit.scale, PX * (1 - fit.scale) + FW * fit.x, canvas.height * fit.y);
+          }
           const wideNow = WD && ci >= 0 && this.v3Act && !!WD[this.v3Act.a];
           if (wideNow) { const cell = ci % WD.per; c.drawImage(clip, (cell % WD.cols) * WD.fw, Math.floor(cell / WD.cols) * WD.fh, WD.fw, WD.fh, 0, 0, canvas.width, canvas.height); }
           c.translate(PX, 0);
-          const FW = body.naturalWidth || 1183;
-          // a clip frame, or else the still body (never both: the still would cover the moving dealer)
-          if (wideNow) {}
-          else if (ci >= 0) { const cell = ci % 9; c.drawImage(clip, (cell % cols) * v3.clipW, Math.floor(cell / cols) * v3.clipH, v3.clipW, v3.clipH, 0, 0, FW, canvas.height); }
-          else if (!away) c.drawImage(body, 0, 0);
+          if (!wideNow && smooth) {
+            drawSmooth("idle", f, v3.idle.n, mix);
+          } else if (!wideNow && !away) {
+            if (ci >= 0) drawFrame(clip, ci, cols);
+            else {
+              const idle = f >= 0 && sheetFor("idle", f);
+              drawFrame(loaded(idle) ? idle : body, f, clipCols);
+            }
+          }
           // walking: the table's sides stand in front of her, so nothing of her shows below its top edge there
           // (the wide clips are left whole: her hands stay over the table as she walks up to it and away)
           if (ci >= 0 && !wideNow && (this.v3Act.a === "exit" || this.v3Act.a === "enter")) {
@@ -4269,12 +4547,24 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
             if (standing) c.rect(X(.19), (v3.cut + 1) / 266 * H, X(.81) - X(.19), H);
             c.fill(); c.restore();
           }
+          // the wide walk clips of dealers 1–7 were cut at the table when they were made; everyone else's are whole, so here
+          // the table's raised sides hide her completely and the dip hides her below just past its edge (hands still show)
+          if (wideNow && (this.v3Act.a === "exit" || this.v3Act.a === "enter") && !CLEAN_WALK.has(this.stage.dataset.dealer)) {
+            const H = canvas.height, X = (f) => (f + .06) / 1.12 * FW, top = .64 * H, floor = (v3.cut + 10) / 266 * H, L0 = -PX, R0 = canvas.width - PX;
+            c.save(); c.setTransform(1, 0, 0, 1, PX, 0); c.globalCompositeOperation = "destination-out"; c.beginPath();
+            c.moveTo(L0, top); c.lineTo(X(.1), top); c.lineTo(X(.19), floor); c.lineTo(X(.81), floor); c.lineTo(X(.9), top); c.lineTo(R0, top); c.lineTo(R0, H); c.lineTo(L0, H); c.closePath();
+            c.fill(); c.restore();
+          }
           if (ci >= 0 || away) {}
           else if (li >= 0) {
             const [lx, ly, lw, lh] = L.at;
             c.clearRect(lx, Math.max(0, ly), lw, lh + Math.min(0, ly));
             c.drawImage(look, (li % L.cols) * lw, Math.floor(li / L.cols) * lh, lw, lh, lx, ly, lw, lh);
-          } else if (f >= 0) c.drawImage(blink, f * ew, 0, ew, eh, ex, ey, ew, eh);
+          } else if (f >= 0 && !v3.idle) {
+            const [ex, ey, ew, eh] = v3.eye;
+            c.drawImage(blink, f * ew, 0, ew, eh, ex, ey, ew, eh);
+          }
+          c.restore();
         }
         if (!reduced) this.idleRequest = requestAnimationFrame(paint);
       };
@@ -4328,12 +4618,12 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       const t = this.stage.querySelector(".bac-table i"), cuts = DEALER_CUT[this.stage.dataset.dealer];
       const v3 = DEALER_V3[this.stage.dataset.dealer];
       if (t && this.stage._table && v3) {
-        t.style.clipPath = tablePath(this.stage, v3.cut);
+        t.style.clipPath = tablePath(this.stage, v3.cut, v3);
         // the copy in front has exactly the table's outline, then is limited to the two raised sides by straight cuts
         // that fall inside the felt, so nothing about it differs from the table underneath
         const front = this.stage.querySelector(".bac-table-front"), g = this.stage._table;
         if (front && g) {
-          front.firstElementChild.style.clipPath = tablePath(this.stage, v3.cut);
+          front.firstElementChild.style.clipPath = tablePath(this.stage, v3.cut, v3);
           const L2 = (g.x0 + g.pw * .19).toFixed(1), R2 = (g.x0 + g.pw * .81).toFixed(1);
           front.style.clipPath = 'path("M0 0 H' + L2 + " V" + g.H + " H0 Z M" + R2 + " 0 H" + g.W + " V" + g.H + " H" + R2 + ' Z")';
         }
@@ -4424,12 +4714,17 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       this.setArtwork("idle");
     }
     // shift change: she walks off (and the seat stays empty), then walks back in and sits down
-    // the dealer's own picture on screen: the canvas, less the extra room a wide exit clip adds either side
+    // Card motion uses the same fitted frame as the artwork, excluding the wide clip's extra space.
     frameRect() {
-      const r = this.portrait.getBoundingClientRect(), v3 = DEALER_V3[this.stage.dataset.dealer], w = this.canWalk && v3 && v3.wide;
-      if (!w || this.portrait !== this.layers.idle) return r;
-      const fw = 1183 / w.W * r.width;
-      return { x: r.x + w.padL / w.W * r.width, y: r.y, width: fw, height: r.height, left: r.x + w.padL / w.W * r.width, top: r.y };
+      const rect = this.portrait.getBoundingClientRect(), dealer = DEALER_V3[this.stage.dataset.dealer];
+      const wide = this.portrait === this.layers.idle && this.canWalk && dealer?.wide;
+      const fit = dealerPortraitFit(dealer);
+      const width = wide ? 1183 / wide.W * rect.width : rect.width;
+      const left = wide ? rect.x + wide.padL / wide.W * rect.width : rect.x;
+      return {
+        x: left + width * fit.x, y: rect.y + rect.height * fit.y,
+        width: width * fit.scale, height: rect.height * fit.scale,
+      };
     }
     // every sheet of a clip, loaded and decoded
     clipReady(a) { const l = this.idleImage && this.idleImage.clips && this.idleImage.clips[a]; return Promise.all((l || []).map((im) => im.ready || Promise.resolve())); }
@@ -4445,7 +4740,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       this.v3Away = true;
       const { body, clips } = this.idleImage || {};
       const ready = [body.decode ? body.decode().catch(() => {}) : Promise.resolve(), ...((clips && clips.enter) || []).map((im) => im.ready || Promise.resolve())];
-      return Promise.all(ready).then(() => { if (this.stage.dataset.dealer !== dealer) return; if (walk && !reduced) this.arrive(); else { this.v3Away = false; this.v3Act = null; } });
+      return Promise.all(ready).then(() => { if (this.stage.dataset.dealer !== dealer) return; if (walk && !reduced && DEALER_V3[dealer] && DEALER_V3[dealer].shift) this.arrive(); else { this.v3Away = false; this.v3Act = null; } });
     }
     // new artwork: look down at the cards while they are dealt, back up a moment after the last one
     v3Look() {
@@ -4470,7 +4765,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
           (body.y + body.height * y - dest.y - dest.height / 2) + "px) rotate(" + angle + "deg) scale(" + scale + ")",
       });
       const [drawFrame, mouthX, mouthY] = this.hand[0];
-      const hand = side === "P" ? this.hand : this.hand.filter(([frame]) => frame <= 16);
+      const bankerRelease = DEALER_V3[this.stage.dataset.dealer]?.bankerRelease ?? 16;
+      const hand = side === "P" ? this.hand : this.hand.filter(([frame]) => frame <= bankerRelease);
       const cardPoses = [
         poseAt(0, mouthX, mouthY, 0, -19, .83),
         poseAt((drawFrame - .5) / DEALER_FRAME_COUNT, mouthX, mouthY, 0, -19, .83),
@@ -4503,6 +4799,18 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
         );
       }
     }
+    setDiscardCount(count, capacity, shoeKey) {
+      const rack = this.discardRack, value = String(count);
+      const fill = String(capacity > 0 ? Math.min(.96, count / capacity * .96) : 0);
+      if (rack.dataset.count === value && rack.dataset.shoe === shoeKey &&
+          rack.style.getPropertyValue("--rack-fill") === fill) return;
+      // Jump to the saved level on table switches and shoe changes. Animate hands collected in the same shoe.
+      rack.classList.toggle("rack-collecting", rack.dataset.shoe === shoeKey);
+      rack.dataset.shoe = shoeKey;
+      rack.style.setProperty("--rack-fill", fill);
+      rack.dataset.count = value;
+      rack.setAttribute("aria-label", count ? "收牌盒，已收 " + count + " 张" : "收牌盒，空");
+    }
     async collect() {
       this.finishFlight(false);
       const cards = Object.values(this.felt).flatMap(lane => Array.from(lane.children));
@@ -4515,17 +4823,39 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       const animations = [this.portrait.animate(dealerFrames, { duration: DEALER_ACTION_MS }), this.tableAnim("collect", [...Array(24).keys()], DEALER_ACTION_MS) || { cancel() {}, finished: Promise.resolve() }];
       const v3 = DEALER_V3[this.stage.dataset.dealer];
       if (v3 && v3.sweep) {
-        // the cards follow her hand: lifted into a stack under her fingertips as it lands, carried left with it, gone at the edge
-        const N = v3.clipN, last = v3.sweep[v3.sweep.length - 1][0];
+        // Stack the cards under the dealer's hand, then send them to the discard tray when the table has one.
+        const N = v3.clipN, [last, handX, handY] = v3.sweep[v3.sweep.length - 1];
+        const slot = this.discardSlot?.getBoundingClientRect();
+        const pocket = this.discardPocket?.getBoundingClientRect();
         for (const [i, card] of cards.entries()) {
           const dest = card.getBoundingClientRect(), cx = dest.x + dest.width / 2, cy = dest.y + dest.height / 2;
           const at = (x, y, angle, sc) => "translate(" + (body.x + body.width * x - cx + i * 1.2) + "px," + (body.y + body.height * y - cy - i * .8) + "px) rotate(" + angle + "deg) scale(" + sc + ")";
+          const path = v3.sweep.map(([f, x, y], k) => ({
+            transform: at(x, y, -4 - k * 1.2, .72), offset: f / N, opacity: slot || f < last ? 1 : 0,
+          }));
+          if (slot && pocket) {
+            const x = (slot.left - body.x) / body.width;
+            const y = (slot.top - body.y) / body.height;
+            const bottom = (pocket.top - body.y) / body.height;
+            const landing = at(x, bottom, -8, .52);
+            path.push(
+              { transform: at((handX + x) / 2, y - .10, -15, .64), offset: .76 },
+              { transform: at(x, y, -8, .55), offset: .85 },
+              { transform: landing, opacity: 1, offset: .96 },
+              { transform: landing, opacity: 0, offset: 1 },
+            );
+            animations.push(card.querySelector(".inner").animate([
+              { transform: "rotateY(0deg)", offset: 0 },
+              { transform: "rotateY(0deg)", offset: .74 },
+              { transform: "rotateY(180deg)", offset: .88 },
+              { transform: "rotateY(180deg)", offset: 1 },
+            ], { duration: DEALER_ACTION_MS, fill: "both" }));
+          } else path.push({ transform: at(handX, handY, -14, .72), opacity: 0, offset: 1 });
           card.style.zIndex = cards.length - i;
           animations.push(card.animate([
             { transform: "none", offset: 0 },
             { transform: "none", offset: 2 / N, easing: "ease-in" },
-            ...v3.sweep.map(([f, x, y], k) => ({ transform: at(x, y, -4 - k * 1.2, .72), offset: f / N, opacity: f >= last ? 0 : 1 })),
-            { transform: at(v3.sweep[v3.sweep.length - 1][1], v3.sweep[v3.sweep.length - 1][2], -14, .72), opacity: 0, offset: 1 },
+            ...path,
           ], { duration: DEALER_ACTION_MS, fill: "both" }));
         }
       }
@@ -4609,9 +4939,19 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     const scene = [bacScene, roomScene, dtScene].find((sc) => sc && sc.stage === st);
     if (scene) scene.tableCut(); else t.style.clipPath = tablePath(st, 234);
   }
-  function tablePath(st, cut) {
+  function tablePath(st, cut, dealer) {
     const g = st._table; if (!g) return "none";
     if (!DEALER_PERSON) return "none";            // no dealer, no cut-out: a plain table edge
+    const profile = dealer?.tableProfile;
+    if (profile) {
+      const fit = dealerPortraitFit(dealer);
+      const points = profile.map(([x, y]) => [
+        g.x0 + g.pw * (-.06 + 1.12 * (fit.x + fit.scale * x)),
+        Math.max(0, g.top + g.ph * (fit.y + fit.scale * y)),
+      ]);
+      points.push([points[points.length - 1][0], g.H], [points[0][0], g.H]);
+      return 'path("' + points.map(([x, y], i) => (i ? "L" : "M") + x.toFixed(2) + " " + y.toFixed(2)).join(" ") + 'Z")';
+    }
     const depth = g.top + g.ph * (cut + 1) / 266;
     const L1 = g.x0 + g.pw * .1, L2 = g.x0 + g.pw * .19, R2 = g.x0 + g.pw * .81, R1 = g.x0 + g.pw * .9;
     return 'path("' + roundPath([[0, 0], [L1, 0], [L2, depth], [R2, depth], [R1, 0], [g.W, 0], [g.W, g.H], [0, g.H]], [0, 1, 1, 1, 1, 0, 0, 0], Math.max(6, g.pw * .06)) + '")';
@@ -4637,6 +4977,157 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
         scene.totals[side].textContent = scene.score(dealt[side]);
       }
     }
+  }
+  /* ---------- 咪牌 (table E): the cards come face down and you peel them open yourself ----------
+     On the shared clock: the dealer deals the first four cards face down, then everyone has SQ.first ms to peel them;
+     each third card comes face down with SQ.third ms of its own. Whatever is still closed when its time is up turns
+     over by itself, so the result (and the road) lands at the same moment on every phone. */
+  const SQ = { first: 15000, third: 6000 };
+  const sqSpan = (n) => 4 * (DEALER_ACTION_MS + BAC_REVEAL_MS) + SQ.first + Math.max(0, n - 4) * (DEALER_ACTION_MS + BAC_REVEAL_MS + SQ.third);
+  if (SQUEEZE_ON) { const n = $("#bacLobbyNote"); if (n) n.textContent = "6 桌 · 全球同步 · E、F 桌可咪牌"; }
+  async function squeezeDeal(tb, scene, order, here, dealt, late) {
+    const per = DEALER_ACTION_MS + BAC_REVEAL_MS, t0 = performance.now() - Math.max(0, late);
+    const at = (ms) => sleep(Math.max(0, t0 + ms - performance.now()));
+    const past = (ms) => performance.now() - t0 >= ms;
+    const cards = [], shown = { P: [], B: [] };
+    tb.inDeal = shown;                               // what the table shows when you arrive: only the cards turned over
+    if (here()) { scene.totals.P.textContent = ""; scene.totals.B.textContent = ""; }
+    const faceDown = (el) => { if (el) el.querySelector(".inner").style.transform = "rotateY(180deg)"; };
+    // the side you bet on (the bigger of 闲 / 庄) is yours to peel; the other side's cards open with a tap
+    const bets = tb.bets || {}, mine = bets.player > (bets.banker || 0) ? "P" : bets.banker > 0 ? "B" : null;
+    const tapOpen = (i) => { const c = cards[i]; if (!c || c.side === mine) return;
+      for (const el of [c.upper, c.lower]) if (el) { el.classList.add("sq-tap"); el.addEventListener("click", () => turn(i), { once: true }); } };
+    // a card onto the felt, face down (with the dealer's motion when there is time for it)
+    const deal = async (i, start) => {
+      const [side, card] = order[i];
+      cards[i] = { side, card, open: false };
+      dealt[side].push(card);
+      if (!past(start + per)) {
+        await at(start);
+        if (!here()) { await at(start + per); return; }
+        const motion = scene.startCard(side, card);
+        if (motion) { faceDown(motion.card); setTimeout(() => { if (here() && scene.cardMotion === motion) SND.deal(); }, DEALER_ACTION_MS * motion.drawFrame / DEALER_FRAME_COUNT); }
+        await sleep(DEALER_ACTION_MS);
+        if (!here()) return;
+        const landed = !!motion && motion === scene.cardMotion, upper = landed ? motion.card : bacDeskCard(card);
+        scene.finishFlight(landed);
+        if (!landed) { scene.felt[side].appendChild(upper); scene.alignCards(upper); }
+        faceDown(upper);
+        const lower = flipCard(card, true); scene.results[side].appendChild(lower);
+        Object.assign(cards[i], { upper, lower }); tapOpen(i);
+      } else if (here()) {
+        const upper = bacDeskCard(card); scene.felt[side].appendChild(upper); scene.alignCards(upper); faceDown(upper);
+        const lower = flipCard(card, true); scene.results[side].appendChild(lower);
+        Object.assign(cards[i], { upper, lower }); tapOpen(i);
+      }
+    };
+    // a card turns over on the felt (opened by you, or its time is up)
+    const turn = (i) => {
+      const c = cards[i]; if (!c || c.open) return;
+      c.open = true; shown[c.side].push(c.card);
+      if (!here()) return;
+      for (const el of [c.upper, c.lower]) if (el) {
+        el.classList.remove("sq-tap");
+        const inner = el.querySelector(".inner"); inner.style.transform = "";
+        if (!reduced && inner.animate) inner.animate([{ transform: "rotateY(180deg)" }, { transform: "rotateY(0deg)" }], { duration: 380, easing: "ease-out" });
+      }
+      scene.totals[c.side].textContent = scene.score(shown[c.side]);
+      SND.flip();
+    };
+    // one peeling window over the cards in it
+    const peel = async (idx, from, until) => {
+      if (past(until)) { idx.forEach(turn); return; }
+      await at(from);
+      const own = idx.filter((i) => cards[i].side === mine && !cards[i].open);
+      const view = here() && own.length ? squeezeView(own.map((i) => ({ i, side: cards[i].side, card: cards[i].card, els: [cards[i].upper, cards[i].lower].filter(Boolean) })), t0 + until, turn) : null;
+      await at(until);
+      if (view) await view.finish();
+      idx.forEach(turn);
+    };
+    for (let i = 0; i < 4; i++) await deal(i, i * per);
+    let t = 4 * per;
+    await peel([0, 1, 2, 3], t, t + SQ.first);
+    t += SQ.first;
+    for (let i = 4; i < order.length; i++) {
+      await deal(i, t);
+      await peel([i], t + per, t + per + SQ.third);
+      t += per + SQ.third;
+    }
+  }
+  // peeling: your cards slide down off the card panel and the table, then rise from the bottom of the screen, big and
+  // face down; drag one up (or sideways) to lift it open from an edge. When time is up they go back to the table, open.
+  // the peeled card's face is laid out like a real squeeze card: big pips in columns right out to the edges and no corner
+  // numbers, so lifting it from a side shows how many "edges" (边) of pips there are before the whole card is seen
+  const SQ_PIPS = {
+    A: [[50, 50]], 2: [[50, 8], [50, 92]], 3: [[50, 8], [50, 50], [50, 92]],
+    4: [[18, 8], [82, 8], [18, 92], [82, 92]], 5: [[18, 8], [82, 8], [50, 50], [18, 92], [82, 92]],
+    6: [[18, 8], [82, 8], [18, 50], [82, 50], [18, 92], [82, 92]],
+    7: [[18, 8], [82, 8], [50, 29], [18, 50], [82, 50], [18, 92], [82, 92]],
+    8: [[18, 8], [82, 8], [50, 29], [18, 50], [82, 50], [50, 71], [18, 92], [82, 92]],
+    9: [[18, 8], [82, 8], [18, 36], [82, 36], [50, 50], [18, 64], [82, 64], [18, 92], [82, 92]],
+    10: [[18, 8], [82, 8], [50, 22], [18, 36], [82, 36], [18, 64], [82, 64], [50, 78], [18, 92], [82, 92]],
+  };
+  function sqPips(c) {
+    const pips = SQ_PIPS[c.r];
+    if (!pips) return '<span class="sq-court"><b>' + c.r + "</b>" + c.s + "</span>";   // J Q K: a picture card, no pips
+    return '<span class="sq-pips' + (c.r === "A" ? " ace" : "") + '">' + pips.map(([x, y]) => '<i style="left:' + x + "%;top:" + y + "%" + (y > 55 ? ";rotate:180deg" : "") + '">' + c.s + "</i>").join("") + "</span>";
+  }
+  function squeezeView(items, endAt, onOpen) {
+    const slide = (el, out) => el.animate && !reduced
+      ? el.animate(out ? [{ transform: "none", opacity: 1 }, { transform: "translateY(70px)", opacity: 0 }] : [{ transform: "translateY(40px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 380, easing: out ? "ease-in" : "ease-out", fill: "forwards" })
+      : null;
+    items.forEach((it) => it.els.forEach((el) => { slide(el, true); setTimeout(() => { el.style.visibility = "hidden"; }, reduced ? 0 : 380); }));
+    const dock = document.createElement("div");
+    dock.className = "sq-dock" + (items[0].side === "B" ? " B" : "");
+    dock.innerHTML = '<div class="sq-tip"><b>' + (items[0].side === "P" ? "闲" : "庄") + '</b> 咪牌 · 按住牌往上或往旁边拖 <i class="sq-t"></i></div><div class="sq-cards">' +
+      items.map((it) => { const red = it.card.s === "♥" || it.card.s === "♦";
+        return '<div class="sq-card' + (red ? " red" : "") + '" data-i="' + it.i + '"><div class="sq-face">' + sqPips(it.card) + '</div><div class="sq-back"></div><div class="sq-fold"></div></div>'; }).join("") + "</div>";
+    $("#v-baccarat").appendChild(dock);
+    if (dock.animate && !reduced) dock.animate([{ transform: "translateY(105%)" }, { transform: "none" }], { duration: 480, delay: 300, easing: "cubic-bezier(.2,.8,.3,1)", fill: "backwards" });
+    const timer = dock.querySelector(".sq-t");
+    const tick = () => { timer.textContent = Math.max(0, Math.ceil((endAt - performance.now()) / 1000)) + " 秒"; };
+    tick(); const iv = setInterval(tick, 250);
+    const set = (el, mode, r) => {
+      el.style.setProperty("--r", r);
+      el.dataset.mode = mode;
+      const back = el.querySelector(".sq-back"), fold = el.querySelector(".sq-fold"), p = (r * 100).toFixed(1) + "%";
+      back.style.clipPath = mode === "up" ? "inset(0 0 " + p + " 0)" : mode === "left" ? "inset(0 " + p + " 0 0)" : "inset(0 0 0 " + p + ")";
+      fold.hidden = r <= 0 || r >= 1;
+    };
+    let closed = null;
+    const close = async () => {
+      clearInterval(iv);
+      if (dock.animate && !reduced) await dock.animate([{ transform: "none" }, { transform: "translateY(105%)" }], { duration: 320, easing: "ease-in", fill: "forwards" }).finished.catch(() => {});
+      dock.remove();
+      items.forEach((it) => it.els.forEach((el) => { el.style.visibility = ""; el.getAnimations && el.getAnimations().forEach((x) => x.cancel()); slide(el, false); }));
+    };
+    const open = (el) => {
+      if (el.dataset.open) return; el.dataset.open = "1";
+      el.classList.add("open"); set(el, el.dataset.mode || "up", 1); onOpen(+el.dataset.i);
+      // every card of yours is open: a moment to see them, then they go back to the table
+      if (!closed && [...dock.querySelectorAll(".sq-card")].every((c) => c.dataset.open)) closed = sleep(reduced ? 50 : 700).then(close);
+    };
+    dock.querySelectorAll(".sq-card").forEach((el) => {
+      let sx = 0, sy = 0, mode = "", r = 0, down = false;
+      set(el, "up", 0);
+      el.addEventListener("pointerdown", (e) => { if (el.dataset.open) return; down = true; sx = e.clientX; sy = e.clientY; mode = ""; el.setPointerCapture(e.pointerId); el.classList.add("held"); });
+      el.addEventListener("pointermove", (e) => {
+        if (!down) return;
+        const dx = e.clientX - sx, dy = e.clientY - sy, b = el.getBoundingClientRect();
+        if (!mode && Math.hypot(dx, dy) > 6) mode = Math.abs(dy) >= Math.abs(dx) ? "up" : dx < 0 ? "left" : "right";
+        if (!mode) return;
+        r = Math.max(0, Math.min(1, mode === "up" ? -dy / b.height : Math.abs(dx) / b.width));
+        set(el, mode, r);
+      });
+      const up = () => { if (!down) return; down = false; el.classList.remove("held"); if (r > .6) open(el); else { r = 0; set(el, mode || "up", 0); } };
+      el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+    });
+    return {
+      async finish() {
+        dock.querySelectorAll(".sq-card").forEach((el) => open(el));
+        await closed;
+      },
+    };
   }
   // the tables themselves come from the shared clock; only which table you sat at is kept
   try {
@@ -4670,6 +5161,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     $("#bacUndo").disabled = bac.busy || !bac.hist.length;
     $("#bacDouble").disabled = bac.busy || !has;
     $("#bacShoe").textContent = bac.cardsLeft ?? "–";
+    renderSharedRack(bacScene, bac);
     $("#bacBetTotal").textContent = fmt(bacTotal());
     $("#bacName").textContent = bac.name;
     $("#bacLim").textContent = limitText("bac", bac); sceneMin("#bacScene", "bac", bac);
@@ -4695,17 +5187,24 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   // Swipe left / right on the table to move to the next / previous table
   {
     const top = () => ["#bacScene", "#bacPivot"].map((q) => $(q));
-    const can = () => true; can.reason = () => "";
+    const can = () => !document.querySelector(".sq-dock"); can.reason = () => "咪牌中，看完牌再换桌";
     dragSwitch($("#v-baccarat"), top, can, (d) => {
       useTable((tables.indexOf(bac) + d + tables.length) % tables.length);
       return top();
     });
   }
+  function selectBaccaratDealer() {
+    const nameTag = undefined;   // the name tag on the table is the dealer's name only
+    xmasScene();
+    bacScene.select(bac.dealer, nameTag);
+  }
+  // E and F are the Christmas tables: a snowy room and a festive felt
+  const xmasScene = () => { const on = !!bac.squeeze; $("#bacScene").classList.toggle("xmas", on); $("#v-baccarat").classList.toggle("xmas", on); };
   function useTable(i) {
     if (tables[i] === bac) return;
     stopShuffle(bac, "#bacScene", "#bacShoeBox");
     bac = tables[i]; bacSave();
-    bacScene.select(bac.name);
+    selectBaccaratDealer();
     if (bac.inDeal) drawInDeal(bac); else showLastHand();
     renderRoad(); bacRender();
   }
@@ -4722,7 +5221,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   // 龙虎 (500): 龙 / 虎 like the main bets, 和 8:1, 同花和 50:1, 单双 1:1 with the side minimum
   const DT_LIMITS = { dragon: [500, 150000], tiger: [500, 150000], tie: [100, 18000], suited: [100, 3000], dodd: [100, 150000], deven: [100, 150000], todd: [100, 150000], teven: [100, 150000] };
   const BAC_SPOT = { player: "main", banker: "main", tie: "tie", ppair: "pair", bpair: "pair", either: "either", perfect: "perfect", pdragon: "dragon", bdragon: "dragon" };
-  const BAC_TIER = { A: 1000, B: 1000, C: 2000, D: 2000 }, ROOM_TIER = 5000;
+  const BAC_TIER = { A: 1000, B: 1000, C: 2000, D: 2000, E: 1000, F: 1000 }, ROOM_TIER = 5000;
   const bacLimit = (tier, k) => LIMIT_TIERS[tier][BAC_SPOT[k]];
   // [min, max] for a spot at a table (null when limits are off)
   function spotLimit(game, tb, k) {
@@ -4999,8 +5498,27 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
      (checked against the website's clock), and each shoe is shuffled from a seed made of the game, the table and the
      shoe number — so every phone, anywhere, sees the same countdown, the same cards, the same results and road. */
   const SYNC_T0 = Date.UTC(2026, 10, 28);
-  const SYNC = { bac: { hands: 60, bet: 15000, hand: 25000 }, dt: { hands: 150, bet: 15000, hand: 20000 } };
+  // bacsq (table E): every hand is only as long as its own deal and peeling (four, five or six cards, see sqHandMs), so
+  // the next countdown starts as soon as the table is clear; a shoe has a fixed 45 minutes and deals the hands that fit
+  const SYNC = { bac: { hands: 60, bet: 15000, hand: 25000 }, dt: { hands: 150, bet: 15000, hand: 20000 }, bacsq: { hands: 90, bet: 15000, hand: 0 } };
+  const syncCfg = (game, tb) => (tb && tb.squeeze ? SYNC.bacsq : SYNC[game]);
   for (const c of Object.values(SYNC)) { c.shuffle = SHUFFLE_SEC * 1000; c.period = c.shuffle + c.hands * c.hand; }
+  SYNC.bacsq.period = SYNC.bacsq.shuffle + 45 * 60000;
+  const sqHandMs = (n) => SYNC.bacsq.bet + sqSpan(n) + CLEAR_MS + 1800;
+  // a shoe's cards, from its seed (the same on every phone); table E also gets the start of every hand in it
+  function shoePlan(game, tb, no) {
+    if (tb._plan && tb._plan.no === no) return tb._plan;
+    const shoe = new Shoe(8, seeded(hashStr(game + "|" + tb.name + "|" + no))), b = burn(shoe), plan = [], left = [];
+    const shoeStart = shoe.cards.length;
+    for (let k = 0; k < syncCfg(game, tb).hands && shoe.cards.length >= 26; k++) { plan.push(game === "bac" ? drawHand(shoe) : { D: shoe.draw(), T: shoe.draw() }); left.push(shoe.cards.length); }
+    const out = { no, plan, left, b, shoeStart, n: plan.length };
+    if (tb.squeeze) {
+      const c = SYNC.bacsq, starts = []; let at = 0;
+      for (const h of plan) { const d = sqHandMs(h.order.length); if (at + d > c.period - c.shuffle) break; starts.push(at); at += d; }
+      Object.assign(out, { starts, n: starts.length });
+    }
+    return (tb._plan = out);
+  }
   const clock = { off: 0 };
   const syncNow = () => Date.now() + clock.off;
   // the website's clock (the Date header of a tiny request) corrects a phone whose clock is off
@@ -5019,18 +5537,28 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   }
   // where a table is now: its shoe number, and either the shoe change (left = ms to go) or hand k, s ms into it
   function syncPos(game, tb, t) {
-    const c = SYNC[game], x = t - SYNC_T0 - tb.syncOff, no = Math.floor(x / c.period), w = x - no * c.period;
+    const c = syncCfg(game, tb), x = t - SYNC_T0 - tb.syncOff, no = Math.floor(x / c.period), w = x - no * c.period;
     const start = t - w;
     if (w < c.shuffle) return { no, start, shuffling: true, left: c.shuffle - w };
+    if (tb.squeeze) {
+      const sp = shoePlan(game, tb, no), e = w - c.shuffle; let k = 0;
+      while (k + 1 < sp.n && sp.starts[k + 1] <= e) k++;
+      return { no, start, k, s: e - sp.starts[k], sp };
+    }
     const k = Math.floor((w - c.shuffle) / c.hand);
     return { no, start, k, s: w - c.shuffle - k * c.hand };
   }
   // a shoe from its seed: shuffled, burned, and every hand of it drawn in advance
   function syncLoad(game, tb, no) {
-    const shoe = new Shoe(8, seeded(hashStr(game + "|" + tb.name + "|" + no))), b = burn(shoe), plan = [], left = [];
-    for (let k = 0; k < SYNC[game].hands; k++) { plan.push(game === "bac" ? drawHand(shoe) : { D: shoe.draw(), T: shoe.draw() }); left.push(shoe.cards.length); }
-    Object.assign(tb, { shoeNo: no, plan, left, done: 0, cardsLeft: 416 - 1 - b.n, burnInfo: b, road: [], lastHand: null, finalHand: false,
+    const { plan, left, b, shoeStart, n } = shoePlan(game, tb, no);
+    Object.assign(tb, { shoeNo: no, plan, left, handsN: n, done: 0, shoeStart, cardsLeft: shoeStart, rackRemaining: shoeStart,
+      burnInfo: b, road: [], lastHand: null, finalHand: false,
       burnNote: "新牌靴 · 首张 " + b.first.s + b.first.r + " · 烧 " + b.n + " 张" });
+  }
+  function renderSharedRack(scene, table) {
+    if (table.shoeStart == null) return;
+    const capacity = table.shoeStart - table.left[table.left.length - 1];
+    scene.setDiscardCount(table.shoeStart - table.rackRemaining, capacity, table.name + ":" + table.shoeNo);
   }
   const syncHere = (game, tb) => !document.hidden && (game === "bac" ? tb === bac && S.view === "baccarat" : tb === dt && S.view === "dt");
   const dealOrder = (game, hand) => (game === "bac" ? hand.order : [["P", hand.D], ["B", hand.T]]);
@@ -5040,6 +5568,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     const back = refundUnderMin(game, tb, tb.bets); if (back) toast((game === "bac" ? "百家乐 " : "龙虎 ") + tb.name + " 桌 · " + back);
     const r = game === "bac" ? settleHand(tb, hand) : dtSettle(tb, hand);
     tb.done++; tb.cardsLeft = tb.left[tb.done - 1];
+    tb.rackRemaining = tb.cardsLeft;
     if (tb.lastHand) tb.lastHand.swept = true;
     if (r.total) { toast((game === "bac" ? "百家乐 " : "龙虎 ") + tb.name + " 桌 · " + r.text); if (r.pay > r.total) SND.win(); }
   }
@@ -5048,14 +5577,15 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     const bacG = game === "bac", scene = bacG ? bacScene : dtScene, hand = tb.plan[tb.done], order = dealOrder(game, hand);
     const back = refundUnderMin(game, tb, tb.bets);
     if (back) { if (syncHere(game, tb)) msg($(bacG ? "#bacMsg" : "#dtMsg"), '<span class="l">' + back + "</span>"); toast((bacG ? "百家乐 " : "龙虎 ") + tb.name + " 桌 · " + back); }
-    const here = () => syncHere(game, tb), per = DEALER_ACTION_MS + BAC_REVEAL_MS, skip = Math.min(order.length, Math.floor(Math.max(0, late) / per));
+    const here = () => syncHere(game, tb), per = DEALER_ACTION_MS + BAC_REVEAL_MS, skip = tb.squeeze ? 0 : Math.min(order.length, Math.floor(Math.max(0, late) / per));
     tb.dealing = tb.busy = true;
     if (bacG) { if (tb === bac) bacRender(); } else if (tb === dt) dtRender();
     const dealt = { P: [], B: [] };
     order.slice(0, skip).forEach(([side, c]) => dealt[side].push(c));
     tb.inDeal = dealt;
     if (here()) { if (bacG) { clearWins(); drawInDeal(tb); } else { dtClearWins(); dtDrawInDeal(tb); } }
-    await dealDealerOrder(scene, order.slice(skip), here, dealt);
+    if (tb.squeeze) await squeezeDeal(tb, scene, order, here, dealt, late);
+    else await dealDealerOrder(scene, order.slice(skip), here, dealt);
     tb.inDeal = null;
     const r = bacG ? settleHand(tb, hand) : dtSettle(tb, hand);
     tb.done++; tb.cardsLeft = tb.left[tb.done - 1];
@@ -5078,8 +5608,9 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     } else if (r.total) { toast((bacG ? "百家乐 " : "龙虎 ") + tb.name + " 桌 · " + r.text); if (r.pay > r.total) SND.win(); }
     if (bacG) { if (tb === bac) { if (!here()) showLastHand(); renderRoad(); bacRender(); } } else if (tb === dt) { if (!here()) dtShowLast(); dtRoad(); dtRender(); }
     if (S.view === "lobby") renderLobby();
-    if (tb.done === SYNC[game].hands - 1) { tb.finalHand = true; announceLast(tb, game); }
+    if (tb.done === (tb.handsN || syncCfg(game, tb).hands) - 1) { tb.finalHand = true; announceLast(tb, game); }
     await clearAfterResult(tb, here, () => (bacG ? bacSweep(tb) : dtSweep(tb)));
+    tb.rackRemaining = tb.cardsLeft;
     tb.dealing = tb.busy = false;
     if (bacG) { if (tb === bac) bacRender(); } else if (tb === dt) dtRender();
     if (S.view === "lobby") renderLobby(); else renderAuto();
@@ -5112,7 +5643,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   // arriving at a table that is changing its shoe: say so, with the seconds left
   const shuffleMsg = (tb) => "换牌靴中 · 还剩 " + Math.max(1, Math.ceil(((tb.shuffleEnd || 0) - performance.now()) / 1000)) + " 秒";
   function syncTable(game, tb) {
-    const c = SYNC[game], t = syncNow(), p = syncPos(game, tb, t);
+    const c = syncCfg(game, tb), t = syncNow(), p = syncPos(game, tb, t);
     if (tb.shoeNo !== p.no) {
       if (tb.dealing) return;                       // a deal still on screen finishes first
       const first = tb.shoeNo == null;
@@ -5133,16 +5664,17 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       const due = p.k + (p.s >= c.bet ? 1 : 0);    // hands whose deal has begun
       while (tb.done < due - 1) syncQuiet(game, tb);
       if (tb.done === due - 1) {
-        const late = (p.k - tb.done) * c.hand + p.s - c.bet, n = dealOrder(game, tb.plan[tb.done]).length;
-        if (late > n * (DEALER_ACTION_MS + BAC_REVEAL_MS) + CLEAR_MS) {
+        const late = (p.sp ? p.sp.starts[p.k] - p.sp.starts[tb.done] : (p.k - tb.done) * c.hand) + p.s - c.bet, n = dealOrder(game, tb.plan[tb.done]).length;
+        if (late > (tb.squeeze ? sqSpan(n) : n * (DEALER_ACTION_MS + BAC_REVEAL_MS)) + CLEAR_MS) {
           syncQuiet(game, tb);
           if (game === "bac") { if (tb === bac) { showLastHand(); renderRoad(); bacRender(); } } else if (tb === dt) { dtShowLast(); dtRoad(); dtRender(); }
         } else syncPlay(game, tb, late);
       }
     }
-    tb.finalHand = tb.done >= c.hands - 1;
+    const hands = tb.handsN || c.hands;
+    tb.finalHand = tb.done >= hands - 1;
     // seconds to the next deal
-    const next = p.shuffling ? p.start + c.shuffle + c.bet : tb.done >= c.hands ? p.start + c.period + c.shuffle + c.bet : p.start + c.shuffle + tb.done * c.hand + c.bet;
+    const next = p.shuffling ? p.start + c.shuffle + c.bet : tb.done >= hands ? p.start + c.period + c.shuffle + c.bet : p.start + c.shuffle + (p.sp ? p.sp.starts[tb.done] : tb.done * c.hand) + c.bet;
     tb.autoLeft = Math.max(0, Math.ceil((next - t) / 1000));
   }
   function syncAll() {
@@ -5291,12 +5823,12 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   // Lobby: one tile per table with its live big road
   tables.forEach((tb, i) => {
     const b = document.createElement("button");
-    b.type = "button"; b.className = "btile";
+    b.type = "button"; b.className = "btile" + (tb.squeeze ? " xmas" : "");
     b.innerHTML = '<span class="bt-head"><span class="bt-ico"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="10" width="20" height="28" rx="3" transform="rotate(-10 16 24)"/><rect x="21" y="9" width="21" height="30" rx="3" fill="currentColor" fill-opacity=".14"/><text x="31.5" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">'+tb.name+'</text></svg></span><b>百家乐 ' + tb.name + '</b><span class="bt-cd" id="lcd' + i + '"></span></span>' +
       '<span class="road-scroll mini" id="lrs' + i + '"><span class="road" id="lr' + i + '"></span></span>' +
       '<span class="bt-stats" id="lst' + i + '"></span>' +
       '<span class="bt-shuf" id="lsh' + i + '" hidden><span class="bs-cards"><i></i><i></i><i></i><i></i></span><b>洗牌中</b><small></small></span>';
-    b.addEventListener("click", () => { if (tables[i] !== bac || !bac.showing) { stopShuffle(bac, "#bacScene", "#bacShoeBox"); bac = tables[i]; bacSave(); bacScene.select(bac.name); if (bac.inDeal) drawInDeal(bac); else showLastHand(); renderRoad(); } go("baccarat"); });
+    b.addEventListener("click", () => { if (tables[i] !== bac || !bac.showing) { stopShuffle(bac, "#bacScene", "#bacShoeBox"); bac = tables[i]; bacSave(); selectBaccaratDealer(); if (bac.inDeal) drawInDeal(bac); else showLastHand(); renderRoad(); } go("baccarat"); });
     $("#lobbyBac").appendChild(b);
   });
   function renderLobby() {
@@ -5307,7 +5839,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       lobbyMin("#lcd" + i, bacLimit(BAC_TIER[tb.name], "player")[0]);
       $("#lst" + i).innerHTML = tb.shuffling ? '<i class="burn">换牌靴中…</i>' : !tb.road.length && tb.burnNote
         ? '<i class="burn">' + tb.burnNote.replace("新牌靴 · ", "新牌靴 · ").replace(" · 烧 ", " · 烧 <b>").replace(" 张", "</b> 张") + "</i>"
-        : '<i class="P">闲 ' + c.P + '</i><i class="B">庄 ' + c.B + '</i><i class="T">和 ' + c.T + "</i><i>#" + (tb.road.length + 1) + "</i>";
+        : '<i class="P">闲 ' + c.P + '</i><i class="B">庄 ' + c.B + '</i><i class="T">和 ' + c.T + "</i><i>#" + (tb.road.length + 1) + "</i>" + (tb.squeeze ? '<small class="bt-sq">咪牌</small>' : "");
     });
     dtTables.forEach((tb, i) => {
       drawGrid($("#ldr" + i), $("#ldrs" + i), place(bigEntries(tb.road), sameW), bigHTML, 8);
@@ -5348,6 +5880,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     $("#dtUndo").disabled = dt.busy || !dt.hist.length;
     $("#dtDouble").disabled = dt.busy || !has;
     $("#dtShoe").textContent = dt.cardsLeft ?? "–";
+    renderSharedRack(dtScene, dt);
     $("#dtBetTotal").textContent = fmt(dtTotal());
     $("#dtName").textContent = dt.name;
     $("#dtLim").textContent = limitText("dt", dt); sceneMin("#dtScene", "dt", dt);
@@ -5455,14 +5988,13 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   syncAll();
   // tell everyone once that the tables are now shared
   try { if (!localStorage.getItem("gbc-sync-note")) { localStorage.setItem("gbc-sync-note", "1"); setTimeout(() => { $("#syncNote").hidden = false; }, 900); } } catch (e) {}
-  // and once about picking the online room's dealer (after the tables notice, if that one is showing too)
-  try {
-    if (!localStorage.getItem("gbc-dealer-promo")) {
-      localStorage.setItem("gbc-dealer-promo", "1");
-      const open = () => { if ($("#syncNote").hidden) $("#dealerPromo").hidden = false; else setTimeout(open, 500); };
-      setTimeout(open, 1200);
-    }
-  } catch (e) {}
+  // Show each new dealer announcement once, after the shared tables notice has closed.
+  function showNewDealerPromo() {
+    try { if (localStorage.getItem(DEALER_PROMO_KEY)) return; } catch (e) { return; }
+    if ($("#syncNote").hidden) openDealerPromo();
+    else setTimeout(showNewDealerPromo, 500);
+  }
+  setTimeout(showNewDealerPromo, 1200);
   showLastHand(); bacRender();
   dtShowLast(); dtRender();
 
@@ -5471,9 +6003,10 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
      server only introduces them. The host shuffles and deals for everyone; every player bets and settles
      with their own balance. Messages:
        guest → host  hello {name} · bet {bets} · net {net} · say {text}
-       host → all    room {players, road, left, phase, shoe} · hand {hand, road} · say {id, text} · note {text}
+       host → all    room {players, road, left, phase, shoe} · hand {hand, road, shoe} · say {id, text} · note {text}
      ====================================================== */
   const RM_KEYS = ["player", "banker", "tie", "ppair", "bpair"], RM_BET = 20, RM_MAX = 8, RM_PREFIX = "gbcclub-";
+  const RM_DECKS = 8, RM_SHOE_CARDS = RM_DECKS * SUITS.length * RANKS.length;
   const rmEmpty = () => Object.fromEntries(RM_KEYS.map((k) => [k, 0]));
   const rm = { peer: null, host: false, code: "", conns: new Map(), hostConn: null, me: "host", name: "", players: [], road: [], left: RM_BET, phase: "bet",
     bets: rmEmpty(), hist: [], last: null, net: 0, busy: false, shoe: null, timer: 0 };
@@ -5561,7 +6094,41 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   function rmToHost(m) { if (rm.host) rmHostGot(rm.me, m); else if (rm.hostConn && rm.hostConn.open) { try { rm.hostConn.send(m); } catch (e) {} } }
   // the host's own screen gets a copy of every message, exactly like a guest; the game itself lives in rm.h
   const rmLocal = (m) => rmGot(JSON.parse(JSON.stringify(m)));
-  function rmBroadcastRoom() { const h = rm.h, m = { t: "room", players: h.players, road: h.road, left: h.left, phase: h.phase, paused: !!h.paused, final: !!h.final, code: rm.code, dealer: h.dealer || null, next: h.pendDealer || null, swapping: Date.now() < (h.swapUntil || 0) }; rmSendAll(m); rmLocal(m); }
+  function rmStartShoe(h) {
+    const burned = burn(h.shoe);
+    h.shoeNo = (h.shoeNo || 0) + 1;
+    h.shoeStart = h.rackRemaining = h.shoe.cards.length;
+    return burned;
+  }
+  function rmShoeSnapshot(h, remaining = h.rackRemaining) {
+    return { no: h.shoeNo, start: h.shoeStart, cut: h.shoe.cut, remaining };
+  }
+  function rmRenderRack() {
+    const shoe = rm.shoe;
+    // Crossing the cut can use up to six cards, followed by one last hand of up to six.
+    const lowest = shoe ? Math.max(0, shoe.cut - 12) : 0;
+    roomScene.setDiscardCount(shoe ? shoe.start - shoe.remaining : 0,
+      shoe ? shoe.start - lowest : 0, shoe ? rm.code + ":" + shoe.no : "");
+  }
+  function rmApplyShoe(state) {
+    if (!state) return;
+    const { no, start, cut, remaining } = state;
+    if (![no, start, cut, remaining].every(Number.isInteger) ||
+        no < 1 || start > RM_SHOE_CARDS || cut < 0 || cut >= start || remaining < 0 || remaining > start) return;
+    const current = rm.shoe;
+    // A queued room snapshot may arrive after the local sweep. Keep the more recent count for this shoe.
+    if (current && (no < current.no || (no === current.no && remaining >= current.remaining))) return;
+    rm.shoe = state;
+    rmRenderRack();
+  }
+  function rmBroadcastRoom() {
+    const h = rm.h;
+    const m = { t: "room", players: h.players, road: h.road, left: h.left, phase: h.phase, paused: !!h.paused,
+      final: !!h.final, code: rm.code, dealer: h.dealer || null, next: h.pendDealer || null,
+      swapping: Date.now() < (h.swapUntil || 0), shoe: rmShoeSnapshot(h) };
+    rmSendAll(m);
+    rmLocal(m);
+  }
   // ---- the dealer (host chooses; everyone sees her walk off and the next one walk in) ----
   const RM_WALK = 62 / 12 * 1000;
   function rmHostDealer(key, start) {
@@ -5588,7 +6155,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     rm.dealerShown = key;
     while ((rm.busy || roomScene.cardMotion || roomScene.collection) && job === rm.dealerJob) await sleep(200);
     if (job !== rm.dealerJob) return;
-    if (walk && from && !roomScene.v3Away && roomScene.stage.dataset.dealer) { await Promise.race([roomScene.clipReady("exit"), sleep(4000)]); if (job !== rm.dealerJob) return; roomScene.leave(); await sleep(RM_WALK + 150); }
+    if (walk && from && !roomScene.v3Away && roomScene.stage.dataset.dealer) { await Promise.race([roomScene.clipReady("exit"), sleep(4000)]); if (job !== rm.dealerJob) return; if (roomScene.shiftMs()) { roomScene.leave(); await sleep(RM_WALK + 150); } else { roomScene.empty(); await sleep(400); } }   // no walk clips: she just leaves the seat
     if (job !== rm.dealerJob) return;
     await roomScene.seat(key, walk);
     rmKicker();
@@ -5613,7 +6180,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     const cur = rm.dealer;
     const pend = rm.h && rm.h.pendDealer;
     $("#rmDealerNote").textContent = start ? "开始前，先请一位荷官入座" : pend ? "下一局由 " + DEALER_LABEL[pend] + " 上桌，可以改选" : cur ? "现在是 " + DEALER_LABEL[cur] + "，下一局开始时换班" : "选一位荷官入座";
-    $("#rmDealers").innerHTML = Object.keys(DEALER_LABEL).map((k) => '<button type="button" class="rm-dpick' + (k === cur ? " on" : "") + '" data-dealer="' + k + '"><img src="' + DEALER_V3[k].face + '" alt="" loading="lazy"><b>' + DEALER_LABEL[k].split(" · ").pop() + "</b>" + (DEALER_LABEL[k].includes(" · ") ? "<i>" + DEALER_LABEL[k].split(" · ")[0] + "</i>" : "") + (k === cur ? "<small>在桌上</small>" : "") + "</button>").join("");
+    $("#rmDealers").innerHTML = Object.keys(DEALER_LABEL).filter(ROOM_ROSTER).map((k) => '<button type="button" class="rm-dpick' + (k === cur ? " on" : "") + '" data-dealer="' + k + '"><img src="' + DEALER_V3[k].face + '" alt="" loading="lazy"><b>' + DEALER_LABEL[k].split(" · ").pop() + "</b>" + (DEALER_LABEL[k].includes(" · ") ? "<i>" + DEALER_LABEL[k].split(" · ")[0] + "</i>" : "") + (k === cur ? "<small>在桌上</small>" : "") + "</button>").join("");
     rm.pickStart = !!start;
     $("#rmDealerSheet").hidden = false;
   }
@@ -5640,20 +6207,22 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     // deal one hand for everyone
     h.phase = "deal";
     let note = "";
-    if (h.changeNext || h.shoe.cards.length < 12) { h.shoe.fill(); h.road = []; const b = burn(h.shoe); note = "新牌靴 · 首张 " + b.first.s + b.first.r + " · 烧 " + b.n + " 张"; h.changeNext = false; }
+    if (h.changeNext || h.shoe.cards.length < 12) { h.shoe.fill(); h.road = []; const b = rmStartShoe(h); note = "新牌靴 · 首张 " + b.first.s + b.first.r + " · 烧 " + b.n + " 张"; h.changeNext = false; }
     const hand = drawHand(h.shoe);
     // cut card: the hand after the shoe runs low is announced as the last one; the shoe is changed after it
     if (h.final) { h.final = false; h.changeNext = true; } else if (h.shoe.needsShuffle()) h.final = true;
     const P = bt(hand.P), B = bt(hand.B);
     h.road.push({ w: P > B ? "P" : B > P ? "B" : "T", pp: hand.P[0].r === hand.P[1].r, bp: hand.B[0].r === hand.B[1].r });
     h.players.forEach((x) => { x.bets = rmEmpty(); });
-    const m = { t: "hand", hand: { P: hand.P, B: hand.B, order: hand.order }, road: h.road, note };
+    const m = { t: "hand", hand: { P: hand.P, B: hand.B, order: hand.order }, road: h.road, note,
+      shoe: rmShoeSnapshot(h, h.shoe.cards.length) };
     rmSendAll(m); rmLocal(m);
     // betting reopens once everyone has seen the cards, read the result for 1.5 s and watched them swept away
     const show = hand.order.length * (DEALER_ACTION_MS + BAC_REVEAL_MS) + CLEAR_MS + DEALER_ACTION_MS + 250;
     setTimeout(() => {
       if (rm.h !== h) return;
       h.phase = "bet"; h.left = RM_BET;
+      h.rackRemaining = h.shoe.cards.length;
       // the new round: a dealer change the host asked for happens now, while the countdown runs (about 10 s of 20)
       if (h.pendDealer) { const k = h.pendDealer; h.pendDealer = null; if (k !== h.dealer) { const from = h.dealer; h.dealer = k; h.swapUntil = Date.now() + 2 * RM_WALK + 1200; h.swapDone = false; const m = { t: "dealer", key: k, from }; rmSendAll(m); rmLocal(m); } }
       rmBroadcastRoom();
@@ -5668,8 +6237,9 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       const peer = new Peer(RM_PREFIX + code);
       peer.on("open", () => {
         rm.peer = peer; rm.host = true; rm.code = code; rm.me = "host"; rm.net = 0;
-        const shoe = new Shoe(8); burn(shoe);
-        rm.h = { players: [{ id: "host", name, host: true, bets: rmEmpty(), net: 0 }], shoe, road: [], phase: "bet", left: RM_BET, paused: true };   // waits for 开始
+        rm.h = { players: [{ id: "host", name, host: true, bets: rmEmpty(), net: 0 }], shoe: new Shoe(RM_DECKS), road: [],
+          phase: "bet", left: RM_BET, paused: true };
+        rmStartShoe(rm.h);
         clearInterval(rm.timer); rm.timer = setInterval(rmHostTick, 1000);
         $("#rmCreate").disabled = false; rmStatus("");
         rmBroadcastRoom(); rmNewRound(); rmNote("房间 " + code + " 已开好，把房间号发给朋友");
@@ -5721,10 +6291,10 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   // ---- everyone: messages from the host ----
   function rmGot(m) {
     if (m.t === "room" && rm.busy) { rm.pendRoom = m; rm.players = m.players || rm.players; rmRender(); return; }   // while the cards are out, hold back the table but keep the players' bets and results current
-    if (m.t === "room") { rm.nextDealer = m.next || null; const wasSwap = rm.swapping; rm.dealer = m.dealer || null; rm.swapping = !!m.swapping; if (wasSwap && !rm.swapping && m.phase === "bet" && !m.paused) msg($("#rmMsg"), "请下注 · 倒数结束就开牌"); if (rm.dealer && rm.dealerShown !== rm.dealer && !rm.swapping) rmShowDealer(rm.dealer, null, false); const wasFinal = rm.final; rm.final = !!m.final; if (rm.final && !wasFinal && m.phase === "bet") { if (S.view === "room") lastBanner("#rmScene"); else toast("联机百家乐 · 下一局是最后一局"); } const wasPaused = rm.paused; rm.paused = !!m.paused; if (wasPaused && !rm.paused && m.phase === "bet") msg($("#rmMsg"), "开始 · 请下注"); rm.players = m.players || []; rm.road = m.road || []; rm.left = m.left; const was = rm.phase; rm.phase = m.phase; if (rm.code !== m.code && m.code) rm.code = m.code; if (was !== "bet" && rm.phase === "bet") rmNewRound(); rmRender(); }
+    if (m.t === "room") { rmApplyShoe(m.shoe); rm.nextDealer = m.next || null; const wasSwap = rm.swapping; rm.dealer = m.dealer || null; rm.swapping = !!m.swapping; if (wasSwap && !rm.swapping && m.phase === "bet" && !m.paused) msg($("#rmMsg"), "请下注 · 倒数结束就开牌"); if (rm.dealer && rm.dealerShown !== rm.dealer && !rm.swapping) rmShowDealer(rm.dealer, null, false); const wasFinal = rm.final; rm.final = !!m.final; if (rm.final && !wasFinal && m.phase === "bet") { if (S.view === "room") lastBanner("#rmScene"); else toast("联机百家乐 · 下一局是最后一局"); } const wasPaused = rm.paused; rm.paused = !!m.paused; if (wasPaused && !rm.paused && m.phase === "bet") msg($("#rmMsg"), "开始 · 请下注"); rm.players = m.players || []; rm.road = m.road || []; rm.left = m.left; const was = rm.phase; rm.phase = m.phase; if (rm.code !== m.code && m.code) rm.code = m.code; if (was !== "bet" && rm.phase === "bet") rmNewRound(); rmRender(); }
     else if (m.t === "dealer") { rm.dealer = m.key; rmShowDealer(m.key, m.from, S.view === "room" && !document.hidden); }
     else if (m.t === "tick") { rm.left = m.left; if (S.view === "room" && rm.left <= 3 && rm.left > 0) SND.tick(); rmRender(); }
-    else if (m.t === "hand") { rm.phase = "deal"; rmPlayHand(m.hand, m.note, m.road); }
+    else if (m.t === "hand") { rm.phase = "deal"; rmPlayHand(m.hand, m.note, m.road, m.shoe); }
     else if (m.t === "say") { rmSay(m.id, m.text); if (!m.id) chatAdd("rm", null, m.text); }
     else if (m.t === "chat") { chatAdd("rm", m, m.text); rmSay(m.id, m.text.length > 14 ? m.text.slice(0, 13) + "…" : m.text); }
     else if (m.t === "full") { rmReset(); rmStatus('<span class="l">房间已满（最多 ' + RM_MAX + ' 人）</span>'); }
@@ -5734,7 +6304,16 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     $("#rmPSide").classList.remove("won"); $("#rmBSide").classList.remove("won");
     msg($("#rmMsg"), rm.paused ? (rm.host ? "已暂停 · 人到齐后按「开始」" : "已暂停 · 等房主按开始（可以先下注）") : "请下注 · 倒数结束就开牌");
   }
-  async function rmPlayHand(hand, note, road) {
+  async function rmPlayHand(hand, note, road, shoe) {
+    const count = hand.order.length;
+    if (!shoe) {
+      // Older rooms still show cards observed by this client when the host has no shoe counters.
+      const prior = rm.shoe;
+      const base = !prior || note?.startsWith("新牌靴") ?
+        { no: (prior?.no || 0) + 1, start: RM_SHOE_CARDS, cut: RM_SHOE_CARDS / 4, remaining: RM_SHOE_CARDS } : prior;
+      shoe = { ...base, remaining: Math.max(0, base.remaining - count) };
+    }
+    rmApplyShoe({ ...shoe, remaining: Math.min(shoe.start, shoe.remaining + count) });
     const peer = rm.peer;
     const sameRoom = () => rm.peer === peer;
     const here = () => sameRoom() && S.view === "room";
@@ -5770,6 +6349,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     // 1.5 s to read the result, then the cards are swept to the left; the next countdown comes after
     await clearAfterResult({}, here, () => roomScene.sweep());
     if (!sameRoom()) return;
+    rmApplyShoe(shoe);
     rm.revealed = null;
     roomScene.paint([], []);
     $("#rmPSide").classList.remove("won"); $("#rmBSide").classList.remove("won");
@@ -5800,6 +6380,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     try { if (peer) peer.destroy(); } catch (e) {}
     Object.assign(rm, { final: false, paused: false, h: null, peer: null, host: false, code: "", hostConn: null, players: [], road: [], phase: "bet", left: RM_BET, bets: rmEmpty(), hist: [], busy: false });
     rm.conns = new Map(); rm.ph = ""; rm.pendRoom = null; rm.revealed = null; rm.resultShown = false;
+    rm.shoe = null; rmRenderRack();
     roomScene.stop(); roomScene.paint([], []); roomScene.setOpen(false);
     rm.dealer = rm.dealerShown = null; rm.dealerJob = 0; rm.swapping = false;
     chatClear("rm");
@@ -7225,9 +7806,9 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   }
   function prPractice() {
     if (pr.peer || pr.practice) { go("proom"); return; }
-    const name = (($("#onName").value || "").trim().slice(0, 10)) || "我", bl = +$("#onBlinds").value, n = +$("#onBots").value, buy = PR_BLINDS[bl][1] * 100;
+    const name = (($("#prName").value || $("#onName").value || "").trim().slice(0, 10)) || "我", bl = +$("#prBlinds").value, n = +$("#onBots").value, buy = PR_BLINDS[bl][1] * 100;
     try { localStorage.setItem("gbc-name", name); } catch (e) {}
-    if (!take(buy)) { msg($("#onStatus"), '<span class="l">余额不够带入 ' + fmt(buy) + "，点右上角 + 加余额</span>"); return; }
+    if (!take(buy)) { msg($("#prStatus"), '<span class="l">余额不够带入 ' + fmt(buy) + "，点右上角 + 加余额</span>"); return; }
     const seats = [4, 7, 2, 6, 1, 5, 3, 8];
     pr.practice = true; pr.host = true; pr.code = ""; pr.me = "host";
     pr.g = { practice: true, buyin: buy, blinds: PR_BLINDS[bl], button: -1, board: [], street: "wait", toAct: null, curBet: 0, minRaise: PR_BLINDS[bl][1], raiseSeq: 0, handNo: 0, next: Date.now() + 900, msg: "练习桌开好了，马上发牌",
@@ -7261,7 +7842,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     if (b.dataset.on === "room") { go("room"); if (!rm.peer) rmCreate(); }
     else if (b.dataset.on === "sss") { go("sss"); if (!ssOpen()) ssStatus("选好底分，再点「练习桌」或「开十三张房间」"); }
     else if (b.dataset.on === "mj") { go("mj"); if (!mjOpen()) mjStatus("选好玩法和底，再点「开麻将房间」"); }
-    else { go("proom"); if (!pr.peer && !pr.practice) prStatus("选好盲注和带入筹码，再点「开一个德州房间」"); }
+    else { go("proom"); if (!pr.peer && !pr.practice) prStatus("选好盲注，再点「开一个德州房间」或下面的「开练习桌」"); }
   }));
   function onJoin() {
     onSyncName();
