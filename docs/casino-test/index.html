@@ -5723,7 +5723,9 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   function rmRenderRack() {
     const rack = $("#rmDiscardRack"), shoe = rm.shoe;
     const count = shoe ? shoe.start - shoe.remaining : 0;
-    const fill = shoe ? Math.min(.96, count / (shoe.start - shoe.cut) * .96) : 0;
+    // Crossing the cut can use up to six cards, followed by one last hand of up to six.
+    const lowest = shoe ? Math.max(0, shoe.cut - 12) : 0;
+    const fill = shoe ? Math.min(.96, count / (shoe.start - lowest) * .96) : 0;
     rack.style.setProperty("--rack-fill", fill);
     rack.dataset.count = count;
     rack.setAttribute("aria-label", count ? "收牌盒，已收 " + count + " 张" : "收牌盒，空");
