@@ -4,132 +4,163 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>发码</title>
+<title>俱乐部管理</title>
 <style>
   :root { color-scheme: dark; --bg: #0b1422; --card: #13203a; --line: #2d3f63; --ink: #eef2fa; --muted: #9aa8c4; --gold: #ffd98a; --ok: #7ee0a1; --bad: #ff8a80; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif; padding: max(16px, env(safe-area-inset-top)) 16px 32px; }
-  main { max-width: 520px; margin: 0 auto; display: grid; gap: 14px; }
-  h1 { margin: 4px 0 0; font-size: 22px; color: var(--gold); }
+  main { max-width: 560px; margin: 0 auto; display: grid; gap: 14px; }
+  header { display: flex; align-items: baseline; gap: 10px; }
+  h1 { margin: 4px 0 0; font-size: 22px; color: var(--gold); flex: 1; }
+  #who { font-size: 12px; color: var(--muted); }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 10px; }
+  .card h2 { margin: 0; font-size: 15px; }
   label { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
-  input, textarea { width: 100%; background: rgba(0,0,0,.35); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); padding: 9px 10px; font: inherit; font-size: 16px; }
-  #pid { font-family: ui-monospace, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; }
-  textarea { font-family: ui-monospace, Menlo, monospace; font-size: 13px; resize: vertical; }
+  input { width: 100%; background: rgba(0,0,0,.35); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); padding: 9px 10px; font: inherit; font-size: 16px; }
   button { border: 1px solid var(--gold); background: var(--gold); color: #1a1205; border-radius: 8px; padding: 9px 14px; font: inherit; font-weight: 700; }
   button.ghost { background: transparent; color: var(--gold); }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .row button { flex: 1; }
-  .presets button { flex: 1 1 22%; padding: 6px 4px; font-weight: 600; }
-  .out { word-break: break-all; font-family: ui-monospace, Menlo, monospace; font-size: 12px; background: rgba(0,0,0,.35); border-radius: 8px; padding: 8px 10px; }
+  button.link { background: none; border: 0; color: var(--muted); text-decoration: underline; font-weight: 400; padding: 2px; font-size: 13px; }
+  button:disabled { opacity: .5; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row > input { flex: 1; min-width: 0; }
+  .presets button { flex: 1 1 18%; padding: 6px 4px; font-weight: 600; }
   .msg { min-height: 1.3em; font-size: 13px; margin: 0; }
   .msg.ok { color: var(--ok); } .msg.bad { color: var(--bad); }
   .muted { color: var(--muted); font-size: 13px; margin: 0; }
+  .plist { display: grid; gap: 6px; }
+  .p { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; text-align: left; background: rgba(0,0,0,.25); border: 1px solid var(--line); color: var(--ink); font-weight: 400; padding: 8px 10px; }
+  .p.on { border-color: var(--gold); }
+  .p .id { font-family: ui-monospace, Menlo, monospace; letter-spacing: .1em; color: var(--gold); }
+  .p .em { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .p .c { grid-row: span 2; align-self: center; font-variant-numeric: tabular-nums; font-weight: 700; }
+  .sel { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .sel b { font-size: 26px; font-variant-numeric: tabular-nums; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   td, th { text-align: left; padding: 5px 4px; border-bottom: 1px solid var(--line); }
   th { color: var(--muted); font-weight: 500; }
   td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  td.n.neg { color: var(--bad); }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <main>
-  <h1>发码</h1>
+  <header><h1>俱乐部管理</h1><span id="who"></span><button class="link" id="out" type="button" hidden>退出</button></header>
 
-  <section class="card" id="setup">
-    <p class="muted">第一次使用：把管理密钥粘贴到下面。密钥只保存在这台设备的浏览器里，不会上传。不要把密钥发给任何人。</p>
-    <label>管理密钥<textarea id="keyIn" rows="3" placeholder="GBC1...."></textarea></label>
-    <button id="keySave" type="button">保存密钥</button>
-    <p class="msg" id="keyMsg"></p>
+  <section class="card" id="login">
+    <p class="muted">用俱乐部的 Google 账号登录（imperial26club）</p>
+    <button id="google" type="button">用 Google 登录</button>
+    <p class="msg" id="loginMsg"></p>
   </section>
 
-  <section class="card" id="issue" hidden>
-    <label>玩家 ID（玩家在「增加筹码」窗口里看到的 6 位）<input id="pid" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例如 K7Q2MX"></label>
-    <label>筹码数量<input id="amt" type="number" inputmode="numeric" min="1" step="1" placeholder="例如 1000"></label>
-    <div class="row presets"><button class="ghost" type="button" data-a="100">100</button><button class="ghost" type="button" data-a="500">500</button><button class="ghost" type="button" data-a="1000">1,000</button><button class="ghost" type="button" data-a="5000">5,000</button></div>
-    <label>备注（可不填，例如付款金额）<input id="note" autocomplete="off" placeholder="例如 RM10"></label>
-    <button id="make" type="button">生成兑换码</button>
-    <p class="msg" id="makeMsg"></p>
-    <div id="result" hidden>
-      <p class="muted">兑换链接（玩家点开就自动到账）</p>
-      <div class="out" id="outLink"></div>
-      <div class="row"><button id="copyLink" type="button">复制链接</button><button class="ghost" id="copyCode" type="button">只复制兑换码</button></div>
-    </div>
+  <section class="card" id="find" hidden>
+    <h2>找玩家</h2>
+    <div class="row"><input id="q" placeholder="玩家 ID 或邮箱" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="search" type="button">搜索</button></div>
+    <p class="msg" id="findMsg"></p>
+    <div class="plist" id="plist"></div>
+    <button class="link" id="recent" type="button">显示最新注册的玩家</button>
   </section>
 
-  <section class="card" id="histBox" hidden>
-    <div class="row" style="align-items:center"><b style="flex:1">发码记录（只存在这台设备）</b></div>
-    <table><thead><tr><th>时间</th><th>玩家</th><th class="n">筹码</th><th>备注</th></tr></thead><tbody id="hist"></tbody></table>
-  </section>
-
-  <section class="card" id="danger" hidden>
-    <p class="muted">换设备时，在新设备上重新粘贴同一个管理密钥即可。</p>
-    <button class="ghost" id="forget" type="button">从这台设备移除密钥</button>
+  <section class="card" id="edit" hidden>
+    <div class="sel"><div><div class="muted" id="selEmail"></div><div id="selPid" style="font-family:ui-monospace,Menlo,monospace;letter-spacing:.1em;color:var(--gold)"></div></div><b id="selChips">0</b></div>
+    <label>加多少筹码（扣除就填负数）<input id="amt" type="number" inputmode="numeric" step="1" placeholder="例如 1000"></label>
+    <div class="row presets"><button class="ghost" type="button" data-a="100">100</button><button class="ghost" type="button" data-a="500">500</button><button class="ghost" type="button" data-a="1000">1,000</button><button class="ghost" type="button" data-a="5000">5,000</button><button class="ghost" type="button" data-a="10000">10,000</button></div>
+    <label>备注（例如付款金额）<input id="note" autocomplete="off" placeholder="例如 RM10"></label>
+    <button id="add" type="button">确认</button>
+    <p class="msg" id="addMsg"></p>
+    <table><thead><tr><th>时间</th><th>备注</th><th class="n">筹码</th></tr></thead><tbody id="ledger"></tbody></table>
   </section>
 </main>
-<script>
-(() => {
-  const PUB = {"kty":"EC","crv":"P-256","x":"8h4w_tM5j2OheYWi_vapAY1nLieoEjhEVQDNh5nsNiM","y":"zGZDlokyRh7pCht0p3wXXh3KXf9z2BkwvNFXQQvJ6mQ"};
+<script type="module">
+  const V = "https://www.gstatic.com/firebasejs/10.12.2/";
+  const { initializeApp } = await import(V + "firebase-app.js");
+  const A = await import(V + "firebase-auth.js");
+  const F = await import(V + "firebase-firestore.js");
+  const app = initializeApp({ apiKey: "AIzaSyCgqbJq4RlwQNn47Hnr860b-_qyM6KgM8M", authDomain: "imperialclub-53433.firebaseapp.com", projectId: "imperialclub-53433", storageBucket: "imperialclub-53433.firebasestorage.app", messagingSenderId: "397163161764", appId: "1:397163161764:web:619c47a2576059259ade31" });
+  const auth = A.getAuth(app), db = F.getFirestore(app);
+  const ADMIN = "imperial26club@gmail.com";
   const $ = (s) => document.querySelector(s);
-  const LS = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, del: (k) => { try { localStorage.removeItem(k); } catch (e) {} } };
-  const b64u = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const fmt = (n) => Number(n).toLocaleString("zh-CN");
-  let key = null, last = null;
+  const say = (el, t, ok) => { el.textContent = t; el.className = "msg " + (ok ? "ok" : "bad"); };
+  const errText = (e) => ({ "permission-denied": "没有权限（检查是不是用 imperial26club 登录，以及安全规则是否已发布）", "auth/popup-closed-by-user": "已取消登录", "auth/popup-blocked": "弹窗被拦截，请允许弹窗再试", "auth/unauthorized-domain": "这个网址还没加进 Firebase 的已授权网域", "auth/operation-not-allowed": "Google 登录还没开启", "failed-precondition": "数据库还没建好" })[e && e.code] || ("出错了：" + ((e && (e.code || e.message)) || "未知"));
+  let sel = null, selUnsub = null;
 
-  async function loadKey(txt) {
-    const m = /^GBC1\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec((txt || "").trim());
-    if (!m || m[1] !== PUB.x || m[2] !== PUB.y) return null;
-    try { return await crypto.subtle.importKey("jwk", { kty: "EC", crv: "P-256", x: m[1], y: m[2], d: m[3], ext: true }, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]); }
-    catch (e) { return null; }
-  }
-  function ready() {
-    $("#setup").hidden = true; $("#issue").hidden = false; $("#danger").hidden = false; renderHist();
-  }
-  function renderHist() {
-    let h = []; try { h = JSON.parse(LS.get("gbc-admin-hist") || "[]"); } catch (e) {}
-    $("#histBox").hidden = !h.length;
-    $("#hist").innerHTML = h.slice().reverse().slice(0, 100).map((r) => {
-      const d = new Date(r.t), t = (d.getMonth() + 1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-      return "<tr><td>" + t + "</td><td>" + r.p + '</td><td class="n">' + fmt(r.a) + "</td><td></td></tr>";
-    }).join("");
-    // the note is user text: set it as text, not HTML
-    [...$("#hist").rows].forEach((row, i) => { row.cells[3].textContent = h[h.length - 1 - i].n || ""; });
-  }
-  function say(el, txt, ok) { el.textContent = txt; el.className = "msg " + (ok ? "ok" : "bad"); }
-  function copy(txt, el) { navigator.clipboard ? navigator.clipboard.writeText(txt).then(() => say(el, "已复制", true), () => say(el, "复制失败，请长按选择复制", false)) : say(el, "请长按选择复制", false); }
+  $("#google").addEventListener("click", async () => {
+    try { await A.signInWithPopup(auth, new A.GoogleAuthProvider()); } catch (e) { say($("#loginMsg"), errText(e)); }
+  });
+  $("#out").addEventListener("click", () => A.signOut(auth));
+  A.onAuthStateChanged(auth, (u) => {
+    const ok = !!u && u.email === ADMIN && u.emailVerified;
+    $("#who").textContent = u ? u.email : ""; $("#out").hidden = !u;
+    $("#login").hidden = ok; $("#find").hidden = !ok; if (!ok) { $("#edit").hidden = true; }
+    if (u && !ok) say($("#loginMsg"), "这个账号没有管理权限，请换 imperial26club 登录");
+  });
 
-  $("#keySave").addEventListener("click", async () => {
-    const k = await loadKey($("#keyIn").value);
-    if (!k) return say($("#keyMsg"), "密钥不对，请整段粘贴", false);
-    key = k; LS.set("gbc-admin-key", $("#keyIn").value.trim()); $("#keyIn").value = ""; ready();
+  function row(d) {
+    const x = d.data(), b = document.createElement("button");
+    b.type = "button"; b.dataset.id = d.id; b.className = "p" + (sel && sel.id === d.id ? " on" : "");
+    b.innerHTML = '<span class="id"></span><span class="c"></span><span class="em"></span>';
+    b.querySelector(".id").textContent = x.pid || "—"; b.querySelector(".c").textContent = fmt(x.chips || 0); b.querySelector(".em").textContent = x.email || x.name || d.id;
+    b.addEventListener("click", () => pick(d.id));
+    return b;
+  }
+  async function list(qs, empty) {
+    $("#plist").innerHTML = "";
+    try {
+      const snap = await F.getDocs(qs);
+      if (snap.empty) return say($("#findMsg"), empty);
+      say($("#findMsg"), "", true); snap.forEach((d) => $("#plist").appendChild(row(d)));
+      if (snap.size === 1) pick(snap.docs[0].id);
+    } catch (e) { say($("#findMsg"), errText(e)); }
+  }
+  $("#search").addEventListener("click", () => {
+    const q = $("#q").value.trim(); if (!q) return;
+    const users = F.collection(db, "users");
+    list(q.includes("@") ? F.query(users, F.where("email", "==", q.toLowerCase())) : F.query(users, F.where("pid", "==", q.toUpperCase())), "找不到这个玩家");
   });
-  $("#forget").addEventListener("click", () => {
-    if (!confirm("确定从这台设备移除管理密钥？之后需要重新粘贴才能发码。")) return;
-    LS.del("gbc-admin-key"); key = null; location.reload();
-  });
+  $("#q").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#search").click(); });
+  $("#recent").addEventListener("click", () => list(F.query(F.collection(db, "users"), F.orderBy("created", "desc"), F.limit(20)), "还没有玩家注册"));
+
+  function pick(id) {
+    if (selUnsub) selUnsub();
+    sel = { id }; $("#edit").hidden = false; say($("#addMsg"), "", true);
+    document.querySelectorAll(".p").forEach((b) => b.classList.toggle("on", b.dataset.id === id));
+    const ref = F.doc(db, "users", id);
+    selUnsub = F.onSnapshot(ref, (s) => {
+      const x = s.data() || {}; sel.data = x;
+      $("#selEmail").textContent = x.email || x.name || id; $("#selPid").textContent = x.pid || ""; $("#selChips").textContent = fmt(x.chips || 0);
+    }, (e) => say($("#addMsg"), errText(e)));
+    F.getDocs(F.query(F.collection(ref, "ledger"), F.orderBy("at", "desc"), F.limit(30))).then((snap) => {
+      $("#ledger").innerHTML = "";
+      snap.forEach((d) => {
+        const x = d.data(), t = x.at && x.at.toDate ? x.at.toDate() : null, tr = document.createElement("tr");
+        tr.innerHTML = '<td></td><td></td><td class="n"></td>';
+        tr.cells[0].textContent = t ? (t.getMonth() + 1) + "/" + t.getDate() + " " + String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0") : "";
+        tr.cells[1].textContent = x.note || ""; tr.cells[2].textContent = (x.amount > 0 ? "+" : "") + fmt(x.amount); tr.cells[2].classList.toggle("neg", x.amount < 0);
+        $("#ledger").appendChild(tr);
+      });
+    }).catch((e) => say($("#addMsg"), errText(e)));
+  }
   document.querySelectorAll(".presets button").forEach((b) => b.addEventListener("click", () => { $("#amt").value = b.dataset.a; }));
-  $("#pid").addEventListener("input", () => { $("#pid").value = $("#pid").value.toUpperCase().replace(/[^A-Z0-9]/g, ""); });
-
-  $("#make").addEventListener("click", async () => {
-    const pid = $("#pid").value.trim().toUpperCase(), amt = Math.floor(+$("#amt").value);
-    if (!/^[A-Z0-9]{6}$/.test(pid)) return say($("#makeMsg"), "玩家 ID 要 6 位", false);
-    if (!(amt >= 1 && amt <= 999999999)) return say($("#makeMsg"), "筹码数量不对", false);
-    const nonce = b64u(crypto.getRandomValues(new Uint8Array(6)));
-    const sig = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode("gbc1|" + pid + "|" + amt + "|" + nonce)));
-    const code = pid + "." + amt + "." + nonce + "." + b64u(sig);
-    const link = new URL("./#redeem=" + code, location.href).href;
-    last = { code, link };
-    $("#outLink").textContent = link; $("#result").hidden = false;
-    say($("#makeMsg"), "已生成：玩家 " + pid + "，筹码 " + fmt(amt), true);
-    let h = []; try { h = JSON.parse(LS.get("gbc-admin-hist") || "[]"); } catch (e) {}
-    h.push({ t: Date.now(), p: pid, a: amt, n: $("#note").value.trim().slice(0, 40) }); LS.set("gbc-admin-hist", JSON.stringify(h.slice(-500)));
-    $("#note").value = ""; renderHist();
+  $("#add").addEventListener("click", async () => {
+    if (!sel) return;
+    const amt = Math.trunc(+$("#amt").value), note = $("#note").value.trim().slice(0, 60);
+    if (!amt) return say($("#addMsg"), "请填数量");
+    $("#add").disabled = true;
+    try {
+      const ref = F.doc(db, "users", sel.id);
+      const after = await F.runTransaction(db, async (tx) => {
+        const s = await tx.get(ref), now = (s.data() || {}).chips || 0, next = now + amt;
+        if (next < 0) throw { code: "negative", message: "扣除后会变成负数（现在只有 " + fmt(now) + "）" };
+        tx.update(ref, { chips: next });
+        tx.set(F.doc(F.collection(ref, "ledger")), { amount: amt, note, at: F.serverTimestamp(), by: auth.currentUser.email });
+        return next;
+      });
+      say($("#addMsg"), (amt > 0 ? "已加 " : "已扣 ") + fmt(Math.abs(amt)) + "，现在 " + fmt(after), true);
+      $("#amt").value = ""; $("#note").value = ""; pick(sel.id);
+    } catch (e) { say($("#addMsg"), e.code === "negative" ? e.message : errText(e)); }
+    finally { $("#add").disabled = false; }
   });
-  $("#copyLink").addEventListener("click", () => last && copy(last.link, $("#makeMsg")));
-  $("#copyCode").addEventListener("click", () => last && copy(last.code, $("#makeMsg")));
-
-  (async () => { const k = await loadKey(LS.get("gbc-admin-key")); if (k) { key = k; ready(); } })();
-})();
 </script>
 </body>
 </html>
