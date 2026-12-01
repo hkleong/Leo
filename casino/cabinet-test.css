@@ -347,6 +347,58 @@
 }
 .bac-dealer-stage .shoebox::before { content: none; }
 .bac-dealer-stage .shoebox.lift { z-index: 8; }
+/* The rack is anchored at its base. Raise the stack inside the acrylic as cards leave the shoe. */
+.bac-dealer-stage { --rack-width: clamp(26px, 9vw, 42px); }
+.bac-card-rack {
+  --rack-fill: 0;
+  --stack-rise: calc(var(--rack-fill) * 65%);
+  position: absolute;
+  z-index: 4;
+  top: max(calc(var(--table-far) + 22px), calc(var(--table-edge) + 2px));
+  left: 3%;
+  width: var(--rack-width);
+  aspect-ratio: 823 / 1292;
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+.bac-card-rack::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("art/baccarat-discard-rack.webp") center / 100% 100% no-repeat;
+}
+.bac-card-rack-stack, .bac-card-rack-stack::before, .bac-card-rack-stack::after {
+  position: absolute;
+  inset: 0;
+}
+.rack-collecting .bac-card-rack-stack,
+.rack-collecting .bac-card-rack-stack::before,
+.rack-collecting .bac-card-rack-stack::after { transition: clip-path .22s ease-out; }
+.bac-card-rack-stack {
+  /* The two faces of the paper edges and the red, game-style back on top. */
+  clip-path: polygon(13% calc(81.7% - var(--stack-rise)), 59% calc(71.9% - var(--stack-rise)),
+    81.7% calc(78.7% - var(--stack-rise)), 81.7% 78.7%, 35.5% 88.6%, 13% 81.7%);
+  background: repeating-linear-gradient(104deg, #b29270 0 .7px, #8e6d53 .7px 1.35px);
+}
+.bac-card-rack-stack::before {
+  content: "";
+  clip-path: polygon(35.5% calc(88.6% - var(--stack-rise)), 81.7% calc(78.7% - var(--stack-rise)), 81.7% 78.7%, 35.5% 88.6%);
+  background: repeating-linear-gradient(73deg, #dfc8a1 0 .7px, #ae8c68 .7px 1.35px);
+}
+.bac-card-rack-stack::after {
+  content: "";
+  clip-path: polygon(13% calc(81.7% - var(--stack-rise)), 59% calc(71.9% - var(--stack-rise)),
+    81.7% calc(78.7% - var(--stack-rise)), 35.5% calc(88.6% - var(--stack-rise)));
+  background: repeating-linear-gradient(45deg, #66252d 0 2px, #914047 2px 3px);
+}
+.bac-card-rack[data-count="0"] .bac-card-rack-stack { visibility: hidden; }
+.bac-card-rack-slot, .bac-card-rack-pocket { position: absolute; left: 53%; width: 0; height: 0; }
+.bac-card-rack-slot { top: 15%; }
+.bac-card-rack-pocket { top: calc(81% - var(--stack-rise)); }
+@media (prefers-reduced-motion: reduce) {
+  .rack-collecting .bac-card-rack-stack, .rack-collecting .bac-card-rack-stack::before, .rack-collecting .bac-card-rack-stack::after { transition: none; }
+}
+
 .bac-scene-kicker {
   position: absolute;
   z-index: 5;
@@ -615,14 +667,20 @@
 .sync-note .sn-lead { font: 800 16px/1.5 var(--display); color: #ffd98a; }
 .sync-note .sn-list { margin: 4px 0 14px; padding-left: 18px; font-size: 12px; color: #b9ab8e; line-height: 1.7; }
 .sync-note .btn { width: 100%; }
-/* one-off notice: the online room's dealers can be picked. The card is exactly as wide as the poster, its gold
-   border wraps the picture, and the text and buttons sit underneath; sized to the screen so it never scrolls */
-.promo .promo-in { position: relative; width: min(400px, calc(100vw - 24px), calc((100dvh - 200px) * .6025)); max-height: none; padding: 0; overflow: hidden; border: 1.5px solid #e7c76f; border-radius: 14px; background: #0d0706; box-shadow: 0 18px 50px #000c, 0 0 30px #e7c76f26; }
-.promo-art { display: block; width: 100%; height: auto; aspect-ratio: 720 / 1195; }
-.promo-x { position: absolute; top: 8px; right: 8px; z-index: 2; width: 30px; height: 30px; background: #000a; border-color: #e7c76f88; }
-.promo-body { padding: 10px 12px 12px; border-top: 1px solid #e7c76f55; text-align: center; }
-.promo-body p { margin: 0 0 4px; font-size: 12.5px; line-height: 1.6; color: #d9ccb2; }
-.promo-body .promo-lead { margin-bottom: 4px; font: 800 15px/1.35 var(--display); color: #f0cf86; }
+/* The dealer announcement matches the wide group photo and keeps its title over the table. */
+.promo .promo-in { position: relative; width: min(600px, 100%); padding: 0; border: 1.5px solid #e7c76f; border-radius: 14px; background: #0d0706; box-shadow: 0 18px 50px #000c, 0 0 30px #e7c76f26; }
+.promo-hero { position: relative; overflow: hidden; border-radius: 12px 12px 0 0; }
+.promo-art { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; }
+.promo-title {
+  position: absolute; inset: auto 0 0; padding: clamp(12px, 5vw, 30px) 12px clamp(8px, 2.2vw, 14px);
+  color: #ffe3a1; text-align: center; text-shadow: 0 2px 6px #000;
+  background: linear-gradient(transparent, #0b0706d9 57%, #0b0706fa);
+}
+.promo-title p { margin: 0 0 3px; font: 700 clamp(10px, 2.6vw, 13px)/1.3 var(--body); letter-spacing: .16em; }
+.promo-title h2 { margin: 0; font: 800 clamp(22px, 6.3vw, 38px)/1.1 var(--display); letter-spacing: .05em; }
+.promo-x { position: absolute; top: 8px; right: 8px; z-index: 2; width: 30px; height: 30px; background: #000b; border-color: #e7c76f88; }
+.promo-body { padding: 12px clamp(12px, 4vw, 28px) 14px; border-top: 1px solid #e7c76f55; text-align: center; }
+.promo-body p { margin: 0; font-size: 13px; line-height: 1.65; color: #e9ddc7; }
 .promo-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .promo-acts .btn { padding: 7px 8px; border-radius: 10px; font-size: 13px; }
 .promo-go { font-weight: 800; color: #2a1606; border-color: #f2cf6e; background: linear-gradient(180deg, #f4d36c, #d9a832); box-shadow: none; }
@@ -675,6 +733,7 @@
 /* 限红 layout (test build): the minimum top-left in the scene and top-right on lobby tiles; the dealer's name on the
    felt to the left of the boxes; lobby countdowns beside the stats */
 .lim-on .bac-scene-kicker { inset: calc(var(--table-far) + 10px) auto auto 3%; background: #0b1f18b0; border: 1px solid #d7c08a55; color: #e9d7b0; font-size: 10px; padding: 2px 7px; }
+.lim-on .bac-dealer-stage .bac-scene-kicker { left: calc(3% + var(--rack-width) + 5px); }
 .lim-on .rm-shift { top: calc(var(--table-far) + 32px); left: 3%; }
 .lim-on .btile > .bt-cd.low { position: absolute; right: 12px; bottom: 30px; z-index: 2; padding: 3px 6px; border-radius: 4px; background: #14110ce6; color: #f0dcae; box-shadow: 0 1px 4px #0008; }
 
