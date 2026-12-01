@@ -833,3 +833,131 @@
 .sq-card[data-mode="left"] .sq-fold { background: linear-gradient(90deg, transparent calc((1 - var(--r)) * 100% - 1px), #0006 calc((1 - var(--r)) * 100%), #fff8 calc((1 - var(--r)) * 100% + 3px), transparent calc((1 - var(--r)) * 100% + 12px)); }
 .sq-card[data-mode="right"] .sq-fold { background: linear-gradient(270deg, transparent calc((1 - var(--r)) * 100% - 1px), #0006 calc((1 - var(--r)) * 100%), #fff8 calc((1 - var(--r)) * 100% + 3px), transparent calc((1 - var(--r)) * 100% + 12px)); }
 .sq-card.open .sq-back { transition: clip-path .35s ease-out; }
+
+/* Christmas tables (E, F): a snowy white room with falling snow and a garland of lights, a festive red felt with snow on
+   its edge; in the lobby they come first, with snow along the top of their frames */
+.bac-dealer-stage.xmas {
+  border-color: #e8f1f8;
+  background:
+    radial-gradient(ellipse at 50% 30%, #ffffff, transparent 60%),
+    linear-gradient(180deg, #f3f8fc 0%, #dde9f2 55%, #c6d8e6 100%);
+  box-shadow: inset 0 0 30px #9fb8cc80, 0 4px 10px #0004;
+}
+.bac-dealer-stage.xmas::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    radial-gradient(circle, #fff 1.6px, transparent 2.2px), radial-gradient(circle, #ffffffd0 1.1px, transparent 1.7px), radial-gradient(circle, #ffffffb0 2.2px, transparent 2.8px);
+  background-size: 46px 46px, 31px 31px, 67px 67px;
+  background-position: 0 0, 12px 7px, 30px 20px;
+  filter: drop-shadow(0 0 1px #8fa9be);
+  animation: xsnow 9s linear infinite;
+}
+@keyframes xsnow { to { background-position: 10px 46px, 4px 62px, 46px 87px; } }
+.bac-dealer-stage.xmas::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 18px; z-index: 3; pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 75%, #ff4d5a 3px, #ff4d5a00 5px) 0 0 / 44px 18px repeat-x,
+    radial-gradient(circle at 50% 75%, #ffd34d 3px, #ffd34d00 5px) 22px 2px / 44px 18px repeat-x,
+    radial-gradient(ellipse 26px 7px at 50% 0, #1f6b3a 92%, transparent) 0 0 / 44px 18px repeat-x;
+}
+.bac-dealer-stage.xmas .bac-table { filter: drop-shadow(0 -3px 0 #ffffff) drop-shadow(0 -1px 4px #fffc) drop-shadow(0 -6px 9px #0005); }
+.bac-dealer-stage.xmas .bac-table i {
+  background:
+    radial-gradient(ellipse at 50% 0, #ffffff2e, transparent 60%),
+    radial-gradient(circle, #ffffff14 1.5px, transparent 2px) 0 0 / 22px 22px,
+    linear-gradient(180deg, #b01c30, #861226 45%, #5c0a18 95%);
+}
+@media (prefers-reduced-motion: reduce) { .bac-dealer-stage.xmas::before { animation: none; } }
+.btile.xmas { order: -1; border-color: #e8f1f8; background: linear-gradient(180deg, #ffffff18, #b0122630 60%, #0003); }
+.btile.xmas::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 9px; z-index: 6; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0H60V3c-3 0-4 4-7 4s-3-3-6-3-4 5-8 5-4-4-7-4-3 3-6 3-4-5-8-5-3 4-6 4S4 4 0 3Z' fill='%23fff'/%3E%3C/svg%3E") 0 0 / 60px 9px repeat-x;
+  filter: drop-shadow(0 1px 1px #0005);
+}
+
+/* the announcements (snow theme): two slides you swipe between, dots, and one 确认 button */
+.promo.xm .promo-in { width: min(440px, 100%, calc((100dvh - 250px) * .8)); max-height: calc(100dvh - 24px); display: flex; flex-direction: column; overflow: hidden; border: 2px solid #ffffff; border-radius: 16px;
+  background: linear-gradient(180deg, #fbfdff, #e4eef6 60%, #d3e2ee); box-shadow: 0 18px 50px #000c, 0 0 0 4px #b0122655, 0 0 30px #ffffff55; }
+.promo.xm .promo-in::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image: radial-gradient(circle, #ffffff 1.6px, transparent 2.2px), radial-gradient(circle, #c9dcea 1.2px, transparent 1.8px);
+  background-size: 40px 40px, 27px 27px; background-position: 0 0, 13px 9px; animation: xsnow 10s linear infinite; }
+.promo.xm .promo-in::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 16px; z-index: 3; pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 75%, #ff4d5a 3px, #ff4d5a00 5px) 0 0 / 40px 16px repeat-x,
+    radial-gradient(circle at 50% 75%, #ffd34d 3px, #ffd34d00 5px) 20px 2px / 40px 16px repeat-x,
+    radial-gradient(ellipse 24px 6px at 50% 0, #1f6b3a 92%, transparent) 0 0 / 40px 16px repeat-x; }
+.promo.xm .promo-x { z-index: 4; top: 8px; background: #ffffffd0; color: #8a1020; border-color: #b0122655; }
+.pc-track { position: relative; z-index: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; flex: 1 1 auto; min-height: 0; }
+.pc-track::-webkit-scrollbar { display: none; }
+.pc-slide { flex: 0 0 100%; scroll-snap-align: center; display: flex; flex-direction: column; min-height: 0; padding: 0; overflow-y: auto; }
+/* the picture fills the card right to its frame */
+.pc-art { display: block; width: 100%; height: auto; border-radius: 0; border-bottom: 2px solid #ffffff; }
+.pc-art.tall { width: 100%; }
+.pc-text { padding: 10px 14px 0; text-align: center; }
+.pc-text h3 { margin: 0 0 6px; font: 800 16px/1.35 var(--display); color: #a3111f; }
+.pc-text p { margin: 0; font-size: 13px; line-height: 1.65; color: #2c3a46; }
+.pc-dots { position: relative; z-index: 1; display: flex; justify-content: center; gap: 7px; padding: 8px 0 4px; }
+.pc-dots i { width: 8px; height: 8px; border-radius: 50%; background: #9fb4c4; cursor: pointer; transition: width .2s, background .2s; }
+.pc-dots i.on { width: 20px; border-radius: 4px; background: #b0122f; }
+.pc-acts { position: relative; z-index: 1; padding: 6px 16px 14px; }
+.pc-acts .btn { width: 100%; padding: 9px; border-radius: 12px; font-size: 15px; }
+
+/* ===== Christmas theme (html.theme-xmas): a snowy winter night instead of black and gold =====
+   Switched by XMAS_THEME at the top of the page script ("auto" = 1 December to 1 January); everything below only
+   applies while the class is on, so taking it off brings the black-and-gold look straight back. */
+html.theme-xmas {
+  --felt: #0f2036;
+  --felt-hi: #22406a;
+  --felt-lo: #071222;
+  --rail: #0a1a2d;
+  --brass: #d6e8f7;
+  --brass-lo: #6f93b4;
+  --muted: #a7bfd3;
+  --win: #ffffff;
+  color-scheme: dark;
+}
+html.theme-xmas body {
+  background:
+    radial-gradient(90% 50% at 50% 0%, #3a6595 0%, transparent 70%),
+    radial-gradient(120% 80% at 50% 0%, var(--felt-hi), var(--felt) 55%, var(--felt-lo));
+  background-color: var(--rail);
+}
+/* falling snow over the whole app (never in the way: no pointer events, faint) */
+html.theme-xmas body::after {
+  content: ""; position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: .55;
+  background-image:
+    radial-gradient(circle, #fff 1.4px, transparent 2px), radial-gradient(circle, #ffffffc0 1px, transparent 1.6px), radial-gradient(circle, #ffffff90 2.2px, transparent 2.8px);
+  background-size: 60px 60px, 37px 37px, 97px 97px;
+  background-position: 0 0, 17px 11px, 40px 30px;
+  animation: xsnowall 14s linear infinite;
+}
+@keyframes xsnowall { to { background-position: 14px 60px, 6px 74px, 60px 127px; } }
+@media (prefers-reduced-motion: reduce) { html.theme-xmas body::after { animation: none; } }
+/* the header: snow along its top, a garland of lights along its bottom edge */
+html.theme-xmas .top { position: relative; border-bottom-color: #2a7a46; }
+html.theme-xmas .top::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 14px; z-index: 5; pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 55%, #ff4d5a 2.6px, #ff4d5a00 4.5px) 0 0 / 46px 14px repeat-x,
+    radial-gradient(circle at 50% 55%, #ffd34d 2.6px, #ffd34d00 4.5px) 15px 1px / 46px 14px repeat-x,
+    radial-gradient(circle at 50% 55%, #6fd0ff 2.6px, #6fd0ff00 4.5px) 30px 0 / 46px 14px repeat-x,
+    radial-gradient(ellipse 30px 5px at 50% 0, #1f6b3a 92%, transparent) 0 0 / 46px 14px repeat-x;
+}
+html.theme-xmas .top::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 7px; z-index: 5; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0H60V3c-3 0-4 4-7 4s-3-3-6-3-4 5-8 5-4-4-7-4-3 3-6 3-4-5-8-5-3 4-6 4S4 4 0 3Z' fill='%23fff'/%3E%3C/svg%3E") 0 0 / 60px 7px repeat-x;
+}
+/* the gold buttons turn to snow white with a red ribbon edge */
+html.theme-xmas .homebtn, html.theme-xmas .promo-go { background: linear-gradient(180deg, #ffffff, #d9e8f4); color: #8a1020; border-color: #ffffff; }
+html.theme-xmas .nav-ann { border-color: #ffffff !important; color: #ffffff !important; }
+/* lobby: every table and machine tile gets a little snow on its top edge; section titles get a sprig of holly */
+html.theme-xmas .btile, html.theme-xmas .gtile, html.theme-xmas .rtile { border-color: #6f93b4; background: linear-gradient(180deg, #ffffff12, #0a1a2d66); }
+html.theme-xmas .btile::after, html.theme-xmas .gtile::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 7px; z-index: 6; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0H60V3c-3 0-4 4-7 4s-3-3-6-3-4 5-8 5-4-4-7-4-3 3-6 3-4-5-8-5-3 4-6 4S4 4 0 3Z' fill='%23fff'/%3E%3C/svg%3E") 0 0 / 60px 7px repeat-x;
+  filter: drop-shadow(0 1px 1px #0005);
+}
+html.theme-xmas .gtile { position: relative; overflow: hidden; }
+html.theme-xmas .lsec h3::before { content: "🎄"; letter-spacing: 0; }
+/* the scrolling notice: icy instead of gold */
+html.theme-xmas .notice { border-color: #9cc0dd; background: linear-gradient(90deg, #12304f, #0d223a); }
