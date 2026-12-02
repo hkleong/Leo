@@ -1658,7 +1658,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 #v-lobby > .notice { margin-bottom: 8px; }
 @media (prefers-reduced-motion: reduce) { .notice-text { animation: none; transform: translate(0, -50%); } }
 </style>
-<link rel="stylesheet" href="cabinet-test.css?v=d25b7410-table-racks">
+<link rel="stylesheet" href="cabinet-test.css?v=c833c90a-table-racks">
 
 <script>
   // Christmas look (snowy night, lights, snow on the frames): "auto" = 1 December to 1 January, "on" / "off" to force it.
@@ -2192,7 +2192,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
         <button class="gtile" type="button" id="lobbySlots"><span class="ico"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="8" width="30" height="34" rx="4"/><rect x="11" y="15" width="22" height="13" rx="2"/><path d="M18.3 15v13M25.7 15v13"/><path d="M13 19h3.5l-2.2 6M20.3 19h3.5l-2.2 6M27.6 19h3.5l-2.2 6" stroke-width="1.6"/><path d="M41 12v14M41 26h-4"/><circle cx="41" cy="10" r="2.6" fill="currentColor"/><path d="M13 34h18" /></svg></span><b>老虎机<span class="lh-x">系列</span></b><small>龙腾财宝 · 宝石瀑布 · 水果转轮 · 深海寻宝 · 雷神之锤 · 幸运 7</small></button>
       </div>
     </div>
-    <div class="lfoot"><button class="verbtn" type="button" data-rules="verSheet">版本 <b>v0.31.0</b> · 更新记录</button></div>
+    <div class="lfoot"><button class="verbtn" type="button" data-rules="verSheet">版本 <b>v0.32.0</b> · 更新记录</button></div>
   </section>
 
   <div class="sheet" id="limitSheet" hidden><div class="sheet-in" role="dialog" aria-label="限红">
@@ -2260,8 +2260,9 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       <h2 class="ad-title">管理 · 用户</h2>
       <div class="ad-search"><input id="adQ" type="search" placeholder="筛选：昵称、邮箱或手机" autocomplete="off" autocapitalize="off" spellcheck="false"><span class="ad-count" id="adCountP"></span></div>
       <div class="ad-edit" id="adEdit" hidden>
-        <div class="ad-sel"><div><b id="adSelName">—</b><small id="adSelSub"></small></div><span class="acp-bal"><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#chip2Sym"/></svg><i id="adSelChips">0</i></span></div>
+        <div class="ad-sel"><span class="dr-av" id="adSelAv">我</span><div class="ad-sel-who"><b id="adSelName">—</b><small id="adSelSub"></small></div><span class="acp-bal"><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#chip2Sym"/></svg><i id="adSelChips">0</i></span></div>
         <dl class="ad-info" id="adInfo"></dl>
+        <button class="ac-link" id="adAvDel" type="button" hidden>删除这个用户的头像</button>
         <form class="ad-add" id="adAdd" novalidate>
           <div class="ad-sign" role="radiogroup" aria-label="派发或扣除"><button type="button" data-s="1" aria-pressed="true">＋ 派发筹码</button><button type="button" data-s="-1" aria-pressed="false">－ 扣除筹码</button></div>
           <input id="adAmt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="数量">
@@ -2309,6 +2310,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       </div>
       <div id="acIn" hidden>
         <div class="acp-card">
+          <div class="acp-av-row"><span class="dr-av acp-av" id="acAv">我</span><div class="acp-av-btns"><button class="ac-edit" id="acAvPick" type="button">更换头像</button><button class="ac-link" id="acAvDel" type="button" hidden>移除</button></div><input id="acAvFile" type="file" accept="image/*" hidden></div>
           <div class="acp-row" id="acNameRow"><span>昵称</span><b id="acNameShow">—</b><button class="ac-edit" id="acNameEdit" type="button">修改</button></div>
           <form class="acp-rename" id="acRename" hidden novalidate><input id="acNameIn" type="text" maxlength="20" autocomplete="nickname" placeholder="新昵称（最多 20 字）"><div class="ac-row"><button class="btn" id="acNameSave" type="submit">保存</button><button class="btn ghost" id="acNameCancel" type="button">取消</button></div></form>
           <div class="acp-row"><span id="acWhoLbl">邮箱</span><b id="acWho">—</b></div>
@@ -2323,7 +2325,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   </section>
   <div class="sheet" id="verSheet" hidden><div class="sheet-in" role="dialog" aria-label="更新记录">
     <div class="sheet-head"><h3>更新记录</h3><span class="note">大改版 +0.1.0 · 小版本 +0.0.1</span><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>
-    <ol class="vlist" id="clubVlist"><li><b>v0.31.0</b><span>新增筹码：登录后显示在右上角，由管理员派发；以后会开放用游玩时长或积分获得</span></li><li><b>v0.30.0</b><span>新增账号：在菜单用邮箱或 Google 登录，余额存在账号里，换手机也不会丢；可以改昵称</span></li><li><b>v0.29.1</b><span>精简代码，载入更快</span></li><li><b>v0.29.0</b> <i class="vmaj">大改版</i><span>VIP、账号、充值和商场搬到新 App「Imperial Club」；本 App 改回「俱乐部」，菜单里可以请我喝杯咖啡；筹码各面额不同颜色</span></li><li><b>v0.28.5</b><span>商场支持短视频；预览图模糊调整</span></li><li><b>v0.28.4</b><span>新增商场：用筹码购买图片，买了才能看大图</span></li><li><b>v0.28.3</b><span>付款后可在 App 里提交订单，确认后筹码自动到账；顶栏一直显示筹码；菜单按钮移到大厅左边</span></li><li><b>v0.28.2</b><span>改名 Imperial Club，换上新图标；新增 ☰ 菜单（公告、音乐、更新记录都在里面）；玩家账号：登录 / 注册、改昵称，筹码存在账号里</span></li><li><b>v0.28.1</b><span>咪牌时右上角显示咪牌倒计时</span></li><li><b>v0.28.0</b> <i class="vmaj">大改版</i><span>圣诞版：雪夜主题与圣诞装饰；百家乐新增 E、F 圣诞咪牌桌（雪儿、铃铃发牌），牌盖着发、自己咪牌；两则新公告；大厅百家乐 B、C 桌换新荷官，牌桌加收牌盒，名牌只显示名字，整个画面滑动换桌；联机页整合德州练习桌、开房按钮统一大小；限额牌新样式</span></li><li><b>v0.27.8</b><span>顶栏改成「公告」按钮，随时查看最新公告</span></li><li><b>v0.27.7</b><span>联机百家乐：荷官有了艺名，换班时从画面一侧走进走出；财神爷暂时下架</span></li><li><b>v0.27.6</b><span>修正部分画面一屏放不下</span></li><li><b>v0.27.5</b><span>更多老虎机可购买免费旋转；限额牌放大</span></li><li><b>v0.27.4</b><span>老虎机调整：更常中奖，起伏更小</span></li><li><b>v0.27.3</b><span>雷神之锤免费旋转更平稳</span></li><li><b>v0.27.2</b><span>洗牌时也能换桌</span></li><li><b>v0.27.1</b><span>联机换班恢复旧样式；各桌错开洗牌；路单稍后才记结果</span></li><li><b>v0.27.0</b> <i class="vmaj">大改版</i><span>牌桌限红</span></li><li><b>v0.26.8</b><span>十三张开局倒数、可取消准备</span></li><li><b>v0.26.7</b><span>修正荷官画面问题</span></li><li><b>v0.26.6</b><span>财神爷换新动画</span></li><li><b>v0.26.5</b><span>联机百家乐提示换位置</span></li><li><b>v0.26.4</b><span>换荷官不再遮挡画面</span></li><li><b>v0.26.3</b><span>修正荷官动画显示</span></li><li><b>v0.26.2</b><span>新荷官「财神爷」</span></li><li><b>v0.26.1</b><span>换荷官改在下一局</span></li><li><b>v0.26.0</b> <i class="vmaj">大改版</i><span>联机百家乐可选、换荷官</span></li><li><b>v0.25.0</b> <i class="vmaj">大改版</i><span>百家乐、龙虎全球同步牌桌</span></li><li><b>v0.24.3</b><span>荷官新发牌动作</span></li><li><b>v0.24.2</b><span>最后一局切牌卡</span></li><li><b>v0.24.1</b><span>荷官与桌面贴合</span></li><li><b>v0.24.0</b> <i class="vmaj">大改版</i><span>高清真人荷官回归</span></li><li><b>v0.23.0</b> <i class="vmaj">大改版</i><span>麻将新玩法「三人快打」；碰吃杠胡动画</span></li><li><b>v0.22.11</b><span>滚动公告</span></li><li><b>v0.22.10</b><span>荷官暂时下桌，直接显示牌局</span></li><li><b>v0.22.9</b><span>荷官动画优化</span></li><li><b>v0.22.8</b><span>修正荷官画面</span></li><li><b>v0.22.7</b><span>荷官新动画；龙虎新布局</span></li><li><b>v0.22.6</b><span>修正荷官闪烁</span></li><li><b>v0.22.5</b><span>百家乐牌面透视调整</span></li><li><b>v0.22.4</b><span>百家乐画面更大</span></li><li><b>v0.22.3</b><span>百家乐新牌桌造型</span></li><li><b>v0.22.2</b><span>牌桌对齐荷官；一屏放得下</span></li><li><b>v0.22.1</b><span>修正结算显示</span></li><li><b>v0.22.0</b> <i class="vmaj">大改版</i><span>新游戏「麻将」；十三张立体牌桌</span></li><li><b>v0.21.2</b><span>新增五位荷官</span></li><li><b>v0.21.1</b><span>荷官发牌动画；老虎机重绘</span></li><li><b>v0.21.0</b> <i class="vmaj">大改版</i><span>新游戏「十三张」</span></li><li><b>v0.20.2</b><span>收牌动画</span></li><li><b>v0.20.1</b><span>联机百家乐完整路单</span></li><li><b>v0.20.0</b><span>老虎机动画升级</span></li><li><b>v0.19.1</b><span>大奖动画优化</span></li><li><b>v0.19.0</b><span>老虎机中奖特效</span></li><li><b>v0.18.9</b><span>老虎机标题重做</span></li><li><b>v0.18.8</b><span>老虎机布局调整</span></li><li><b>v0.18.7</b><span>性能优化；德州摊牌显示牌型</span></li><li><b>v0.18.6</b><span>雷球动画</span></li><li><b>v0.18.5</b><span>金龙、雷神新动画</span></li><li><b>v0.18.4</b><span>金龙、雷神待机动画</span></li><li><b>v0.18.3</b><span>金龙、雷神奖励动画</span></li><li><b>v0.18.2</b><span>金龙、雷神动画</span></li><li><b>v0.18.1</b><span>龙腾财宝、雷神之锤重绘</span></li><li><b>v0.18.0</b> <i class="vmaj">大改版</i><span>新老虎机「雷神之锤」</span></li><li><b>v0.17.2</b><span>最后一局提醒</span></li><li><b>v0.17.1</b><span>爵士背景音乐；可加自己的歌</span></li><li><b>v0.17.0</b> <i class="vmaj">大改版</i><span>德州联机准备、发牌动画</span></li><li><b>v0.16.4</b><span>免费旋转按开始；修正转盘</span></li><li><b>v0.16.3</b><span>特殊玩法更易触发</span></li><li><b>v0.16.2</b><span>修正 iPhone 音量</span></li><li><b>v0.16.1</b><span>房间开始 / 暂停</span></li><li><b>v0.16.0</b> <i class="vmaj">大改版</i><span>背景音乐与新音效</span></li><li><b>v0.15.1</b><span>牛牛对子规则</span></li><li><b>v0.15.0</b> <i class="vmaj">大改版</i><span>真实录音音效</span></li><li><b>v0.14.9</b><span>音效重做</span></li><li><b>v0.14.8</b><span>洗牌显示调整</span></li><li><b>v0.14.7</b><span>修正联机百家乐</span></li><li><b>v0.14.6</b><span>清理旧代码</span></li><li><b>v0.14.5</b><span>龙虎路单配色</span></li><li><b>v0.14.4</b><span>修正结果公布时机</span></li><li><b>v0.14.3</b><span>龙虎新配色</span></li><li><b>v0.14.2</b><span>龙虎问路</span></li><li><b>v0.14.1</b><span>联机聊天</span></li><li><b>v0.14.0</b> <i class="vmaj">大改版</i><span>德州练习桌；联机合并入口</span></li><li><b>v0.13.0</b> <i class="vmaj">大改版</i><span>德州扑克联机房</span></li><li><b>v0.12.0</b> <i class="vmaj">大改版</i><span>联机房间</span></li><li><b>v0.11.1</b><span>牛牛对子；大厅排版</span></li><li><b>v0.11.0</b> <i class="vmaj">大改版</i><span>新老虎机「深海寻宝」</span></li><li><b>v0.10.0</b> <i class="vmaj">大改版</i><span>新游戏：龙虎、牛牛、水果转轮</span></li><li><b>v0.9.3</b><span>大厅显示洗牌过程</span></li><li><b>v0.9.2</b><span>发牌中可换桌</span></li><li><b>v0.9.1</b><span>滑动换桌更顺</span></li><li><b>v0.9.0</b> <i class="vmaj">大改版</i><span>新老虎机「宝石瀑布」</span></li><li><b>v0.8.10</b><span>加上版本号与更新记录</span></li><li><b>v0.8.9</b><span>金币锁定重转更易出金币，转动更久</span></li><li><b>v0.8.8</b><span>金币锁定更常出现，金币金额调低</span></li><li><b>v0.8.7</b><span>GRAND、MAJOR 数字滚动；大厅选机弹窗</span></li><li><b>v0.8.6</b><span>龙腾财宝中奖率提高；选机弹窗</span></li><li><b>v0.8.5</b><span>金币锁定由玩家旋转，空格有转轮效果</span></li><li><b>v0.8.4</b><span>老虎机直接选每局金额</span></li><li><b>v0.8.3</b><span>老虎机合并为系列；大奖动画 20 秒</span></li><li><b>v0.8.2</b><span>老虎机符号重绘为写实风格</span></li><li><b>v0.8.1</b><span>老虎机加速；大奖动画</span></li><li><b>v0.8.0</b> <i class="vmaj">大改版</i><span>新老虎机「龙腾财宝」：243 路、金币锁定、四级头奖</span></li><li><b>v0.7.2</b><span>老虎机自动旋转</span></li><li><b>v0.7.1</b><span>去掉重置 10,000 按钮</span></li><li><b>v0.7.0</b> <i class="vmaj">大改版</i><span>新游戏：德州扑克、老虎机；滑动换桌；大厅图标</span></li><li><b>v0.6.2</b><span>离开牌桌也照常开局并提示结果</span></li><li><b>v0.6.1</b><span>改名「俱乐部」；换牌靴动画与烧牌</span></li><li><b>v0.6.0</b> <i class="vmaj">大改版</i><span>黑金配色与新图标</span></li><li><b>v0.5.2</b><span>每个游戏加「重复」下注</span></li><li><b>v0.5.1</b><span>+100 万余额按钮；10k、100k 筹码</span></li><li><b>v0.5.0</b> <i class="vmaj">大改版</i><span>所有游戏统一界面；百家乐 4 桌；新游戏三张牌</span></li><li><b>v0.4.4</b><span>修 iPhone 主屏幕底部被裁</span></li><li><b>v0.4.3</b><span>修 iPhone 主屏幕顶部被挡</span></li><li><b>v0.4.2</b><span>21点也从牌靴发牌；修主屏幕位置</span></li><li><b>v0.4.1</b><span>音效；发牌从牌靴飞出并翻牌；筹码居中</span></li><li><b>v0.4.0</b> <i class="vmaj">大改版</i><span>百家乐改成真人桌布局：下三路、问路、龙宝、完美对子</span></li><li><b>v0.3.1</b><span>百家乐改为 15 秒自动开局</span></li><li><b>v0.3.0</b> <i class="vmaj">大改版</i><span>做成可加到主屏幕的 App（离线可用）</span></li><li><b>v0.2.1</b><span>大厅显示路单、路单保存、洗牌按钮</span></li><li><b>v0.2.0</b> <i class="vmaj">大改版</i><span>重新布局：整个画面一屏不用滑动</span></li><li><b>v0.1.4</b><span>21点投降；路单移到上方；筹码栏固定底部</span></li><li><b>v0.1.3</b><span>下注处显示筹码叠；百家乐 30 秒自动开局</span></li><li><b>v0.1.2</b><span>轮盘加分注、街注、角注、线注；修竖屏比例</span></li><li><b>v0.1.1</b><span>百家乐不下注也可发牌，改为大路</span></li><li><b>v0.1.0</b> <i class="vmaj">大改版</i><span>首版：百家乐、21点、轮盘，虚拟筹码</span></li></ol>
+    <ol class="vlist" id="clubVlist"><li><b>v0.32.0</b><span>可以更换头像；灭霸变大、贴合桌子，改用无限手套发牌（黄宝石）和收牌（蓝宝石）</span></li><li><b>v0.31.0</b><span>新增筹码：登录后显示在右上角，由管理员派发；以后会开放用游玩时长或积分获得</span></li><li><b>v0.30.0</b><span>新增账号：在菜单用邮箱或 Google 登录，余额存在账号里，换手机也不会丢；可以改昵称</span></li><li><b>v0.29.1</b><span>精简代码，载入更快</span></li><li><b>v0.29.0</b> <i class="vmaj">大改版</i><span>VIP、账号、充值和商场搬到新 App「Imperial Club」；本 App 改回「俱乐部」，菜单里可以请我喝杯咖啡；筹码各面额不同颜色</span></li><li><b>v0.28.5</b><span>商场支持短视频；预览图模糊调整</span></li><li><b>v0.28.4</b><span>新增商场：用筹码购买图片，买了才能看大图</span></li><li><b>v0.28.3</b><span>付款后可在 App 里提交订单，确认后筹码自动到账；顶栏一直显示筹码；菜单按钮移到大厅左边</span></li><li><b>v0.28.2</b><span>改名 Imperial Club，换上新图标；新增 ☰ 菜单（公告、音乐、更新记录都在里面）；玩家账号：登录 / 注册、改昵称，筹码存在账号里</span></li><li><b>v0.28.1</b><span>咪牌时右上角显示咪牌倒计时</span></li><li><b>v0.28.0</b> <i class="vmaj">大改版</i><span>圣诞版：雪夜主题与圣诞装饰；百家乐新增 E、F 圣诞咪牌桌（雪儿、铃铃发牌），牌盖着发、自己咪牌；两则新公告；大厅百家乐 B、C 桌换新荷官，牌桌加收牌盒，名牌只显示名字，整个画面滑动换桌；联机页整合德州练习桌、开房按钮统一大小；限额牌新样式</span></li><li><b>v0.27.8</b><span>顶栏改成「公告」按钮，随时查看最新公告</span></li><li><b>v0.27.7</b><span>联机百家乐：荷官有了艺名，换班时从画面一侧走进走出；财神爷暂时下架</span></li><li><b>v0.27.6</b><span>修正部分画面一屏放不下</span></li><li><b>v0.27.5</b><span>更多老虎机可购买免费旋转；限额牌放大</span></li><li><b>v0.27.4</b><span>老虎机调整：更常中奖，起伏更小</span></li><li><b>v0.27.3</b><span>雷神之锤免费旋转更平稳</span></li><li><b>v0.27.2</b><span>洗牌时也能换桌</span></li><li><b>v0.27.1</b><span>联机换班恢复旧样式；各桌错开洗牌；路单稍后才记结果</span></li><li><b>v0.27.0</b> <i class="vmaj">大改版</i><span>牌桌限红</span></li><li><b>v0.26.8</b><span>十三张开局倒数、可取消准备</span></li><li><b>v0.26.7</b><span>修正荷官画面问题</span></li><li><b>v0.26.6</b><span>财神爷换新动画</span></li><li><b>v0.26.5</b><span>联机百家乐提示换位置</span></li><li><b>v0.26.4</b><span>换荷官不再遮挡画面</span></li><li><b>v0.26.3</b><span>修正荷官动画显示</span></li><li><b>v0.26.2</b><span>新荷官「财神爷」</span></li><li><b>v0.26.1</b><span>换荷官改在下一局</span></li><li><b>v0.26.0</b> <i class="vmaj">大改版</i><span>联机百家乐可选、换荷官</span></li><li><b>v0.25.0</b> <i class="vmaj">大改版</i><span>百家乐、龙虎全球同步牌桌</span></li><li><b>v0.24.3</b><span>荷官新发牌动作</span></li><li><b>v0.24.2</b><span>最后一局切牌卡</span></li><li><b>v0.24.1</b><span>荷官与桌面贴合</span></li><li><b>v0.24.0</b> <i class="vmaj">大改版</i><span>高清真人荷官回归</span></li><li><b>v0.23.0</b> <i class="vmaj">大改版</i><span>麻将新玩法「三人快打」；碰吃杠胡动画</span></li><li><b>v0.22.11</b><span>滚动公告</span></li><li><b>v0.22.10</b><span>荷官暂时下桌，直接显示牌局</span></li><li><b>v0.22.9</b><span>荷官动画优化</span></li><li><b>v0.22.8</b><span>修正荷官画面</span></li><li><b>v0.22.7</b><span>荷官新动画；龙虎新布局</span></li><li><b>v0.22.6</b><span>修正荷官闪烁</span></li><li><b>v0.22.5</b><span>百家乐牌面透视调整</span></li><li><b>v0.22.4</b><span>百家乐画面更大</span></li><li><b>v0.22.3</b><span>百家乐新牌桌造型</span></li><li><b>v0.22.2</b><span>牌桌对齐荷官；一屏放得下</span></li><li><b>v0.22.1</b><span>修正结算显示</span></li><li><b>v0.22.0</b> <i class="vmaj">大改版</i><span>新游戏「麻将」；十三张立体牌桌</span></li><li><b>v0.21.2</b><span>新增五位荷官</span></li><li><b>v0.21.1</b><span>荷官发牌动画；老虎机重绘</span></li><li><b>v0.21.0</b> <i class="vmaj">大改版</i><span>新游戏「十三张」</span></li><li><b>v0.20.2</b><span>收牌动画</span></li><li><b>v0.20.1</b><span>联机百家乐完整路单</span></li><li><b>v0.20.0</b><span>老虎机动画升级</span></li><li><b>v0.19.1</b><span>大奖动画优化</span></li><li><b>v0.19.0</b><span>老虎机中奖特效</span></li><li><b>v0.18.9</b><span>老虎机标题重做</span></li><li><b>v0.18.8</b><span>老虎机布局调整</span></li><li><b>v0.18.7</b><span>性能优化；德州摊牌显示牌型</span></li><li><b>v0.18.6</b><span>雷球动画</span></li><li><b>v0.18.5</b><span>金龙、雷神新动画</span></li><li><b>v0.18.4</b><span>金龙、雷神待机动画</span></li><li><b>v0.18.3</b><span>金龙、雷神奖励动画</span></li><li><b>v0.18.2</b><span>金龙、雷神动画</span></li><li><b>v0.18.1</b><span>龙腾财宝、雷神之锤重绘</span></li><li><b>v0.18.0</b> <i class="vmaj">大改版</i><span>新老虎机「雷神之锤」</span></li><li><b>v0.17.2</b><span>最后一局提醒</span></li><li><b>v0.17.1</b><span>爵士背景音乐；可加自己的歌</span></li><li><b>v0.17.0</b> <i class="vmaj">大改版</i><span>德州联机准备、发牌动画</span></li><li><b>v0.16.4</b><span>免费旋转按开始；修正转盘</span></li><li><b>v0.16.3</b><span>特殊玩法更易触发</span></li><li><b>v0.16.2</b><span>修正 iPhone 音量</span></li><li><b>v0.16.1</b><span>房间开始 / 暂停</span></li><li><b>v0.16.0</b> <i class="vmaj">大改版</i><span>背景音乐与新音效</span></li><li><b>v0.15.1</b><span>牛牛对子规则</span></li><li><b>v0.15.0</b> <i class="vmaj">大改版</i><span>真实录音音效</span></li><li><b>v0.14.9</b><span>音效重做</span></li><li><b>v0.14.8</b><span>洗牌显示调整</span></li><li><b>v0.14.7</b><span>修正联机百家乐</span></li><li><b>v0.14.6</b><span>清理旧代码</span></li><li><b>v0.14.5</b><span>龙虎路单配色</span></li><li><b>v0.14.4</b><span>修正结果公布时机</span></li><li><b>v0.14.3</b><span>龙虎新配色</span></li><li><b>v0.14.2</b><span>龙虎问路</span></li><li><b>v0.14.1</b><span>联机聊天</span></li><li><b>v0.14.0</b> <i class="vmaj">大改版</i><span>德州练习桌；联机合并入口</span></li><li><b>v0.13.0</b> <i class="vmaj">大改版</i><span>德州扑克联机房</span></li><li><b>v0.12.0</b> <i class="vmaj">大改版</i><span>联机房间</span></li><li><b>v0.11.1</b><span>牛牛对子；大厅排版</span></li><li><b>v0.11.0</b> <i class="vmaj">大改版</i><span>新老虎机「深海寻宝」</span></li><li><b>v0.10.0</b> <i class="vmaj">大改版</i><span>新游戏：龙虎、牛牛、水果转轮</span></li><li><b>v0.9.3</b><span>大厅显示洗牌过程</span></li><li><b>v0.9.2</b><span>发牌中可换桌</span></li><li><b>v0.9.1</b><span>滑动换桌更顺</span></li><li><b>v0.9.0</b> <i class="vmaj">大改版</i><span>新老虎机「宝石瀑布」</span></li><li><b>v0.8.10</b><span>加上版本号与更新记录</span></li><li><b>v0.8.9</b><span>金币锁定重转更易出金币，转动更久</span></li><li><b>v0.8.8</b><span>金币锁定更常出现，金币金额调低</span></li><li><b>v0.8.7</b><span>GRAND、MAJOR 数字滚动；大厅选机弹窗</span></li><li><b>v0.8.6</b><span>龙腾财宝中奖率提高；选机弹窗</span></li><li><b>v0.8.5</b><span>金币锁定由玩家旋转，空格有转轮效果</span></li><li><b>v0.8.4</b><span>老虎机直接选每局金额</span></li><li><b>v0.8.3</b><span>老虎机合并为系列；大奖动画 20 秒</span></li><li><b>v0.8.2</b><span>老虎机符号重绘为写实风格</span></li><li><b>v0.8.1</b><span>老虎机加速；大奖动画</span></li><li><b>v0.8.0</b> <i class="vmaj">大改版</i><span>新老虎机「龙腾财宝」：243 路、金币锁定、四级头奖</span></li><li><b>v0.7.2</b><span>老虎机自动旋转</span></li><li><b>v0.7.1</b><span>去掉重置 10,000 按钮</span></li><li><b>v0.7.0</b> <i class="vmaj">大改版</i><span>新游戏：德州扑克、老虎机；滑动换桌；大厅图标</span></li><li><b>v0.6.2</b><span>离开牌桌也照常开局并提示结果</span></li><li><b>v0.6.1</b><span>改名「俱乐部」；换牌靴动画与烧牌</span></li><li><b>v0.6.0</b> <i class="vmaj">大改版</i><span>黑金配色与新图标</span></li><li><b>v0.5.2</b><span>每个游戏加「重复」下注</span></li><li><b>v0.5.1</b><span>+100 万余额按钮；10k、100k 筹码</span></li><li><b>v0.5.0</b> <i class="vmaj">大改版</i><span>所有游戏统一界面；百家乐 4 桌；新游戏三张牌</span></li><li><b>v0.4.4</b><span>修 iPhone 主屏幕底部被裁</span></li><li><b>v0.4.3</b><span>修 iPhone 主屏幕顶部被挡</span></li><li><b>v0.4.2</b><span>21点也从牌靴发牌；修主屏幕位置</span></li><li><b>v0.4.1</b><span>音效；发牌从牌靴飞出并翻牌；筹码居中</span></li><li><b>v0.4.0</b> <i class="vmaj">大改版</i><span>百家乐改成真人桌布局：下三路、问路、龙宝、完美对子</span></li><li><b>v0.3.1</b><span>百家乐改为 15 秒自动开局</span></li><li><b>v0.3.0</b> <i class="vmaj">大改版</i><span>做成可加到主屏幕的 App（离线可用）</span></li><li><b>v0.2.1</b><span>大厅显示路单、路单保存、洗牌按钮</span></li><li><b>v0.2.0</b> <i class="vmaj">大改版</i><span>重新布局：整个画面一屏不用滑动</span></li><li><b>v0.1.4</b><span>21点投降；路单移到上方；筹码栏固定底部</span></li><li><b>v0.1.3</b><span>下注处显示筹码叠；百家乐 30 秒自动开局</span></li><li><b>v0.1.2</b><span>轮盘加分注、街注、角注、线注；修竖屏比例</span></li><li><b>v0.1.1</b><span>百家乐不下注也可发牌，改为大路</span></li><li><b>v0.1.0</b> <i class="vmaj">大改版</i><span>首版：百家乐、21点、轮盘，虚拟筹码</span></li></ol>
     <p class="note" style="margin-top:10px">音乐与音效的作者和授权：点右上角 ♪ 查看。</p>
   </div></div>
 
@@ -4315,6 +4317,17 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     // final green-screen set (2026-12-02, source-assets/thanos-final): same pipeline as the Christmas dealers, his waist on
     // the standard table edge and the walk clips lined up with it, so there is no gap between him and the table
     THANOS: { cut: 209, art: "thanosf", idle: { n: 62, fps: 12 }, clipW: 592, clipH: 399, smoothMotion: true,
+      // drawn 1.2× larger, kept on the table edge (frame row .786): his arms then fill the table's dip from side to side
+      portraitScale: 1.2, lift: .386 * .2,
+      // he deals and collects with the Infinity Gauntlet instead of his hands: yellow gem to deal (held up, glowing, until
+      // the first cards are out; again for each extra card), blue gem to collect (the cards fly into it)
+      gem: {
+        gemy: { sheets: sheets("thanosf-gemy", 49), n: 49, hold: [18, 25], fps: 18, holdFps: 9, glow: [.518, .546], color: "255,205,60" },
+        gemb: { sheets: sheets("thanosf-gemb", 49), n: 49, hold: [18, 25], fps: 18, holdFps: 9, glow: [.537, .477], color: "110,180,255" },
+      },
+      gemPath: [[3, .822, .80], [9, .74, .70]],
+      // when the gem is not glowing yet: it goes up twice as fast and the card leaves the shoe only once it glows
+      gemPathLate: [[12, .822, .80], [16, .74, .70]],
       wide: { ...wideShift("thanosf"), fw: 1116, fh: 351 },
       hands: [[6,  0.788,  0.806],  [8,  0.689,  0.844],  [9,  0.59,  0.882]], shoe: [0.822,  0.806],
       sweep: [[5,  0.275,  0.841],  [6,  0.216,  0.85],  [7,  0.17,  0.85],  [8,  0.155,  0.85],  [9,  0.155,  0.85],  [10,  0.155,  0.85],  [11,  0.166,  0.85]] },
@@ -4452,11 +4465,19 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     $("#chips2Box").hidden = !on; $("#chips2").textContent = n == null ? "…" : fmt(n); $("#acChips").textContent = n == null ? "…" : fmt(n);
     $("#drAdmin").hidden = !(on && acAdmin);
     if (on) {
-      $("#drAv").textContent = nm.slice(0, 1).toUpperCase() || "我"; $("#drName").textContent = nm || "玩家";
+      avatarPaint($("#drAv"), acDoc && acDoc.avatar, nm); avatarPaint($("#acAv"), acDoc && acDoc.avatar, nm);
+      $("#acAvDel").hidden = !(acDoc && acDoc.avatar); $("#drName").textContent = nm || "玩家";
       $("#drMail").textContent = acId(acUser) || "—";
       $("#acNameShow").textContent = nm || "—"; $("#acWho").textContent = acId(acUser) || "—"; $("#acWhoLbl").textContent = acUser.email ? "邮箱" : "手机";
     }
     addBank(0);
+  }
+  // a profile picture (a small square image kept on the account), or the name's first letter
+  function avatarPaint(node, pic, name) {
+    const ok = typeof pic === "string" && pic.startsWith("data:image/");
+    node.classList.toggle("has-img", ok);
+    node.style.backgroundImage = ok ? 'url("' + pic + '")' : "";
+    node.textContent = (name || "").slice(0, 1).toUpperCase() || "我";
   }
   // put a balance on screen without sending it back to the account
   function acSetBank(v) { acKnown = Math.round(v * 100) / 100; acApplying = true; S.bank = Math.round(v * 100) / 100; addBank(0); acApplying = false; }
@@ -4628,6 +4649,32 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     acRun($("#acVerify"), async () => { await acConfirm.confirm(c); acPhoneMode(false); acDone("已登录"); });
   });
 
+
+  // change the profile picture: cropped to the middle square, shrunk to 160 × 160 and saved on the account
+  async function avatarMake(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image(); img.src = url; await img.decode();
+      const side = Math.min(img.naturalWidth, img.naturalHeight), cv = document.createElement("canvas"); cv.width = cv.height = 160;
+      const g = cv.getContext("2d"); g.fillStyle = "#1b2a44"; g.fillRect(0, 0, 160, 160);
+      g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 160, 160);
+      for (const q of [.85, .7, .55, .4]) { const d = cv.toDataURL("image/jpeg", q); if (d.length < 45000) return d; }
+      throw { message: "图片太大了，请换一张" };
+    } finally { URL.revokeObjectURL(url); }
+  }
+  $("#acAvPick").addEventListener("click", () => { $("#acAvFile").value = ""; $("#acAvFile").click(); });
+  $("#acAvFile").addEventListener("change", () => {
+    const file = $("#acAvFile").files[0]; if (!file || !acUser) return;
+    if (!/^image\//.test(file.type)) return acSay("请选择图片");
+    acRun($("#acAvPick"), async () => {
+      let pic; try { pic = await avatarMake(file); } catch (e) { throw e && e.message ? e : { message: "这张图片打不开，请换一张" }; }
+      await FB.F.setDoc(FB.F.doc(FB.db, "users", acUser.uid), { avatar: pic }, { merge: true });
+      acSay("头像已更新", true);
+    });
+  });
+  $("#acAvDel").addEventListener("click", (e) => acRun(e.currentTarget, async () => {
+    await FB.F.setDoc(FB.F.doc(FB.db, "users", acUser.uid), { avatar: "" }, { merge: true }); acSay("头像已移除", true);
+  }));
   // ---- admin: one account (named only in the database rules) may list every user and give or take chips.
   // The app finds out by asking for the user list: the rules refuse everyone else.
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -4663,7 +4710,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     list.forEach((x) => {
       const b = el("button", "ad-p" + (adSel === x.id ? " on" : "")); b.type = "button"; b.dataset.id = x.id;
       const chips = el("i"); chips.innerHTML = '<svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#chip2Sym"/></svg>'; chips.append(fmt(x.chips || 0));
-      b.append(el("b", null, x.name || "玩家"), el("small", null, x.email || "（手机登录）"), el("small", null, "余额 " + fmt(x.bank || 0)), chips);
+      const av = el("span", "dr-av"); avatarPaint(av, x.avatar, x.name || "玩家");
+      b.append(av, el("b", null, x.name || "玩家"), el("small", null, x.email || "（手机登录）"), el("small", null, "余额 " + fmt(x.bank || 0)), chips);
       b.addEventListener("click", () => adPick(x.id)); box.append(b);
     });
     if (!list.length) box.append(el("p", "ad-empty", adUsers.length ? "没有符合的用户" : "还没有用户注册"));
@@ -4684,6 +4732,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     adSelUnsub = FB.F.onSnapshot(ref, (snap) => {
       const x = snap.data() || {};
       $("#adSelName").textContent = x.name || "玩家"; $("#adSelSub").textContent = x.email || "手机登录";
+      avatarPaint($("#adSelAv"), x.avatar, x.name || "玩家"); $("#adAvDel").hidden = !x.avatar;
       $("#adSelChips").textContent = fmt(x.chips || 0);
       const info = $("#adInfo"); info.innerHTML = "";
       for (const [k, v] of [["余额", fmt(x.bank || 0)], ["筹码", fmt(x.chips || 0)], ["注册", x.created ? when(x.created) : "—"], ["最近游玩", x.t ? when(x.t) : "—"], ["用户 ID", id]]) info.append(el("dt", null, k), el("dd", null, v));
@@ -4691,6 +4740,10 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     adLedger(ref);
   }
   $("#adQ").addEventListener("input", adRender);
+  $("#adAvDel").addEventListener("click", async () => {
+    if (!adSel || !confirm("删除这个用户的头像？")) return;
+    try { await FB.F.updateDoc(FB.F.doc(FB.db, "users", adSel), { avatar: "" }); adSay("头像已删除", true); } catch (e) { adFail(e); }
+  });
   $("#adBack").addEventListener("click", () => { $("#adPage").hidden = true; });
   $("#drAdmin").addEventListener("click", () => drClose(adOpen));
   $("#adAdd .ad-presets").addEventListener("click", (e) => { const b = e.target.closest("[data-a]"); if (b) $("#adAmt").value = b.dataset.a; });
@@ -4877,6 +4930,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       const wide = this.canWalk && v3.wide;
       if (this.canWalk && v3.shift) for (const a of ["enter", "exit"]) clips[a] = load((wide && wide[a]) || v3.shift[a]);
       for (const [a, list] of Object.entries(v3.clips || {})) clips[a] = load(list);
+      for (const [a, g] of Object.entries(v3.gem || {})) clips[a] = load(g.sheets);
       this.v3Away = false; this.v3Act = null;
       // a wide exit needs a canvas reaching past both sides of the scene (the scene clips it); the dealer's own frame sits padL in
       const cv = this.layers.idle, unit = 112 / 1183;
@@ -4944,7 +4998,22 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
         }
         // deal / collect clip: 25 frames over one second, then back to the still; exit / enter: 62 frames at 12 fps
         let ci = -1, clip = null, cols = v3.clipCols;
-        if (this.v3Act) {
+        if (this.v3Act && this.v3Act.gem) {
+          const A = this.v3Act, G = A.gem, dt = Math.min(100, Math.max(0, now - A.last)); A.last = now;
+          if (A.f < G.hold[0]) A.f = Math.min(G.hold[0], A.f + dt * G.fps * (A.fast ? 2 : 1) / 1000);
+          else if (A.hold && A.f < G.hold[1] + 1) {
+            // glowing: rock gently back and forth over the glowing frames
+            A.hp += dt * G.holdFps / 1000; const span = G.hold[1] - G.hold[0], k = A.hp % (2 * span);
+            A.f = G.hold[0] + (k < span ? k : 2 * span - k);
+          } else A.f += dt * G.fps / 1000;
+          clipProgress = A.f; ci = Math.floor(A.f);
+          if (ci >= G.n) { this.v3Act = null; ci = -1; }
+          else {
+            clip = clips[A.a][Math.floor(ci / 9)];
+            if (!clip || !clip.complete || !clip.naturalWidth) { if (!reduced) this.idleRequest = requestAnimationFrame(paint); return; }
+            f = -1;
+          }
+        } else if (this.v3Act) {
           const A = this.v3Act, long = A.a === "exit" || A.a === "enter", N = long ? v3.shift.n : v3.clipN;
           clipProgress = Math.max(0, now - A.t0) * (long ? v3.shift.fps / 1000 : v3.clipN / DEALER_ACTION_MS);
           ci = Math.floor(clipProgress);
@@ -5146,6 +5215,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       }
     }
     stop() {
+      this.gemRelease();
       this.finishFlight(false);
       if (this.collection) {
         const collection = this.collection;
@@ -5196,6 +5266,22 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       const ready = [body.decode ? body.decode().catch(() => {}) : Promise.resolve(), ...((clips && clips.enter) || []).map((im) => im.ready || Promise.resolve())];
       return Promise.all(ready).then(() => { if (this.stage.dataset.dealer !== dealer) return; if (walk && !reduced && DEALER_V3[dealer] && DEALER_V3[dealer].shift) this.arrive(); else { this.v3Away = false; this.v3Act = null; } });
     }
+    // Thanos's gauntlet: start (or keep) a gem clip; hold = keep glowing until released. Asked again while the hand is
+    // coming down, it goes back up from where it is
+    gem(kind, hold, fast) {
+      const v3 = DEALER_V3[this.stage.dataset.dealer], G = v3 && v3.gem && v3.gem[kind];
+      if (!G || reduced) return false;
+      const A = this.v3Act;
+      if (A && A.gem && A.a === kind) {
+        A.hold = hold; if (fast) A.fast = true;
+        if (hold && A.f > G.hold[1] + 1) A.f = G.hold[0] * Math.max(0, 1 - (A.f - G.hold[1]) / (G.n - 1 - G.hold[1]));
+        return true;
+      }
+      if (A && !A.gem && (A.a === "exit" || A.a === "enter")) return false;
+      this.v3Act = { a: kind, gem: G, f: 0, hp: 0, hold, fast: !!fast, last: performance.now() };
+      return true;
+    }
+    gemRelease(kind) { clearTimeout(this.gemT); const A = this.v3Act; if (A && A.gem && (!kind || A.a === kind)) A.hold = false; }
     // new artwork: look down at the cards while they are dealt, back up a moment after the last one
     v3Look() {
       if (!DEALER_V3[this.stage.dataset.dealer]) return;
@@ -5206,7 +5292,17 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       this.v3Look();
       if (reduced || !this.portrait.animate) return null;
       this.finishFlight(false);
-      this.setArtwork("deal");
+      const v3d = DEALER_V3[this.stage.dataset.dealer], gemmed = !!(v3d && v3d.gem);
+      let gemLate = false;
+      if (gemmed) {
+        const before = Object.values(this.felt).reduce((n, lane) => n + lane.children.length, 0), first = this.felt.D ? 2 : 4;
+        // already glowing (the next of the first cards): the card goes at once; otherwise the gem lights up first
+        const A0 = this.v3Act, glowing = !!(A0 && A0.gem && A0.a === "gemy" && A0.f >= v3d.gem.gemy.hold[0] && A0.f < v3d.gem.gemy.hold[1] + 1);
+        gemLate = !glowing;
+        this.gem("gemy", true, gemLate); clearTimeout(this.gemT);
+        // let go once the 4th card lands; an extra card keeps the gem glowing a moment after it lands; otherwise only if no card follows
+        this.gemT = setTimeout(() => this.gemRelease("gemy"), before + 1 > first ? 1600 : before + 1 === first ? DEALER_ACTION_MS + 100 : 4000);
+      } else this.setArtwork("deal");
       const card = bacDeskCard(data);
       card.dataset.inFlight = "";
       this.felt[side].appendChild(card);
@@ -5218,9 +5314,10 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
         transform: "translate(" + (body.x + body.width * x - dest.x - dest.width / 2) + "px," +
           (body.y + body.height * y - dest.y - dest.height / 2) + "px) rotate(" + angle + "deg) scale(" + scale + ")",
       });
-      const [drawFrame, mouthX, mouthY] = this.hand[0];
+      const handPath = gemmed ? (gemLate ? v3d.gemPathLate : v3d.gemPath) : this.hand;
+      const [drawFrame, mouthX, mouthY] = handPath[0];
       const bankerRelease = DEALER_V3[this.stage.dataset.dealer]?.bankerRelease ?? 16;
-      const hand = side === "P" ? this.hand : this.hand.filter(([frame]) => frame <= bankerRelease);
+      const hand = side === "P" || gemmed ? handPath : handPath.filter(([frame]) => frame <= bankerRelease);
       const cardPoses = [
         poseAt(0, mouthX, mouthY, 0, -19, .83),
         poseAt((drawFrame - .5) / DEALER_FRAME_COUNT, mouthX, mouthY, 0, -19, .83),
@@ -5231,6 +5328,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
         { offset: 23 / DEALER_FRAME_COUNT, opacity: 1, transform: "none" },
         { offset: 1, opacity: 1, transform: "none" },
       ];
+      // carried by the gem's power: the card glows gold on its way and the glow fades as it lands
+      if (gemmed) { const g = "drop-shadow(0 0 7px rgba(" + v3d.gem.gemy.color + ",.95))"; cardPoses.forEach((k, i) => { k.filter = i < cardPoses.length - 2 ? g : "drop-shadow(0 0 0 rgba(" + v3d.gem.gemy.color + ",0))"; }); }
       this.stage.dataset.motion = "deal";
       this.cardMotion = { card, drawFrame, animations: [
         this.portrait.animate(dealerFrames, { duration: DEALER_ACTION_MS }),
@@ -5271,6 +5370,27 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       if (!cards.length) return;
       if (reduced || !this.portrait.animate) { cards.forEach(card => card.remove()); return; }
       this.stage.dataset.motion = "collect";
+      const v3c = DEALER_V3[this.stage.dataset.dealer];
+      if (v3c && v3c.gem && this.gem("gemb", false)) {
+        const body = this.frameRect(), G = v3c.gem.gemb, ms = 1900;
+        const gx = body.x + body.width * G.glow[0], gy = body.y + body.height * G.glow[1];
+        const animations = cards.map((card, i) => {
+          const r = card.getBoundingClientRect(), dx = gx - (r.x + r.width / 2), dy = gy - (r.y + r.height / 2);
+          const glow = "drop-shadow(0 0 8px rgba(" + G.color + ",.95))", none = "drop-shadow(0 0 0 rgba(" + G.color + ",0))";
+          const start = .46 + i * .025;
+          return card.animate([
+            { transform: "none", opacity: 1, filter: none, offset: 0 },
+            { transform: "none", opacity: 1, filter: glow, offset: start },
+            { transform: "translate(" + dx * .55 + "px," + (dy * .55 - 14) + "px) rotate(" + (i % 2 ? 14 : -14) + "deg) scale(.7)", opacity: 1, filter: glow, offset: Math.min(.86, start + .2) },
+            { transform: "translate(" + dx + "px," + dy + "px) rotate(" + (i % 2 ? 40 : -40) + "deg) scale(.08)", opacity: 0, filter: glow, offset: Math.min(.97, start + .34) },
+            { transform: "translate(" + dx + "px," + dy + "px) scale(0)", opacity: 0, offset: 1 },
+          ], { duration: ms, fill: "both", easing: "ease-in" });
+        });
+        const collection = this.collection = { cards, animations };
+        await Promise.all(collection.animations.map((a) => a.finished.catch(() => {})));
+        if (this.collection === collection) { cards.forEach((c) => c.remove()); this.collection = null; delete this.stage.dataset.motion; }
+        return;
+      }
       this.setArtwork("collect");
       const stage = this.stage.getBoundingClientRect();
       const body = this.frameRect();
