@@ -1113,3 +1113,52 @@ html.theme-xmas .menubtn { border-color: #fff; color: #fff; }
   22% { filter: drop-shadow(0 0 4px rgba(110,180,255,.6)); }
   55%, 75% { filter: drop-shadow(0 0 9px rgba(140,200,255,1)) drop-shadow(0 0 22px rgba(90,160,255,.85)); }
 }
+
+/* top bar folds into a tab */
+.top { position: relative; transition: margin-top .22s ease; }
+.top.folded { margin-top: calc(-1 * var(--topH, 52px)); }
+.top-tab { position: absolute; left: 50%; bottom: -17px; transform: translateX(-50%); z-index: 20; width: 44px; height: 17px; padding: 0; border: 1px solid var(--brass-lo); border-top: 0; border-radius: 0 0 10px 10px; background: var(--rail); color: var(--brass); display: grid; place-items: center; }
+.top-tab svg { width: 14px; height: 14px; transition: transform .22s; }
+.top.folded .top-tab svg { transform: rotate(180deg); }
+/* chat as a drawer from below, reactions inside */
+#chatSheet.drawer-up { place-items: end center; padding-bottom: 0; }
+#chatSheet.drawer-up .sheet-in { border-radius: 16px 16px 0 0; animation: drawer-up .22s ease-out; max-height: min(72vh, 520px); }
+@keyframes drawer-up { from { transform: translateY(40px); opacity: 0; } }
+.chat-emo { display: flex; gap: 6px; flex-wrap: wrap; padding: 4px 0 8px; }
+.chat-emo button { border: 1px solid var(--brass-lo); background: rgba(0,0,0,.35); color: var(--ivory); border-radius: 999px; padding: 4px 11px; font-size: 16px; }
+.chat-emo:empty { display: none; }
+.rm-emo-hid { display: none !important; }
+#prEmo button:not(.chatbtn), #ssEmo button:not(.chatbtn), #mjEmo button:not(.chatbtn) { display: none; }
+#prEmo, #ssEmo, #mjEmo { justify-content: center; }
+.rbtn.chatbtn { position: relative; font-size: 17px; }
+.rbtn.chatbtn .unread { position: absolute; right: -4px; top: -4px; }
+/* member list */
+.rm-n.toggle { margin-left: auto; }
+.roster { display: grid; gap: 6px; }
+.rost { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 1px solid var(--brass-lo); border-radius: 10px; background: rgba(0,0,0,.25); }
+.rost.me { border-color: var(--brass); }
+.rost-who { flex: 1; min-width: 0; display: grid; }
+.rost-who b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rost-who small { color: var(--muted); font-size: 12px; }
+.rost i { font-style: normal; font-family: var(--mono); font-size: 15px; } .rost i.w { color: var(--win); } .rost i.l { color: #ff8a80; }
+.rm-av { width: 36px; height: 36px; font-size: 16px; flex: none; }
+.rmp { display: inline-flex; align-items: center; gap: 6px; }
+.rmp-av { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; flex: none; display: grid; place-items: center; background: var(--brass); color: var(--ink); font: 700 13px/26px var(--sans, inherit); font-style: normal; text-align: center; }
+input.from-acct { opacity: .75; }
+
+/* the player strip under the road is gone: names, pictures and results live in the 👥 list */
+#rmPlayers { display: none; }
+.say-float { position: absolute; left: 8px; bottom: 8px; z-index: 6; display: inline-flex; align-items: center; gap: 6px; max-width: 70%; padding: 3px 12px 3px 4px; border-radius: 999px; background: rgba(8,16,28,.82); border: 1px solid var(--brass-lo); color: var(--ivory); font-size: 13px; animation: say-float 3.3s ease forwards; pointer-events: none; }
+.say-float .dr-av { width: 24px; height: 24px; font-size: 12px; }
+.say-float b { font-weight: 600; max-width: 6em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.say-float i { font-style: normal; font-size: 17px; }
+@keyframes say-float { 0% { opacity: 0; transform: translateY(8px); } 8%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-6px); } }
+
+/* 积分 / 筹码 */
+.mode-field { display: grid; gap: 6px; }
+.mode-sel { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--brass-lo); border-radius: 999px; padding: 3px; max-width: 260px; }
+.mode-sel button { background: none; border: 0; border-radius: 999px; padding: 7px; color: var(--muted); font-size: 14px; font-weight: 700; }
+.mode-sel button[aria-pressed="true"] { background: var(--brass); color: var(--ink); }
+.mode-sel button.off { opacity: .5; }
+.mode-note { color: var(--muted); font-size: 12px; min-height: 1.2em; }
+body[data-wallet="chips"] #v-room .bal-mirror::after, body[data-wallet="chips"] #v-proom .bal-mirror::after, body[data-wallet="chips"] #v-sss .bal-mirror::after, body[data-wallet="chips"] #v-mj .bal-mirror::after { content: " 筹码"; font-size: .75em; color: #ffd98a; }
