@@ -66,6 +66,7 @@
 - NN 结算（用户决定）：赢了**本金退回 NN、赢的部分给 CC**；和局退回 NN；龙虎和局押龙/虎退一半 NN。按注项算：倍数 ≥1 的本金回 NN，多出的给 CC（`vipPay` 的 `nnBack`）。
 - 用户字段：`nn`、`nnStaked`（NN 在桌上未结算）、`wagered`（CC+NN 累积下注，算 MP）、`mpSpent`、`mpBonus`（预留，管理员可手动改）。`plays` 多了 `nn` 字段；`ledger` 多了 `cur`（"cc"/"nn"）。
 - 规则：`isNNStake`（≤600，记入 nnStaked 和 wagered，不动 vipday）；`isWin` 一次可同时给 CC 和退 NN：CC ≤ 用掉的 CC 注 ×201 + NN 注 ×200，退的 NN ≤ 用掉的 NN 注。CC 下注的 `wagered` 可加可不加（旧版 App 不加，所以旧 App 配新规则仍能玩）。
+- 报表（v1.3.3 起）：NN 当成充值购买，1 NN = 1 CC。输赢 = plays 的 `amount + nn`；买入 / 拿出 = ledger 里 CC 和 NN 的加 / 扣合计（小字列出其中 NN 和订单 RM）。
 - 商场：商品可以有 `price`（CC）和/或 `mp`（MP），至少一个；管理员「改价格」会问两个价格，留空就是不能用那种买。`owned` 多了 `cur`。
 - 规则测试：`tools/rules-tests/nnmp.test.mjs`（35 项）。
 
