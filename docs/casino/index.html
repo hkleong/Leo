@@ -86,18 +86,14 @@ html.ios-app .top { padding-top: calc(env(safe-area-inset-top, 0px) + 34px); }
 .addbtn:active { transform: scale(.92); }
 #bank.bump, #chips2.bump { animation: bump .5s ease-out; }
 @keyframes bump { 30% { transform: scale(1.18); color: #fff3c4; } }
-.chips2 { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; padding-left: 8px; border-left: 1px solid var(--brass-lo); }
-.chips2[hidden] { display: none; }
-.chip2-ic { width: 18px; height: 18px; flex: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
-#chips2 { font-family: var(--mono); font-size: 15px; color: var(--ivory); font-variant-numeric: tabular-nums; }
 .pay-in { text-align: center; }
 .pay-qr { display: block; width: min(280px, 70vw, 36dvh); height: auto; margin: 6px auto 10px; }
-.pay-id { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: var(--muted); margin: 10px 0 8px; }
-.pay-id b { font-family: var(--mono); font-size: 18px; letter-spacing: .12em; color: var(--ivory); }
-.pay-id .btn { padding: 3px 10px; font-size: 12px; }
 .ac-form { display: grid; gap: 8px; text-align: left; }
 .ac-form input { width: 100%; background: rgba(0,0,0,.35); border: 1px solid var(--brass-lo); border-radius: 6px; color: var(--ivory); padding: 9px 10px; font-size: 16px; }
 .ac-row { display: flex; gap: 8px; } .ac-row .btn { flex: 1; padding: 9px 10px; }
+.ac-note { margin: 0; font-size: 13px; color: var(--muted); text-align: center; }
+#acPhone { display: grid; gap: 8px; } #acPhone[hidden], #acOut[hidden], .ac-form[hidden] { display: none; }
+#acPhoneBtn { margin-top: 8px; } #acPhoneBtn[hidden] { display: none; } #acPhoneBtn svg { width: 18px; height: 18px; vertical-align: -3px; margin-right: 4px; }
 .ac-link { background: none; border: 0; color: var(--muted); text-decoration: underline; font-size: 13px; justify-self: center; padding: 4px; }
 .ac-or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; } .ac-or::before, .ac-or::after { content: ""; flex: 1; border-top: 1px solid var(--brass-lo); }
 .ac-google { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 10px; } .ac-google svg { width: 18px; height: 18px; }
@@ -486,14 +482,14 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 #v-dt .bmain { height: clamp(84px, 15vh, 150px); }
 .game .dt-tie .spot.win { box-shadow: inset 0 0 0 3px var(--win), inset 0 0 16px rgba(231,199,111,.7); }
 /* tiger is gold on every Dragon Tiger road, counter and ask button */
-#v-dt .br.P, #lobbyDt .br.P { border-color: #d4a017; }
+#v-dt .br.P, #lobbyDt .br.P, #vipDt .br.P { border-color: #d4a017; }
 #v-dt .ball.P { background: linear-gradient(180deg, #e2b84a, #a07a10); color: #2a1c00; }
 #v-dt .ask.P { background: linear-gradient(180deg, #c9a23a, #8a6a10); }
 #v-dt .ask.P .aq.U { --dc: #ffe9b0; }
 #v-dt .dr.U { --dc: #d4a017; }                     /* derived roads: red / gold here too */
 #v-dt .ask.B .aq.U { --dc: #ffd34d; }
 #v-dt .ask.P .aq.R { --dc: #ff9a9a; }
-#lobbyDt .bt-stats .P { color: #e7c76f; }
+#lobbyDt .bt-stats .P, #vipDt .bt-stats .P { color: #e7c76f; }
 .dt-t .blabel { color: #f0d27a !important; }
 
 /* Niu Niu */
@@ -1662,7 +1658,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 #v-lobby > .notice { margin-bottom: 8px; }
 @media (prefers-reduced-motion: reduce) { .notice-text { animation: none; transform: translate(0, -50%); } }
 </style>
-<link rel="stylesheet" href="cabinet-test.css?v=ec925e92-table-racks">
+<link rel="stylesheet" href="cabinet-test.css?v=c10bc688-table-racks">
 
 <script>
   // Christmas look (snowy night, lights, snow on the frames): "auto" = 1 December to 1 January, "on" / "off" to force it.
@@ -1673,7 +1669,6 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     var on = XMAS_THEME === "on" || (XMAS_THEME === "auto" && (d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() === 1)));
     if (/[?&]theme=xmas\b/.test(q)) on = true;
     if (/[?&]theme=off\b/.test(q)) on = false;
-    if (/[?&]app=vip\b/.test(q)) on = false;   // Imperial Club stays black and gold
     document.documentElement.classList.toggle("theme-xmas", on);
   })();
 </script>
@@ -1682,7 +1677,6 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     <button class="brand" data-go="lobby" type="button" hidden>俱乐部</button>
     <button class="menubtn" id="menuBtn" type="button" hidden aria-label="菜单" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <button class="homebtn" type="button" data-go="lobby" aria-label="回到大厅"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>大厅</span></button>
-    <button class="vipbtn" id="vipBtn" type="button" data-go="vip" hidden aria-label="VIP 大厅">VIP</button>
     <nav class="nav" aria-label="公告">
       <button type="button" class="nav-ann" data-rules="dealerPromo"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="11" rx="1.5"/><path d="M7 8h10M7 11h6"/><path d="M8 15l-2 6M16 15l2 6"/></svg>公告</button>
     </nav>
@@ -1691,7 +1685,6 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       <span id="bank">10,000</span>
       <button class="iconbtn addbtn" id="addBank" type="button" title="余额增加 100 万" aria-label="余额增加 100 万">+</button>
       <button class="acbtn" id="acBtn" type="button" hidden aria-label="登录 / 注册"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>登录</span></button>
-      <span class="chips2" id="chips2Box" hidden><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><symbol id="chip2Sym" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#c8202a"/><circle cx="12" cy="12" r="10.5" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3.3 4.95"/><circle cx="12" cy="12" r="6.4" fill="#e23a40" stroke="#fff" stroke-width="1"/><circle cx="12" cy="12" r="3" fill="#fff" opacity=".9"/></symbol><use href="#chip2Sym"/></svg><span id="chips2">0</span><button class="iconbtn addbtn" id="addChips2" type="button" title="我的账号 · 增加筹码" aria-label="我的账号，增加筹码">+</button></span>
       <button class="iconbtn musbtn" id="musicBtn" type="button" title="背景音乐" aria-label="背景音乐" data-rules="musicSheet">♪</button>
     </div>
   </div>
@@ -2167,20 +2160,6 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 <div class="bigwin" id="bigwin" hidden role="dialog" aria-label="大奖"><canvas></canvas><div class="bw-in"><div class="bw-character" aria-hidden="true"><span class="slot-sprite"></span></div><p class="bw-t">大奖</p><p class="bw-e">BIG WIN</p><b class="bw-amt">0</b><span class="bw-skip">点击任意处跳过</span></div></div>
 <main>
   <!-- Lobby -->
-  <section id="v-vip" hidden>
-    <div class="vip-head">
-      <h2><span class="vip-crown" aria-hidden="true">♛</span> VIP 大厅</h2>
-      <p class="note">只能用筹码游玩 · 每注 1–200 筹码 · 荷官 8–13 号</p>
-    </div>
-    <div class="lsec">
-      <h3>百家乐 <span class="note">4 桌 · 全球同步</span></h3>
-      <div class="btiles" id="vipBac"></div>
-    </div>
-    <div class="lsec">
-      <h3>龙虎 <span class="note">2 桌 · 全球同步</span></h3>
-      <div class="btiles dtiles" id="vipDt"></div>
-    </div>
-  </section>
   <section id="v-lobby">
     <div class="notice" role="status" aria-label="公告"><span class="notice-ico" aria-hidden="true">📢</span><div class="notice-track"><span class="notice-text"></span></div><button class="notice-x" type="button" aria-label="关闭公告">×</button></div>
     <div class="lobby-head">
@@ -2212,7 +2191,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
         <button class="gtile" type="button" id="lobbySlots"><span class="ico"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="8" width="30" height="34" rx="4"/><rect x="11" y="15" width="22" height="13" rx="2"/><path d="M18.3 15v13M25.7 15v13"/><path d="M13 19h3.5l-2.2 6M20.3 19h3.5l-2.2 6M27.6 19h3.5l-2.2 6" stroke-width="1.6"/><path d="M41 12v14M41 26h-4"/><circle cx="41" cy="10" r="2.6" fill="currentColor"/><path d="M13 34h18" /></svg></span><b>老虎机<span class="lh-x">系列</span></b><small>龙腾财宝 · 宝石瀑布 · 水果转轮 · 深海寻宝 · 雷神之锤 · 幸运 7</small></button>
       </div>
     </div>
-    <div class="lfoot"><button class="verbtn" type="button" data-rules="verSheet">版本 <b>v0.29.0</b> · 更新记录</button></div>
+    <div class="lfoot"><button class="verbtn" type="button" data-rules="verSheet">版本 <b>v0.30.0</b> · 更新记录</button></div>
   </section>
 
   <div class="sheet" id="limitSheet" hidden><div class="sheet-in" role="dialog" aria-label="限红">
@@ -2254,98 +2233,29 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     <img class="pay-qr" src="art/pay-qr.webp" alt="付款二维码" width="468" height="522" loading="lazy">
     <p class="pay-note">用任何银行 App 或电子钱包扫码</p>
   </div></div>
-  <div class="sheet" id="paySheet" hidden><div class="sheet-in pay-in" role="dialog" aria-label="增加筹码">
-    <div class="sheet-head"><h3>增加筹码</h3><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>
-    <div class="pay-id">你的玩家 ID <b id="payPid">——</b><button class="btn ghost" id="payCopyId" type="button">复制</button></div>
-    <img class="pay-qr" src="art/pay-qr.webp" alt="付款二维码" width="468" height="522" loading="lazy">
-    <p class="pay-note">用任何银行 App 或电子钱包扫码付款<br>付款后填写金额，点「我已付款」，确认后筹码会自动加进你的账号</p>
-    <form class="pay-order" id="payOrder" novalidate>
-      <div class="ac-row"><input id="poRm" type="number" inputmode="decimal" min="1" step="0.01" placeholder="付款金额 RM"><button class="btn" id="poGo" type="submit">我已付款</button></div>
-      <input id="poRef" type="text" maxlength="60" placeholder="备注（可不填，例如付款时间）">
-    </form>
-    <div class="pay-orders" id="payOrders"></div>
-    <p class="pay-msg" id="payMsg" aria-live="polite"></p>
-  </div></div>
   <div class="drawer" id="drawer" hidden>
     <div class="dr-scrim" data-drclose></div>
     <nav class="dr-panel" aria-label="菜单">
       <div class="dr-head"><b id="drBrand">俱乐部</b><button class="iconbtn" type="button" data-drclose aria-label="关闭菜单">×</button></div>
       <div class="dr-acct dr-donate" id="drDonate"><p>喜欢这个游戏吗？喜欢的话可以请我喝杯咖啡 ☕</p><button class="btn dr-wide" id="drCoffee" type="button">☕ 请我喝杯咖啡</button></div>
       <div class="dr-acct" id="drAcct" hidden>
-        <div id="drOut"><p>登录后筹码存在账号里，换手机也不会丢</p><button class="btn dr-wide" id="drLogin" type="button">登录 / 注册</button></div>
+        <div id="drOut"><p>登录后余额存在账号里，换手机也不会丢</p><button class="btn dr-wide" id="drLogin" type="button">登录 / 注册</button></div>
         <div id="drIn" hidden>
-          <button class="dr-me" id="drMe" type="button"><span class="dr-av" id="drAv">我</span><span class="dr-who"><b id="drName">—</b><small>ID <i id="drPid">——</i></small></span><svg class="dr-go" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
-          <div class="dr-bal"><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#chip2Sym"/></svg><b id="drChips">0</b><button class="btn dr-top" id="drTopup" type="button">增加筹码</button></div>
+          <button class="dr-me" id="drMe" type="button"><span class="dr-av" id="drAv">我</span><span class="dr-who"><b id="drName">—</b><small id="drMail">—</small></span><svg class="dr-go" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
       </div>
       <div class="dr-list">
-        <button type="button" id="drShop"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l-1.2 12H5.2L4 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>商场</button>
         <button type="button" id="drAnn"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="11" rx="1.5"/><path d="M7 8h10M7 11h6"/><path d="M8 15l-2 6M16 15l2 6"/></svg>公告</button>
         <button type="button" id="drMusic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>背景音乐<em id="drMusicOn"></em></button>
-        <button type="button" id="drAdmin" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>管理<em id="drAdminN"></em></button>
         <button type="button" id="drVer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>更新记录</button>
       </div>
       <p class="dr-ver" id="drVerNo"></p>
     </nav>
   </div>
-  <section class="acpage adpage" id="adPage" hidden role="dialog" aria-label="管理">
-    <button class="acp-back" id="adBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>返回</button>
-    <div class="ad-in">
-      <h2 class="ad-title">管理</h2>
-      <div class="acp-tabs" role="tablist"><button type="button" role="tab" id="adTabO" aria-selected="true">待处理订单 <i id="adCount"></i></button><button type="button" role="tab" id="adTabP" aria-selected="false">找玩家</button></div>
-      <div id="adOrders"><p class="ad-empty">没有待处理的订单</p></div>
-      <div id="adPlayers" hidden>
-        <form class="ac-row ad-search" id="adSearch" novalidate><input id="adQ" type="text" placeholder="玩家 ID 或邮箱" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" type="submit">搜索</button></form>
-        <button class="ac-link" id="adRecent" type="button">显示最新注册的玩家</button>
-        <div class="ad-plist" id="adPlist"></div>
-        <div class="ad-edit" id="adEdit" hidden>
-          <div class="ad-sel"><div><b id="adSelName">—</b><small id="adSelSub"></small></div><span class="acp-bal"><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#chip2Sym"/></svg><i id="adSelChips">0</i></span></div>
-          <form class="ad-add" id="adAdd" novalidate>
-            <input id="adAmt" type="number" inputmode="numeric" step="1" placeholder="加多少筹码（扣除填负数）">
-            <div class="ad-presets"><button type="button" data-a="100">100</button><button type="button" data-a="500">500</button><button type="button" data-a="1000">1,000</button><button type="button" data-a="5000">5,000</button><button type="button" data-a="10000">10,000</button></div>
-            <input id="adNote" type="text" maxlength="60" placeholder="备注（例如付款金额）">
-            <button class="btn acp-go" type="submit">确认</button>
-          </form>
-          <div class="ad-ledger" id="adLedger"></div>
-        </div>
-      </div>
-      <p class="pay-msg" id="adMsg" aria-live="polite"></p>
-    </div>
-  </section>
-  <section class="acpage shpage" id="shPage" hidden role="dialog" aria-label="商场">
-    <div class="sh-bar"><button class="acp-back" id="shBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>返回</button><b class="sh-title">商场</b><span class="acp-bal sh-bal"><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#chip2Sym"/></svg><i id="shChips">—</i></span></div>
-    <div class="sh-in">
-      <div class="acp-tabs" role="tablist"><button type="button" role="tab" id="shTabAll" aria-selected="true">全部商品</button><button type="button" role="tab" id="shTabMine" aria-selected="false">我的</button></div>
-      <button class="btn acp-go sh-new" id="shNew" type="button" hidden>＋ 上架新商品</button>
-      <div class="sh-grid" id="shGrid"><p class="ad-empty">商品加载中…</p></div>
-      <p class="pay-msg" id="shMsg" aria-live="polite"></p>
-    </div>
-  </section>
-  <div class="sheet" id="shItem" hidden><div class="sheet-in sh-item" role="dialog" aria-label="商品">
-    <div class="sheet-head"><h3 id="shItTitle">商品</h3><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>
-    <div class="sh-big"><img id="shItImg" alt=""><video id="shItVid" controls playsinline preload="metadata" hidden></video><span class="sh-lock" id="shItLock">🔒 购买后查看</span></div>
-    <p class="sh-desc" id="shItDesc"></p>
-    <button class="btn acp-go" id="shItBuy" type="button">购买</button>
-    <div class="sh-admin" id="shItAdmin" hidden><button class="btn ghost" id="shItPrice" type="button">改价格</button><button class="btn ghost" id="shItToggle" type="button">下架</button><button class="btn ghost sh-del" id="shItDel" type="button">删除</button></div>
-    <p class="pay-msg" id="shItMsg" aria-live="polite"></p>
-  </div></div>
-  <div class="sheet" id="shAdd" hidden><div class="sheet-in sh-add" role="dialog" aria-label="上架新商品">
-    <div class="sheet-head"><h3>上架新商品</h3><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>
-    <form id="shAddForm" novalidate>
-      <label class="sh-pick"><input id="shFile" type="file" accept="image/*,video/*"><img id="shPrev" alt="" hidden><span id="shPickTxt">点这里选图片或短视频</span></label>
-      <input id="shName" type="text" maxlength="40" placeholder="商品名称">
-      <textarea id="shDescIn" maxlength="300" rows="2" placeholder="介绍（可不填）"></textarea>
-      <input id="shPriceIn" type="number" inputmode="numeric" min="1" step="1" placeholder="价格（筹码）">
-      <label class="sh-check"><input id="shBlur" type="checkbox" checked> 预览图模糊（买了才看清楚）</label>
-      <button class="btn acp-go" id="shAddGo" type="submit">上架</button>
-      <p class="pay-msg" id="shAddMsg" aria-live="polite"></p>
-    </form>
-  </div></div>
-  <div class="sh-viewer" id="shViewer" hidden><img id="shViewImg" alt=""><video id="shViewVid" controls playsinline hidden></video><button class="iconbtn" id="shViewX" type="button" aria-label="关闭">×</button></div>
   <section class="acpage" id="acPage" hidden role="dialog" aria-label="登录 / 注册">
     <button class="acp-back" id="acBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>返回</button>
     <div class="acp-in">
-      <div class="acp-brand"><img class="acp-logo" src="art/logo-full.webp" alt="The Imperial Club" width="492" height="500"><p id="acpLead">登录后筹码存在账号里，换手机也不会丢</p></div>
+      <div class="acp-brand"><h2>俱乐部</h2><p id="acpLead">登录后余额存在账号里，换手机也不会丢</p></div>
       <div id="acOut">
         <div class="acp-tabs" role="tablist"><button type="button" role="tab" id="acTabIn" aria-selected="true">登录</button><button type="button" role="tab" id="acTabUp" aria-selected="false">注册</button></div>
         <form class="ac-form" id="acForm" novalidate>
@@ -2358,16 +2268,29 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
         </form>
         <div class="ac-or"><span>或</span></div>
         <button class="btn ghost ac-google" id="acGoogle" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9l3.7-2.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>用 Google 登录</button>
+        <button class="btn ghost ac-google" id="acPhoneBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>用手机号登录</button>
+      </div>
+      <div id="acPhone" hidden>
+        <form class="ac-form" id="acPhoneForm" novalidate>
+          <input id="acTel" type="tel" inputmode="tel" placeholder="手机号，例如 0123456789" autocomplete="tel">
+          <button class="btn acp-go" id="acSend" type="submit">发送验证码</button>
+        </form>
+        <form class="ac-form" id="acCodeForm" novalidate hidden>
+          <p class="ac-note" id="acSentTo"></p>
+          <input id="acCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 位验证码">
+          <button class="btn acp-go" id="acVerify" type="submit">登录</button>
+          <button class="ac-link" id="acResend" type="button">重新发送</button>
+        </form>
+        <button class="ac-link" id="acPhoneBack" type="button">改用邮箱登录</button>
+        <div id="acRecap"></div>
       </div>
       <div id="acIn" hidden>
         <div class="acp-card">
           <div class="acp-row" id="acNameRow"><span>昵称</span><b id="acNameShow">—</b><button class="ac-edit" id="acNameEdit" type="button">修改</button></div>
           <form class="acp-rename" id="acRename" hidden novalidate><input id="acNameIn" type="text" maxlength="20" autocomplete="nickname" placeholder="新昵称（最多 20 字）"><div class="ac-row"><button class="btn" id="acNameSave" type="submit">保存</button><button class="btn ghost" id="acNameCancel" type="button">取消</button></div></form>
-          <div class="acp-row"><span>邮箱</span><b id="acWho">—</b></div>
-          <div class="acp-row"><span>玩家 ID</span><b id="acPidShow" class="mono">—</b></div>
-          <div class="acp-row"><span>筹码</span><b class="acp-bal"><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#chip2Sym"/></svg><i id="acChips">0</i></b></div>
+          <div class="acp-row"><span id="acWhoLbl">邮箱</span><b id="acWho">—</b></div>
+          <div class="acp-row"><span>余额</span><b class="acp-bal"><i id="acBank" class="bal-mirror">0</i></b></div>
         </div>
-        <button class="btn acp-go" id="acTopup" type="button">增加筹码</button>
         <button class="btn ghost acp-go" id="acLogout" type="button">退出登录</button>
       </div>
       <p class="pay-msg" id="acMsg" aria-live="polite"></p>
@@ -2375,7 +2298,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   </section>
   <div class="sheet" id="verSheet" hidden><div class="sheet-in" role="dialog" aria-label="更新记录">
     <div class="sheet-head"><h3>更新记录</h3><span class="note">大改版 +0.1.0 · 小版本 +0.0.1</span><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>
-    <ol class="vlist"><li><b>v0.29.0</b> <i class="vmaj">大改版</i><span>VIP、账号、充值和商场搬到新 App「Imperial Club」；本 App 改回「俱乐部」，菜单里可以请我喝杯咖啡；筹码各面额不同颜色</span></li><li><b>v0.28.5</b><span>商场支持短视频；预览图模糊调整</span></li><li><b>v0.28.4</b><span>新增商场：用筹码购买图片，买了才能看大图</span></li><li><b>v0.28.3</b><span>付款后可在 App 里提交订单，确认后筹码自动到账；顶栏一直显示筹码；菜单按钮移到大厅左边</span></li><li><b>v0.28.2</b><span>改名 Imperial Club，换上新图标；新增 ☰ 菜单（公告、音乐、更新记录都在里面）；玩家账号：登录 / 注册、改昵称，筹码存在账号里</span></li><li><b>v0.28.1</b><span>咪牌时右上角显示咪牌倒计时</span></li><li><b>v0.28.0</b> <i class="vmaj">大改版</i><span>圣诞版：雪夜主题与圣诞装饰；百家乐新增 E、F 圣诞咪牌桌（雪儿、铃铃发牌），牌盖着发、自己咪牌；两则新公告；大厅百家乐 B、C 桌换新荷官，牌桌加收牌盒，名牌只显示名字，整个画面滑动换桌；联机页整合德州练习桌、开房按钮统一大小；限额牌新样式</span></li><li><b>v0.27.8</b><span>顶栏改成「公告」按钮，随时查看最新公告</span></li><li><b>v0.27.7</b><span>联机百家乐：荷官有了艺名，换班时从画面一侧走进走出；财神爷暂时下架</span></li><li><b>v0.27.6</b><span>修正部分画面一屏放不下</span></li><li><b>v0.27.5</b><span>更多老虎机可购买免费旋转；限额牌放大</span></li><li><b>v0.27.4</b><span>老虎机调整：更常中奖，起伏更小</span></li><li><b>v0.27.3</b><span>雷神之锤免费旋转更平稳</span></li><li><b>v0.27.2</b><span>洗牌时也能换桌</span></li><li><b>v0.27.1</b><span>联机换班恢复旧样式；各桌错开洗牌；路单稍后才记结果</span></li><li><b>v0.27.0</b> <i class="vmaj">大改版</i><span>牌桌限红</span></li><li><b>v0.26.8</b><span>十三张开局倒数、可取消准备</span></li><li><b>v0.26.7</b><span>修正荷官画面问题</span></li><li><b>v0.26.6</b><span>财神爷换新动画</span></li><li><b>v0.26.5</b><span>联机百家乐提示换位置</span></li><li><b>v0.26.4</b><span>换荷官不再遮挡画面</span></li><li><b>v0.26.3</b><span>修正荷官动画显示</span></li><li><b>v0.26.2</b><span>新荷官「财神爷」</span></li><li><b>v0.26.1</b><span>换荷官改在下一局</span></li><li><b>v0.26.0</b> <i class="vmaj">大改版</i><span>联机百家乐可选、换荷官</span></li><li><b>v0.25.0</b> <i class="vmaj">大改版</i><span>百家乐、龙虎全球同步牌桌</span></li><li><b>v0.24.3</b><span>荷官新发牌动作</span></li><li><b>v0.24.2</b><span>最后一局切牌卡</span></li><li><b>v0.24.1</b><span>荷官与桌面贴合</span></li><li><b>v0.24.0</b> <i class="vmaj">大改版</i><span>高清真人荷官回归</span></li><li><b>v0.23.0</b> <i class="vmaj">大改版</i><span>麻将新玩法「三人快打」；碰吃杠胡动画</span></li><li><b>v0.22.11</b><span>滚动公告</span></li><li><b>v0.22.10</b><span>荷官暂时下桌，直接显示牌局</span></li><li><b>v0.22.9</b><span>荷官动画优化</span></li><li><b>v0.22.8</b><span>修正荷官画面</span></li><li><b>v0.22.7</b><span>荷官新动画；龙虎新布局</span></li><li><b>v0.22.6</b><span>修正荷官闪烁</span></li><li><b>v0.22.5</b><span>百家乐牌面透视调整</span></li><li><b>v0.22.4</b><span>百家乐画面更大</span></li><li><b>v0.22.3</b><span>百家乐新牌桌造型</span></li><li><b>v0.22.2</b><span>牌桌对齐荷官；一屏放得下</span></li><li><b>v0.22.1</b><span>修正结算显示</span></li><li><b>v0.22.0</b> <i class="vmaj">大改版</i><span>新游戏「麻将」；十三张立体牌桌</span></li><li><b>v0.21.2</b><span>新增五位荷官</span></li><li><b>v0.21.1</b><span>荷官发牌动画；老虎机重绘</span></li><li><b>v0.21.0</b> <i class="vmaj">大改版</i><span>新游戏「十三张」</span></li><li><b>v0.20.2</b><span>收牌动画</span></li><li><b>v0.20.1</b><span>联机百家乐完整路单</span></li><li><b>v0.20.0</b><span>老虎机动画升级</span></li><li><b>v0.19.1</b><span>大奖动画优化</span></li><li><b>v0.19.0</b><span>老虎机中奖特效</span></li><li><b>v0.18.9</b><span>老虎机标题重做</span></li><li><b>v0.18.8</b><span>老虎机布局调整</span></li><li><b>v0.18.7</b><span>性能优化；德州摊牌显示牌型</span></li><li><b>v0.18.6</b><span>雷球动画</span></li><li><b>v0.18.5</b><span>金龙、雷神新动画</span></li><li><b>v0.18.4</b><span>金龙、雷神待机动画</span></li><li><b>v0.18.3</b><span>金龙、雷神奖励动画</span></li><li><b>v0.18.2</b><span>金龙、雷神动画</span></li><li><b>v0.18.1</b><span>龙腾财宝、雷神之锤重绘</span></li><li><b>v0.18.0</b> <i class="vmaj">大改版</i><span>新老虎机「雷神之锤」</span></li><li><b>v0.17.2</b><span>最后一局提醒</span></li><li><b>v0.17.1</b><span>爵士背景音乐；可加自己的歌</span></li><li><b>v0.17.0</b> <i class="vmaj">大改版</i><span>德州联机准备、发牌动画</span></li><li><b>v0.16.4</b><span>免费旋转按开始；修正转盘</span></li><li><b>v0.16.3</b><span>特殊玩法更易触发</span></li><li><b>v0.16.2</b><span>修正 iPhone 音量</span></li><li><b>v0.16.1</b><span>房间开始 / 暂停</span></li><li><b>v0.16.0</b> <i class="vmaj">大改版</i><span>背景音乐与新音效</span></li><li><b>v0.15.1</b><span>牛牛对子规则</span></li><li><b>v0.15.0</b> <i class="vmaj">大改版</i><span>真实录音音效</span></li><li><b>v0.14.9</b><span>音效重做</span></li><li><b>v0.14.8</b><span>洗牌显示调整</span></li><li><b>v0.14.7</b><span>修正联机百家乐</span></li><li><b>v0.14.6</b><span>清理旧代码</span></li><li><b>v0.14.5</b><span>龙虎路单配色</span></li><li><b>v0.14.4</b><span>修正结果公布时机</span></li><li><b>v0.14.3</b><span>龙虎新配色</span></li><li><b>v0.14.2</b><span>龙虎问路</span></li><li><b>v0.14.1</b><span>联机聊天</span></li><li><b>v0.14.0</b> <i class="vmaj">大改版</i><span>德州练习桌；联机合并入口</span></li><li><b>v0.13.0</b> <i class="vmaj">大改版</i><span>德州扑克联机房</span></li><li><b>v0.12.0</b> <i class="vmaj">大改版</i><span>联机房间</span></li><li><b>v0.11.1</b><span>牛牛对子；大厅排版</span></li><li><b>v0.11.0</b> <i class="vmaj">大改版</i><span>新老虎机「深海寻宝」</span></li><li><b>v0.10.0</b> <i class="vmaj">大改版</i><span>新游戏：龙虎、牛牛、水果转轮</span></li><li><b>v0.9.3</b><span>大厅显示洗牌过程</span></li><li><b>v0.9.2</b><span>发牌中可换桌</span></li><li><b>v0.9.1</b><span>滑动换桌更顺</span></li><li><b>v0.9.0</b> <i class="vmaj">大改版</i><span>新老虎机「宝石瀑布」</span></li><li><b>v0.8.10</b><span>加上版本号与更新记录</span></li><li><b>v0.8.9</b><span>金币锁定重转更易出金币，转动更久</span></li><li><b>v0.8.8</b><span>金币锁定更常出现，金币金额调低</span></li><li><b>v0.8.7</b><span>GRAND、MAJOR 数字滚动；大厅选机弹窗</span></li><li><b>v0.8.6</b><span>龙腾财宝中奖率提高；选机弹窗</span></li><li><b>v0.8.5</b><span>金币锁定由玩家旋转，空格有转轮效果</span></li><li><b>v0.8.4</b><span>老虎机直接选每局金额</span></li><li><b>v0.8.3</b><span>老虎机合并为系列；大奖动画 20 秒</span></li><li><b>v0.8.2</b><span>老虎机符号重绘为写实风格</span></li><li><b>v0.8.1</b><span>老虎机加速；大奖动画</span></li><li><b>v0.8.0</b> <i class="vmaj">大改版</i><span>新老虎机「龙腾财宝」：243 路、金币锁定、四级头奖</span></li><li><b>v0.7.2</b><span>老虎机自动旋转</span></li><li><b>v0.7.1</b><span>去掉重置 10,000 按钮</span></li><li><b>v0.7.0</b> <i class="vmaj">大改版</i><span>新游戏：德州扑克、老虎机；滑动换桌；大厅图标</span></li><li><b>v0.6.2</b><span>离开牌桌也照常开局并提示结果</span></li><li><b>v0.6.1</b><span>改名「俱乐部」；换牌靴动画与烧牌</span></li><li><b>v0.6.0</b> <i class="vmaj">大改版</i><span>黑金配色与新图标</span></li><li><b>v0.5.2</b><span>每个游戏加「重复」下注</span></li><li><b>v0.5.1</b><span>+100 万余额按钮；10k、100k 筹码</span></li><li><b>v0.5.0</b> <i class="vmaj">大改版</i><span>所有游戏统一界面；百家乐 4 桌；新游戏三张牌</span></li><li><b>v0.4.4</b><span>修 iPhone 主屏幕底部被裁</span></li><li><b>v0.4.3</b><span>修 iPhone 主屏幕顶部被挡</span></li><li><b>v0.4.2</b><span>21点也从牌靴发牌；修主屏幕位置</span></li><li><b>v0.4.1</b><span>音效；发牌从牌靴飞出并翻牌；筹码居中</span></li><li><b>v0.4.0</b> <i class="vmaj">大改版</i><span>百家乐改成真人桌布局：下三路、问路、龙宝、完美对子</span></li><li><b>v0.3.1</b><span>百家乐改为 15 秒自动开局</span></li><li><b>v0.3.0</b> <i class="vmaj">大改版</i><span>做成可加到主屏幕的 App（离线可用）</span></li><li><b>v0.2.1</b><span>大厅显示路单、路单保存、洗牌按钮</span></li><li><b>v0.2.0</b> <i class="vmaj">大改版</i><span>重新布局：整个画面一屏不用滑动</span></li><li><b>v0.1.4</b><span>21点投降；路单移到上方；筹码栏固定底部</span></li><li><b>v0.1.3</b><span>下注处显示筹码叠；百家乐 30 秒自动开局</span></li><li><b>v0.1.2</b><span>轮盘加分注、街注、角注、线注；修竖屏比例</span></li><li><b>v0.1.1</b><span>百家乐不下注也可发牌，改为大路</span></li><li><b>v0.1.0</b> <i class="vmaj">大改版</i><span>首版：百家乐、21点、轮盘，虚拟筹码</span></li></ol>
+    <ol class="vlist" id="clubVlist"><li><b>v0.30.0</b><span>新增账号：在菜单用邮箱或 Google 登录，余额存在账号里，换手机也不会丢；可以改昵称</span></li><li><b>v0.29.1</b><span>精简代码，载入更快</span></li><li><b>v0.29.0</b> <i class="vmaj">大改版</i><span>VIP、账号、充值和商场搬到新 App「Imperial Club」；本 App 改回「俱乐部」，菜单里可以请我喝杯咖啡；筹码各面额不同颜色</span></li><li><b>v0.28.5</b><span>商场支持短视频；预览图模糊调整</span></li><li><b>v0.28.4</b><span>新增商场：用筹码购买图片，买了才能看大图</span></li><li><b>v0.28.3</b><span>付款后可在 App 里提交订单，确认后筹码自动到账；顶栏一直显示筹码；菜单按钮移到大厅左边</span></li><li><b>v0.28.2</b><span>改名 Imperial Club，换上新图标；新增 ☰ 菜单（公告、音乐、更新记录都在里面）；玩家账号：登录 / 注册、改昵称，筹码存在账号里</span></li><li><b>v0.28.1</b><span>咪牌时右上角显示咪牌倒计时</span></li><li><b>v0.28.0</b> <i class="vmaj">大改版</i><span>圣诞版：雪夜主题与圣诞装饰；百家乐新增 E、F 圣诞咪牌桌（雪儿、铃铃发牌），牌盖着发、自己咪牌；两则新公告；大厅百家乐 B、C 桌换新荷官，牌桌加收牌盒，名牌只显示名字，整个画面滑动换桌；联机页整合德州练习桌、开房按钮统一大小；限额牌新样式</span></li><li><b>v0.27.8</b><span>顶栏改成「公告」按钮，随时查看最新公告</span></li><li><b>v0.27.7</b><span>联机百家乐：荷官有了艺名，换班时从画面一侧走进走出；财神爷暂时下架</span></li><li><b>v0.27.6</b><span>修正部分画面一屏放不下</span></li><li><b>v0.27.5</b><span>更多老虎机可购买免费旋转；限额牌放大</span></li><li><b>v0.27.4</b><span>老虎机调整：更常中奖，起伏更小</span></li><li><b>v0.27.3</b><span>雷神之锤免费旋转更平稳</span></li><li><b>v0.27.2</b><span>洗牌时也能换桌</span></li><li><b>v0.27.1</b><span>联机换班恢复旧样式；各桌错开洗牌；路单稍后才记结果</span></li><li><b>v0.27.0</b> <i class="vmaj">大改版</i><span>牌桌限红</span></li><li><b>v0.26.8</b><span>十三张开局倒数、可取消准备</span></li><li><b>v0.26.7</b><span>修正荷官画面问题</span></li><li><b>v0.26.6</b><span>财神爷换新动画</span></li><li><b>v0.26.5</b><span>联机百家乐提示换位置</span></li><li><b>v0.26.4</b><span>换荷官不再遮挡画面</span></li><li><b>v0.26.3</b><span>修正荷官动画显示</span></li><li><b>v0.26.2</b><span>新荷官「财神爷」</span></li><li><b>v0.26.1</b><span>换荷官改在下一局</span></li><li><b>v0.26.0</b> <i class="vmaj">大改版</i><span>联机百家乐可选、换荷官</span></li><li><b>v0.25.0</b> <i class="vmaj">大改版</i><span>百家乐、龙虎全球同步牌桌</span></li><li><b>v0.24.3</b><span>荷官新发牌动作</span></li><li><b>v0.24.2</b><span>最后一局切牌卡</span></li><li><b>v0.24.1</b><span>荷官与桌面贴合</span></li><li><b>v0.24.0</b> <i class="vmaj">大改版</i><span>高清真人荷官回归</span></li><li><b>v0.23.0</b> <i class="vmaj">大改版</i><span>麻将新玩法「三人快打」；碰吃杠胡动画</span></li><li><b>v0.22.11</b><span>滚动公告</span></li><li><b>v0.22.10</b><span>荷官暂时下桌，直接显示牌局</span></li><li><b>v0.22.9</b><span>荷官动画优化</span></li><li><b>v0.22.8</b><span>修正荷官画面</span></li><li><b>v0.22.7</b><span>荷官新动画；龙虎新布局</span></li><li><b>v0.22.6</b><span>修正荷官闪烁</span></li><li><b>v0.22.5</b><span>百家乐牌面透视调整</span></li><li><b>v0.22.4</b><span>百家乐画面更大</span></li><li><b>v0.22.3</b><span>百家乐新牌桌造型</span></li><li><b>v0.22.2</b><span>牌桌对齐荷官；一屏放得下</span></li><li><b>v0.22.1</b><span>修正结算显示</span></li><li><b>v0.22.0</b> <i class="vmaj">大改版</i><span>新游戏「麻将」；十三张立体牌桌</span></li><li><b>v0.21.2</b><span>新增五位荷官</span></li><li><b>v0.21.1</b><span>荷官发牌动画；老虎机重绘</span></li><li><b>v0.21.0</b> <i class="vmaj">大改版</i><span>新游戏「十三张」</span></li><li><b>v0.20.2</b><span>收牌动画</span></li><li><b>v0.20.1</b><span>联机百家乐完整路单</span></li><li><b>v0.20.0</b><span>老虎机动画升级</span></li><li><b>v0.19.1</b><span>大奖动画优化</span></li><li><b>v0.19.0</b><span>老虎机中奖特效</span></li><li><b>v0.18.9</b><span>老虎机标题重做</span></li><li><b>v0.18.8</b><span>老虎机布局调整</span></li><li><b>v0.18.7</b><span>性能优化；德州摊牌显示牌型</span></li><li><b>v0.18.6</b><span>雷球动画</span></li><li><b>v0.18.5</b><span>金龙、雷神新动画</span></li><li><b>v0.18.4</b><span>金龙、雷神待机动画</span></li><li><b>v0.18.3</b><span>金龙、雷神奖励动画</span></li><li><b>v0.18.2</b><span>金龙、雷神动画</span></li><li><b>v0.18.1</b><span>龙腾财宝、雷神之锤重绘</span></li><li><b>v0.18.0</b> <i class="vmaj">大改版</i><span>新老虎机「雷神之锤」</span></li><li><b>v0.17.2</b><span>最后一局提醒</span></li><li><b>v0.17.1</b><span>爵士背景音乐；可加自己的歌</span></li><li><b>v0.17.0</b> <i class="vmaj">大改版</i><span>德州联机准备、发牌动画</span></li><li><b>v0.16.4</b><span>免费旋转按开始；修正转盘</span></li><li><b>v0.16.3</b><span>特殊玩法更易触发</span></li><li><b>v0.16.2</b><span>修正 iPhone 音量</span></li><li><b>v0.16.1</b><span>房间开始 / 暂停</span></li><li><b>v0.16.0</b> <i class="vmaj">大改版</i><span>背景音乐与新音效</span></li><li><b>v0.15.1</b><span>牛牛对子规则</span></li><li><b>v0.15.0</b> <i class="vmaj">大改版</i><span>真实录音音效</span></li><li><b>v0.14.9</b><span>音效重做</span></li><li><b>v0.14.8</b><span>洗牌显示调整</span></li><li><b>v0.14.7</b><span>修正联机百家乐</span></li><li><b>v0.14.6</b><span>清理旧代码</span></li><li><b>v0.14.5</b><span>龙虎路单配色</span></li><li><b>v0.14.4</b><span>修正结果公布时机</span></li><li><b>v0.14.3</b><span>龙虎新配色</span></li><li><b>v0.14.2</b><span>龙虎问路</span></li><li><b>v0.14.1</b><span>联机聊天</span></li><li><b>v0.14.0</b> <i class="vmaj">大改版</i><span>德州练习桌；联机合并入口</span></li><li><b>v0.13.0</b> <i class="vmaj">大改版</i><span>德州扑克联机房</span></li><li><b>v0.12.0</b> <i class="vmaj">大改版</i><span>联机房间</span></li><li><b>v0.11.1</b><span>牛牛对子；大厅排版</span></li><li><b>v0.11.0</b> <i class="vmaj">大改版</i><span>新老虎机「深海寻宝」</span></li><li><b>v0.10.0</b> <i class="vmaj">大改版</i><span>新游戏：龙虎、牛牛、水果转轮</span></li><li><b>v0.9.3</b><span>大厅显示洗牌过程</span></li><li><b>v0.9.2</b><span>发牌中可换桌</span></li><li><b>v0.9.1</b><span>滑动换桌更顺</span></li><li><b>v0.9.0</b> <i class="vmaj">大改版</i><span>新老虎机「宝石瀑布」</span></li><li><b>v0.8.10</b><span>加上版本号与更新记录</span></li><li><b>v0.8.9</b><span>金币锁定重转更易出金币，转动更久</span></li><li><b>v0.8.8</b><span>金币锁定更常出现，金币金额调低</span></li><li><b>v0.8.7</b><span>GRAND、MAJOR 数字滚动；大厅选机弹窗</span></li><li><b>v0.8.6</b><span>龙腾财宝中奖率提高；选机弹窗</span></li><li><b>v0.8.5</b><span>金币锁定由玩家旋转，空格有转轮效果</span></li><li><b>v0.8.4</b><span>老虎机直接选每局金额</span></li><li><b>v0.8.3</b><span>老虎机合并为系列；大奖动画 20 秒</span></li><li><b>v0.8.2</b><span>老虎机符号重绘为写实风格</span></li><li><b>v0.8.1</b><span>老虎机加速；大奖动画</span></li><li><b>v0.8.0</b> <i class="vmaj">大改版</i><span>新老虎机「龙腾财宝」：243 路、金币锁定、四级头奖</span></li><li><b>v0.7.2</b><span>老虎机自动旋转</span></li><li><b>v0.7.1</b><span>去掉重置 10,000 按钮</span></li><li><b>v0.7.0</b> <i class="vmaj">大改版</i><span>新游戏：德州扑克、老虎机；滑动换桌；大厅图标</span></li><li><b>v0.6.2</b><span>离开牌桌也照常开局并提示结果</span></li><li><b>v0.6.1</b><span>改名「俱乐部」；换牌靴动画与烧牌</span></li><li><b>v0.6.0</b> <i class="vmaj">大改版</i><span>黑金配色与新图标</span></li><li><b>v0.5.2</b><span>每个游戏加「重复」下注</span></li><li><b>v0.5.1</b><span>+100 万余额按钮；10k、100k 筹码</span></li><li><b>v0.5.0</b> <i class="vmaj">大改版</i><span>所有游戏统一界面；百家乐 4 桌；新游戏三张牌</span></li><li><b>v0.4.4</b><span>修 iPhone 主屏幕底部被裁</span></li><li><b>v0.4.3</b><span>修 iPhone 主屏幕顶部被挡</span></li><li><b>v0.4.2</b><span>21点也从牌靴发牌；修主屏幕位置</span></li><li><b>v0.4.1</b><span>音效；发牌从牌靴飞出并翻牌；筹码居中</span></li><li><b>v0.4.0</b> <i class="vmaj">大改版</i><span>百家乐改成真人桌布局：下三路、问路、龙宝、完美对子</span></li><li><b>v0.3.1</b><span>百家乐改为 15 秒自动开局</span></li><li><b>v0.3.0</b> <i class="vmaj">大改版</i><span>做成可加到主屏幕的 App（离线可用）</span></li><li><b>v0.2.1</b><span>大厅显示路单、路单保存、洗牌按钮</span></li><li><b>v0.2.0</b> <i class="vmaj">大改版</i><span>重新布局：整个画面一屏不用滑动</span></li><li><b>v0.1.4</b><span>21点投降；路单移到上方；筹码栏固定底部</span></li><li><b>v0.1.3</b><span>下注处显示筹码叠；百家乐 30 秒自动开局</span></li><li><b>v0.1.2</b><span>轮盘加分注、街注、角注、线注；修竖屏比例</span></li><li><b>v0.1.1</b><span>百家乐不下注也可发牌，改为大路</span></li><li><b>v0.1.0</b> <i class="vmaj">大改版</i><span>首版：百家乐、21点、轮盘，虚拟筹码</span></li></ol>
     <p class="note" style="margin-top:10px">音乐与音效的作者和授权：点右上角 ♪ 查看。</p>
   </div></div>
 
@@ -3919,54 +3842,10 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     const saved = JSON.parse(localStorage.getItem("gbc-casino") || "null");
     if (saved && typeof saved.bank === "number" && isFinite(saved.bank)) S.bank = saved.bank;
   } catch (e) {}
-  function save() { try { localStorage.setItem("gbc-casino", JSON.stringify({ bank: S.bank })); } catch (e) {} }
+  function save() { try { localStorage.setItem("gbc-casino", JSON.stringify({ bank: S.bank })); } catch (e) {} if (typeof acDirty === "function") acDirty(); }
   function bankText(v) { return innerWidth < 420 && Math.abs(v) >= 1e6 ? (Math.floor(v / 1e3) / 10).toLocaleString("zh-CN", { maximumFractionDigits: 1 }) + "万" : fmt(v); }
-  function addBank(d) { S.bank = Math.round((S.bank + d) * 100) / 100; save(); $("#bank").textContent = bankText(S.bank); $("#bank").title = fmt(S.bank); if (typeof balMirrors === "function") balMirrors(); else $$(".bal-mirror").forEach((e) => { e.textContent = fmt(S.bank); }); }
+  function addBank(d) { S.bank = Math.round((S.bank + d) * 100) / 100; save(); $("#bank").textContent = bankText(S.bank); $("#bank").title = fmt(S.bank); $$(".bal-mirror").forEach((e) => { e.textContent = fmt(S.bank); }); }
   function take(a) { if (a > S.bank + 1e-9) return false; addBank(-a); SND.chip(); return true; }
-  // VIP wallet: starts from the account's chips. For now wins and losses stay on this phone (not written to the account)
-  // VIP wallet = the account's chips. Bets are taken from the account as the cards come out, wins paid back after
-  // (settled on this phone; the database rules cap how much one write may change)
-  const VIP = { pend: 0, queue: [] };
-  let vipReady = () => false, vipWrite = null, vipFlush = () => {};
-  function vipBal() {
-    try {
-      const chips = acDoc && typeof acDoc.chips === "number" ? acDoc.chips : 0;
-      const open = [...tables, ...dtTables].filter((t) => t.vip && !t.staked).reduce((a, t) => a + sumBets(t.bets), 0);
-      const queued = VIP.queue.reduce((a, q) => a + q.amount, 0);
-      return Math.round((chips + VIP.pend + queued - open) * 100) / 100;
-    } catch (e) { return 0; }
-  }
-  // VIP bets live on the table until the deal, so there is nothing to move here; just redraw
-  function wAdd(tb, d) { if (tb && tb.vip) balMirrors(); else addBank(d); }
-  function wTake(tb, a) { if (!(tb && tb.vip)) return take(a); if (a > vipBal() + 1e-9) return false; SND.chip(); setTimeout(balMirrors); return true; }
-  // the deal starts: the bets on a VIP table come off the account
-  function vipStake(tb, game) {
-    const total = sumBets(tb.bets);
-    if (!tb.vip || !total || tb.staked) return;
-    tb.staked = true;
-    if (!vipWrite) return;
-    vipWrite(-total, { game, table: tb.name, kind: "stake" }).catch(() => {
-      toast((game === "bac" ? "百家乐 " : "龙虎 ") + tb.name + " 桌 · 下注没有记入账号，已退回");
-      tb.bets = game === "bac" ? emptyBets() : dtEmpty(); tb.hist = []; tb.staked = false; balMirrors();
-    });
-  }
-  // the hand is over: winnings go back to the account
-  // wins wait in a queue: the database takes one win every 15 s, so wins from several tables are paid one after another
-  function vipPay(tb, game, pay) {
-    tb.staked = false;
-    if (pay > 0) { VIP.queue.push({ amount: pay, game, table: tb.name }); vipFlush(); }
-    balMirrors();
-  }
-  // the 余额 line under a table shows the wallet that table plays with
-  function balMirrors() {
-    $$(".bal-mirror").forEach((e) => {
-      let v = false;
-      // (the tables don't exist yet on the very first call)
-      try { const sec = e.closest("section"); v = !!sec && ((sec.id === "v-baccarat" && bac && bac.vip) || (sec.id === "v-dt" && dt && dt.vip)); } catch (err) {}
-      e.textContent = fmt(v ? vipBal() : S.bank);
-      const lab = e.previousSibling; if (lab && lab.nodeType === 3) lab.textContent = v ? "筹码 " : "余额 ";
-    });
-  }
   addBank(0);
   $("#addBank").addEventListener("click", () => {
     addBank(1e6); SND.chip();
@@ -4003,24 +3882,6 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       '<span class="clab">加倍</span>' +
       '<button class="rbtn" type="button" data-rules="menu-' + g + '" aria-label="菜单" title="菜单">≡</button>';
   });
-  const VIP_CHIPS = [1, 5, 10, 25, 50, 100];
-  let chipMode = "bank", chipSaved = { bank: 100, vip: 5 };
-  // the chip rack follows the table: small chips at the VIP tables
-  function chipRack(mode) {
-    if (mode === chipMode) return;
-    chipSaved[chipMode] = S.chip; chipMode = mode; S.chip = chipSaved[mode];
-    const list = mode === "vip" ? VIP_CHIPS : CHIPS;
-    $$(".chippop").forEach((pop) => {
-      pop.innerHTML = "";
-      list.forEach((v) => {
-        const b = document.createElement("button");
-        b.type = "button"; b.className = "chip"; b.dataset.v = v; b.textContent = compact(v); b.setAttribute("aria-label", "筹码 " + v);
-        b.addEventListener("click", (e) => { e.stopPropagation(); S.chip = v; syncChips(); closePops(); });
-        pop.appendChild(b);
-      });
-    });
-    syncChips();
-  }
   function syncChips() {
     $$(".chip.big").forEach((b) => { b.dataset.v = S.chip; b.textContent = compact(S.chip); });
     $$(".chippop .chip").forEach((c) => c.setAttribute("aria-pressed", +c.dataset.v === S.chip ? "true" : "false"));
@@ -4124,7 +3985,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   }
 
   /* ---------- Navigation and sheets ---------- */
-  const VIEWS = ["lobby", "vip", "online", "room", "proom", "baccarat", "dt", "blackjack", "roulette", "poker", "holdem", "niu", "sss", "mj", "slots", "dragon", "gems", "fruit", "diver", "thor"];
+  const VIEWS = ["lobby", "online", "room", "proom", "baccarat", "dt", "blackjack", "roulette", "poker", "holdem", "niu", "sss", "mj", "slots", "dragon", "gems", "fruit", "diver", "thor"];
   const MACHINES = ["dragon", "gems", "fruit", "diver", "thor", "slots"], MACHINE_NAME = { dragon: "龙腾财宝", gems: "宝石瀑布", fruit: "水果转轮", diver: "深海寻宝", thor: "雷神之锤", slots: "幸运 7" };
 
   /* ---------- scrolling announcement (shown until closed; a new text shows again) ---------- */
@@ -4167,7 +4028,6 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   addEventListener("resize", noticeFit);
   function show(v) {
     if (!VIEWS.includes(v)) v = "lobby";
-    if (APP_VIP && !["vip", "baccarat", "dt"].includes(v)) v = "vip";
     if (S.view === "baccarat" && v !== "baccarat") bacScene.stop();
     if (S.view === "room" && v !== "room") roomScene.stop();
     if (S.view === "dt" && v !== "dt") dtScene.stop();
@@ -4175,8 +4035,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     VIEWS.forEach((x) => { $("#v-" + x).hidden = x !== v; });
     const navKey = MACHINES.includes(v) ? "slotseries" : ["room", "proom"].includes(v) ? "online" : v;
     $$(".nav button").forEach((b) => b.setAttribute("aria-current", b.dataset.go === navKey ? "true" : "false"));
-    $(".homebtn").setAttribute("aria-current", String(v === (APP_VIP ? "vip" : "lobby")));
-    const vb = $("#vipBtn"); if (vb) vb.setAttribute("aria-current", String(v === "vip" || (v === "baccarat" && bac.vip) || (v === "dt" && dt.vip)));
+    $(".homebtn").setAttribute("aria-current", String(v === "lobby"));
     if (MACHINES.includes(v)) {
       slotLast = v; try { localStorage.setItem("gbc-slot", v); } catch (e) {}
       $$(".mt-cur").forEach((e) => { e.textContent = MACHINE_NAME[v]; });
@@ -4191,9 +4050,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       renderRoad(); bacRender();
     }
     if (v === "dt") { dtShowScene(); dtRoad(); dtRender(); }
-    if (v === "lobby" || v === "vip") renderLobby();
-    // small chips at the VIP tables, the usual ones everywhere else
-    chipRack((v === "baccarat" && bac.vip) || (v === "dt" && dt.vip) ? "vip" : "bank");
+    if (v === "lobby") renderLobby();
     requestAnimationFrame(noticeFit);
     if (v === "room") rmRender();
     if (v === "baccarat") fitDealerScene("bacScene");
@@ -4293,15 +4150,9 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   let dtTables = [], dt = null;            // Dragon Tiger tables (set up further down)
   // ?squeeze (and the test build): a fifth table, E, where the players peel (咪) the cards open themselves
   const SQUEEZE_ON = !/[?&]squeeze=0\b/.test(location.search);
-  // Imperial Club (the VIP app, built with --app vip): its own lobby, 4 baccarat + 2 dragon tiger tables, dealers 8–13,
-  // played with the account's chips only; accounts, top-ups and the shop live there too. 俱乐部 has none of that.
-  const APP_VIP = /[?&]app=vip\b/.test(location.search);
-  const VIP_ON = APP_VIP;
-  if (APP_VIP) document.documentElement.classList.add("app-vip");
-  const VIP_BAC = { G: "M8", H: "M9", I: "M10", J: "M11" }, VIP_DT = { C: "M12", D: "M13" };
-  const tables = Object.entries(APP_VIP ? VIP_BAC : { A: "A", B: "M8", C: "M12", D: "D", ...(SQUEEZE_ON ? { E: "CHRISTMAS1", F: "CHRISTMAS3" } : {}) }).map(([name, dealer], i) => ({
+  const tables = Object.entries({ A: "A", B: "M8", C: "M12", D: "D", ...(SQUEEZE_ON ? { E: "CHRISTMAS1", F: "CHRISTMAS3" } : {}) }).map(([name, dealer], i) => ({
     name, dealer, shoe: new Shoe(8), road: [], autoLeft: AUTO, busy: false, syncOff: i * 381250,   // shoes a quarter apart, countdowns 6 s apart
-    bets: emptyBets(), hist: [], last: null, lastHand: null, squeeze: !APP_VIP && (name === "E" || name === "F"), vip: APP_VIP,
+    bets: emptyBets(), hist: [], last: null, lastHand: null, squeeze: name === "E" || name === "F",
   }));
   let bac = tables[0];
   const DEALER_FRAME_COUNT = 24;
@@ -4436,11 +4287,12 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       idle: { n: 62, fps: 12 }, clipW: 592, clipH: 399, wide: { ...wideShift("caishen-v3"), fw: 1269, fh: 399 },
       hands: [[5, 0.801, 0.835], [8, 0.717, 0.837], [12, 0.491, 0.825], [15, 0.187, 0.842], [17, 0.167, 0.849]], shoe: [0.851, 0.835],
       sweep: [[7, 0.411, 0.836], [8, 0.371, 0.838], [9, 0.276, 0.845], [10, 0.207, 0.847], [11, 0.150, 0.851], [12, 0.116, 0.852], [13, 0.116, 0.852]] },
-    THANOS: { tableEdgeY: 631.9, cut: 213.2, art: "thanos", face: "art/dealers-v3/thanos-face.webp",
-      idle: { n: 62, fps: 12 }, clipW: 592, clipH: 399, portraitScale: 1.1, previousPortraitScale: 1, smoothMotion: true,
-      wide: { ...wideShift("thanos-walk2"), fw: 1269, fh: 399 },
-      hands: [[5, .76, .86], [8, .67, .86], [10, .55, .86], [12, .36, .86], [14, .27, .86]], shoe: [.82, .86],
-      sweep: [[4, .36, .78], [6, .28, .81], [8, .20, .83], [10, .17, .83], [12, .20, .83], [14, .28, .82], [16, .36, .81]] },
+    // final green-screen set (2026-12-02, source-assets/thanos-final): same pipeline as the Christmas dealers, his waist on
+    // the standard table edge and the walk clips lined up with it, so there is no gap between him and the table
+    THANOS: { cut: 209, art: "thanosf", idle: { n: 62, fps: 12 }, clipW: 592, clipH: 399, smoothMotion: true,
+      wide: { ...wideShift("thanosf"), fw: 1116, fh: 351 },
+      hands: [[6,  0.788,  0.806],  [8,  0.689,  0.844],  [9,  0.59,  0.882]], shoe: [0.822,  0.806],
+      sweep: [[5,  0.275,  0.841],  [6,  0.216,  0.85],  [7,  0.17,  0.85],  [8,  0.155,  0.85],  [9,  0.155,  0.85],  [10,  0.155,  0.85],  [11,  0.166,  0.85]] },
     // final green-screen set (2026-12-01): her waist already sits on the standard table edge, so no scaling or lift
     CHRISTMAS1: { cut: 209, art: "christmas1f", idle: { n: 62, fps: 12 }, clipW: 592, clipH: 399, smoothMotion: true,
       wide: { ...wideShift("christmas1f"), fw: 1116, fh: 351 },
@@ -4490,8 +4342,6 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   // the online room's dealer picker: who they are
   // ?moredealers (and the test build): dealers 8–13 join the online room's roster
   const MORE_DEALERS = /[?&]moredealers\b/.test(location.search);
-  // player accounts, the ☰ menu and the chip balance (live from v0.28.2); ?accounts=0 turns them off
-  const ACCOUNTS = APP_VIP && !/[?&]accounts=0\b/.test(location.search);
   // preview (?exitwide): table A's dealer walks off in a wide clip (twice the width) right out of the picture; no walls
   const EXIT_WIDE = !/[?&]exitwide=0\b/.test(location.search);   // on by default; ?exitwide=0 brings back the walls
   // wide clips: she walks right out of the picture and back in from the far side (each twice the usual width)
@@ -4499,7 +4349,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   const WIDE_SET = /[?&]exitwide=2\b/.test(location.search) ? "w2" : /[?&]exitwide=1\b/.test(location.search) ? "w" : "w3";
   if (EXIT_WIDE) for (const key of WIDE_SET === "w3" ? ["A", "B", "C", "D", "ROOM", "DRAGON", "TIGER"] : ["A"]) DEALER_V3[key].wide = wideShift(DEALER_V3[key].art, WIDE_SET);
   // dealers whose wide walk clips were already cut at the table edge when they were made
-  const CLEAN_WALK = new Set(["A", "B", "C", "D", "ROOM", "DRAGON", "TIGER", "CHRISTMAS1", "CHRISTMAS3"]);   // the Christmas clips have the table in them
+  const CLEAN_WALK = new Set(["A", "B", "C", "D", "ROOM", "DRAGON", "TIGER", "CHRISTMAS1", "CHRISTMAS3", "THANOS"]);   // the Christmas and Thanos clips have the table in them
   // the online room's dealers: a number and a name each
   const dealerName = (k) => (DEALER_LABEL[k] || "").split(" · ").pop();   // on the table: the name only, no number
   const DEALER_LABEL = { A: "1 号 · 莉莉", B: "2 号 · 娜娜", C: "3 号 · 琪琪", D: "4 号 · 薇薇", ROOM: "5 号 · 甜甜", DRAGON: "6 号 · 菲菲", TIGER: "7 号 · 露露",
@@ -4511,123 +4361,14 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   if (!DEALER_PERSON) document.documentElement.classList.add("no-dealer-person");
   // the online hub's backdrop: one of the new dealers standing behind the page
   // the second currency (chips bought by scanning the QR); test build only for now
-  // Player accounts (test build for now): Firebase sign-in, chips kept on the account.
-  // Only the admin account can change chips (see firestore.rules); the app just shows them.
-  const FB_CFG = { apiKey: "AIzaSyCgqbJq4RlwQNn47Hnr860b-_qyM6KgM8M", authDomain: "imperialclub-53433.firebaseapp.com", projectId: "imperialclub-53433", storageBucket: "imperialclub-53433.firebasestorage.app", messagingSenderId: "397163161764", appId: "1:397163161764:web:619c47a2576059259ade31" };
-  const FB_SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
-  const acHooks = [], acRenderHooks = [];
-  let FB = null, acUser = null, acDoc = null, acUnsub = null, acMode = "in", acAfter = "", acNewName = "";
-  async function fb() {
-    if (FB) return FB;
-    const [app, auth, fs] = await Promise.all(["app", "auth", "firestore"].map((m) => import(FB_SDK + "firebase-" + m + ".js")));
-    const a = app.initializeApp(FB_CFG);
-    FB = { auth: auth.getAuth(a), db: fs.getFirestore(a), A: auth, F: fs };
-    return FB;
-  }
-  const AC_ERR = {
-    "auth/invalid-credential": "邮箱或密码不对", "auth/wrong-password": "邮箱或密码不对", "auth/user-not-found": "这个邮箱还没注册",
-    "auth/email-already-in-use": "这个邮箱已经注册过，请直接登录", "auth/weak-password": "密码至少 6 位", "auth/invalid-email": "邮箱格式不对",
-    "auth/missing-password": "请输入密码", "auth/missing-email": "请输入邮箱", "auth/too-many-requests": "尝试太多次了，请稍后再试", "auth/network-request-failed": "网络不通，请检查网络",
-    "auth/popup-blocked": "弹窗被拦截了，请改用邮箱登录", "auth/popup-closed-by-user": "已取消 Google 登录", "auth/cancelled-popup-request": "已取消 Google 登录",
-    "auth/operation-not-allowed": "这种登录方式还没开启", "auth/configuration-not-found": "登录功能还没开启", "auth/unauthorized-domain": "这个网址还没获得登录授权",
-    "permission-denied": "没有权限读取账号", "unavailable": "连不上服务器，请稍后再试",
-  };
-  const acSay = (t, ok) => { const m = $("#acMsg"); m.textContent = t || ""; m.className = "pay-msg " + (ok ? "ok" : "bad"); };
-  const acFail = (e) => { console.warn(e); acSay(AC_ERR[e && e.code] || "出错了：" + ((e && (e.code || e.message)) || "未知")); };
-  function newPid() {
-    const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r = crypto.getRandomValues(new Uint8Array(6));
-    return [...r].map((x) => A[x % 32]).join("");
-  }
-  const acName = () => (acDoc && acDoc.name) || (acUser && (acUser.displayName || (acUser.email || "").split("@")[0])) || "";
-  function acRender() {
-    const on = !!acUser, n = acDoc && typeof acDoc.chips === "number" ? acDoc.chips : null;
-    $("#acOut").hidden = on; $("#acIn").hidden = !on;
-    // the chip balance always shows; signed out it reads 登录 and its + leads to the sign-in page
-    $("#chips2Box").hidden = false; $("#chips2Box").classList.toggle("out", !on);
-    const b = $("#acBtn");
-    b.classList.toggle("in", on);
-    b.querySelector("span").textContent = on ? (acName().slice(0, 1).toUpperCase() || "我") : "登录";
-    b.title = on ? "我的账号" : "登录 / 注册"; b.setAttribute("aria-label", b.title);
-    $("#chips2").textContent = !on ? "登录" : n == null ? "…" : fmt(n);
-    $("#drOut").hidden = on; $("#drIn").hidden = !on;
-    if (on) {
-      $("#drAv").textContent = acName().slice(0, 1).toUpperCase() || "我"; $("#drName").textContent = acName() || "玩家";
-      $("#drPid").textContent = (acDoc && acDoc.pid) || "——"; $("#drChips").textContent = n == null ? "…" : fmt(n);
-      $("#acNameShow").textContent = acName() || "—";
-      $("#acWho").textContent = acUser.email || "—";
-      $("#acPidShow").textContent = $("#payPid").textContent = (acDoc && acDoc.pid) || "——";
-      $("#acChips").textContent = n == null ? "…" : fmt(n);
-    }
-    acRenderHooks.forEach((f) => f());
-    balMirrors();
-  }
-  function acWatch(u) {
-    const { db, F } = FB, ref = F.doc(db, "users", u.uid);
-    let making = false;
-    acUnsub = F.onSnapshot(ref, { includeMetadataChanges: true }, async (s) => {
-      if (!s.exists()) {
-        // first sign-in: make the account (0 chips) once the server confirms there is none
-        if (s.metadata.fromCache || making) return;
-        making = true;
-        const name = (acNewName || u.displayName || (u.email || "").split("@")[0] || "").slice(0, 20);
-        try { await F.setDoc(ref, { email: u.email || "", name, pid: newPid(), chips: 0, created: F.serverTimestamp() }); }
-        catch (e) { acFail(e); }
-        return;
-      }
-      // wait for the server to confirm a new account before showing it
-      if (s.metadata.hasPendingWrites) return;
-      const before = acDoc && acDoc.chips;
-      acDoc = s.data(); acRender();
-      if (typeof before === "number" && acDoc.chips > before) {
-        toast("🎉 筹码 +" + fmt(acDoc.chips - before));
-        $("#chips2").classList.remove("bump"); void $("#chips2").offsetWidth; $("#chips2").classList.add("bump");
-      }
-    }, acFail);
-  }
-  async function acStart() {
-    try { await fb(); } catch (e) { return; }
-    FB.A.onAuthStateChanged(FB.auth, (u) => {
-      if (acUnsub) { acUnsub(); acUnsub = null; }
-      acUser = u; acDoc = null; acRender();
-      if (u) acWatch(u);
-      acHooks.forEach((f) => f(u));
-    });
-  }
-  function acTab(m) {
-    acMode = m; const up = m === "up";
-    $("#acTabIn").setAttribute("aria-selected", String(!up)); $("#acTabUp").setAttribute("aria-selected", String(up));
-    $("#acName").hidden = $("#acPass2").hidden = !up; $("#acForgot").hidden = up;
-    $("#acGo").textContent = up ? "注册" : "登录";
-    $("#acPass").autocomplete = up ? "new-password" : "current-password";
-    acSay("");
-  }
-  function acOpen(lead, after) {
-    closePops(); $$(".sheet").forEach((s) => { s.hidden = true; });
-    acAfter = after || ""; acSay("");
-    $("#acpLead").textContent = lead || (acUser ? "你的账号" : "登录后筹码存在账号里，换手机也不会丢");
-    $("#acRename").hidden = true; $("#acNameRow").hidden = false;
-    $("#acPage").hidden = false;
-  }
-  const acClose = () => { $("#acPage").hidden = true; };
-  // signed in from the page: say so, close it, and carry on where the player was going
-  function acDone(t) {
-    acSay(t, true);
-    setTimeout(() => { if (!acUser) return; acClose(); if (acAfter === "topup") $("#paySheet").hidden = false; acAfter = ""; }, 700);
-  }
-  async function acRun(btn, job) {
-    btn.disabled = true; acSay("请稍候…", true);
-    try { await fb(); await job(); } catch (e) { acFail(e); } finally { btn.disabled = false; }
-  }
-  // the ☰ menu (both apps): 公告, music, the change log; the account (Imperial Club) or a coffee card (俱乐部)
+  // the ☰ menu: the account, a coffee card, 公告, music, the change log
   $(".top").classList.add("has-menu"); $("#menuBtn").hidden = false;
-  $("#drShop").hidden = !ACCOUNTS;
-  if (APP_VIP) { $("#drBrand").innerHTML = '<img src="art/logo-crest.webp" alt="" width="26" height="32">Imperial Club'; $("#drAnn").hidden = true; }
   const drawer = $("#drawer");
   const drOpen = () => {
     closePops();
     const on = $("#musicBtn").classList.contains("on");
     $("#drMusicOn").textContent = on ? "开" : "关"; $("#drMusicOn").classList.toggle("on", on);
-    $("#drVerNo").textContent = (APP_VIP ? "Imperial Club " : "俱乐部 ") + ($(".verbtn b")?.textContent || "");
+    $("#drVerNo").textContent = "俱乐部 " + ($(".verbtn b")?.textContent || "");
     drawer.hidden = false; $("#menuBtn").setAttribute("aria-expanded", "true");
   };
   const drClose = (then) => {
@@ -4642,457 +4383,221 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   $("#drMusic").addEventListener("click", () => drClose(() => { $("#musicSheet").hidden = false; }));
   $("#drVer").addEventListener("click", () => drClose(() => { $("#verSheet").hidden = false; }));
   $("#drCoffee").addEventListener("click", () => drClose(() => { $("#coffeeSheet").hidden = false; }));
-  if (ACCOUNTS) {
-    acRender();
-    // VIP tables: signed in, and the wallet starts from the account's chips
-    vipReady = () => {
-      if (!acUser) { acOpen("VIP 大厅只能用筹码游玩，请先登录"); return false; }
-      if (!acDoc || typeof acDoc.chips !== "number") { toast("账号筹码还在加载，请稍等"); return false; }
-      return true;
-    };
-    // the win queue: kept on the phone (per account) until it is in the database, paid at most once every 15 s
-    const VQ_GAP = 15500, VQ_MAX = 2500;
-    let vqBusy = false, vqTimer = 0, vqLast = 0;
-    const vqKey = () => "gbc-vipq-" + (acUser ? acUser.uid : "");
-    const vqSave = () => { try { if (acUser) localStorage.setItem(vqKey(), JSON.stringify(VIP.queue)); } catch (e) {} };
-    const vqLoad = () => { try { VIP.queue = (acUser && JSON.parse(localStorage.getItem(vqKey()) || "[]")) || []; } catch (e) { VIP.queue = []; } };
-    vipFlush = () => {
-      vqSave(); balMirrors();
-      if (vqBusy || !VIP.queue.length || !acUser || !vipWrite) return;
-      const last = Math.max(vqLast, acDoc && acDoc.lastWin && acDoc.lastWin.toMillis ? acDoc.lastWin.toMillis() : 0);
-      const wait = last + VQ_GAP - Date.now();
-      if (wait > 0) { clearTimeout(vqTimer); vqTimer = setTimeout(vipFlush, wait + 50); return; }
-      // as many queued wins as fit under the cap go in one write
-      let sum = 0, n = 0;
-      while (n < VIP.queue.length && (n === 0 || sum + VIP.queue[n].amount <= VQ_MAX)) { sum += VIP.queue[n].amount; n++; }
-      const part = VIP.queue.splice(0, n);
-      if (sum > VQ_MAX) { part[0] = { ...part[0], amount: VQ_MAX }; VIP.queue.unshift({ ...part[0], amount: Math.round((sum - VQ_MAX) * 100) / 100 }); sum = VQ_MAX; }
-      sum = Math.round(sum * 100) / 100;
-      const info = { game: [...new Set(part.map((q) => q.game))].join("+"), table: [...new Set(part.map((q) => q.table))].join("+"), kind: "win" };
-      vqBusy = true; vqSave();
-      vipWrite(sum, info).then(() => { vqLast = Date.now(); }, () => { VIP.queue.unshift({ amount: sum, game: info.game, table: info.table }); vqLast = Date.now(); })
-        .finally(() => { vqBusy = false; vqSave(); balMirrors(); if (VIP.queue.length) { clearTimeout(vqTimer); vqTimer = setTimeout(vipFlush, VQ_GAP); } });
-    };
-    // signing in picks up wins left over from last time
-    acHooks.push(() => { clearTimeout(vqTimer); vqLoad(); balMirrors(); setTimeout(vipFlush, 1500); });
-    // one change to the account's chips, with a line in its play log
-    vipWrite = async (delta, info) => {
-      if (!acUser) throw new Error("not signed in");
-      const { db, F } = FB, uid = acUser.uid, ref = F.doc(db, "users", uid), b = F.writeBatch(db);
-      b.update(ref, delta > 0 ? { chips: F.increment(delta), lastWin: F.serverTimestamp() } : { chips: F.increment(delta) });
-      b.set(F.doc(F.collection(db, "users", uid, "plays")), { game: info.game, table: info.table, kind: info.kind, amount: delta, at: F.serverTimestamp() });
-      VIP.pend += delta; balMirrors();
-      try { await b.commit(); } finally { VIP.pend -= delta; balMirrors(); }
-    };
-    $("#drDonate").hidden = true; $("#drAcct").hidden = false;
-    $("#drLogin").addEventListener("click", () => drClose(() => acOpen()));
-    $("#drMe").addEventListener("click", () => drClose(() => acOpen()));
-    $("#drTopup").addEventListener("click", () => drClose(() => { $("#paySheet").hidden = false; }));
-    $("#acBtn").addEventListener("click", () => acOpen());
-    $("#addChips2").addEventListener("click", () => { if (acUser) { closePops(); $("#paySheet").hidden = false; } else acOpen("登录后才能增加筹码", "topup"); });
-    $("#acBack").addEventListener("click", acClose);
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") acClose(); });
-    $("#acTabIn").addEventListener("click", () => acTab("in"));
-    $("#acTabUp").addEventListener("click", () => acTab("up"));
-    $("#acForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const m = $("#acEmail").value.trim(), p = $("#acPass").value;
-      if (acMode === "up") {
-        const name = $("#acName").value.trim();
-        if (!name) return acSay("请填昵称");
-        if (p !== $("#acPass2").value) return acSay("两次输入的密码不一样");
-        acRun($("#acGo"), async () => { acNewName = name; await FB.A.createUserWithEmailAndPassword(FB.auth, m, p); acDone("注册成功，欢迎 " + name); });
-      } else acRun($("#acGo"), async () => { await FB.A.signInWithEmailAndPassword(FB.auth, m, p); acDone("已登录"); });
-    });
-    $("#acForgot").addEventListener("click", (e) => acRun(e.currentTarget, async () => {
-      const m = $("#acEmail").value.trim(); if (!m) return acSay("先在上面填你的邮箱");
-      await FB.A.sendPasswordResetEmail(FB.auth, m); acSay("重设密码的邮件已发到 " + m, true);
-    }));
-    $("#acGoogle").addEventListener("click", (e) => acRun(e.currentTarget, async () => { await FB.A.signInWithPopup(FB.auth, new FB.A.GoogleAuthProvider()); acDone("已登录"); }));
-    $("#acTopup").addEventListener("click", () => { acClose(); $("#paySheet").hidden = false; });
-    // change the nickname (the only thing a player may change on the account)
-    const acEditName = (on) => { $("#acRename").hidden = !on; $("#acNameRow").hidden = on; if (on) { $("#acNameIn").value = acName(); $("#acNameIn").focus(); } };
-    $("#acNameEdit").addEventListener("click", () => { acSay(""); acEditName(true); });
-    $("#acNameCancel").addEventListener("click", () => acEditName(false));
-    $("#acRename").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = $("#acNameIn").value.trim().replace(/\s+/g, " ");
-      if (!name) return acSay("昵称不能是空的");
-      if ([...name].length > 20) return acSay("昵称最多 20 个字");
-      if (name === acName()) return acEditName(false);
-      acRun($("#acNameSave"), async () => {
-        await FB.F.updateDoc(FB.F.doc(FB.db, "users", acUser.uid), { name });
-        acEditName(false); acSay("昵称已改成「" + name + "」", true);
-      });
-    });
-    $("#acLogout").addEventListener("click", (e) => acRun(e.currentTarget, async () => { await FB.A.signOut(FB.auth); acTab("in"); acSay("已退出登录", true); }));
-    $("#payCopyId").addEventListener("click", () => {
-      const p = acDoc && acDoc.pid, m = $("#payMsg");
-      if (p) navigator.clipboard?.writeText(p).then(() => { m.textContent = "已复制玩家 ID"; m.className = "pay-msg ok"; }, () => {});
-    });
-    // ---- orders: the player says they paid, the admin confirms and the chips arrive ----
-    const ADMIN_EMAIL = "imperial26club@gmail.com";
-    const isAdmin = (u) => !!u && u.email === ADMIN_EMAIL && u.emailVerified;
-    const when = (ts) => { const d = ts && ts.toDate ? ts.toDate() : null; return d ? (d.getMonth() + 1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") : "刚刚"; };
-    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-    const rm = (n) => "RM " + Number(n).toFixed(2).replace(/\.00$/, "");
-    let poUnsub = null, adUnsub = null, adSelUnsub = null, adSel = null;
-    const poSay = (t, ok) => { const m = $("#payMsg"); m.textContent = t || ""; m.className = "pay-msg " + (ok ? "ok" : "bad"); };
-    // the player's own last orders, live
-    function poWatch(u) {
-      if (poUnsub) { poUnsub(); poUnsub = null; }
-      $("#payOrders").innerHTML = "";
-      if (!u) return;
-      const { db, F } = FB;
-      poUnsub = F.onSnapshot(F.query(F.collection(db, "orders"), F.where("uid", "==", u.uid)), (snap) => {
-        const list = snap.docs.map((d) => d.data()).sort((a, b) => ((b.created && b.created.seconds) || 9e9) - ((a.created && a.created.seconds) || 9e9)).slice(0, 5);
-        const box = $("#payOrders"); box.innerHTML = "";
-        list.forEach((o) => {
-          const r = el("div");
-          r.append(el("span", null, when(o.created) + " · " + rm(o.rm)));
-          r.append(o.status === "done" ? el("b", "ok", "已到账 +" + fmt(o.chips || 0)) : o.status === "rejected" ? el("b", "no", "未通过") : el("b", "wait", "等待确认"));
-          box.append(r);
-        });
-      }, () => {});
-    }
-    $("#payOrder").addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (!acUser) return acOpen("登录后才能增加筹码", "topup");
-      const amount = Math.round(+$("#poRm").value * 100) / 100, ref = $("#poRef").value.trim().slice(0, 60);
-      if (!(amount > 0 && amount <= 100000)) return poSay("请填付款金额");
-      const btn = $("#poGo"); btn.disabled = true; poSay("提交中…", true);
-      const { db, F } = FB;
-      F.addDoc(F.collection(db, "orders"), { uid: acUser.uid, pid: (acDoc && acDoc.pid) || "", email: acUser.email || "", name: acName().slice(0, 20), rm: amount, ref, status: "pending", created: F.serverTimestamp() })
-        .then(() => { $("#poRm").value = ""; $("#poRef").value = ""; poSay("已提交，确认后筹码会自动到账", true); })
-        .catch((err) => poSay(err && err.code === "unavailable" ? "连不上服务器，请稍后再试" : "提交失败，请稍后再试"))
-        .finally(() => { btn.disabled = false; });
-    });
 
-    // ---- admin: only the club account sees 管理 in the menu (the database rules enforce it too) ----
-    const adSay = (t, ok) => { const m = $("#adMsg"); m.textContent = t || ""; m.className = "pay-msg " + (ok ? "ok" : "bad"); };
-    const adFail = (e) => { console.warn(e); adSay(e && e.code === "permission-denied" ? "没有权限（安全规则可能还没更新）" : e && e.message && !e.code ? e.message : "出错了：" + ((e && (e.code || e.message)) || "未知")); };
-    function adCount(n) {
-      $("#adCount").textContent = n ? "(" + n + ")" : "";
-      $("#drAdminN").textContent = n ? String(n) : ""; $("#drAdminN").classList.toggle("badge", !!n);
-    }
-    function adOrderCard(d) {
-      const o = d.data(), card = el("article", "ad-order");
-      const head = el("header"); head.append(el("b", null, (o.name || "玩家") + " · " + (o.pid || "")), el("strong", null, rm(o.rm)));
-      card.append(head, el("small", null, when(o.created) + " · " + (o.email || "") + (o.ref ? " · 备注：" + o.ref : "")));
-      const presets = el("div", "ad-presets");
-      [100, 500, 1000, 5000, 10000].forEach((a) => { const b = el("button", null, fmt(a)); b.type = "button"; b.dataset.a = a; presets.append(b); });
-      const row = el("div", "ac-row"), amt = el("input"); amt.type = "number"; amt.inputMode = "numeric"; amt.placeholder = "到账筹码"; amt.min = "1";
-      const ok = el("button", "btn", "确认到账"), no = el("button", "btn ghost", "拒绝"); ok.type = no.type = "button";
-      row.append(amt, ok, no); card.append(presets, row);
-      presets.addEventListener("click", (e) => { const b = e.target.closest("[data-a]"); if (b) amt.value = b.dataset.a; });
-      ok.addEventListener("click", async () => {
-        const chips = Math.trunc(+amt.value);
-        if (!(chips > 0)) return adSay("请填到账的筹码数");
-        ok.disabled = no.disabled = true;
-        try {
-          const { db, F } = FB, me = acUser.email;
-          await F.runTransaction(db, async (tx) => {
-            const oref = F.doc(db, "orders", d.id), os = await tx.get(oref), od = os.data();
-            if (!od || od.status !== "pending") throw { message: "这张订单已经处理过了" };
-            const uref = F.doc(db, "users", od.uid), us = await tx.get(uref);
-            if (!us.exists()) throw { message: "找不到这个玩家的账号" };
-            tx.update(uref, { chips: (us.data().chips || 0) + chips });
-            tx.set(F.doc(F.collection(uref, "ledger")), { amount: chips, note: "订单 " + rm(od.rm) + (od.ref ? " · " + od.ref : ""), at: F.serverTimestamp(), by: me, order: d.id });
-            tx.update(oref, { status: "done", chips, doneAt: F.serverTimestamp(), by: me });
-          });
-          adSay("已给 " + (o.name || o.pid) + " 加 " + fmt(chips) + " 筹码", true);
-        } catch (e) { adFail(e); ok.disabled = no.disabled = false; }
-      });
-      no.addEventListener("click", async () => {
-        if (!confirm("拒绝这张订单？玩家会看到「未通过」。")) return;
-        ok.disabled = no.disabled = true;
-        try { const { db, F } = FB; await F.updateDoc(F.doc(db, "orders", d.id), { status: "rejected", doneAt: F.serverTimestamp(), by: acUser.email }); adSay("已拒绝", true); }
-        catch (e) { adFail(e); ok.disabled = no.disabled = false; }
-      });
-      return card;
-    }
-    function adWatch(u) {
-      if (adUnsub) { adUnsub(); adUnsub = null; }
-      const on = isAdmin(u);
-      $("#drAdmin").hidden = !on;
-      if (!on) { adCount(0); $("#adPage").hidden = true; return; }
-      const { db, F } = FB;
-      adUnsub = F.onSnapshot(F.query(F.collection(db, "orders"), F.where("status", "==", "pending")), (snap) => {
-        const docs = snap.docs.slice().sort((a, b) => ((a.data().created && a.data().created.seconds) || 9e9) - ((b.data().created && b.data().created.seconds) || 9e9));
-        adCount(docs.length);
-        const box = $("#adOrders"); box.innerHTML = "";
-        if (!docs.length) box.append(el("p", "ad-empty", "没有待处理的订单"));
-        docs.forEach((d) => box.append(adOrderCard(d)));
-      }, adFail);
-    }
-    const adTab = (o) => {
-      $("#adTabO").setAttribute("aria-selected", String(o)); $("#adTabP").setAttribute("aria-selected", String(!o));
-      $("#adOrders").hidden = !o; $("#adPlayers").hidden = o; adSay("");
-    };
-    $("#adTabO").addEventListener("click", () => adTab(true));
-    $("#adTabP").addEventListener("click", () => adTab(false));
-    $("#adBack").addEventListener("click", () => { $("#adPage").hidden = true; });
-    $("#drAdmin").addEventListener("click", () => drClose(() => { adTab(true); $("#adPage").hidden = false; }));
-    async function adList(q, empty) {
-      const box = $("#adPlist"); box.innerHTML = "";
-      try {
-        const snap = await FB.F.getDocs(q);
-        if (snap.empty) return adSay(empty);
-        adSay("");
-        snap.forEach((d) => {
-          const x = d.data(), b = el("button", "ad-p" + (adSel === d.id ? " on" : "")); b.type = "button"; b.dataset.id = d.id;
-          b.append(el("b", null, (x.name || "玩家") + " · " + (x.pid || "")), el("i", null, fmt(x.chips || 0)), el("small", null, x.email || ""));
-          b.addEventListener("click", () => adPick(d.id)); box.append(b);
-        });
-        if (snap.size === 1) adPick(snap.docs[0].id);
-      } catch (e) { adFail(e); }
-    }
-    $("#adSearch").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const q = $("#adQ").value.trim(); if (!q) return;
-      const { db, F } = FB, users = F.collection(db, "users");
-      adList(q.includes("@") ? F.query(users, F.where("email", "==", q.toLowerCase())) : F.query(users, F.where("pid", "==", q.toUpperCase())), "找不到这个玩家");
-    });
-    $("#adRecent").addEventListener("click", () => { const { db, F } = FB; adList(F.query(F.collection(db, "users"), F.orderBy("created", "desc"), F.limit(20)), "还没有玩家注册"); });
-    function adPick(id) {
-      if (adSelUnsub) adSelUnsub();
-      adSel = id; $("#adEdit").hidden = false;
-      $$("#adPlist .ad-p").forEach((b) => b.classList.toggle("on", b.dataset.id === id));
-      const { db, F } = FB, ref = F.doc(db, "users", id);
-      adSelUnsub = F.onSnapshot(ref, (s) => {
-        const x = s.data() || {};
-        $("#adSelName").textContent = x.name || "玩家"; $("#adSelSub").textContent = (x.pid || "") + " · " + (x.email || ""); $("#adSelChips").textContent = fmt(x.chips || 0);
-      }, adFail);
-      F.getDocs(F.query(F.collection(ref, "ledger"), F.orderBy("at", "desc"), F.limit(20))).then((snap) => {
-        const box = $("#adLedger"); box.innerHTML = "";
-        snap.forEach((d) => { const x = d.data(), r = el("div"); r.append(el("span", null, when(x.at) + (x.note ? " · " + x.note : "")), el("span", "n" + (x.amount < 0 ? " neg" : ""), (x.amount > 0 ? "+" : "") + fmt(x.amount))); box.append(r); });
-      }).catch(adFail);
-    }
-    $("#adAdd .ad-presets").addEventListener("click", (e) => { const b = e.target.closest("[data-a]"); if (b) $("#adAmt").value = b.dataset.a; });
-    $("#adAdd").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!adSel) return;
-      const amt = Math.trunc(+$("#adAmt").value), note = $("#adNote").value.trim().slice(0, 60);
-      if (!amt) return adSay("请填数量");
-      try {
-        const { db, F } = FB, ref = F.doc(db, "users", adSel), me = acUser.email;
-        const after = await F.runTransaction(db, async (tx) => {
-          const s = await tx.get(ref), now = (s.data() || {}).chips || 0, next = now + amt;
-          if (next < 0) throw { message: "扣除后会变成负数（现在只有 " + fmt(now) + "）" };
-          tx.update(ref, { chips: next });
-          tx.set(F.doc(F.collection(ref, "ledger")), { amount: amt, note, at: F.serverTimestamp(), by: me });
-          return next;
-        });
-        $("#adAmt").value = ""; $("#adNote").value = "";
-        adSay((amt > 0 ? "已加 " : "已扣 ") + fmt(Math.abs(amt)) + "，现在 " + fmt(after), true); adPick(adSel);
-      } catch (err) { adFail(err); }
-    });
-    acHooks.push((u) => { poWatch(u); adWatch(u); });
-    // ---- shop: pictures bought with chips only. The full picture is readable only by its owners (database rules) ----
-    let shItems = [], shOwned = new Set(), shMine = false, shCur = null, shItemsUnsub = null, shOwnedUnsub = null, shFull = null;
-    const shSay = (id, t, ok) => { const m = $(id); m.textContent = t || ""; m.className = "pay-msg " + (ok ? "ok" : "bad"); };
-    const chipIcon = () => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("class", "chip2-ic"); s.setAttribute("viewBox", "0 0 24 24"); s.innerHTML = '<use href="#chip2Sym"/>'; return s; };
-    function shRender() {
-      const admin = isAdmin(acUser), grid = $("#shGrid");
-      $("#shChips").textContent = acUser ? (acDoc && typeof acDoc.chips === "number" ? fmt(acDoc.chips) : "…") : "—";
-      $("#shNew").hidden = !admin || shMine;
-      const list = shItems.filter((it) => (shMine ? shOwned.has(it.id) : it.active || admin));
-      grid.innerHTML = "";
-      if (!list.length) grid.append(el("p", "ad-empty", shMine ? (acUser ? "你还没有买过商品" : "登录后查看已购买的商品") : "暂时没有商品"));
-      list.forEach((it) => {
-        const c = el("button", "sh-card"); c.type = "button";
-        const img = el("img"); img.src = it.thumb || ""; img.alt = ""; img.loading = "lazy";
-        const p = el("span", "sh-price"); p.append(chipIcon(), document.createTextNode(fmt(it.price)));
-        c.append(img, el("b", null, it.title || "商品"), p);
-        if (it.kind === "video") c.append(el("span", "sh-kind", "▶ 视频"));
-        if (shOwned.has(it.id)) c.append(el("span", "sh-tag", "已拥有"));
-        else if (!it.active) c.append(el("span", "sh-tag off", "已下架"));
-        c.addEventListener("click", () => shOpenItem(it.id));
-        grid.append(c);
-      });
-    }
-    function shWatch() {
-      if (shItemsUnsub) return;
-      const { db, F } = FB;
-      shItemsUnsub = F.onSnapshot(F.collection(db, "items"), (snap) => {
-        shItems = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => ((b.created && b.created.seconds) || 9e9) - ((a.created && a.created.seconds) || 9e9));
-        shRender(); if (shCur && !$("#shItem").hidden) shOpenItem(shCur, true);
-      }, () => shSay("#shMsg", "商品加载失败，请稍后再试"));
-    }
-    function shOwnedWatch(u) {
-      if (shOwnedUnsub) { shOwnedUnsub(); shOwnedUnsub = null; }
-      shOwned = new Set(); shRender();
-      if (!u) return;
-      const { db, F } = FB;
-      shOwnedUnsub = F.onSnapshot(F.collection(db, "users", u.uid, "owned"), (snap) => { shOwned = new Set(snap.docs.map((d) => d.id)); shRender(); }, () => {});
-    }
-    async function shFullImg(id) {
-      const { db, F } = FB, s = await F.getDoc(F.doc(db, "items", id, "full", "main"));
-      return s.exists() ? s.data() : null;
-    }
-    // put the bought picture or video in the item sheet
-    function shShow(full, id) {
-      if (!full || shCur !== id) return;
-      const v = $("#shItVid");
-      if (full.video) { $("#shItImg").hidden = true; v.hidden = false; if (v.src !== full.video) v.src = full.video; }
-      else if (full.img) { v.hidden = true; v.removeAttribute("src"); $("#shItImg").hidden = false; $("#shItImg").src = full.img; }
-    }
-    async function shOpenItem(id, refresh) {
-      const it = shItems.find((x) => x.id === id); if (!it) return;
-      shCur = id;
-      const owned = shOwned.has(id), admin = isAdmin(acUser);
-      $("#shItTitle").textContent = it.title || "商品"; $("#shItDesc").textContent = it.desc || "";
-      if (!refresh) { const v = $("#shItVid"); v.pause(); v.hidden = true; v.removeAttribute("src"); $("#shItImg").hidden = false; $("#shItImg").src = it.thumb || ""; shSay("#shItMsg", ""); }
-      $("#shItLock").hidden = owned || admin;
-      const buy = $("#shItBuy");
-      buy.textContent = owned ? (it.kind === "video" ? "全屏播放" : "查看大图") : !acUser ? "登录后购买" : "用 " + fmt(it.price) + " 筹码购买";
-      buy.disabled = !owned && !!acUser && !it.active;
-      if (!owned && !it.active && acUser) buy.textContent = "已下架";
-      $("#shItAdmin").hidden = !admin; $("#shItToggle").textContent = it.active ? "下架" : "重新上架";
-      $("#shItem").hidden = false;
-      if ((owned || admin) && !refresh) { try { shShow(await shFullImg(id), id); } catch (e) {} }
-    }
-    $("#shItBuy").addEventListener("click", async () => {
-      const it = shItems.find((x) => x.id === shCur); if (!it) return;
-      if (shOwned.has(it.id)) return shView();
-      if (!acUser) { $("#shItem").hidden = true; return acOpen("登录后才能购买"); }
-      const have = (acDoc && acDoc.chips) || 0;
-      if (have < it.price) return shSay("#shItMsg", "筹码不够（还差 " + fmt(it.price - have) + "），可以在菜单里增加筹码");
-      if (!confirm("用 " + fmt(it.price) + " 筹码购买「" + (it.title || "商品") + "」？")) return;
-      const btn = $("#shItBuy"); btn.disabled = true; shSay("#shItMsg", "购买中…", true);
-      try {
-        const { db, F } = FB, uref = F.doc(db, "users", acUser.uid), oref = F.doc(db, "users", acUser.uid, "owned", it.id);
-        await F.runTransaction(db, async (tx) => {
-          const us = await tx.get(uref), os = await tx.get(oref), now = (us.data() || {}).chips || 0;
-          if (os.exists()) throw { message: "你已经买过这个商品了" };
-          if (now < it.price) throw { message: "筹码不够" };
-          tx.update(uref, { chips: now - it.price, lastBuy: it.id });
-          tx.set(oref, { at: F.serverTimestamp(), price: it.price, title: (it.title || "").slice(0, 40) });
-        });
-        shOwned.add(it.id); shSay("#shItMsg", "购买成功！", true); toast("🛍️ 已购买「" + (it.title || "商品") + "」");
-        shOpenItem(it.id, true);
-        try { shShow(await shFullImg(it.id), it.id); } catch (e) {}
-      } catch (e) { shSay("#shItMsg", e && e.message && !e.code ? e.message : e && e.code === "permission-denied" ? "购买失败：价格可能刚改过，请重新打开再试" : "购买失败，请稍后再试"); }
-      finally { btn.disabled = false; }
-    });
-    // full screen: the picture, or the video playing
-    function shView() {
-      const iv = $("#shItVid"), vv = $("#shViewVid"), video = !iv.hidden && iv.src;
-      iv.pause();
-      $("#shViewImg").hidden = !!video; vv.hidden = !video;
-      if (video) { vv.src = iv.src; vv.play().catch(() => {}); } else $("#shViewImg").src = $("#shItImg").src;
-      $("#shViewer").hidden = false;
-    }
-    const shViewClose = () => { $("#shViewVid").pause(); $("#shViewer").hidden = true; };
-    $("#shItImg").addEventListener("click", () => { if (shOwned.has(shCur) || isAdmin(acUser)) shView(); });
-    $("#shViewX").addEventListener("click", shViewClose);
-    $("#shViewer").addEventListener("click", (e) => { if (e.target === $("#shViewer")) shViewClose(); });
-    $("#shItem").addEventListener("click", (e) => { if (e.target === $("#shItem") || e.target.closest("[data-close]")) $("#shItVid").pause(); });
-    // admin: change the price, take an item off the shelf
-    $("#shItPrice").addEventListener("click", async () => {
-      const it = shItems.find((x) => x.id === shCur); if (!it) return;
-      const v = Math.trunc(+prompt("新价格（筹码）", String(it.price)));
-      if (!(v > 0)) return;
-      try { await FB.F.updateDoc(FB.F.doc(FB.db, "items", it.id), { price: v }); shSay("#shItMsg", "价格已改成 " + fmt(v), true); } catch (e) { shSay("#shItMsg", "修改失败"); }
-    });
-    $("#shItToggle").addEventListener("click", async () => {
-      const it = shItems.find((x) => x.id === shCur); if (!it) return;
-      try { await FB.F.updateDoc(FB.F.doc(FB.db, "items", it.id), { active: !it.active }); shSay("#shItMsg", it.active ? "已下架（买过的人还能看）" : "已重新上架", true); } catch (e) { shSay("#shItMsg", "修改失败"); }
-    });
-    // admin: delete an item for good (with its picture or video)
-    $("#shItDel").addEventListener("click", async () => {
-      const it = shItems.find((x) => x.id === shCur); if (!it) return;
-      if (!confirm("永久删除「" + (it.title || "商品") + "」？删除后不能恢复，买过的人也看不到了。")) return;
-      try {
-        const { db, F } = FB, b = F.writeBatch(db);
-        b.delete(F.doc(db, "items", it.id, "full", "main")); b.delete(F.doc(db, "items", it.id));
-        await b.commit();
-        $("#shItVid").pause(); $("#shItem").hidden = true; toast("已删除「" + (it.title || "商品") + "」");
-      } catch (e) { shSay("#shItMsg", e && e.code === "permission-denied" ? "没有权限删除" : "删除失败"); }
-    });
-    // pictures are shrunk on the phone before upload: the full one under ~0.9 MB, the preview small (and blurred if chosen)
-    function shLoad(file) {
-      return new Promise((res, rej) => { const u = URL.createObjectURL(file), i = new Image(); i.onload = () => { res(i); setTimeout(() => URL.revokeObjectURL(u), 1000); }; i.onerror = () => rej(new Error("读不了这张图片")); i.src = u; });
-    }
-    function shShrink(img, max, limit, blur) {
-      let s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), q = 0.86, url = "";
-      for (let k = 0; k < 14; k++) {
-        const c = document.createElement("canvas"), w = Math.max(1, Math.round(img.naturalWidth * s)), h = Math.max(1, Math.round(img.naturalHeight * s));
-        c.width = w; c.height = h; const x = c.getContext("2d");
-        x.fillStyle = "#000"; x.fillRect(0, 0, w, h);
-        if (blur) {
-          // shrink to a few pixels first, then blow it up blurred: only the colours are left
-          const t = document.createElement("canvas"), tw = 32, th = Math.max(1, Math.round(32 * h / w));
-          t.width = tw; t.height = th; t.getContext("2d").drawImage(img, 0, 0, tw, th);
-          x.imageSmoothingQuality = "high"; x.filter = "blur(" + Math.round(w / 30) + "px)";
-          x.drawImage(t, -w * .08, -h * .08, w * 1.16, h * 1.16);
-        }
-        else x.drawImage(img, 0, 0, w, h);
-        url = c.toDataURL("image/jpeg", q);
-        if (url.length <= limit) return url;
-        if (q > 0.55) q -= 0.1; else s *= 0.8;
-      }
-      return url.length <= limit ? url : "";
-    }
-    let shPicked = null;
-    const SH_VIDEO_MAX = 700 * 1024;
-    // a frame of the video, as a picture, for the preview
-    function shFrame(file) {
-      return new Promise((res, rej) => {
-        const u = URL.createObjectURL(file), v = document.createElement("video");
-        v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = u;
-        v.onloadeddata = () => { v.currentTime = Math.min(1, (v.duration || 2) / 3); };
-        v.onseeked = () => {
-          const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext("2d").drawImage(v, 0, 0);
-          const i = new Image(); i.onload = () => { URL.revokeObjectURL(u); res(i); }; i.src = c.toDataURL("image/jpeg", 0.9);
-        };
-        v.onerror = () => rej(new Error("这个视频格式手机浏览器读不了，请换 MP4"));
-      });
-    }
-    const shDataUrl = (file) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(new Error("读取失败")); r.readAsDataURL(file); });
-    $("#shFile").addEventListener("change", async () => {
-      const f = $("#shFile").files[0]; shPicked = null; if (!f) return;
-      try {
-        if (/^video\//.test(f.type)) {
-          if (f.size > SH_VIDEO_MAX) throw new Error("视频太大（" + (f.size / 1048576).toFixed(1) + " MB），免费方案只能放 0.7 MB 以内的短视频");
-          const frame = await shFrame(f);
-          shPicked = frame; shPicked.videoFile = f;
-        } else shPicked = await shLoad(f);
-        $("#shPrev").src = shPicked.src; $("#shPrev").hidden = false; $("#shPickTxt").hidden = true; shSay("#shAddMsg", shPicked.videoFile ? "已选视频（预览用其中一帧）" : "", true);
-      }
-      catch (e) { shSay("#shAddMsg", e.message); }
-    });
-    $("#shNew").addEventListener("click", () => {
-      $("#shAddForm").reset(); shPicked = null; $("#shPrev").hidden = true; $("#shPickTxt").hidden = false; shSay("#shAddMsg", ""); $("#shAdd").hidden = false;
-    });
-    $("#shAddForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const title = $("#shName").value.trim().slice(0, 40), desc = $("#shDescIn").value.trim().slice(0, 300), price = Math.trunc(+$("#shPriceIn").value);
-      if (!shPicked) return shSay("#shAddMsg", "请先选图片或视频");
-      if (!title) return shSay("#shAddMsg", "请填商品名称");
-      if (!(price > 0)) return shSay("#shAddMsg", "请填价格");
-      const btn = $("#shAddGo"); btn.disabled = true; shSay("#shAddMsg", "压缩并上传中…", true);
-      try {
-        const video = shPicked.videoFile ? await shDataUrl(shPicked.videoFile) : "";
-        const full = video ? "" : shShrink(shPicked, 1600, 900000, false), thumb = shShrink(shPicked, 360, 60000, $("#shBlur").checked);
-        if ((!full && !video) || !thumb) throw new Error("图片太大，压缩不下来");
-        const { db, F } = FB, ref = F.doc(F.collection(db, "items")), b = F.writeBatch(db);
-        b.set(ref, { title, desc, price, thumb, kind: video ? "video" : "image", active: true, created: F.serverTimestamp() });
-        b.set(F.doc(db, "items", ref.id, "full", "main"), video ? { video } : { img: full });
-        await b.commit();
-        $("#shAdd").hidden = true; toast("已上架「" + title + "」");
-      } catch (err) { shSay("#shAddMsg", err && err.code === "permission-denied" ? "没有权限（安全规则可能还没更新）" : (err && err.message) || "上传失败"); }
-      finally { btn.disabled = false; }
-    });
-    const shTab = (mine) => { shMine = mine; $("#shTabAll").setAttribute("aria-selected", String(!mine)); $("#shTabMine").setAttribute("aria-selected", String(mine)); shRender(); };
-    $("#shTabAll").addEventListener("click", () => shTab(false));
-    $("#shTabMine").addEventListener("click", () => shTab(true));
-    $("#shBack").addEventListener("click", () => { $("#shPage").hidden = true; });
-    $("#drShop").addEventListener("click", () => drClose(async () => { $("#shPage").hidden = false; shTab(false); try { await fb(); shWatch(); } catch (e) { shSay("#shMsg", "连不上服务器"); } }));
-    acHooks.push((u) => { shOwnedWatch(u); });
-    acRenderHooks.push(() => { if (!$("#shPage").hidden) $("#shChips").textContent = acUser ? (acDoc && typeof acDoc.chips === "number" ? fmt(acDoc.chips) : "…") : "—"; });
-    acStart();
+  // Accounts: Firebase sign-in (project impcsn-708d0); the balance is kept on the account, so it follows the player to any phone.
+  // users/{uid} = { name, email, bank, t } where t is when the balance last changed (newest wins between phones).
+  // Signed out, the phone keeps its own guest balance; it comes back on sign-out.
+  const FB_CFG = { apiKey: "AIzaSyCSN_dCcn2FIs4dx190qXFgRIdX4-nAOE8", authDomain: "impcsn-708d0.firebaseapp.com", projectId: "impcsn-708d0", storageBucket: "impcsn-708d0.firebasestorage.app", messagingSenderId: "734009050654", appId: "1:734009050654:web:f57e86b820c8dd7a93500f" };
+  const FB_SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+  // var, not let: save() runs before this line on start-up
+  var FB = null, acUser = null, acDoc = null, acUnsub = null, acMode = "in", acNewName = "", acReady = false, acApplying = false, acTimer = 0, acKnown = null;
+  const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
+  async function fb() {
+    if (FB) return FB;
+    const [app, auth, fs] = await Promise.all(["app", "auth", "firestore"].map((m) => import(FB_SDK + "firebase-" + m + ".js")));
+    const a = app.initializeApp(FB_CFG);
+    FB = { auth: auth.getAuth(a), db: fs.getFirestore(a), A: auth, F: fs };
+    return FB;
   }
+  const AC_ERR = {
+    "auth/invalid-credential": "邮箱或密码不对", "auth/wrong-password": "邮箱或密码不对", "auth/user-not-found": "这个邮箱还没注册",
+    "auth/email-already-in-use": "这个邮箱已经注册过，请直接登录", "auth/weak-password": "密码至少 6 位", "auth/invalid-email": "邮箱格式不对",
+    "auth/missing-password": "请输入密码", "auth/missing-email": "请输入邮箱", "auth/too-many-requests": "尝试太多次了，请稍后再试", "auth/network-request-failed": "网络不通，请检查网络",
+    "auth/popup-blocked": "弹窗被拦截了，请改用邮箱登录", "auth/popup-closed-by-user": "已取消 Google 登录", "auth/cancelled-popup-request": "已取消 Google 登录",
+    "auth/operation-not-allowed": "这种登录方式还没开启", "auth/configuration-not-found": "登录功能还没开启", "auth/unauthorized-domain": "这个网址还没获得登录授权",
+    "auth/invalid-phone-number": "手机号格式不对", "auth/missing-phone-number": "请输入手机号", "auth/invalid-verification-code": "验证码不对",
+    "auth/missing-verification-code": "请输入验证码", "auth/code-expired": "验证码过期了，请重新发送", "auth/quota-exceeded": "今天的短信发完了，请改用邮箱或 Google 登录",
+    "auth/captcha-check-failed": "人机验证失败，请再试一次", "auth/billing-not-enabled": "短信登录还没开通（Firebase 需要开启付费方案）", "auth/operation-not-supported-in-this-environment": "这个浏览器不支持短信登录",
+    "permission-denied": "没有权限读取账号", "unavailable": "连不上服务器，请稍后再试",
+  };
+  const acSay = (t, ok) => { const m = $("#acMsg"); m.textContent = t || ""; m.className = "pay-msg " + (ok ? "ok" : "bad"); };
+  const acFail = (e) => { console.warn(e); acSay(AC_ERR[e && e.code] || "出错了：" + ((e && (e.code || e.message)) || "未知")); };
+  const acId = (u) => (u && (u.email || u.phoneNumber)) || "";
+  const acName = () => (acDoc && acDoc.name) || (acUser && (acUser.displayName || (acUser.email ? acUser.email.split("@")[0] : acUser.phoneNumber ? "玩家" + acUser.phoneNumber.slice(-4) : ""))) || "";
+  function acRender() {
+    const on = !!acUser, nm = acName();
+    $("#acOut").hidden = on; $("#acIn").hidden = !on; if (on) $("#acPhone").hidden = true;
+    const b = $("#acBtn");
+    b.hidden = false; b.classList.toggle("in", on);
+    b.querySelector("span").textContent = on ? (nm.slice(0, 1).toUpperCase() || "我") : "登录";
+    b.title = on ? "我的账号" : "登录 / 注册"; b.setAttribute("aria-label", b.title);
+    $("#drOut").hidden = on; $("#drIn").hidden = !on;
+    if (on) {
+      $("#drAv").textContent = nm.slice(0, 1).toUpperCase() || "我"; $("#drName").textContent = nm || "玩家";
+      $("#drMail").textContent = acId(acUser) || "—";
+      $("#acNameShow").textContent = nm || "—"; $("#acWho").textContent = acId(acUser) || "—"; $("#acWhoLbl").textContent = acUser.email ? "邮箱" : "手机";
+    }
+    addBank(0);
+  }
+  // put a balance on screen without sending it back to the account
+  function acSetBank(v) { acKnown = Math.round(v * 100) / 100; acApplying = true; S.bank = Math.round(v * 100) / 100; addBank(0); acApplying = false; }
+  // the balance changed on this phone: remember when, and send it to the account a few seconds later
+  function acDirty() {
+    if (!acUser || !acReady || acApplying || (S.bank === acKnown && !acTimer)) return;
+    lsSet("gbc-acct-t", String(Date.now()));
+    clearTimeout(acTimer); acTimer = setTimeout(acPush, 4000);
+  }
+  function acPush() {
+    clearTimeout(acTimer); acTimer = 0;
+    if (!acUser || !acReady || !FB) return;
+    const t = Number(lsGet("gbc-acct-t")) || Date.now();
+    acKnown = S.bank;
+    FB.F.setDoc(FB.F.doc(FB.db, "users", acUser.uid), { bank: S.bank, t }, { merge: true }).catch((e) => console.warn(e));
+  }
+  addEventListener("pagehide", () => { if (acTimer) acPush(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && acTimer) acPush(); });
+  function acWatch(u) {
+    const { db, F } = FB, ref = F.doc(db, "users", u.uid);
+    let making = false;
+    acUnsub = F.onSnapshot(ref, { includeMetadataChanges: true }, async (snap) => {
+      if (snap.metadata.fromCache) return;
+      if (!snap.exists()) {
+        // a new account starts with the balance this phone has now
+        if (making) return; making = true;
+        const name = (acNewName || u.displayName || (u.email ? u.email.split("@")[0] : u.phoneNumber ? "玩家" + u.phoneNumber.slice(-4) : "") || "玩家").slice(0, 20), t = Date.now();
+        try { await F.setDoc(ref, { email: u.email || "", name, bank: S.bank, t }); lsSet("gbc-acct-t", String(t)); acKnown = S.bank; acReady = true; }
+        catch (e) { acFail(e); }
+        return;
+      }
+      if (snap.metadata.hasPendingWrites) return;
+      acDoc = snap.data();
+      const mine = Number(lsGet("gbc-acct-t")) || 0, theirs = Number(acDoc.t) || 0;
+      if (!acReady) {
+        acReady = true;
+        // this phone played after the last save reached the account (closed too fast, or offline): keep its balance
+        if (lsGet("gbc-acct") === u.uid && mine > theirs && typeof acDoc.bank === "number") acPush();
+        else if (typeof acDoc.bank === "number") { acSetBank(acDoc.bank); lsSet("gbc-acct-t", String(theirs)); }
+      } else if (theirs > mine && typeof acDoc.bank === "number") {
+        // played on another phone since: take that balance
+        acSetBank(acDoc.bank); lsSet("gbc-acct-t", String(theirs));
+      }
+      lsSet("gbc-acct", u.uid);
+      acRender();
+    }, acFail);
+  }
+  async function acStart() {
+    try { await fb(); } catch (e) { return; }
+    FB.A.onAuthStateChanged(FB.auth, (u) => {
+      if (acUnsub) { acUnsub(); acUnsub = null; }
+      if (acUser && !u) acPush();
+      const was = lsGet("gbc-acct");
+      if (u && !was) lsSet("gbc-guest", String(S.bank)); // signing in: keep the guest balance for later
+      if (!u && was) {
+        // signed out: back to this phone's guest balance
+        const g = Number(lsGet("gbc-guest"));
+        acSetBank(isFinite(g) && lsGet("gbc-guest") != null ? g : START);
+        lsSet("gbc-guest", null); lsSet("gbc-acct", null); lsSet("gbc-acct-t", null);
+      }
+      if (u && was && was !== u.uid) lsSet("gbc-acct-t", null); // a different account on this phone
+      acUser = u; acDoc = null; acReady = false; acRender();
+      if (u) acWatch(u);
+    });
+  }
+  function acTab(m) {
+    acMode = m; const up = m === "up";
+    $("#acTabIn").setAttribute("aria-selected", String(!up)); $("#acTabUp").setAttribute("aria-selected", String(up));
+    $("#acName").hidden = $("#acPass2").hidden = !up; $("#acForgot").hidden = up;
+    $("#acGo").textContent = up ? "注册" : "登录";
+    $("#acPass").autocomplete = up ? "new-password" : "current-password";
+    acSay("");
+  }
+  function acOpen() {
+    closePops(); acPhoneMode(false); $$(".sheet").forEach((x) => { x.hidden = true; });
+    acSay("");
+    $("#acpLead").textContent = acUser ? "你的账号 · 余额会自动保存" : "登录后余额存在账号里，换手机也不会丢";
+    $("#acRename").hidden = true; $("#acNameRow").hidden = false;
+    $("#acPage").hidden = false;
+  }
+  const acClose = () => { $("#acPage").hidden = true; };
+  const acDone = (t) => { acSay(t, true); setTimeout(() => { if (acUser) acClose(); }, 700); };
+  async function acRun(btn, job) {
+    btn.disabled = true; acSay("请稍候…", true);
+    try { await fb(); await job(); } catch (e) { acFail(e); } finally { btn.disabled = false; }
+  }
+  $("#drAcct").hidden = false; $("#acBtn").hidden = false;
+  $("#drLogin").addEventListener("click", () => drClose(() => acOpen()));
+  $("#drMe").addEventListener("click", () => drClose(() => acOpen()));
+  $("#acBtn").addEventListener("click", () => acOpen());
+  $("#acBack").addEventListener("click", acClose);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") acClose(); });
+  $("#acTabIn").addEventListener("click", () => acTab("in"));
+  $("#acTabUp").addEventListener("click", () => acTab("up"));
+  $("#acForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const m = $("#acEmail").value.trim(), pw = $("#acPass").value;
+    if (acMode === "up") {
+      const name = $("#acName").value.trim().replace(/\s+/g, " ");
+      if (!name) return acSay("请填昵称");
+      if ([...name].length > 20) return acSay("昵称最多 20 个字");
+      if (pw !== $("#acPass2").value) return acSay("两次输入的密码不一样");
+      acRun($("#acGo"), async () => { acNewName = name; await FB.A.createUserWithEmailAndPassword(FB.auth, m, pw); acDone("注册成功，欢迎 " + name); });
+    } else acRun($("#acGo"), async () => { await FB.A.signInWithEmailAndPassword(FB.auth, m, pw); acDone("已登录"); });
+  });
+  $("#acForgot").addEventListener("click", (e) => acRun(e.currentTarget, async () => {
+    const m = $("#acEmail").value.trim(); if (!m) return acSay("先在上面填你的邮箱");
+    await FB.A.sendPasswordResetEmail(FB.auth, m); acSay("重设密码的邮件已发到 " + m, true);
+  }));
+  $("#acGoogle").addEventListener("click", (e) => acRun(e.currentTarget, async () => { await FB.A.signInWithPopup(FB.auth, new FB.A.GoogleAuthProvider()); acDone("已登录"); }));
+  const acEditName = (on) => { $("#acRename").hidden = !on; $("#acNameRow").hidden = on; if (on) { $("#acNameIn").value = acName(); $("#acNameIn").focus(); } };
+  $("#acNameEdit").addEventListener("click", () => { acSay(""); acEditName(true); });
+  $("#acNameCancel").addEventListener("click", () => acEditName(false));
+  $("#acRename").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = $("#acNameIn").value.trim().replace(/\s+/g, " ");
+    if (!name) return acSay("昵称不能是空的");
+    if ([...name].length > 20) return acSay("昵称最多 20 个字");
+    if (name === acName()) return acEditName(false);
+    acRun($("#acNameSave"), async () => {
+      await FB.F.setDoc(FB.F.doc(FB.db, "users", acUser.uid), { name }, { merge: true });
+      acEditName(false); acSay("昵称已改成「" + name + "」", true);
+    });
+  });
+  $("#acLogout").addEventListener("click", (e) => acRun(e.currentTarget, async () => { acPush(); await FB.A.signOut(FB.auth); acTab("in"); acSay("已退出登录", true); }));
+
+  // phone sign-in: an SMS code (Malaysian numbers can be typed as 01x…; others with +country code)
+  // off for now: SMS needs the paid Firebase plan (and is billed per message); set to true to bring the button back
+  const PHONE_LOGIN = false;
+  $("#acPhoneBtn").hidden = !PHONE_LOGIN;
+  let acConfirm = null, acVerifier = null, acTelNo = "";
+  function acPhoneMode(on) {
+    $("#acPhone").hidden = !on; $("#acOut").hidden = on || !!acUser;
+    $("#acPhoneForm").hidden = false; $("#acCodeForm").hidden = true; $("#acCode").value = ""; acSay("");
+    if (on) setTimeout(() => $("#acTel").focus(), 50);
+  }
+  const acTelFix = (v) => {
+    const d = v.replace(/[\s\-()]/g, "");
+    if (/^\+\d{8,15}$/.test(d)) return d;
+    if (/^60\d{8,11}$/.test(d)) return "+" + d;
+    if (/^0\d{8,10}$/.test(d)) return "+6" + d;
+    return "";
+  };
+  async function acSendCode() {
+    const tel = acTelFix($("#acTel").value);
+    if (!tel) return acSay("手机号格式不对，例如 0123456789 或 +6591234567");
+    await acRun($("#acSend"), async () => {
+      if (!acVerifier) acVerifier = new FB.A.RecaptchaVerifier(FB.auth, "acRecap", { size: "invisible" });
+      FB.auth.languageCode = "zh-CN";
+      try { acConfirm = await FB.A.signInWithPhoneNumber(FB.auth, tel, acVerifier); }
+      catch (e) { try { acVerifier.clear(); } catch (x) {} acVerifier = null; $("#acRecap").innerHTML = ""; throw e; }
+      acTelNo = tel;
+      $("#acPhoneForm").hidden = true; $("#acCodeForm").hidden = false;
+      $("#acSentTo").textContent = "验证码已发到 " + tel; acSay("");
+      setTimeout(() => $("#acCode").focus(), 50);
+    });
+  }
+  $("#acPhoneBtn").addEventListener("click", () => acPhoneMode(true));
+  $("#acPhoneBack").addEventListener("click", () => acPhoneMode(false));
+  $("#acPhoneForm").addEventListener("submit", (e) => { e.preventDefault(); acSendCode(); });
+  $("#acResend").addEventListener("click", () => { $("#acPhoneForm").hidden = false; $("#acCodeForm").hidden = true; $("#acTel").value = acTelNo; acSendCode(); });
+  $("#acCodeForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const c = $("#acCode").value.replace(/\D/g, "");
+    if (c.length !== 6) return acSay("请输入 6 位验证码");
+    acRun($("#acVerify"), async () => { await acConfirm.confirm(c); acPhoneMode(false); acDone("已登录"); });
+  });
+  acRender();
+  if (!/[?&]noacct\b/.test(location.search)) setTimeout(acStart, 300);
   if (!MORE_DEALERS) { $("#onBg")?.remove(); $("#v-online .on-donate")?.remove(); }
   else { const bg = $("#onBg"); if (bg) bg.innerHTML = '<img class="p1" src="' + dealerAssetUrl("m12-full", MODEL_EDGE_REVISION) + '" alt="">'; }
   const DEALER_IDLE_COLUMNS = 8;
@@ -5718,9 +5223,10 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   function fitDealerScene(id) {
     const st = $("#" + id), main = $("main"), min = id === "rmScene" ? 130 : 132;
     if (!st || !st.getClientRects().length) return;
-    st.style.setProperty("--scene-height", "280px");
-    const over = main.scrollHeight - main.clientHeight;
-    const h = Math.round(Math.max(min, Math.min(280, 280 - over)));
+    const cap = 280;
+    st.style.setProperty("--scene-height", cap + "px");
+    let over = main.scrollHeight - main.clientHeight;
+    const h = Math.round(Math.max(min, Math.min(cap, cap - over)));
     st.style.setProperty("--scene-height", h + "px");
     // a short scene gives the dealer a little less height so the table in front of her keeps room for the cards
     st.style.setProperty("--portrait-scale", h < 175 ? ".7" : ".78");
@@ -5997,9 +5503,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     $("#bacBetTotal").textContent = fmt(bacTotal());
     $("#bacName").textContent = bac.name;
     $("#bacLim").textContent = limitText("bac", bac); sceneMin("#bacScene", "bac", bac);
-    $$("#bacTables button").forEach((b) => { b.setAttribute("aria-pressed", String(tables[+b.dataset.t] === bac)); b.disabled = false; b.hidden = !!tables[+b.dataset.t].vip !== !!bac.vip; });
-    if (S.view === "baccarat") chipRack(bac.vip ? "vip" : "bank");
-    balMirrors();
+    $$("#bacTables button").forEach((b) => { b.setAttribute("aria-pressed", String(tables[+b.dataset.t] === bac)); b.disabled = false; });
     renderAuto();
   }
   function clearWins() {
@@ -6023,8 +5527,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     const top = () => ["#bacScene", "#bacPivot"].map((q) => $(q));
     const can = () => !document.querySelector(".sq-dock"); can.reason = () => "咪牌中，看完牌再换桌";
     dragSwitch($("#v-baccarat"), top, can, (d) => {
-      const grp = tables.filter((t) => !!t.vip === !!bac.vip);
-      useTable(tables.indexOf(grp[(grp.indexOf(bac) + d + grp.length) % grp.length]));
+      useTable((tables.indexOf(bac) + d + tables.length) % tables.length);
       return top();
     });
   }
@@ -6052,19 +5555,16 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     1000: { main: [1000, 250000], tie: [300, 31000], pair: [300, 22000], either: [300, 50000], perfect: [300, 1250], dragon: [300, 8000] },
     2000: { main: [2000, 500000], tie: [300, 62000], pair: [300, 45000], either: [300, 100000], perfect: [300, 2500], dragon: [300, 16000] },
     5000: { main: [5000, 1000000], tie: [300, 125000], pair: [300, 90000], either: [300, 200000], perfect: [300, 5000], dragon: [300, 33000] },
-    // VIP, in chips: 1–200 on 闲 / 庄; each side bet's maximum ≈ 200 ÷ its payout, minimum 1
-    vip: { main: [1, 200], tie: [1, 25], pair: [1, 18], either: [1, 40], perfect: [1, 5], dragon: [1, 7] },
   };
   // 龙虎 (500): 龙 / 虎 like the main bets, 和 8:1, 同花和 50:1, 单双 1:1 with the side minimum
-  const DT_VIP_LIMITS = { dragon: [1, 200], tiger: [1, 200], tie: [1, 25], suited: [1, 4], dodd: [1, 200], deven: [1, 200], todd: [1, 200], teven: [1, 200] };
   const DT_LIMITS = { dragon: [500, 150000], tiger: [500, 150000], tie: [100, 18000], suited: [100, 3000], dodd: [100, 150000], deven: [100, 150000], todd: [100, 150000], teven: [100, 150000] };
   const BAC_SPOT = { player: "main", banker: "main", tie: "tie", ppair: "pair", bpair: "pair", either: "either", perfect: "perfect", pdragon: "dragon", bdragon: "dragon" };
-  const BAC_TIER = { A: 1000, B: 1000, C: 2000, D: 2000, E: 1000, F: 1000, G: "vip", H: "vip", I: "vip", J: "vip" }, ROOM_TIER = 5000;
+  const BAC_TIER = { A: 1000, B: 1000, C: 2000, D: 2000, E: 1000, F: 1000 }, ROOM_TIER = 5000;
   const bacLimit = (tier, k) => LIMIT_TIERS[tier][BAC_SPOT[k]];
   // [min, max] for a spot at a table (null when limits are off)
   function spotLimit(game, tb, k) {
     if (!LIMITS_ON) return null;
-    if (game === "dt") return (tb && tb.vip ? DT_VIP_LIMITS : DT_LIMITS)[k] || null;
+    if (game === "dt") return DT_LIMITS[k] || null;
     if (game === "room") return bacLimit(ROOM_TIER, k);
     return bacLimit(BAC_TIER[tb.name], k);
   }
@@ -6076,7 +5576,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     const l = spotLimit(game, tb, k), cur = bets[k] || 0;
     if (!l) return { add: chip };
     let add = cur < l[0] ? Math.max(chip, l[0] - cur) : chip;
-    if (cur >= l[0] && MAIN_SPOT[k] && add % 100 && !tb.vip) return { err: SPOT_NAME[k] + "每次至少加 100" };
+    if (cur >= l[0] && MAIN_SPOT[k] && add % 100) return { err: SPOT_NAME[k] + "每次至少加 100" };
     if (cur + add > l[1]) return { err: "超过限红：" + SPOT_NAME[k] + "最高 " + fmt(l[1]) };
     return { add };
   }
@@ -6088,7 +5588,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   // as the deal starts, anything under a spot's minimum goes back to the player
   function refundUnderMin(game, tb, bets) {
     const back = [];
-    for (const k of Object.keys(bets)) { const l = spotLimit(game, tb, k); if (l && bets[k] > 0 && bets[k] < l[0]) { wAdd(tb, bets[k]); back.push(SPOT_NAME[k] + " " + fmt(bets[k])); bets[k] = 0; } }
+    for (const k of Object.keys(bets)) { const l = spotLimit(game, tb, k); if (l && bets[k] > 0 && bets[k] < l[0]) { addBank(bets[k]); back.push(SPOT_NAME[k] + " " + fmt(bets[k])); bets[k] = 0; } }
     return back.length ? "低于最低限红，已退回：" + back.join("、") : "";
   }
   // the table's limit line, for the footer and the 限红 sheet
@@ -6130,23 +5630,23 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       const t = tb(); if (t.busy) return;
       o.clearWins();
       const k = s.dataset[o.attr], r = betAdd(o.game, t, k, t.bets, S.chip); if (r.err) { note(r.err); return; }
-      if (!wTake(t, r.add)) { note(t.vip ? "筹码不足，可以在菜单里增加筹码" : "筹码不足"); return; }
+      if (!take(r.add)) { note("筹码不足"); return; }
       t.bets[k] += r.add; t.hist.push([k, r.add]); o.render();
     }));
-    $("#" + o.p + "Undo").addEventListener("click", () => { const t = tb(); if (t.busy || !t.hist.length) return; const [k, a] = t.hist.pop(); t.bets[k] = Math.max(0, t.bets[k] - a); wAdd(t, a); o.render(); });
+    $("#" + o.p + "Undo").addEventListener("click", () => { const t = tb(); if (t.busy || !t.hist.length) return; const [k, a] = t.hist.pop(); t.bets[k] = Math.max(0, t.bets[k] - a); addBank(a); o.render(); });
     $("#" + o.p + "Double").addEventListener("click", () => {
       const t = tb(), sum = total(); if (t.busy || !sum) return;
       const over = overMax(o.game, t, t.bets, { ...t.bets }); if (over) { note("加倍会超过限红：" + over); return; }
-      if (!wTake(t, sum)) { note("筹码不足，无法加倍"); return; }
+      if (!take(sum)) { note("筹码不足，无法加倍"); return; }
       for (const k of o.keys) if (t.bets[k]) { t.hist.push([k, t.bets[k]]); t.bets[k] *= 2; }
       o.render();
     });
-    $("#" + o.p + "Clear").addEventListener("click", () => { const t = tb(); if (t.busy) return; wAdd(t, total()); t.bets = o.empty(); t.hist = []; o.render(); });
+    $("#" + o.p + "Clear").addEventListener("click", () => { const t = tb(); if (t.busy) return; addBank(total()); t.bets = o.empty(); t.hist = []; o.render(); });
     $("#" + o.p + "Rebet").addEventListener("click", () => {
       const t = tb(); if (t.busy || !t.last) return;
-      wAdd(t, total()); t.bets = o.empty(); t.hist = [];
+      addBank(total()); t.bets = o.empty(); t.hist = [];
       const over = overMax(o.game, t, t.bets, t.last); if (over) { note("上局下注超过这桌限红：" + over); o.render(); return; }
-      if (!wTake(t, sumBets(t.last))) { note("筹码不足，无法重复上局下注"); o.render(); return; }
+      if (!take(sumBets(t.last))) { note("筹码不足，无法重复上局下注"); o.render(); return; }
       Object.assign(t.bets, t.last);
       for (const k of o.keys) if (t.bets[k]) t.hist.push([k, t.bets[k]]);
       o.render();
@@ -6201,7 +5701,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     let pay = 0;
     for (const k of BAC_KEYS) pay += tb.bets[k] * mult[k];
     pay = Math.round(pay * 100) / 100;
-    if (tb.vip) vipPay(tb, "bac", pay); else if (pay) addBank(pay);
+    if (pay) addBank(pay);
     const name = { player: "闲赢", banker: "庄赢", tie: "和局" }[win];
     const extra = [pp ? "闲对" : "", bp ? "庄对" : ""].filter(Boolean).join(" ");
     const text = "<b>" + name + " " + p + " : " + b + "</b>" + (extra ? " · " + extra : "") + (total ? " · " + net(pay - total) : "");
@@ -6404,7 +5904,6 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   function syncQuiet(game, tb) {
     const hand = tb.plan[tb.done];
     const back = refundUnderMin(game, tb, tb.bets); if (back) toast((game === "bac" ? "百家乐 " : "龙虎 ") + tb.name + " 桌 · " + back);
-    vipStake(tb, game);
     const r = game === "bac" ? settleHand(tb, hand) : dtSettle(tb, hand);
     tb.done++; tb.cardsLeft = tb.left[tb.done - 1];
     tb.rackRemaining = tb.cardsLeft;
@@ -6415,7 +5914,6 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   async function syncPlay(game, tb, late) {
     const bacG = game === "bac", scene = bacG ? bacScene : dtScene, hand = tb.plan[tb.done], order = dealOrder(game, hand);
     const back = refundUnderMin(game, tb, tb.bets);
-    vipStake(tb, game);
     if (back) { if (syncHere(game, tb)) msg($(bacG ? "#bacMsg" : "#dtMsg"), '<span class="l">' + back + "</span>"); toast((bacG ? "百家乐 " : "龙虎 ") + tb.name + " 桌 · " + back); }
     const here = () => syncHere(game, tb), per = DEALER_ACTION_MS + BAC_REVEAL_MS, skip = tb.squeeze ? 0 : Math.min(order.length, Math.floor(Math.max(0, late) / per));
     tb.dealing = tb.busy = true;
@@ -6665,13 +6163,13 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   // Lobby: one tile per table with its live big road
   tables.forEach((tb, i) => {
     const b = document.createElement("button");
-    b.type = "button"; b.className = "btile" + (tb.squeeze ? " xmas" : "") + (tb.vip ? " vip" : "");
+    b.type = "button"; b.className = "btile" + (tb.squeeze ? " xmas" : "");
     b.innerHTML = '<span class="bt-head"><span class="bt-ico"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="10" width="20" height="28" rx="3" transform="rotate(-10 16 24)"/><rect x="21" y="9" width="21" height="30" rx="3" fill="currentColor" fill-opacity=".14"/><text x="31.5" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">'+tb.name+'</text></svg></span><b>百家乐 ' + tb.name + '</b><span class="bt-cd" id="lcd' + i + '"></span></span>' +
       '<span class="road-scroll mini" id="lrs' + i + '"><span class="road" id="lr' + i + '"></span></span>' +
       '<span class="bt-stats" id="lst' + i + '"></span>' +
       '<span class="bt-shuf" id="lsh' + i + '" hidden><span class="bs-cards"><i></i><i></i><i></i><i></i></span><b>洗牌中</b><small></small></span>';
-    b.addEventListener("click", () => { if (tb.vip && !vipReady()) return; if (tables[i] !== bac || !bac.showing) { stopShuffle(bac, "#bacScene", "#bacShoeBox"); bac = tables[i]; bacSave(); selectBaccaratDealer(); if (bac.inDeal) drawInDeal(bac); else showLastHand(); renderRoad(); } go("baccarat"); });
-    $(tb.vip ? "#vipBac" : "#lobbyBac").appendChild(b);
+    b.addEventListener("click", () => { if (tables[i] !== bac || !bac.showing) { stopShuffle(bac, "#bacScene", "#bacShoeBox"); bac = tables[i]; bacSave(); selectBaccaratDealer(); if (bac.inDeal) drawInDeal(bac); else showLastHand(); renderRoad(); } go("baccarat"); });
+    $("#lobbyBac").appendChild(b);
   });
   function renderLobby() {
     tables.forEach((tb, i) => {
@@ -6700,7 +6198,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
      ====================================================== */
   const DT_KEYS = ["dragon", "tiger", "tie", "suited", "dodd", "deven", "todd", "teven"];
   const dtEmpty = () => Object.fromEntries(DT_KEYS.map((k) => [k, 0]));
-  dtTables = (APP_VIP ? Object.keys(VIP_DT) : ["A", "B"]).map((name, i) => ({ name, road: [], autoLeft: AUTO, busy: false, bets: dtEmpty(), hist: [], last: null, lastHand: null, syncOff: 3000 + i * 1523000, vip: APP_VIP, dealer: APP_VIP ? VIP_DT[name] : undefined }));   // shoes half a shoe apart
+  dtTables = ["A", "B"].map((name, i) => ({ name, road: [], autoLeft: AUTO, busy: false, bets: dtEmpty(), hist: [], last: null, lastHand: null, syncOff: 3000 + i * 1523000 }));   // shoes half a shoe apart
   dt = dtTables[0];
   try { const sv = JSON.parse(localStorage.getItem("gbc-dt") || "null"); if (sv && dtTables[sv.cur]) dt = dtTables[sv.cur]; } catch (e) {}
   function dtSave() { try { localStorage.setItem("gbc-dt", JSON.stringify({ cur: dtTables.indexOf(dt) })); } catch (e) {} }
@@ -6726,14 +6224,12 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     $("#dtBetTotal").textContent = fmt(dtTotal());
     $("#dtName").textContent = dt.name;
     $("#dtLim").textContent = limitText("dt", dt); sceneMin("#dtScene", "dt", dt);
-    $$("#dtTables button").forEach((b) => { b.setAttribute("aria-pressed", String(dtTables[+b.dataset.t] === dt)); b.disabled = false; b.hidden = !!dtTables[+b.dataset.t].vip !== !!dt.vip; });
-    if (S.view === "dt") chipRack(dt.vip ? "vip" : "bank");
-    balMirrors();
+    $$("#dtTables button").forEach((b) => { b.setAttribute("aria-pressed", String(dtTables[+b.dataset.t] === dt)); b.disabled = false; });
     renderAuto();
   }
   function dtClearWins() { $$("#v-dt .spot").forEach((x) => x.classList.remove("win")); $("#dtDSide").classList.remove("won"); $("#dtTSide").classList.remove("won"); }
   function dtShowScene() {
-    dtScene.select(dt.dealer || (dt.name === "A" ? "DRAGON" : "TIGER"));
+    dtScene.select(dt.name === "A" ? "DRAGON" : "TIGER");
     if (dt.inDeal) dtDrawInDeal(dt);
     else if (!dt.showing && !dtScene.collection) dtShowLast();
   }
@@ -6779,7 +6275,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   {
     const top = () => ["#dtScene", "#dtPivot"].map((q) => $(q));
     const can = () => true; can.reason = () => "";
-    dragSwitch($("#v-dt"), top, can, (d) => { const grp = dtTables.filter((t) => !!t.vip === !!dt.vip); dtUse(dtTables.indexOf(grp[(grp.indexOf(dt) + d + grp.length) % grp.length])); return top(); });
+    dragSwitch($("#v-dt"), top, can, (d) => { dtUse((dtTables.indexOf(dt) + d + dtTables.length) % dtTables.length); return top(); });
   }
   $("#dtLim").addEventListener("click", () => showLimits("dt", dt, "龙虎 " + dt.name + " 桌"));
   wireTableBets({ game: "dt", p: "dt", spots: "#v-dt .spot", attr: "dt", msg: "#dtMsg", keys: DT_KEYS, empty: dtEmpty, cur: () => dt, render: () => dtRender(), clearWins: () => dtClearWins() });
@@ -6797,7 +6293,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     let pay = 0;
     for (const k of DT_KEYS) pay += tb.bets[k] * mult[k];
     pay = Math.round(pay * 100) / 100;
-    if (tb.vip) vipPay(tb, "dt", pay); else if (pay) addBank(pay);
+    if (pay) addBank(pay);
     const name = { dragon: "龙赢", tiger: "虎赢", tie: suited ? "同花和" : "和局" }[win];
     const text = "<b>" + name + " " + hand.D.s + hand.D.r + " : " + hand.T.s + hand.T.r + "</b>" + (total ? " · " + net(pay - total) : "");
     tb.road.push({ w: win === "dragon" ? "B" : win === "tiger" ? "P" : "T", pp: false, bp: false });
@@ -6820,21 +6316,20 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   // lobby tiles
   dtTables.forEach((tb, i) => {
     const b = document.createElement("button");
-    b.type = "button"; b.className = "btile" + (tb.vip ? " vip" : "");
+    b.type = "button"; b.className = "btile";
     b.innerHTML = '<span class="bt-head"><span class="bt-ico"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="17" height="25" rx="3" transform="rotate(-8 13 23)"/><rect x="26" y="11" width="17" height="25" rx="3" transform="rotate(8 35 23)" fill="currentColor" fill-opacity=".14"/><text x="13.5" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" stroke="none">龙</text><text x="34.5" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" stroke="none">虎</text></svg></span><b>龙虎 ' + tb.name + '</b><span class="bt-cd" id="ldcd' + i + '"></span></span>' +
       '<span class="road-scroll mini" id="ldrs' + i + '"><span class="road" id="ldr' + i + '"></span></span>' +
       '<span class="bt-stats" id="ldst' + i + '"></span>' +
       '<span class="bt-shuf" id="ldsh' + i + '" hidden><span class="bs-cards"><i></i><i></i><i></i><i></i></span><b>洗牌中</b><small></small></span>';
-    b.addEventListener("click", () => { if (tb.vip && !vipReady()) return; if (dtTables[i] !== dt || !dt.showing) { stopShuffle(dt, "#dtScene", "#dtShoeBox"); dt = dtTables[i]; dtSave(); dtShowScene(); dtRoad(); } go("dt"); });
-    $(tb.vip ? "#vipDt" : "#lobbyDt").appendChild(b);
+    b.addEventListener("click", () => { if (dtTables[i] !== dt || !dt.showing) { stopShuffle(dt, "#dtScene", "#dtShoeBox"); dt = dtTables[i]; dtSave(); dtShowScene(); dtRoad(); } go("dt"); });
+    $("#lobbyDt").appendChild(b);
   });
   // every table finds its place on the shared clock before anything is drawn
   syncAll();
   // tell everyone once that the tables are now shared
-  try { if (!APP_VIP && !localStorage.getItem("gbc-sync-note")) { localStorage.setItem("gbc-sync-note", "1"); setTimeout(() => { $("#syncNote").hidden = false; }, 900); } } catch (e) {}
+  try { if (!localStorage.getItem("gbc-sync-note")) { localStorage.setItem("gbc-sync-note", "1"); setTimeout(() => { $("#syncNote").hidden = false; }, 900); } } catch (e) {}
   // Show each new dealer announcement once, after the shared tables notice has closed.
   function showNewDealerPromo() {
-    if (APP_VIP) return;   // the 俱乐部 announcements are not about Imperial Club
     try { if (localStorage.getItem(DEALER_PROMO_KEY)) return; } catch (e) { return; }
     if ($("#syncNote").hidden) openDealerPromo();
     else setTimeout(showNewDealerPromo, 500);
