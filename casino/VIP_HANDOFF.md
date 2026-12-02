@@ -7,7 +7,7 @@
 
 | 项目 | 内容 |
 |---|---|
-| 正式版 | https://hkleong.github.io/Leo/vip/ — **v1.1.0**（2026-12-02 上线，Firestore 规则已同步发布） |
+| 正式版 | https://hkleong.github.io/Leo/vip/ — **v1.1.1**（含管理页「报表」；规则同 v1.1.0） |
 | 测试版 | https://hkleong.github.io/Leo/vip-test/ — **v1.1.0**（drand 开牌 + 三项防护，已全部测过） |
 | 管理页（旧，独立页面） | https://hkleong.github.io/Leo/vip/admin.html（App 菜单里的「管理」已取代它，可以不用） |
 | 姐妹 App「俱乐部」 | https://hkleong.github.io/Leo/casino/ — 同一份代码，不连 Firebase，归原来的对话管 |
