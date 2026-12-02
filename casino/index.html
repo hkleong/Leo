@@ -2317,7 +2317,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     <div class="sh-big"><img id="shItImg" alt=""><video id="shItVid" controls playsinline preload="metadata" hidden></video><span class="sh-lock" id="shItLock">🔒 购买后查看</span></div>
     <p class="sh-desc" id="shItDesc"></p>
     <button class="btn acp-go" id="shItBuy" type="button">购买</button>
-    <div class="sh-admin" id="shItAdmin" hidden><button class="btn ghost" id="shItPrice" type="button">改价格</button><button class="btn ghost" id="shItToggle" type="button">下架</button></div>
+    <div class="sh-admin" id="shItAdmin" hidden><button class="btn ghost" id="shItPrice" type="button">改价格</button><button class="btn ghost" id="shItToggle" type="button">下架</button><button class="btn ghost sh-del" id="shItDel" type="button">删除</button></div>
     <p class="pay-msg" id="shItMsg" aria-live="polite"></p>
   </div></div>
   <div class="sheet" id="shAdd" hidden><div class="sheet-in sh-add" role="dialog" aria-label="上架新商品">
@@ -4955,6 +4955,17 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     $("#shItToggle").addEventListener("click", async () => {
       const it = shItems.find((x) => x.id === shCur); if (!it) return;
       try { await FB.F.updateDoc(FB.F.doc(FB.db, "items", it.id), { active: !it.active }); shSay("#shItMsg", it.active ? "已下架（买过的人还能看）" : "已重新上架", true); } catch (e) { shSay("#shItMsg", "修改失败"); }
+    });
+    // admin: delete an item for good (with its picture or video)
+    $("#shItDel").addEventListener("click", async () => {
+      const it = shItems.find((x) => x.id === shCur); if (!it) return;
+      if (!confirm("永久删除「" + (it.title || "商品") + "」？删除后不能恢复，买过的人也看不到了。")) return;
+      try {
+        const { db, F } = FB, b = F.writeBatch(db);
+        b.delete(F.doc(db, "items", it.id, "full", "main")); b.delete(F.doc(db, "items", it.id));
+        await b.commit();
+        $("#shItVid").pause(); $("#shItem").hidden = true; toast("已删除「" + (it.title || "商品") + "」");
+      } catch (e) { shSay("#shItMsg", e && e.code === "permission-denied" ? "没有权限删除" : "删除失败"); }
     });
     // pictures are shrunk on the phone before upload: the full one under ~0.9 MB, the preview small (and blurred if chosen)
     function shLoad(file) {
