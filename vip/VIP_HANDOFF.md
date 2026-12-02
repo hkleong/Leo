@@ -58,6 +58,16 @@
   - 管理员能改任何人的筹码、处理订单、归零 `vipday`。
   - `isUploader()`：上传专用账号 `shop-uploader@imperialclub.app`（UID `NseHszoroxeS98SINFHgnpYvgSz1`）只能改商场商品。**它的密码只存在旧对话的临时目录里，新对话拿不到**；要用的话请用户同意后重新建一个，并把规则里的 UID 换掉。
 
+## NN 与 MP（v1.3.0）
+
+- **CC** = 原来的红色筹码（`chips`）。**NN** = 蓝色筹码（`nn`），只有管理员能加减（管理页「找玩家」选 NN）。**MP** = 金色积分，不存余额，按公式算：`int(wagered / 50) * 10 + mpBonus - mpSpent`（App 的 `mpOf()` 和规则的 `mpEarned()` 要一致）。
+- 牌桌下方的 CC / NN 切换（`VIP.cur`，存在 localStorage `ic-cur`）。一张桌一局只能用一种（`tb.cur`）；桌上有注时不能换。
+- NN 结算（用户决定）：赢了**本金退回 NN、赢的部分给 CC**；和局退回 NN；龙虎和局押龙/虎退一半 NN。按注项算：倍数 ≥1 的本金回 NN，多出的给 CC（`vipPay` 的 `nnBack`）。
+- 用户字段：`nn`、`nnStaked`（NN 在桌上未结算）、`wagered`（CC+NN 累积下注，算 MP）、`mpSpent`、`mpBonus`（预留，管理员可手动改）。`plays` 多了 `nn` 字段；`ledger` 多了 `cur`（"cc"/"nn"）。
+- 规则：`isNNStake`（≤600，记入 nnStaked 和 wagered，不动 vipday）；`isWin` 一次可同时给 CC 和退 NN：CC ≤ 用掉的 CC 注 ×201 + NN 注 ×200，退的 NN ≤ 用掉的 NN 注。CC 下注的 `wagered` 可加可不加（旧版 App 不加，所以旧 App 配新规则仍能玩）。
+- 商场：商品可以有 `price`（CC）和/或 `mp`（MP），至少一个；管理员「改价格」会问两个价格，留空就是不能用那种买。`owned` 多了 `cur`。
+- 规则测试：`tools/rules-tests/nnmp.test.mjs`（35 项）。
+
 ## 4. 发布流程
 
 Pages 分支是 `claude/nice-mayer-kj72ni`（另一位作者 EvilWind 也会推这个分支，**每次发布前先 fetch，确认本地和远端一致**）。
