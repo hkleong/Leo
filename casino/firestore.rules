@@ -29,5 +29,17 @@ service cloud.firestore {
         allow create: if isAdmin();
       }
     }
+
+    // a player files an order after paying; only the admin confirms or rejects it
+    match /orders/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['uid', 'pid', 'email', 'name', 'rm', 'ref', 'status', 'created'])
+        && request.resource.data.rm is number && request.resource.data.rm > 0 && request.resource.data.rm <= 100000
+        && request.resource.data.ref is string && request.resource.data.ref.size() <= 60;
+      allow read: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow update: if isAdmin();
+    }
   }
 }
