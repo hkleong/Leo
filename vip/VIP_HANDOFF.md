@@ -11,7 +11,7 @@
 
 | 项目 | 内容 |
 |---|---|
-| 正式版 | https://hkleong.github.io/Leo/vip/ — **v1.3.4**（默认 NN、NN、MP、分开改 CC / MP 价格、报表 NN 当充值；规则含新上传账号） |
+| 正式版 | https://hkleong.github.io/Leo/vip/ — **v1.3.5**（drand 已关闭、默认 NN、NN、MP、分开改 CC / MP 价格、报表 NN 当充值；规则含新上传账号） |
 | 测试版 | https://hkleong.github.io/Leo/vip-test/ — **v1.2.0**（百家乐 8 桌 + 龙虎 4 桌、开牌提速、iPad 版面） |
 | 管理页（旧，独立页面） | https://hkleong.github.io/Leo/vip/admin.html（App 菜单里的「管理」已取代它，可以不用） |
 | 姐妹 App「俱乐部」 | https://hkleong.github.io/Leo/casino/ — 代码在 `casino/`，归另一个对话管（拆分后它会接自己的 Firebase 项目 `impcsn-708d0`，和这里无关） |
@@ -91,7 +91,10 @@ git add docs/vip docs/vip-test && git commit && git push origin HEAD:claude/nice
   Claude-Session: <本对话的 session 链接>
   ```
 
-## 5. drand 开牌（v1.1.0）
+## 5. drand 开牌（v1.1.0–v1.3.4，**v1.3.5 起已关闭**）
+
+> ⚠️ 2026-12-02 用户因为卡顿要求退回：v1.3.5 起 VIP 桌和 v1.0 一样，每靴开局时用公开种子把整靴牌预先洗好（`shoePlan`），倒数到 0 就发牌（`VIP_LOCK = 0`）。**风险已向用户说明**：代码公开，懂技术的人能算出未来每一局。drand 的代码（`beacon`、`vipEnsure`）还留着但不会被用到；要恢复，把 `shoePlan` 里 VIP 的提前返回加回去、`VIP_LOCK` 改回 3500 即可。
+
 
 - 每张 VIP 桌的牌靴组成在洗牌时定好（`shoePlan`，种子公开无所谓）；**每一局**在停止下注（开牌前 `VIP_LOCK` = 3.5 秒）之后，用 drand quicknet（每 3 秒一个随机数）在那一刻之后发布的第一个随机数，把剩余牌洗一次再抽牌（`vipEnsure`）。下注时谁都算不出结果，所有手机拿到同一个随机数，所以仍是全球同步。
 - 中途进场会一次抓回这一靴之前每局的随机数（约几十个请求，会缓存）。
