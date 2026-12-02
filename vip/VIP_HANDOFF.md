@@ -3,25 +3,29 @@
 > 写给接手 Imperial Club 的新对话。原来的对话以后只管「俱乐部」（娱乐场），Imperial Club 的事都在这里继续。
 > 回复用户一律用中文。
 
+> **2026-12-02 拆分**：Imperial Club 的代码已经从 `casino/` 搬到独立的 `vip/` 文件夹，以后**只改 `vip/` 里的文件**。
+> `casino/` 归「俱乐部」的对话，它会从那边删掉所有 VIP 代码，不要再改 `casino/` 里的东西。
+> 拆分时 `vip/` 构建出来的正式版、测试版和拆分前逐字节相同（v1.2.0 测试版那一份，含 iPad 版面）。
+
 ## 1. 现况一览
 
 | 项目 | 内容 |
 |---|---|
 | 正式版 | https://hkleong.github.io/Leo/vip/ — **v1.1.1**（含管理页「报表」；规则同 v1.1.0） |
-| 测试版 | https://hkleong.github.io/Leo/vip-test/ — **v1.1.0**（drand 开牌 + 三项防护，已全部测过） |
+| 测试版 | https://hkleong.github.io/Leo/vip-test/ — **v1.2.0**（百家乐 8 桌 + 龙虎 4 桌、开牌提速、iPad 版面） |
 | 管理页（旧，独立页面） | https://hkleong.github.io/Leo/vip/admin.html（App 菜单里的「管理」已取代它，可以不用） |
-| 姐妹 App「俱乐部」 | https://hkleong.github.io/Leo/casino/ — 同一份代码，不连 Firebase，归原来的对话管 |
+| 姐妹 App「俱乐部」 | https://hkleong.github.io/Leo/casino/ — 代码在 `casino/`，归另一个对话管（拆分后它会接自己的 Firebase 项目 `impcsn-708d0`，和这里无关） |
 
 ### 发布须知
-以后凡是改到规则的版本，App 和规则都**必须同时上**：发布 `docs/vip`（见第 4 节）后，马上请用户到 Firebase →「Firestore Database」→「规则」，用 `casino/firestore.rules` **整段替换**后点「发布」（贴给用户时可以去掉注释行）。
+以后凡是改到规则的版本，App 和规则都**必须同时上**：发布 `docs/vip`（见第 4 节）后，马上请用户到 Firebase →「Firestore Database」→「规则」，用 `vip/firestore.rules` **整段替换**后点「发布」（贴给用户时可以去掉注释行）。
 
 ## 2. 代码在哪里
 
 - **代码仓库分支**：`claude/trusting-johnson-mb093l`（仓库 hkleong/Leo）。只推这个分支，不要开 PR，除非用户要求。
-- **两个 App 共用** `casino/index.html` + `casino/cabinet-test.css`。用 `APP_VIP` 开关区分：
-  - 源码里是 `const APP_VIP = /[?&]app=vip\b/.test(location.search);`（本地加 `?app=vip` 可以预览 VIP）。
-  - `build_app.py --app vip` 会把它换成 `true`，名字换成 Imperial Club、图标用 `icons-vip/`、关掉圣诞主题（`XMAS_THEME = "off"`）、带上 `admin.html`。
+- **Imperial Club 自己的代码在 `vip/`**：`index.html`、`cabinet-test.css`、`sw.js`、`manifest.webmanifest`、`admin.html`、`icons/`、`firestore.rules`、`build_app.py`、`tools/`、`art/`（只有 VIP 用的图：付款二维码、logo）。
+  - 代码是从俱乐部复制过来的，里面还留着 `APP_VIP` 开关和俱乐部的部分（别的游戏、联机房等），`vip/build_app.py` 构建时一律把 `APP_VIP` 换成 `true`。以后要清理这些俱乐部专用的代码也可以，别动到 VIP 用的就行。
   - 只给 VIP 的 CSS 用 `.app-vip` 前缀（`<html>` 上的 class）。
+- **共用的大图和音乐还放在 `casino/art`、`casino/music`**（荷官、牌桌、扑克牌等，约 130 MB，不想复制两份）。`vip/build_app.py` 先复制 `casino/art`，再把 `vip/art` 盖在上面。**不要改或删 `casino/art` 里的东西**；Imperial Club 想换某张图，就把新图放进 `vip/art` 同名路径，会自动覆盖。俱乐部那边如果删了 Imperial Club 还在用的图，构建会少图，请找用户协调。
 - **重要的常量 / 位置**（行号会变，用 grep 找）：
   - `VIP_BAC = { 1: "A", 2: "B", 3: "C", 4: "D", 5: "M8", 6: "M9", 7: "M10", 8: "M11" }`、`VIP_DT = { 1: "DRAGON", 2: "TIGER", 3: "M12", 4: "M13" }`：VIP 桌号和荷官（v1.2.0 起百家乐 8 桌、龙虎 4 桌，荷官按号码排；5 号甜甜没有上 VIP 桌）。VIP 桌的限红看 `tb.vip`，不看桌名。
   - drand 随机数会存在手机的 localStorage（`ic-beacons`），下次打开只抓新的；进场补抓只问一个服务器，单局开牌才两个服务器一起问。
@@ -41,7 +45,7 @@
 
 - 项目：`imperialclub-53433`；Firestore 位置 asia-southeast1；登录方式：邮箱/密码 + Google。已授权网域含 `hkleong.github.io`。
 - 用户**决定不升级 Blaze**（要预付 RM 120）。所以没有 Cloud Functions，结算在手机上做，靠规则限制。
-- **规则只能由用户自己在 Firebase 控制台发布**，我们改不了。规则源文件：`casino/firestore.rules`，每次改都给用户整段贴上。
+- **规则只能由用户自己在 Firebase 控制台发布**，我们改不了。规则源文件：`vip/firestore.rules`，每次改都给用户整段贴上。
 - 数据结构：
   - `users/{uid}`：`email, name, pid(6 位), chips, created`，VIP 另加 `staked`（已扣未结算的下注）、`vipNet`（累计输赢）、`lastWin`（上次派彩时间）、`lastBuy`（商场）。
     - 子集合 `ledger`（管理员加减记录）、`plays`（每笔扣注/派彩）、`owned`（买过的商品）。
@@ -61,8 +65,8 @@ Pages 分支是 `claude/nice-mayer-kj72ni`（另一位作者 EvilWind 也会推�
 ```bash
 P=<Pages 分支的 worktree>     # 例如：git worktree add $P origin/claude/nice-mayer-kj72ni
 cd $P && git fetch -q origin claude/nice-mayer-kj72ni   # 远端要和本地 HEAD 一样，不一样先合并
-python3 /home/user/Leo/casino/build_app.py $P/docs/vip --app vip        # 正式版（用户说「上正式版」才做）
-APPARG="--app vip" casino/tools/vip/mktest.sh $P/docs/vip-test          # 测试版
+python3 /home/user/Leo/vip/build_app.py $P/docs/vip        # 正式版（用户说「上正式版」才做）
+bash /home/user/Leo/vip/tools/mktest.sh $P/docs/vip-test     # 测试版
 git add docs/vip docs/vip-test && git commit && git push origin HEAD:claude/nice-mayer-kj72ni
 ```
 
@@ -83,8 +87,8 @@ git add docs/vip docs/vip-test && git commit && git push origin HEAD:claude/nice
 
 ## 6. 测试方法（Firebase 官方模拟器，本机）
 
-工具在 `casino/tools/vip/`：
-- `mktest.sh`：生成测试版（`APPARG="--app vip"` 生成 VIP）。
+工具在 `vip/tools/`：
+- `mktest.sh <目录>`：生成测试版（用 `vip/build_app.py`；`QA=1` 时多出 `window.__qa` 方便测试，不要发布 QA 版）。
 - `emupatch.py <目录>`：让该目录的 App 加 `?emu` 时连本机模拟器。
 - `firebase.json`：模拟器设定（Firestore 8089、Auth 9099）。
 - `rules-tests/`：规则测试（`rules.test.mjs` 34 项、`vip2.test.mjs` 17 项 VIP、`up.test.mjs` 9 项上传账号）。
@@ -92,7 +96,7 @@ git add docs/vip docs/vip-test && git commit && git push origin HEAD:claude/nice
 
 做法（在一个放了 `firebase-tools@13`、`@firebase/rules-unit-testing@3`、`firebase@10` 的目录里）：
 ```bash
-cp casino/firestore.rules rules.rules   # 测试读 rules.rules
+cp vip/firestore.rules rules.rules   # 测试读 rules.rules
 npx firebase emulators:exec --only firestore --project imperialclub-rules "node vip2.test.mjs; node rules.test.mjs rules.rules; node up.test.mjs"
 # App 流程：先 build + emupatch，开 http.server，再
 npx firebase emulators:exec --only firestore,auth --project imperialclub-53433 "node vip-protections.js http://localhost:8791"
