@@ -1662,7 +1662,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 #v-lobby > .notice { margin-bottom: 8px; }
 @media (prefers-reduced-motion: reduce) { .notice-text { animation: none; transform: translate(0, -50%); } }
 </style>
-<link rel="stylesheet" href="cabinet-test.css?v=ec925e92-table-racks">
+<link rel="stylesheet" href="cabinet-test.css?v=a644ee72-table-racks">
 
 <script>
   // Christmas look (snowy night, lights, snow on the frames): "auto" = 1 December to 1 January, "on" / "off" to force it.
@@ -2295,19 +2295,19 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       <div class="acp-tabs" role="tablist"><button type="button" role="tab" id="adTabO" aria-selected="true">待处理订单 <i id="adCount"></i></button><button type="button" role="tab" id="adTabP" aria-selected="false">找玩家</button></div>
       <div id="adOrders"><p class="ad-empty">没有待处理的订单</p></div>
       <div id="adPlayers" hidden>
-        <form class="ac-row ad-search" id="adSearch" novalidate><input id="adQ" type="text" placeholder="玩家 ID 或邮箱" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" type="submit">搜索</button></form>
-        <button class="ac-link" id="adRecent" type="button">显示最新注册的玩家</button>
-        <div class="ad-plist" id="adPlist"></div>
+        <div class="ad-search"><input id="adQ" type="search" placeholder="筛选：名字、玩家 ID 或邮箱" autocomplete="off" autocapitalize="off" spellcheck="false"><span class="ad-count" id="adCountP"></span></div>
         <div class="ad-edit" id="adEdit" hidden>
           <div class="ad-sel"><div><b id="adSelName">—</b><small id="adSelSub"></small></div><span class="acp-bal"><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#chip2Sym"/></svg><i id="adSelChips">0</i></span></div>
           <form class="ad-add" id="adAdd" novalidate>
-            <input id="adAmt" type="number" inputmode="numeric" step="1" placeholder="加多少筹码（扣除填负数）">
+            <div class="ad-sign" role="radiogroup" aria-label="加或扣"><button type="button" data-s="1" aria-pressed="true">＋ 加筹码</button><button type="button" data-s="-1" aria-pressed="false">－ 扣筹码</button></div>
+            <input id="adAmt" type="number" inputmode="decimal" min="0" step="1" placeholder="数量">
             <div class="ad-presets"><button type="button" data-a="100">100</button><button type="button" data-a="500">500</button><button type="button" data-a="1000">1,000</button><button type="button" data-a="5000">5,000</button><button type="button" data-a="10000">10,000</button></div>
             <input id="adNote" type="text" maxlength="60" placeholder="备注（例如付款金额）">
-            <button class="btn acp-go" type="submit">确认</button>
+            <button class="btn acp-go" type="submit">确认加筹码</button>
           </form>
           <div class="ad-ledger" id="adLedger"></div>
         </div>
+        <div class="ad-plist" id="adPlist"></div>
       </div>
       <p class="pay-msg" id="adMsg" aria-live="polite"></p>
     </div>
@@ -4828,35 +4828,37 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     const adTab = (o) => {
       $("#adTabO").setAttribute("aria-selected", String(o)); $("#adTabP").setAttribute("aria-selected", String(!o));
       $("#adOrders").hidden = !o; $("#adPlayers").hidden = o; adSay("");
+      adPlayersWatch(!o);
     };
     $("#adTabO").addEventListener("click", () => adTab(true));
     $("#adTabP").addEventListener("click", () => adTab(false));
-    $("#adBack").addEventListener("click", () => { $("#adPage").hidden = true; });
+    $("#adBack").addEventListener("click", () => { $("#adPage").hidden = true; adPlayersWatch(false); });
     $("#drAdmin").addEventListener("click", () => drClose(() => { adTab(true); $("#adPage").hidden = false; }));
-    async function adList(q, empty) {
-      const box = $("#adPlist"); box.innerHTML = "";
-      try {
-        const snap = await FB.F.getDocs(q);
-        if (snap.empty) return adSay(empty);
-        adSay("");
-        snap.forEach((d) => {
-          const x = d.data(), b = el("button", "ad-p" + (adSel === d.id ? " on" : "")); b.type = "button"; b.dataset.id = d.id;
-          b.append(el("b", null, (x.name || "玩家") + " · " + (x.pid || "")), el("i", null, fmt(x.chips || 0)), el("small", null, x.email || ""));
-          b.addEventListener("click", () => adPick(d.id)); box.append(b);
-        });
-        if (snap.size === 1) adPick(snap.docs[0].id);
-      } catch (e) { adFail(e); }
+    // every player, kept live while the tab is open; the box above only filters what is shown
+    let adUsers = [], adUsersUnsub = null;
+    function adRenderPlayers() {
+      const q = $("#adQ").value.trim().toLowerCase(), box = $("#adPlist"); box.innerHTML = "";
+      const list = adUsers.filter((x) => !q || [x.name, x.pid, x.email].some((v) => String(v || "").toLowerCase().includes(q)));
+      $("#adCountP").textContent = list.length + " / " + adUsers.length + " 人";
+      list.forEach((x) => {
+        const b = el("button", "ad-p" + (adSel === x.id ? " on" : "")); b.type = "button"; b.dataset.id = x.id;
+        b.append(el("b", null, x.name || "玩家"), el("small", "ad-pid", x.pid || ""), el("small", null, x.email || ""), el("i", null, fmt(x.chips || 0)));
+        b.addEventListener("click", () => adPick(x.id)); box.append(b);
+      });
+      if (!list.length) box.append(el("p", "ad-empty", adUsers.length ? "没有符合的玩家" : "还没有玩家注册"));
     }
-    $("#adSearch").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const q = $("#adQ").value.trim(); if (!q) return;
-      const { db, F } = FB, users = F.collection(db, "users");
-      adList(q.includes("@") ? F.query(users, F.where("email", "==", q.toLowerCase())) : F.query(users, F.where("pid", "==", q.toUpperCase())), "找不到这个玩家");
-    });
-    $("#adRecent").addEventListener("click", () => { const { db, F } = FB; adList(F.query(F.collection(db, "users"), F.orderBy("created", "desc"), F.limit(20)), "还没有玩家注册"); });
+    function adPlayersWatch(on) {
+      if (adUsersUnsub) { adUsersUnsub(); adUsersUnsub = null; }
+      if (!on) return;
+      const { db, F } = FB;
+      adUsersUnsub = F.onSnapshot(F.query(F.collection(db, "users"), F.orderBy("created", "desc")), (snap) => {
+        adUsers = snap.docs.map((d) => ({ id: d.id, ...d.data() })); adRenderPlayers();
+      }, adFail);
+    }
+    $("#adQ").addEventListener("input", adRenderPlayers);
     function adPick(id) {
       if (adSelUnsub) adSelUnsub();
-      adSel = id; $("#adEdit").hidden = false;
+      adSel = id; $("#adEdit").hidden = false; $("#adEdit").scrollIntoView({ behavior: "smooth", block: "start" });
       $$("#adPlist .ad-p").forEach((b) => b.classList.toggle("on", b.dataset.id === id));
       const { db, F } = FB, ref = F.doc(db, "users", id);
       adSelUnsub = F.onSnapshot(ref, (s) => {
@@ -4869,10 +4871,15 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       }).catch(adFail);
     }
     $("#adAdd .ad-presets").addEventListener("click", (e) => { const b = e.target.closest("[data-a]"); if (b) $("#adAmt").value = b.dataset.a; });
+    let adSign = 1;
+    $$("#adAdd .ad-sign button").forEach((b) => b.addEventListener("click", () => {
+      adSign = +b.dataset.s; $$("#adAdd .ad-sign button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      $("#adAdd button[type=submit]").textContent = adSign > 0 ? "确认加筹码" : "确认扣筹码";
+    }));
     $("#adAdd").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!adSel) return;
-      const amt = Math.trunc(+$("#adAmt").value), note = $("#adNote").value.trim().slice(0, 60);
+      const amt = adSign * Math.abs(Math.trunc(+$("#adAmt").value)), note = $("#adNote").value.trim().slice(0, 60);
       if (!amt) return adSay("请填数量");
       try {
         const { db, F } = FB, ref = F.doc(db, "users", adSel), me = acUser.email;
