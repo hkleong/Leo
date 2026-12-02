@@ -23,6 +23,8 @@ if VIP:
     for a, b in [
         ("const APP_VIP = /[?&]app=vip\\b/.test(location.search);", "const APP_VIP = true;"),
         ("<title>俱乐部</title>", "<title>Imperial Club</title>"),
+        # Imperial Club keeps the black and gold look (no Christmas snow)
+        ('var XMAS_THEME = "auto";', 'var XMAS_THEME = "off";'),
         ('<meta name="apple-mobile-web-app-title" content="俱乐部">', '<meta name="apple-mobile-web-app-title" content="Imperial Club">'),
     ]:
         assert src.count(a) == 1, a
