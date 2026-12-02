@@ -1007,3 +1007,53 @@ html.theme-xmas .notice { border-color: #9cc0dd; background: linear-gradient(90d
   .top:has(#acBtn.in) .bank .iconbtn, .top:has(#acBtn.in) .acbtn.in { width: 22px; height: 22px; font-size: 15px; }
   .top:has(#acBtn.in) #chips2 { font-size: 14px; }
 }
+
+/* menu button next to 大厅, and the drawer it opens (2/3 of the screen) */
+.menubtn { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--brass); background: none; color: var(--brass); display: inline-grid; place-items: center; padding: 0; }
+.menubtn svg { width: 20px; height: 20px; }
+.menubtn[hidden] { display: none; }
+html.theme-xmas .menubtn { border-color: #fff; color: #fff; }
+.drawer { position: fixed; inset: 0; z-index: 62; }
+.drawer[hidden] { display: none; }
+.dr-scrim { position: absolute; inset: 0; background: rgba(0,0,0,.55); animation: drfade .25s ease-out; }
+.dr-panel { position: absolute; top: 0; bottom: 0; left: 0; width: min(66.67vw, 340px); min-width: 250px; background: #0e1828; border-right: 1px solid var(--brass-lo); box-shadow: 12px 0 40px rgba(0,0,0,.5); padding: max(12px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; overflow-y: auto; animation: drin .28s cubic-bezier(.2,.8,.2,1); }
+.drawer.closing .dr-panel { animation: drout .22s ease-in forwards; } .drawer.closing .dr-scrim { animation: drfade .22s reverse forwards; }
+@keyframes drin { from { transform: translateX(-100%); } } @keyframes drout { to { transform: translateX(-100%); } } @keyframes drfade { from { opacity: 0; } }
+.dr-head { display: flex; align-items: center; justify-content: space-between; }
+.dr-head b { font-family: var(--display); font-size: 20px; letter-spacing: .06em; color: var(--brass); }
+.dr-head .iconbtn { width: 30px; height: 30px; font-size: 18px; }
+.dr-acct { background: rgba(255,255,255,.04); border: 1px solid var(--brass-lo); border-radius: 12px; padding: 12px; }
+.dr-acct p { margin: 0 0 10px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.dr-wide { width: 100%; padding: 10px; font-size: 15px; border-radius: 10px; }
+#drIn { display: grid; gap: 10px; } #drIn[hidden], #drOut[hidden] { display: none; }
+.dr-me { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: 0; padding: 0; color: var(--ivory); text-align: left; }
+.dr-av { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--brass); color: var(--ink); font-size: 18px; font-weight: 700; }
+.dr-who { flex: 1; min-width: 0; display: grid; }
+.dr-who b { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dr-who small { font-size: 12px; color: var(--muted); } .dr-who i { font-style: normal; font-family: var(--mono); letter-spacing: .1em; }
+.dr-go { width: 18px; height: 18px; color: var(--muted); flex: none; }
+.dr-bal { display: flex; align-items: center; gap: 6px; }
+.dr-bal b { flex: 1; font-family: var(--mono); font-size: 20px; color: var(--ivory); }
+.dr-bal .chip2-ic { width: 22px; height: 22px; }
+.dr-top { padding: 6px 12px; font-size: 13px; border-radius: 999px; }
+.dr-list { display: grid; }
+.dr-list button { display: flex; align-items: center; gap: 12px; background: none; border: 0; border-bottom: 1px solid rgba(255,255,255,.07); color: var(--ivory); font-size: 16px; padding: 14px 4px; text-align: left; }
+.dr-list svg { width: 22px; height: 22px; color: var(--brass); flex: none; }
+.dr-list em { margin-left: auto; font-style: normal; font-size: 12px; color: var(--muted); }
+.dr-list em.on { color: var(--win); }
+.dr-ver { margin: auto 0 0; font-size: 12px; color: var(--muted); text-align: center; }
+/* with the menu, the header drops the 公告 and music buttons */
+.top.has-menu .nav, .top.has-menu #musicBtn, .top.has-menu #acBtn { display: none; }
+/* nickname: change it from the account page */
+.acp-row b { flex: 1; text-align: right; }
+.ac-edit { flex: none; background: none; border: 1px solid var(--brass-lo); border-radius: 999px; color: var(--brass); font-size: 12px; padding: 3px 10px; }
+.acp-row[hidden], .acp-rename[hidden] { display: none; }
+.acp-rename { display: grid; gap: 8px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+.acp-rename input { width: 100%; background: rgba(0,0,0,.35); border: 1px solid var(--brass); border-radius: 6px; color: var(--ivory); padding: 9px 10px; font-size: 16px; }
+.acp-rename .btn { flex: 1; padding: 8px; }
+/* Imperial Club logo */
+.brand { display: inline-flex; align-items: center; gap: 6px; }
+.brand img { width: 20px; height: auto; }
+.dr-head b { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; }
+.dr-head b img { width: 26px; height: auto; }
+.acp-logo { display: block; width: min(200px, 52vw, 30dvh); height: auto; margin: 0 auto 4px; }

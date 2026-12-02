@@ -2,14 +2,14 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>俱乐部</title>
+<title>Imperial Club</title>
 <meta name="version" content="0.22.11">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#0b0b0c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="俱乐部">
+<meta name="apple-mobile-web-app-title" content="Imperial Club">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
@@ -1658,7 +1658,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 #v-lobby > .notice { margin-bottom: 8px; }
 @media (prefers-reduced-motion: reduce) { .notice-text { animation: none; transform: translate(0, -50%); } }
 </style>
-<link rel="stylesheet" href="cabinet-test.css?v=b514fe5f-table-racks">
+<link rel="stylesheet" href="cabinet-test.css?v=1996f72a-table-racks">
 
 <script>
   // Christmas look (snowy night, lights, snow on the frames): "auto" = 1 December to 1 January, "on" / "off" to force it.
@@ -1674,8 +1674,9 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 </script>
 <header class="top">
   <div class="top-in">
-    <button class="brand" data-go="lobby" type="button">俱乐部</button>
+    <button class="brand" data-go="lobby" type="button"><img src="art/logo-crest.webp" alt="" width="20" height="25">Imperial Club</button>
     <button class="homebtn" type="button" data-go="lobby" aria-label="回到大厅"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>大厅</span></button>
+    <button class="menubtn" id="menuBtn" type="button" hidden aria-label="菜单" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <nav class="nav" aria-label="公告">
       <button type="button" class="nav-ann" data-rules="dealerPromo"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="11" rx="1.5"/><path d="M7 8h10M7 11h6"/><path d="M8 15l-2 6M16 15l2 6"/></svg>公告</button>
     </nav>
@@ -2191,7 +2192,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
         <button class="gtile" type="button" id="lobbySlots"><span class="ico"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="8" width="30" height="34" rx="4"/><rect x="11" y="15" width="22" height="13" rx="2"/><path d="M18.3 15v13M25.7 15v13"/><path d="M13 19h3.5l-2.2 6M20.3 19h3.5l-2.2 6M27.6 19h3.5l-2.2 6" stroke-width="1.6"/><path d="M41 12v14M41 26h-4"/><circle cx="41" cy="10" r="2.6" fill="currentColor"/><path d="M13 34h18" /></svg></span><b>老虎机<span class="lh-x">系列</span></b><small>龙腾财宝 · 宝石瀑布 · 水果转轮 · 深海寻宝 · 雷神之锤 · 幸运 7</small></button>
       </div>
     </div>
-    <div class="lfoot"><button class="verbtn" type="button" data-rules="verSheet">俱乐部 <b>v0.28.1 测试版</b> · 更新记录</button></div>
+    <div class="lfoot"><button class="verbtn" type="button" data-rules="verSheet">Imperial Club <b>v0.28.1</b> · 更新记录</button></div>
   </section>
 
   <div class="sheet" id="limitSheet" hidden><div class="sheet-in" role="dialog" aria-label="限红">
@@ -2234,10 +2235,29 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     <p class="pay-note">用任何银行 App 或电子钱包扫码付款<br>把付款截图和你的玩家 ID 发给作者，筹码会直接加进你的账号</p>
     <p class="pay-msg" id="payMsg" aria-live="polite"></p>
   </div></div>
+  <div class="drawer" id="drawer" hidden>
+    <div class="dr-scrim" data-drclose></div>
+    <nav class="dr-panel" aria-label="菜单">
+      <div class="dr-head"><b><img src="art/logo-crest.webp" alt="" width="26" height="32">Imperial Club</b><button class="iconbtn" type="button" data-drclose aria-label="关闭菜单">×</button></div>
+      <div class="dr-acct" id="drAcct">
+        <div id="drOut"><p>登录后筹码存在账号里，换手机也不会丢</p><button class="btn dr-wide" id="drLogin" type="button">登录 / 注册</button></div>
+        <div id="drIn" hidden>
+          <button class="dr-me" id="drMe" type="button"><span class="dr-av" id="drAv">我</span><span class="dr-who"><b id="drName">—</b><small>ID <i id="drPid">——</i></small></span><svg class="dr-go" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+          <div class="dr-bal"><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#chip2Sym"/></svg><b id="drChips">0</b><button class="btn dr-top" id="drTopup" type="button">增加筹码</button></div>
+        </div>
+      </div>
+      <div class="dr-list">
+        <button type="button" id="drAnn"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="11" rx="1.5"/><path d="M7 8h10M7 11h6"/><path d="M8 15l-2 6M16 15l2 6"/></svg>公告</button>
+        <button type="button" id="drMusic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>背景音乐<em id="drMusicOn"></em></button>
+        <button type="button" id="drVer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>更新记录</button>
+      </div>
+      <p class="dr-ver" id="drVerNo"></p>
+    </nav>
+  </div>
   <section class="acpage" id="acPage" hidden role="dialog" aria-label="登录 / 注册">
     <button class="acp-back" id="acBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>返回</button>
     <div class="acp-in">
-      <div class="acp-brand"><svg class="acp-chip" viewBox="0 0 24 24" aria-hidden="true"><use href="#chip2Sym"/></svg><h2>俱乐部</h2><p id="acpLead">登录后筹码存在账号里，换手机也不会丢</p></div>
+      <div class="acp-brand"><img class="acp-logo" src="art/logo-full.webp" alt="The Imperial Club" width="492" height="500"><p id="acpLead">登录后筹码存在账号里，换手机也不会丢</p></div>
       <div id="acOut">
         <div class="acp-tabs" role="tablist"><button type="button" role="tab" id="acTabIn" aria-selected="true">登录</button><button type="button" role="tab" id="acTabUp" aria-selected="false">注册</button></div>
         <form class="ac-form" id="acForm" novalidate>
@@ -2253,7 +2273,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       </div>
       <div id="acIn" hidden>
         <div class="acp-card">
-          <div class="acp-row"><span>昵称</span><b id="acNameShow">—</b></div>
+          <div class="acp-row" id="acNameRow"><span>昵称</span><b id="acNameShow">—</b><button class="ac-edit" id="acNameEdit" type="button">修改</button></div>
+          <form class="acp-rename" id="acRename" hidden novalidate><input id="acNameIn" type="text" maxlength="20" autocomplete="nickname" placeholder="新昵称（最多 20 字）"><div class="ac-row"><button class="btn" id="acNameSave" type="submit">保存</button><button class="btn ghost" id="acNameCancel" type="button">取消</button></div></form>
           <div class="acp-row"><span>邮箱</span><b id="acWho">—</b></div>
           <div class="acp-row"><span>玩家 ID</span><b id="acPidShow" class="mono">—</b></div>
           <div class="acp-row"><span>筹码</span><b class="acp-bal"><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#chip2Sym"/></svg><i id="acChips">0</i></b></div>
@@ -4364,7 +4385,10 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     b.querySelector("span").textContent = on ? (acName().slice(0, 1).toUpperCase() || "我") : "登录";
     b.title = on ? "我的账号" : "登录 / 注册"; b.setAttribute("aria-label", b.title);
     $("#chips2").textContent = n == null ? "…" : fmt(n);
+    $("#drOut").hidden = on; $("#drIn").hidden = !on;
     if (on) {
+      $("#drAv").textContent = acName().slice(0, 1).toUpperCase() || "我"; $("#drName").textContent = acName() || "玩家";
+      $("#drPid").textContent = (acDoc && acDoc.pid) || "——"; $("#drChips").textContent = n == null ? "…" : fmt(n);
       $("#acNameShow").textContent = acName() || "—";
       $("#acWho").textContent = acUser.email || "—";
       $("#acPidShow").textContent = $("#payPid").textContent = (acDoc && acDoc.pid) || "——";
@@ -4374,7 +4398,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   function acWatch(u) {
     const { db, F } = FB, ref = F.doc(db, "users", u.uid);
     let making = false;
-    acUnsub = F.onSnapshot(ref, async (s) => {
+    acUnsub = F.onSnapshot(ref, { includeMetadataChanges: true }, async (s) => {
       if (!s.exists()) {
         // first sign-in: make the account (0 chips) once the server confirms there is none
         if (s.metadata.fromCache || making) return;
@@ -4414,6 +4438,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     closePops(); $$(".sheet").forEach((s) => { s.hidden = true; });
     acAfter = after || ""; acSay("");
     $("#acpLead").textContent = lead || (acUser ? "你的账号" : "登录后筹码存在账号里，换手机也不会丢");
+    $("#acRename").hidden = true; $("#acNameRow").hidden = false;
     $("#acPage").hidden = false;
   }
   const acClose = () => { $("#acPage").hidden = true; };
@@ -4427,7 +4452,31 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     try { await fb(); await job(); } catch (e) { acFail(e); } finally { btn.disabled = false; }
   }
   if (MORE_DEALERS) {
-    $("#acBtn").hidden = false; acRender();
+    acRender();
+    // the menu (☰ next to 大厅) holds the account, 公告, music and the change log
+    $(".top").classList.add("has-menu"); $("#menuBtn").hidden = false;
+    const drawer = $("#drawer");
+    const drOpen = () => {
+      closePops();
+      const on = $("#musicBtn").classList.contains("on");
+      $("#drMusicOn").textContent = on ? "开" : "关"; $("#drMusicOn").classList.toggle("on", on);
+      $("#drVerNo").textContent = "Imperial Club " + ($(".verbtn b")?.textContent || "");
+      drawer.hidden = false; $("#menuBtn").setAttribute("aria-expanded", "true");
+    };
+    const drClose = (then) => {
+      if (drawer.hidden) { if (then) then(); return; }
+      drawer.classList.add("closing"); $("#menuBtn").setAttribute("aria-expanded", "false");
+      setTimeout(() => { drawer.hidden = true; drawer.classList.remove("closing"); if (then) then(); }, 200);
+    };
+    $("#menuBtn").addEventListener("click", drOpen);
+    drawer.addEventListener("click", (e) => { if (e.target.closest("[data-drclose]")) drClose(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") drClose(); });
+    $("#drLogin").addEventListener("click", () => drClose(() => acOpen()));
+    $("#drMe").addEventListener("click", () => drClose(() => acOpen()));
+    $("#drTopup").addEventListener("click", () => drClose(() => { $("#paySheet").hidden = false; }));
+    $("#drAnn").addEventListener("click", () => drClose(() => openDealerPromo()));
+    $("#drMusic").addEventListener("click", () => drClose(() => { $("#musicSheet").hidden = false; }));
+    $("#drVer").addEventListener("click", () => drClose(() => { $("#verSheet").hidden = false; }));
     $("#acBtn").addEventListener("click", () => acOpen());
     $("#addChips2").addEventListener("click", () => { if (acUser) { closePops(); $("#paySheet").hidden = false; } else acOpen("登录后才能增加筹码", "topup"); });
     $("#acBack").addEventListener("click", acClose);
@@ -4450,6 +4499,21 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     }));
     $("#acGoogle").addEventListener("click", (e) => acRun(e.currentTarget, async () => { await FB.A.signInWithPopup(FB.auth, new FB.A.GoogleAuthProvider()); acDone("已登录"); }));
     $("#acTopup").addEventListener("click", () => { acClose(); $("#paySheet").hidden = false; });
+    // change the nickname (the only thing a player may change on the account)
+    const acEditName = (on) => { $("#acRename").hidden = !on; $("#acNameRow").hidden = on; if (on) { $("#acNameIn").value = acName(); $("#acNameIn").focus(); } };
+    $("#acNameEdit").addEventListener("click", () => { acSay(""); acEditName(true); });
+    $("#acNameCancel").addEventListener("click", () => acEditName(false));
+    $("#acRename").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = $("#acNameIn").value.trim().replace(/\s+/g, " ");
+      if (!name) return acSay("昵称不能是空的");
+      if ([...name].length > 20) return acSay("昵称最多 20 个字");
+      if (name === acName()) return acEditName(false);
+      acRun($("#acNameSave"), async () => {
+        await FB.F.updateDoc(FB.F.doc(FB.db, "users", acUser.uid), { name });
+        acEditName(false); acSay("昵称已改成「" + name + "」", true);
+      });
+    });
     $("#acLogout").addEventListener("click", (e) => acRun(e.currentTarget, async () => { await FB.A.signOut(FB.auth); acTab("in"); acSay("已退出登录", true); }));
     $("#payCopyId").addEventListener("click", () => {
       const p = acDoc && acDoc.pid, m = $("#payMsg");
@@ -6629,8 +6693,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   });
   $("#rmLeave").addEventListener("click", () => { if (confirm(rm.host ? "你是房主，离开后房间会结束。确定离开？" : "确定离开房间？")) { rmReset(); rmStatus("已离开房间"); } });
   $("#rmCopy").addEventListener("click", async () => {
-    const url = location.origin + location.pathname + "#room=" + rm.code, text = "来俱乐部和我一起玩百家乐！房间号 " + rm.code;
-    try { if (navigator.share) { await navigator.share({ title: "俱乐部联机房间", text, url }); return; } } catch (e) { return; }
+    const url = location.origin + location.pathname + "#room=" + rm.code, text = "来 Imperial Club 和我一起玩百家乐！房间号 " + rm.code;
+    try { if (navigator.share) { await navigator.share({ title: "Imperial Club 联机房间", text, url }); return; } } catch (e) { return; }
     try { await navigator.clipboard.writeText(text + " " + url); rmNote("房间号和链接已复制"); } catch (e) { rmNote("房间号 " + rm.code); }
   });
   // a shared link (#room=123456) fills in the code
@@ -7963,8 +8027,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     prSend({ t: "rebuy", amt });
   });
   $("#prCopy").addEventListener("click", async () => {
-    const url = location.origin + location.pathname + "#proom=" + pr.code, text = "来俱乐部和我打德州！房间号 " + pr.code;
-    try { if (navigator.share) { await navigator.share({ title: "俱乐部德州房间", text, url }); return; } } catch (e) { return; }
+    const url = location.origin + location.pathname + "#proom=" + pr.code, text = "来 Imperial Club 和我打德州！房间号 " + pr.code;
+    try { if (navigator.share) { await navigator.share({ title: "Imperial Club 德州房间", text, url }); return; } } catch (e) { return; }
     try { await navigator.clipboard.writeText(text + " " + url); toast("房间号和链接已复制"); } catch (e) { toast("房间号 " + pr.code); }
   });
   $$("#prEmo button:not(.chatbtn)").forEach((b) => b.addEventListener("click", () => prSend({ t: "say", text: b.dataset.say || b.textContent })));
@@ -8709,8 +8773,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   }
   // share a room: the system share sheet, or the code and link copied
   async function shareRoom(game, code, key) {
-    const url = location.origin + location.pathname + "#" + key + "=" + code, text = "来俱乐部和我玩" + game + "！房间号 " + code;
-    try { if (navigator.share) { await navigator.share({ title: "俱乐部" + game + "房间", text, url }); return; } } catch (e) { return; }
+    const url = location.origin + location.pathname + "#" + key + "=" + code, text = "来 Imperial Club 和我玩" + game + "！房间号 " + code;
+    try { if (navigator.share) { await navigator.share({ title: "Imperial Club " + game + "房间", text, url }); return; } } catch (e) { return; }
     try { await navigator.clipboard.writeText(text + " " + url); toast("房间号和链接已复制"); } catch (e) { toast("房间号 " + code); }
   }
   // ---- entering and leaving ----
