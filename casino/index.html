@@ -6389,6 +6389,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     if (tb._plan && tb._plan.no === no) return tb._plan;
     const shoe = new Shoe(8, seeded(hashStr(game + "|" + tb.name + "|" + no))), b = burn(shoe), plan = [], left = [];
     const shoeStart = shoe.cards.length;
+    // Imperial Club: the hands are not drawn here; vipEnsure draws each one from the beacon of its betting close
+    if (tb.vip) return (tb._plan = { no, plan, left, b, shoeStart, n: syncCfg(game, tb).hands, shoe, game, vip: true });
     for (let k = 0; k < syncCfg(game, tb).hands && shoe.cards.length >= 26; k++) { plan.push(game === "bac" ? drawHand(shoe) : { D: shoe.draw(), T: shoe.draw() }); left.push(shoe.cards.length); }
     const out = { no, plan, left, b, shoeStart, n: plan.length };
     if (tb.squeeze) {
@@ -6400,6 +6402,65 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   }
   const clock = { off: 0 };
   const syncNow = () => Date.now() + clock.off;
+  /* ---------- Imperial Club: unpredictable hands from the drand public randomness beacon (quicknet, a new value every 3 s).
+     Betting closes VIP_LOCK before the deal; the hand is shuffled from the rest of the shoe with the first beacon value
+     published after that moment, the same value on every phone, unknown to anyone while bets can still be placed. ---------- */
+  const VIP_LOCK = 3500;
+  const DRAND = { hash: "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971", genesis: 1692803367, period: 3,
+    hosts: ["https://api.drand.sh", "https://drand.cloudflare.com"] };
+  const beaconCache = new Map();
+  function beacon(round) {
+    if (beaconCache.has(round)) return beaconCache.get(round);
+    const p = (async () => {
+      for (let tries = 0; tries < 40; tries++) {
+        for (const h of DRAND.hosts) {
+          try {
+            const r = await fetch(h + "/" + DRAND.hash + "/public/" + round, { cache: "force-cache" });
+            if (r.ok) { const j = await r.json(); if (j && j.round === round && /^[0-9a-f]{64}$/.test(j.randomness)) return j.randomness; }
+          } catch (e) {}
+        }
+        await new Promise((res) => setTimeout(res, 1000));   // not published yet, or the network hiccupped
+      }
+      throw new Error("beacon " + round);
+    })();
+    beaconCache.set(round, p);
+    p.catch(() => beaconCache.delete(round));
+    return p;
+  }
+  // the first beacon round published at or after time t (ms)
+  const beaconRound = (t) => Math.max(1, Math.ceil((t / 1000 - DRAND.genesis) / DRAND.period) + 1);
+  // when betting on hand k of a shoe closes
+  function vipCloseAt(game, tb, no, k) {
+    const c = syncCfg(game, tb);
+    return SYNC_T0 + tb.syncOff + no * c.period + c.shuffle + k * c.hand + c.bet - VIP_LOCK;
+  }
+  // make sure hands 0..upto of the table's shoe are drawn; false while their beacons are still on the way
+  function vipEnsure(game, tb, upto) {
+    const sp = tb._plan;
+    if (!sp || !sp.vip) return true;
+    if (sp.plan.length > upto) return true;
+    if (sp.loading) return false;
+    const no = sp.no, from = sp.plan.length, rounds = [];
+    for (let k = from; k <= upto; k++) rounds.push(beaconRound(vipCloseAt(game, tb, no, k)));
+    sp.loading = true;
+    Promise.all(rounds.map(beacon)).then((rnd) => {
+      if (tb._plan !== sp) return;
+      rnd.forEach((hex, i) => {
+        const k = from + i, rng = seeded(hashStr(hex + "|" + game + "|" + tb.name + "|" + no + "|" + k)), c = sp.shoe.cards;
+        for (let a = c.length - 1; a > 0; a--) { const j = Math.floor(rng() * (a + 1)); [c[a], c[j]] = [c[j], c[a]]; }
+        sp.plan.push(game === "bac" ? drawHand(sp.shoe) : { D: sp.shoe.draw(), T: sp.shoe.draw() });
+        sp.left.push(sp.shoe.cards.length);
+      });
+    }).catch(() => {}).finally(() => {
+      sp.loading = false;
+      // the hands came in after the screen was drawn: catch the table up and redraw what shows it
+      syncTable(game, tb);
+      if (S.view === "lobby" || S.view === "vip") renderLobby();
+      if (game === "bac" && tb === bac && S.view === "baccarat") { renderRoad(); bacRender(); }
+      if (game === "dt" && tb === dt && S.view === "dt") { dtRoad(); dtRender(); }
+    });
+    return false;
+  }
   // the website's clock (the Date header of a tiny request) corrects a phone whose clock is off
   async function syncClock() {
     try {
@@ -6436,7 +6497,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   }
   function renderSharedRack(scene, table) {
     if (table.shoeStart == null) return;
-    const capacity = table.shoeStart - table.left[table.left.length - 1];
+    // (a VIP shoe is drawn hand by hand, so its end is estimated: about 60 hands of 5 cards)
+    const capacity = table.vip ? 300 : table.shoeStart - table.left[table.left.length - 1];
     scene.setDiscardCount(table.shoeStart - table.rackRemaining, capacity, table.name + ":" + table.shoeNo);
   }
   const syncHere = (game, tb) => !document.hidden && (game === "bac" ? tb === bac && S.view === "baccarat" : tb === dt && S.view === "dt");
@@ -6540,8 +6602,14 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       if (tb.shuffling) { const t2 = shuffleMsg(tb); if (el.textContent !== t2) msg(el, t2); }
       else if (game === "bac") showLastHand(); else dtShowLast();
     }
-    if (!tb.dealing) tb.busy = tb.shuffling || !!tb.showing;
-    if (!p.shuffling && !tb.dealing) {
+    // Imperial Club: no more bets from VIP_LOCK before the deal (the cards come from the beacon published after that)
+    const vipLocked = tb.vip && !p.shuffling && t >= p.start + c.shuffle + tb.done * c.hand + c.bet - VIP_LOCK;
+    if (!tb.dealing) tb.busy = tb.shuffling || !!tb.showing || vipLocked;
+    if (vipLocked && !tb.dealing && !tb.lockShown && syncHere(game, tb)) { tb.lockShown = true; msg($(game === "bac" ? "#bacMsg" : "#dtMsg"), "停止下注 · 开牌中"); if (game === "bac") bacRender(); else dtRender(); }
+    if (!vipLocked) tb.lockShown = false;
+    const dueNow = p.shuffling ? 0 : p.k + (p.s >= c.bet ? 1 : 0);
+    if (tb.vip && dueNow > 0 && !vipEnsure(game, tb, dueNow - 1)) { /* waiting for the beacon */ }
+    else if (!p.shuffling && !tb.dealing) {
       const due = p.k + (p.s >= c.bet ? 1 : 0);    // hands whose deal has begun
       while (tb.done < due - 1) syncQuiet(game, tb);
       if (tb.done === due - 1) {
@@ -6555,7 +6623,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     const hands = tb.handsN || c.hands;
     tb.finalHand = tb.done >= hands - 1;
     // seconds to the next deal
-    const next = p.shuffling ? p.start + c.shuffle + c.bet : tb.done >= hands ? p.start + c.period + c.shuffle + c.bet : p.start + c.shuffle + (p.sp ? p.sp.starts[tb.done] : tb.done * c.hand) + c.bet;
+    const next = (p.shuffling ? p.start + c.shuffle + c.bet : tb.done >= hands ? p.start + c.period + c.shuffle + c.bet : p.start + c.shuffle + (p.sp ? p.sp.starts[tb.done] : tb.done * c.hand) + c.bet) - (tb.vip ? VIP_LOCK : 0);
     tb.autoLeft = Math.max(0, Math.ceil((next - t) / 1000));
   }
   function syncAll() {
