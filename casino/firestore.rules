@@ -21,6 +21,23 @@ service cloud.firestore {
         && !exists(/databases/$(database)/documents/users/$(uid)/owned/$(id))
         && existsAfter(/databases/$(database)/documents/users/$(uid)/owned/$(id));
     }
+    // VIP tables, settled on the phone: a stake only takes chips away (at most 600 at once);
+    // a win adds at most 2,500 and no sooner than 15 seconds after the last win
+    function isStake() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['chips'])
+        && request.resource.data.chips is number
+        && request.resource.data.chips < resource.data.chips
+        && request.resource.data.chips >= resource.data.chips - 600
+        && request.resource.data.chips >= 0;
+    }
+    function isWin() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['chips', 'lastWin'])
+        && request.resource.data.lastWin == request.time
+        && (!('lastWin' in resource.data) || request.time > resource.data.lastWin + duration.value(15, 's'))
+        && request.resource.data.chips is number
+        && request.resource.data.chips > resource.data.chips
+        && request.resource.data.chips <= resource.data.chips + 2500;
+    }
 
     match /users/{uid} {
       allow get: if isMe(uid) || isAdmin();
@@ -34,6 +51,7 @@ service cloud.firestore {
       // players may change their name, or spend chips in the shop; anything else only the admin
       allow update: if (isMe(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']))
         || (isMe(uid) && isPurchase(uid))
+        || (isMe(uid) && (isStake() || isWin()))
         || (isAdmin() && request.resource.data.chips is number && request.resource.data.chips >= 0);
       allow delete: if isAdmin();
 
@@ -41,6 +59,13 @@ service cloud.firestore {
       match /ledger/{entry} {
         allow read: if isMe(uid) || isAdmin();
         allow create: if isAdmin();
+      }
+      // every VIP stake and win, for the admin to look through
+      match /plays/{entry} {
+        allow read: if isMe(uid) || isAdmin();
+        allow create: if isMe(uid)
+          && request.resource.data.keys().hasOnly(['game', 'table', 'kind', 'amount', 'at'])
+          && request.resource.data.amount is number;
       }
       // what the player bought; created only together with paying for it
       match /owned/{itemId} {

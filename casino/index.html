@@ -2168,7 +2168,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     <div class="vip-head">
       <h2><span class="vip-crown" aria-hidden="true">♛</span> VIP 大厅</h2>
       <p class="note">只能用筹码游玩 · 每注 1–200 筹码 · 荷官 8–13 号</p>
-      <p class="vip-trial" id="vipTrial">试玩阶段：这里的输赢暂时不计入账号筹码</p>
+      <p class="vip-trial" id="vipTrial">输赢直接计入账号筹码 · 同一时间只能在一张 VIP 桌下注</p>
     </div>
     <div class="lsec">
       <h3>百家乐 <span class="note">4 桌 · 全球同步</span></h3>
@@ -3915,11 +3915,37 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   function addBank(d) { S.bank = Math.round((S.bank + d) * 100) / 100; save(); $("#bank").textContent = bankText(S.bank); $("#bank").title = fmt(S.bank); if (typeof balMirrors === "function") balMirrors(); else $$(".bal-mirror").forEach((e) => { e.textContent = fmt(S.bank); }); }
   function take(a) { if (a > S.bank + 1e-9) return false; addBank(-a); SND.chip(); return true; }
   // VIP wallet: starts from the account's chips. For now wins and losses stay on this phone (not written to the account)
-  const VIP = { bal: null };
-  let vipReady = () => false;
-  const vipBal = () => (VIP.bal == null ? 0 : VIP.bal);
-  function wAdd(tb, d) { if (tb && tb.vip) { VIP.bal = Math.round((vipBal() + d) * 100) / 100; balMirrors(); } else addBank(d); }
-  function wTake(tb, a) { if (!(tb && tb.vip)) return take(a); if (a > vipBal() + 1e-9) return false; wAdd(tb, -a); SND.chip(); return true; }
+  // VIP wallet = the account's chips. Bets are taken from the account as the cards come out, wins paid back after
+  // (settled on this phone; the database rules cap how much one write may change)
+  const VIP = { pend: 0 };
+  let vipReady = () => false, vipWrite = null;
+  function vipBal() {
+    try {
+      const chips = acDoc && typeof acDoc.chips === "number" ? acDoc.chips : 0;
+      const open = [...tables, ...dtTables].filter((t) => t.vip && !t.staked).reduce((a, t) => a + sumBets(t.bets), 0);
+      return Math.round((chips + VIP.pend - open) * 100) / 100;
+    } catch (e) { return 0; }
+  }
+  // VIP bets live on the table until the deal, so there is nothing to move here; just redraw
+  function wAdd(tb, d) { if (tb && tb.vip) balMirrors(); else addBank(d); }
+  function wTake(tb, a) { if (!(tb && tb.vip)) return take(a); if (a > vipBal() + 1e-9) return false; SND.chip(); setTimeout(balMirrors); return true; }
+  // the deal starts: the bets on a VIP table come off the account
+  function vipStake(tb, game) {
+    const total = sumBets(tb.bets);
+    if (!tb.vip || !total || tb.staked) return;
+    tb.staked = true;
+    if (!vipWrite) return;
+    vipWrite(-total, { game, table: tb.name, kind: "stake" }).catch(() => {
+      toast((game === "bac" ? "百家乐 " : "龙虎 ") + tb.name + " 桌 · 下注没有记入账号，已退回");
+      tb.bets = game === "bac" ? emptyBets() : dtEmpty(); tb.hist = []; tb.staked = false; balMirrors();
+    });
+  }
+  // the hand is over: winnings go back to the account
+  function vipPay(tb, game, pay) {
+    tb.staked = false;
+    if (pay > 0 && vipWrite) vipWrite(pay, { game, table: tb.name, kind: "win" }).catch(() => toast("派彩没有记入账号，请联系管理员（" + tb.name + " 桌）"));
+    balMirrors();
+  }
   // the 余额 line under a table shows the wallet that table plays with
   function balMirrors() {
     $$(".bal-mirror").forEach((e) => {
@@ -4518,6 +4544,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       $("#acChips").textContent = n == null ? "…" : fmt(n);
     }
     acRenderHooks.forEach((f) => f());
+    balMirrors();
   }
   function acWatch(u) {
     const { db, F } = FB, ref = F.doc(db, "users", u.uid);
@@ -4584,8 +4611,16 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     vipReady = () => {
       if (!acUser) { acOpen("VIP 大厅只能用筹码游玩，请先登录"); return false; }
       if (!acDoc || typeof acDoc.chips !== "number") { toast("账号筹码还在加载，请稍等"); return false; }
-      if (VIP.bal == null) VIP.bal = acDoc.chips;
       return true;
+    };
+    // one change to the account's chips, with a line in its play log
+    vipWrite = async (delta, info) => {
+      if (!acUser) throw new Error("not signed in");
+      const { db, F } = FB, uid = acUser.uid, ref = F.doc(db, "users", uid), b = F.writeBatch(db);
+      b.update(ref, delta > 0 ? { chips: F.increment(delta), lastWin: F.serverTimestamp() } : { chips: F.increment(delta) });
+      b.set(F.doc(F.collection(db, "users", uid, "plays")), { game: info.game, table: info.table, kind: info.kind, amount: delta, at: F.serverTimestamp() });
+      VIP.pend += delta; balMirrors();
+      try { await b.commit(); } finally { VIP.pend -= delta; balMirrors(); }
     };
     if (VIP_ON) $("#vipBtn").hidden = false;
     const drawer = $("#drawer");
@@ -6040,6 +6075,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     $$(o.spots).forEach((s) => s.addEventListener("click", () => {
       const t = tb(); if (t.busy) return;
       o.clearWins();
+      if (t.vip) { const other = [...tables, ...dtTables].find((x) => x.vip && x !== t && (sumBets(x.bets) > 0 || x.staked)); if (other) { note("你在 " + other.name + " 桌还有下注，结算后才能在别的 VIP 桌下注"); return; } }
       const k = s.dataset[o.attr], r = betAdd(o.game, t, k, t.bets, S.chip); if (r.err) { note(r.err); return; }
       if (!wTake(t, r.add)) { note(t.vip ? "筹码不足，可以在菜单里增加筹码" : "筹码不足"); return; }
       t.bets[k] += r.add; t.hist.push([k, r.add]); o.render();
@@ -6112,7 +6148,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     let pay = 0;
     for (const k of BAC_KEYS) pay += tb.bets[k] * mult[k];
     pay = Math.round(pay * 100) / 100;
-    if (pay) wAdd(tb, pay);
+    if (tb.vip) vipPay(tb, "bac", pay); else if (pay) addBank(pay);
     const name = { player: "闲赢", banker: "庄赢", tie: "和局" }[win];
     const extra = [pp ? "闲对" : "", bp ? "庄对" : ""].filter(Boolean).join(" ");
     const text = "<b>" + name + " " + p + " : " + b + "</b>" + (extra ? " · " + extra : "") + (total ? " · " + net(pay - total) : "");
@@ -6315,6 +6351,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   function syncQuiet(game, tb) {
     const hand = tb.plan[tb.done];
     const back = refundUnderMin(game, tb, tb.bets); if (back) toast((game === "bac" ? "百家乐 " : "龙虎 ") + tb.name + " 桌 · " + back);
+    vipStake(tb, game);
     const r = game === "bac" ? settleHand(tb, hand) : dtSettle(tb, hand);
     tb.done++; tb.cardsLeft = tb.left[tb.done - 1];
     tb.rackRemaining = tb.cardsLeft;
@@ -6325,6 +6362,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   async function syncPlay(game, tb, late) {
     const bacG = game === "bac", scene = bacG ? bacScene : dtScene, hand = tb.plan[tb.done], order = dealOrder(game, hand);
     const back = refundUnderMin(game, tb, tb.bets);
+    vipStake(tb, game);
     if (back) { if (syncHere(game, tb)) msg($(bacG ? "#bacMsg" : "#dtMsg"), '<span class="l">' + back + "</span>"); toast((bacG ? "百家乐 " : "龙虎 ") + tb.name + " 桌 · " + back); }
     const here = () => syncHere(game, tb), per = DEALER_ACTION_MS + BAC_REVEAL_MS, skip = tb.squeeze ? 0 : Math.min(order.length, Math.floor(Math.max(0, late) / per));
     tb.dealing = tb.busy = true;
@@ -6706,7 +6744,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     let pay = 0;
     for (const k of DT_KEYS) pay += tb.bets[k] * mult[k];
     pay = Math.round(pay * 100) / 100;
-    if (pay) wAdd(tb, pay);
+    if (tb.vip) vipPay(tb, "dt", pay); else if (pay) addBank(pay);
     const name = { dragon: "龙赢", tiger: "虎赢", tie: suited ? "同花和" : "和局" }[win];
     const text = "<b>" + name + " " + hand.D.s + hand.D.r + " : " + hand.T.s + hand.T.r + "</b>" + (total ? " · " + net(pay - total) : "");
     tb.road.push({ w: win === "dragon" ? "B" : win === "tiger" ? "P" : "T", pp: false, bp: false });
