@@ -1675,6 +1675,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     <button class="brand" data-go="lobby" type="button" hidden>Imperial Club</button>
     <button class="menubtn" id="menuBtn" type="button" hidden aria-label="菜单" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <button class="homebtn" type="button" data-go="lobby" aria-label="回到大厅"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>大厅</span></button>
+    <button class="vipbtn" id="vipBtn" type="button" data-go="vip" hidden aria-label="VIP 大厅">VIP</button>
     <nav class="nav" aria-label="公告">
       <button type="button" class="nav-ann" data-rules="dealerPromo"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="11" rx="1.5"/><path d="M7 8h10M7 11h6"/><path d="M8 15l-2 6M16 15l2 6"/></svg>公告</button>
     </nav>
@@ -2159,6 +2160,21 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 <div class="bigwin" id="bigwin" hidden role="dialog" aria-label="大奖"><canvas></canvas><div class="bw-in"><div class="bw-character" aria-hidden="true"><span class="slot-sprite"></span></div><p class="bw-t">大奖</p><p class="bw-e">BIG WIN</p><b class="bw-amt">0</b><span class="bw-skip">点击任意处跳过</span></div></div>
 <main>
   <!-- Lobby -->
+  <section id="v-vip" hidden>
+    <div class="vip-head">
+      <h2><span class="vip-crown" aria-hidden="true">♛</span> VIP 大厅</h2>
+      <p class="note">只能用筹码游玩 · 每注 1–200 筹码 · 荷官 8–13 号</p>
+      <p class="vip-trial" id="vipTrial">试玩阶段：这里的输赢暂时不计入账号筹码</p>
+    </div>
+    <div class="lsec">
+      <h3>百家乐 <span class="note">4 桌 · 全球同步</span></h3>
+      <div class="btiles" id="vipBac"></div>
+    </div>
+    <div class="lsec">
+      <h3>龙虎 <span class="note">2 桌 · 全球同步</span></h3>
+      <div class="btiles dtiles" id="vipDt"></div>
+    </div>
+  </section>
   <section id="v-lobby">
     <div class="notice" role="status" aria-label="公告"><span class="notice-ico" aria-hidden="true">📢</span><div class="notice-track"><span class="notice-text"></span></div><button class="notice-x" type="button" aria-label="关闭公告">×</button></div>
     <div class="lobby-head">
@@ -3892,8 +3908,24 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   } catch (e) {}
   function save() { try { localStorage.setItem("gbc-casino", JSON.stringify({ bank: S.bank })); } catch (e) {} }
   function bankText(v) { return innerWidth < 420 && Math.abs(v) >= 1e6 ? (Math.floor(v / 1e3) / 10).toLocaleString("zh-CN", { maximumFractionDigits: 1 }) + "万" : fmt(v); }
-  function addBank(d) { S.bank = Math.round((S.bank + d) * 100) / 100; save(); $("#bank").textContent = bankText(S.bank); $("#bank").title = fmt(S.bank); $$(".bal-mirror").forEach((e) => { e.textContent = fmt(S.bank); }); }
+  function addBank(d) { S.bank = Math.round((S.bank + d) * 100) / 100; save(); $("#bank").textContent = bankText(S.bank); $("#bank").title = fmt(S.bank); if (typeof balMirrors === "function") balMirrors(); else $$(".bal-mirror").forEach((e) => { e.textContent = fmt(S.bank); }); }
   function take(a) { if (a > S.bank + 1e-9) return false; addBank(-a); SND.chip(); return true; }
+  // VIP wallet: starts from the account's chips. For now wins and losses stay on this phone (not written to the account)
+  const VIP = { bal: null };
+  let vipReady = () => false;
+  const vipBal = () => (VIP.bal == null ? 0 : VIP.bal);
+  function wAdd(tb, d) { if (tb && tb.vip) { VIP.bal = Math.round((vipBal() + d) * 100) / 100; balMirrors(); } else addBank(d); }
+  function wTake(tb, a) { if (!(tb && tb.vip)) return take(a); if (a > vipBal() + 1e-9) return false; wAdd(tb, -a); SND.chip(); return true; }
+  // the 余额 line under a table shows the wallet that table plays with
+  function balMirrors() {
+    $$(".bal-mirror").forEach((e) => {
+      let v = false;
+      // (the tables don't exist yet on the very first call)
+      try { const sec = e.closest("section"); v = !!sec && ((sec.id === "v-baccarat" && bac && bac.vip) || (sec.id === "v-dt" && dt && dt.vip)); } catch (err) {}
+      e.textContent = fmt(v ? vipBal() : S.bank);
+      const lab = e.previousSibling; if (lab && lab.nodeType === 3) lab.textContent = v ? "筹码 " : "余额 ";
+    });
+  }
   addBank(0);
   $("#addBank").addEventListener("click", () => {
     addBank(1e6); SND.chip();
@@ -3930,6 +3962,24 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       '<span class="clab">加倍</span>' +
       '<button class="rbtn" type="button" data-rules="menu-' + g + '" aria-label="菜单" title="菜单">≡</button>';
   });
+  const VIP_CHIPS = [1, 5, 10, 25, 50, 100];
+  let chipMode = "bank", chipSaved = { bank: 100, vip: 5 };
+  // the chip rack follows the table: small chips at the VIP tables
+  function chipRack(mode) {
+    if (mode === chipMode) return;
+    chipSaved[chipMode] = S.chip; chipMode = mode; S.chip = chipSaved[mode];
+    const list = mode === "vip" ? VIP_CHIPS : CHIPS;
+    $$(".chippop").forEach((pop) => {
+      pop.innerHTML = "";
+      list.forEach((v) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "chip"; b.dataset.v = v; b.textContent = compact(v); b.setAttribute("aria-label", "筹码 " + v);
+        b.addEventListener("click", (e) => { e.stopPropagation(); S.chip = v; syncChips(); closePops(); });
+        pop.appendChild(b);
+      });
+    });
+    syncChips();
+  }
   function syncChips() {
     $$(".chip.big").forEach((b) => { b.dataset.v = S.chip; b.textContent = compact(S.chip); });
     $$(".chippop .chip").forEach((c) => c.setAttribute("aria-pressed", +c.dataset.v === S.chip ? "true" : "false"));
@@ -4033,7 +4083,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   }
 
   /* ---------- Navigation and sheets ---------- */
-  const VIEWS = ["lobby", "online", "room", "proom", "baccarat", "dt", "blackjack", "roulette", "poker", "holdem", "niu", "sss", "mj", "slots", "dragon", "gems", "fruit", "diver", "thor"];
+  const VIEWS = ["lobby", "vip", "online", "room", "proom", "baccarat", "dt", "blackjack", "roulette", "poker", "holdem", "niu", "sss", "mj", "slots", "dragon", "gems", "fruit", "diver", "thor"];
   const MACHINES = ["dragon", "gems", "fruit", "diver", "thor", "slots"], MACHINE_NAME = { dragon: "龙腾财宝", gems: "宝石瀑布", fruit: "水果转轮", diver: "深海寻宝", thor: "雷神之锤", slots: "幸运 7" };
 
   /* ---------- scrolling announcement (shown until closed; a new text shows again) ---------- */
@@ -4084,6 +4134,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     const navKey = MACHINES.includes(v) ? "slotseries" : ["room", "proom"].includes(v) ? "online" : v;
     $$(".nav button").forEach((b) => b.setAttribute("aria-current", b.dataset.go === navKey ? "true" : "false"));
     $(".homebtn").setAttribute("aria-current", String(v === "lobby"));
+    const vb = $("#vipBtn"); if (vb) vb.setAttribute("aria-current", String(v === "vip" || (v === "baccarat" && bac.vip) || (v === "dt" && dt.vip)));
     if (MACHINES.includes(v)) {
       slotLast = v; try { localStorage.setItem("gbc-slot", v); } catch (e) {}
       $$(".mt-cur").forEach((e) => { e.textContent = MACHINE_NAME[v]; });
@@ -4098,7 +4149,9 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       renderRoad(); bacRender();
     }
     if (v === "dt") { dtShowScene(); dtRoad(); dtRender(); }
-    if (v === "lobby") renderLobby();
+    if (v === "lobby" || v === "vip") renderLobby();
+    // small chips at the VIP tables, the usual ones everywhere else
+    chipRack((v === "baccarat" && bac.vip) || (v === "dt" && dt.vip) ? "vip" : "bank");
     requestAnimationFrame(noticeFit);
     if (v === "room") rmRender();
     if (v === "baccarat") fitDealerScene("bacScene");
@@ -4198,9 +4251,12 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   let dtTables = [], dt = null;            // Dragon Tiger tables (set up further down)
   // ?squeeze (and the test build): a fifth table, E, where the players peel (咪) the cards open themselves
   const SQUEEZE_ON = !/[?&]squeeze=0\b/.test(location.search);
-  const tables = Object.entries({ A: "A", B: "M8", C: "M12", D: "D", ...(SQUEEZE_ON ? { E: "CHRISTMAS1", F: "CHRISTMAS3" } : {}) }).map(([name, dealer], i) => ({
+  // VIP room (test build for now): its own lobby, 4 baccarat + 2 dragon tiger tables, dealers 8–13, played with chips only
+  const VIP_ON = /[?&]vip\b/.test(location.search);
+  const VIP_BAC = { G: "M8", H: "M9", I: "M10", J: "M11" }, VIP_DT = { C: "M12", D: "M13" };
+  const tables = Object.entries({ A: "A", B: "M8", C: "M12", D: "D", ...(SQUEEZE_ON ? { E: "CHRISTMAS1", F: "CHRISTMAS3" } : {}), ...(VIP_ON ? VIP_BAC : {}) }).map(([name, dealer], i) => ({
     name, dealer, shoe: new Shoe(8), road: [], autoLeft: AUTO, busy: false, syncOff: i * 381250,   // shoes a quarter apart, countdowns 6 s apart
-    bets: emptyBets(), hist: [], last: null, lastHand: null, squeeze: name === "E" || name === "F",
+    bets: emptyBets(), hist: [], last: null, lastHand: null, squeeze: name === "E" || name === "F", vip: name in VIP_BAC,
   }));
   let bac = tables[0];
   const DEALER_FRAME_COUNT = 24;
@@ -4520,6 +4576,14 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     acRender();
     // the menu (☰ next to 大厅) holds the account, 公告, music and the change log
     $(".top").classList.add("has-menu"); $("#menuBtn").hidden = false;
+    // VIP tables: signed in, and the wallet starts from the account's chips
+    vipReady = () => {
+      if (!acUser) { acOpen("VIP 大厅只能用筹码游玩，请先登录"); return false; }
+      if (!acDoc || typeof acDoc.chips !== "number") { toast("账号筹码还在加载，请稍等"); return false; }
+      if (VIP.bal == null) VIP.bal = acDoc.chips;
+      return true;
+    };
+    if (VIP_ON) $("#vipBtn").hidden = false;
     const drawer = $("#drawer");
     const drOpen = () => {
       closePops();
@@ -5840,7 +5904,9 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     $("#bacBetTotal").textContent = fmt(bacTotal());
     $("#bacName").textContent = bac.name;
     $("#bacLim").textContent = limitText("bac", bac); sceneMin("#bacScene", "bac", bac);
-    $$("#bacTables button").forEach((b) => { b.setAttribute("aria-pressed", String(tables[+b.dataset.t] === bac)); b.disabled = false; });
+    $$("#bacTables button").forEach((b) => { b.setAttribute("aria-pressed", String(tables[+b.dataset.t] === bac)); b.disabled = false; b.hidden = !!tables[+b.dataset.t].vip !== !!bac.vip; });
+    if (S.view === "baccarat") chipRack(bac.vip ? "vip" : "bank");
+    balMirrors();
     renderAuto();
   }
   function clearWins() {
@@ -5864,7 +5930,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     const top = () => ["#bacScene", "#bacPivot"].map((q) => $(q));
     const can = () => !document.querySelector(".sq-dock"); can.reason = () => "咪牌中，看完牌再换桌";
     dragSwitch($("#v-baccarat"), top, can, (d) => {
-      useTable((tables.indexOf(bac) + d + tables.length) % tables.length);
+      const grp = tables.filter((t) => !!t.vip === !!bac.vip);
+      useTable(tables.indexOf(grp[(grp.indexOf(bac) + d + grp.length) % grp.length]));
       return top();
     });
   }
@@ -5892,16 +5959,19 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     1000: { main: [1000, 250000], tie: [300, 31000], pair: [300, 22000], either: [300, 50000], perfect: [300, 1250], dragon: [300, 8000] },
     2000: { main: [2000, 500000], tie: [300, 62000], pair: [300, 45000], either: [300, 100000], perfect: [300, 2500], dragon: [300, 16000] },
     5000: { main: [5000, 1000000], tie: [300, 125000], pair: [300, 90000], either: [300, 200000], perfect: [300, 5000], dragon: [300, 33000] },
+    // VIP, in chips: 1–200 on 闲 / 庄; each side bet's maximum ≈ 200 ÷ its payout, minimum 1
+    vip: { main: [1, 200], tie: [1, 25], pair: [1, 18], either: [1, 40], perfect: [1, 5], dragon: [1, 7] },
   };
   // 龙虎 (500): 龙 / 虎 like the main bets, 和 8:1, 同花和 50:1, 单双 1:1 with the side minimum
+  const DT_VIP_LIMITS = { dragon: [1, 200], tiger: [1, 200], tie: [1, 25], suited: [1, 4], dodd: [1, 200], deven: [1, 200], todd: [1, 200], teven: [1, 200] };
   const DT_LIMITS = { dragon: [500, 150000], tiger: [500, 150000], tie: [100, 18000], suited: [100, 3000], dodd: [100, 150000], deven: [100, 150000], todd: [100, 150000], teven: [100, 150000] };
   const BAC_SPOT = { player: "main", banker: "main", tie: "tie", ppair: "pair", bpair: "pair", either: "either", perfect: "perfect", pdragon: "dragon", bdragon: "dragon" };
-  const BAC_TIER = { A: 1000, B: 1000, C: 2000, D: 2000, E: 1000, F: 1000 }, ROOM_TIER = 5000;
+  const BAC_TIER = { A: 1000, B: 1000, C: 2000, D: 2000, E: 1000, F: 1000, G: "vip", H: "vip", I: "vip", J: "vip" }, ROOM_TIER = 5000;
   const bacLimit = (tier, k) => LIMIT_TIERS[tier][BAC_SPOT[k]];
   // [min, max] for a spot at a table (null when limits are off)
   function spotLimit(game, tb, k) {
     if (!LIMITS_ON) return null;
-    if (game === "dt") return DT_LIMITS[k] || null;
+    if (game === "dt") return (tb && tb.vip ? DT_VIP_LIMITS : DT_LIMITS)[k] || null;
     if (game === "room") return bacLimit(ROOM_TIER, k);
     return bacLimit(BAC_TIER[tb.name], k);
   }
@@ -5913,7 +5983,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     const l = spotLimit(game, tb, k), cur = bets[k] || 0;
     if (!l) return { add: chip };
     let add = cur < l[0] ? Math.max(chip, l[0] - cur) : chip;
-    if (cur >= l[0] && MAIN_SPOT[k] && add % 100) return { err: SPOT_NAME[k] + "每次至少加 100" };
+    if (cur >= l[0] && MAIN_SPOT[k] && add % 100 && !tb.vip) return { err: SPOT_NAME[k] + "每次至少加 100" };
     if (cur + add > l[1]) return { err: "超过限红：" + SPOT_NAME[k] + "最高 " + fmt(l[1]) };
     return { add };
   }
@@ -5925,7 +5995,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   // as the deal starts, anything under a spot's minimum goes back to the player
   function refundUnderMin(game, tb, bets) {
     const back = [];
-    for (const k of Object.keys(bets)) { const l = spotLimit(game, tb, k); if (l && bets[k] > 0 && bets[k] < l[0]) { addBank(bets[k]); back.push(SPOT_NAME[k] + " " + fmt(bets[k])); bets[k] = 0; } }
+    for (const k of Object.keys(bets)) { const l = spotLimit(game, tb, k); if (l && bets[k] > 0 && bets[k] < l[0]) { wAdd(tb, bets[k]); back.push(SPOT_NAME[k] + " " + fmt(bets[k])); bets[k] = 0; } }
     return back.length ? "低于最低限红，已退回：" + back.join("、") : "";
   }
   // the table's limit line, for the footer and the 限红 sheet
@@ -5967,23 +6037,23 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       const t = tb(); if (t.busy) return;
       o.clearWins();
       const k = s.dataset[o.attr], r = betAdd(o.game, t, k, t.bets, S.chip); if (r.err) { note(r.err); return; }
-      if (!take(r.add)) { note("筹码不足"); return; }
+      if (!wTake(t, r.add)) { note(t.vip ? "筹码不足，可以在菜单里增加筹码" : "筹码不足"); return; }
       t.bets[k] += r.add; t.hist.push([k, r.add]); o.render();
     }));
-    $("#" + o.p + "Undo").addEventListener("click", () => { const t = tb(); if (t.busy || !t.hist.length) return; const [k, a] = t.hist.pop(); t.bets[k] = Math.max(0, t.bets[k] - a); addBank(a); o.render(); });
+    $("#" + o.p + "Undo").addEventListener("click", () => { const t = tb(); if (t.busy || !t.hist.length) return; const [k, a] = t.hist.pop(); t.bets[k] = Math.max(0, t.bets[k] - a); wAdd(t, a); o.render(); });
     $("#" + o.p + "Double").addEventListener("click", () => {
       const t = tb(), sum = total(); if (t.busy || !sum) return;
       const over = overMax(o.game, t, t.bets, { ...t.bets }); if (over) { note("加倍会超过限红：" + over); return; }
-      if (!take(sum)) { note("筹码不足，无法加倍"); return; }
+      if (!wTake(t, sum)) { note("筹码不足，无法加倍"); return; }
       for (const k of o.keys) if (t.bets[k]) { t.hist.push([k, t.bets[k]]); t.bets[k] *= 2; }
       o.render();
     });
-    $("#" + o.p + "Clear").addEventListener("click", () => { const t = tb(); if (t.busy) return; addBank(total()); t.bets = o.empty(); t.hist = []; o.render(); });
+    $("#" + o.p + "Clear").addEventListener("click", () => { const t = tb(); if (t.busy) return; wAdd(t, total()); t.bets = o.empty(); t.hist = []; o.render(); });
     $("#" + o.p + "Rebet").addEventListener("click", () => {
       const t = tb(); if (t.busy || !t.last) return;
-      addBank(total()); t.bets = o.empty(); t.hist = [];
+      wAdd(t, total()); t.bets = o.empty(); t.hist = [];
       const over = overMax(o.game, t, t.bets, t.last); if (over) { note("上局下注超过这桌限红：" + over); o.render(); return; }
-      if (!take(sumBets(t.last))) { note("筹码不足，无法重复上局下注"); o.render(); return; }
+      if (!wTake(t, sumBets(t.last))) { note("筹码不足，无法重复上局下注"); o.render(); return; }
       Object.assign(t.bets, t.last);
       for (const k of o.keys) if (t.bets[k]) t.hist.push([k, t.bets[k]]);
       o.render();
@@ -6038,7 +6108,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     let pay = 0;
     for (const k of BAC_KEYS) pay += tb.bets[k] * mult[k];
     pay = Math.round(pay * 100) / 100;
-    if (pay) addBank(pay);
+    if (pay) wAdd(tb, pay);
     const name = { player: "闲赢", banker: "庄赢", tie: "和局" }[win];
     const extra = [pp ? "闲对" : "", bp ? "庄对" : ""].filter(Boolean).join(" ");
     const text = "<b>" + name + " " + p + " : " + b + "</b>" + (extra ? " · " + extra : "") + (total ? " · " + net(pay - total) : "");
@@ -6500,13 +6570,13 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   // Lobby: one tile per table with its live big road
   tables.forEach((tb, i) => {
     const b = document.createElement("button");
-    b.type = "button"; b.className = "btile" + (tb.squeeze ? " xmas" : "");
+    b.type = "button"; b.className = "btile" + (tb.squeeze ? " xmas" : "") + (tb.vip ? " vip" : "");
     b.innerHTML = '<span class="bt-head"><span class="bt-ico"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="10" width="20" height="28" rx="3" transform="rotate(-10 16 24)"/><rect x="21" y="9" width="21" height="30" rx="3" fill="currentColor" fill-opacity=".14"/><text x="31.5" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">'+tb.name+'</text></svg></span><b>百家乐 ' + tb.name + '</b><span class="bt-cd" id="lcd' + i + '"></span></span>' +
       '<span class="road-scroll mini" id="lrs' + i + '"><span class="road" id="lr' + i + '"></span></span>' +
       '<span class="bt-stats" id="lst' + i + '"></span>' +
       '<span class="bt-shuf" id="lsh' + i + '" hidden><span class="bs-cards"><i></i><i></i><i></i><i></i></span><b>洗牌中</b><small></small></span>';
-    b.addEventListener("click", () => { if (tables[i] !== bac || !bac.showing) { stopShuffle(bac, "#bacScene", "#bacShoeBox"); bac = tables[i]; bacSave(); selectBaccaratDealer(); if (bac.inDeal) drawInDeal(bac); else showLastHand(); renderRoad(); } go("baccarat"); });
-    $("#lobbyBac").appendChild(b);
+    b.addEventListener("click", () => { if (tb.vip && !vipReady()) return; if (tables[i] !== bac || !bac.showing) { stopShuffle(bac, "#bacScene", "#bacShoeBox"); bac = tables[i]; bacSave(); selectBaccaratDealer(); if (bac.inDeal) drawInDeal(bac); else showLastHand(); renderRoad(); } go("baccarat"); });
+    $(tb.vip ? "#vipBac" : "#lobbyBac").appendChild(b);
   });
   function renderLobby() {
     tables.forEach((tb, i) => {
@@ -6521,7 +6591,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     dtTables.forEach((tb, i) => {
       drawGrid($("#ldr" + i), $("#ldrs" + i), place(bigEntries(tb.road), sameW), bigHTML, 8);
       const c = counts(tb.road);
-      lobbyMin("#ldcd" + i, DT_LIMITS.dragon[0]);
+      lobbyMin("#ldcd" + i, spotLimit("dt", tb, "dragon")[0]);
       $("#ldst" + i).innerHTML = tb.shuffling ? '<i class="burn">换牌靴中…</i>' : !tb.road.length && tb.burnNote
         ? '<i class="burn">' + tb.burnNote.replace(" · 烧 ", " · 烧 <b>").replace(" 张", "</b> 张") + "</i>"
         : '<i class="B">龙 ' + c.B + '</i><i class="P">虎 ' + c.P + '</i><i class="T">和 ' + c.T + "</i><i>#" + (tb.road.length + 1) + "</i>";
@@ -6535,7 +6605,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
      ====================================================== */
   const DT_KEYS = ["dragon", "tiger", "tie", "suited", "dodd", "deven", "todd", "teven"];
   const dtEmpty = () => Object.fromEntries(DT_KEYS.map((k) => [k, 0]));
-  dtTables = ["A", "B"].map((name, i) => ({ name, road: [], autoLeft: AUTO, busy: false, bets: dtEmpty(), hist: [], last: null, lastHand: null, syncOff: 3000 + i * 1523000 }));   // shoes half a shoe apart
+  dtTables = ["A", "B", ...(VIP_ON ? Object.keys(VIP_DT) : [])].map((name, i) => ({ name, road: [], autoLeft: AUTO, busy: false, bets: dtEmpty(), hist: [], last: null, lastHand: null, syncOff: 3000 + i * 1523000, vip: name in VIP_DT && VIP_ON, dealer: VIP_ON ? VIP_DT[name] : undefined }));   // shoes half a shoe apart
   dt = dtTables[0];
   try { const sv = JSON.parse(localStorage.getItem("gbc-dt") || "null"); if (sv && dtTables[sv.cur]) dt = dtTables[sv.cur]; } catch (e) {}
   function dtSave() { try { localStorage.setItem("gbc-dt", JSON.stringify({ cur: dtTables.indexOf(dt) })); } catch (e) {} }
@@ -6561,12 +6631,14 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     $("#dtBetTotal").textContent = fmt(dtTotal());
     $("#dtName").textContent = dt.name;
     $("#dtLim").textContent = limitText("dt", dt); sceneMin("#dtScene", "dt", dt);
-    $$("#dtTables button").forEach((b) => { b.setAttribute("aria-pressed", String(dtTables[+b.dataset.t] === dt)); b.disabled = false; });
+    $$("#dtTables button").forEach((b) => { b.setAttribute("aria-pressed", String(dtTables[+b.dataset.t] === dt)); b.disabled = false; b.hidden = !!dtTables[+b.dataset.t].vip !== !!dt.vip; });
+    if (S.view === "dt") chipRack(dt.vip ? "vip" : "bank");
+    balMirrors();
     renderAuto();
   }
   function dtClearWins() { $$("#v-dt .spot").forEach((x) => x.classList.remove("win")); $("#dtDSide").classList.remove("won"); $("#dtTSide").classList.remove("won"); }
   function dtShowScene() {
-    dtScene.select(dt.name === "A" ? "DRAGON" : "TIGER");
+    dtScene.select(dt.dealer || (dt.name === "A" ? "DRAGON" : "TIGER"));
     if (dt.inDeal) dtDrawInDeal(dt);
     else if (!dt.showing && !dtScene.collection) dtShowLast();
   }
@@ -6612,7 +6684,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   {
     const top = () => ["#dtScene", "#dtPivot"].map((q) => $(q));
     const can = () => true; can.reason = () => "";
-    dragSwitch($("#v-dt"), top, can, (d) => { dtUse((dtTables.indexOf(dt) + d + dtTables.length) % dtTables.length); return top(); });
+    dragSwitch($("#v-dt"), top, can, (d) => { const grp = dtTables.filter((t) => !!t.vip === !!dt.vip); dtUse(dtTables.indexOf(grp[(grp.indexOf(dt) + d + grp.length) % grp.length])); return top(); });
   }
   $("#dtLim").addEventListener("click", () => showLimits("dt", dt, "龙虎 " + dt.name + " 桌"));
   wireTableBets({ game: "dt", p: "dt", spots: "#v-dt .spot", attr: "dt", msg: "#dtMsg", keys: DT_KEYS, empty: dtEmpty, cur: () => dt, render: () => dtRender(), clearWins: () => dtClearWins() });
@@ -6630,7 +6702,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     let pay = 0;
     for (const k of DT_KEYS) pay += tb.bets[k] * mult[k];
     pay = Math.round(pay * 100) / 100;
-    if (pay) addBank(pay);
+    if (pay) wAdd(tb, pay);
     const name = { dragon: "龙赢", tiger: "虎赢", tie: suited ? "同花和" : "和局" }[win];
     const text = "<b>" + name + " " + hand.D.s + hand.D.r + " : " + hand.T.s + hand.T.r + "</b>" + (total ? " · " + net(pay - total) : "");
     tb.road.push({ w: win === "dragon" ? "B" : win === "tiger" ? "P" : "T", pp: false, bp: false });
@@ -6653,13 +6725,13 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   // lobby tiles
   dtTables.forEach((tb, i) => {
     const b = document.createElement("button");
-    b.type = "button"; b.className = "btile";
+    b.type = "button"; b.className = "btile" + (tb.vip ? " vip" : "");
     b.innerHTML = '<span class="bt-head"><span class="bt-ico"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="17" height="25" rx="3" transform="rotate(-8 13 23)"/><rect x="26" y="11" width="17" height="25" rx="3" transform="rotate(8 35 23)" fill="currentColor" fill-opacity=".14"/><text x="13.5" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" stroke="none">龙</text><text x="34.5" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" stroke="none">虎</text></svg></span><b>龙虎 ' + tb.name + '</b><span class="bt-cd" id="ldcd' + i + '"></span></span>' +
       '<span class="road-scroll mini" id="ldrs' + i + '"><span class="road" id="ldr' + i + '"></span></span>' +
       '<span class="bt-stats" id="ldst' + i + '"></span>' +
       '<span class="bt-shuf" id="ldsh' + i + '" hidden><span class="bs-cards"><i></i><i></i><i></i><i></i></span><b>洗牌中</b><small></small></span>';
-    b.addEventListener("click", () => { if (dtTables[i] !== dt || !dt.showing) { stopShuffle(dt, "#dtScene", "#dtShoeBox"); dt = dtTables[i]; dtSave(); dtShowScene(); dtRoad(); } go("dt"); });
-    $("#lobbyDt").appendChild(b);
+    b.addEventListener("click", () => { if (tb.vip && !vipReady()) return; if (dtTables[i] !== dt || !dt.showing) { stopShuffle(dt, "#dtScene", "#dtShoeBox"); dt = dtTables[i]; dtSave(); dtShowScene(); dtRoad(); } go("dt"); });
+    $(tb.vip ? "#vipDt" : "#lobbyDt").appendChild(b);
   });
   // every table finds its place on the shared clock before anything is drawn
   syncAll();
