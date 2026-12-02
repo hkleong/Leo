@@ -1230,3 +1230,34 @@ html.theme-xmas .menubtn { border-color: #fff; color: #fff; }
 .ad-rp-bar .btn { padding: 6px 12px; font-size: 13px; }
 .ad-rp-list { display: grid; gap: 6px; }
 .ad-rp-note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+
+/* ---------- Imperial Club on a tablet ---------- */
+/* portrait (iPad upright): the table takes the full width; bigger road and bet spots; the dealer scene grows into the rest (script) */
+@media (min-width: 700px) and (orientation: portrait) and (min-height: 900px) {
+  .app-vip :is(#v-baccarat, #v-dt).game { max-width: calc(100vw - 32px) !important; gap: 8px !important; }
+  .app-vip :is(#v-baccarat, #v-dt) .road:not(.droad) { --rc: 24px; }
+  .app-vip :is(#v-baccarat, #v-dt) .droad { --rc: 12px; }
+  .app-vip :is(#v-baccarat, #v-dt) .bmain { height: 150px; }
+  .app-vip :is(#v-baccarat, #v-dt) .bsides .side { min-height: 60px; font-size: 1.12em; }
+}
+/* landscape (iPad on its side): two columns, dealer and road on the left, the betting spots and buttons on the right */
+@media (min-width: 1000px) and (orientation: landscape) and (min-height: 600px) {
+  .app-vip :is(#v-baccarat, #v-dt).game:not([hidden]) {
+    max-width: min(1280px, calc(100vw - 32px)) !important;
+    display: grid !important; column-gap: 14px; row-gap: 8px !important; align-content: start;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    grid-template-areas: "notice notice" "scene bets" "road ctl" "road foot";
+    grid-template-rows: auto auto auto 1fr;
+  }
+  .app-vip :is(#v-baccarat, #v-dt) > .notice { grid-area: notice; }
+  .app-vip :is(#v-baccarat, #v-dt) > .bac-dealer-stage { grid-area: scene; }
+  .app-vip :is(#v-baccarat, #v-dt) > .bac-pivot { grid-area: road; align-self: start; }
+  .app-vip :is(#v-baccarat, #v-dt) > .bets { grid-area: bets; align-self: end; }   /* down by the felt, level with the cards */
+  .app-vip :is(#v-baccarat, #v-dt) > .bctl { grid-area: ctl; align-self: start; }
+  .app-vip :is(#v-baccarat, #v-dt) > .bfoot { grid-area: foot; align-self: start; }
+  .app-vip :is(#v-baccarat, #v-dt) .bmain { height: 180px; }
+  .app-vip #v-dt .bmain { height: 150px; }
+  .app-vip :is(#v-baccarat, #v-dt) .bsides .side { min-height: 58px; font-size: 1.1em; }
+  .app-vip :is(#v-baccarat, #v-dt) .road:not(.droad) { --rc: 19px; }
+  .app-vip :is(#v-baccarat, #v-dt) .droad { --rc: 9px; }
+}
