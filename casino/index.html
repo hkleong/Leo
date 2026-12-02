@@ -1670,7 +1670,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     document.documentElement.classList.toggle("theme-xmas", on);
   })();
 </script>
-<header class="top" id="topBar">
+<header class="top">
   <div class="top-in">
     <button class="brand" data-go="lobby" type="button" hidden>俱乐部</button>
     <button class="menubtn" id="menuBtn" type="button" hidden aria-label="菜单" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -1687,7 +1687,6 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       <button class="iconbtn musbtn" id="musicBtn" type="button" title="背景音乐" aria-label="背景音乐" data-rules="musicSheet">♪</button>
     </div>
   </div>
-<button class="top-tab" id="topTab" type="button" aria-label="收起顶栏" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
 </header>
 
 <svg class="sprite" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
@@ -4790,14 +4789,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   }
   $$("[data-roster]").forEach((b) => b.addEventListener("click", () => { rosterOpen = b.dataset.roster; rosterRender(); $("#rosterSheet").hidden = false; }));
   setInterval(() => { if (!$("#rosterSheet").hidden) rosterRender(); }, 1000);
-  // the top bar folds away (remembered): more room for the table
-  const topBar = $("#topBar");
-  function topFold(on) {
-    topBar.style.setProperty("--topH", topBar.offsetHeight + "px"); topBar.classList.toggle("folded", on); $("#topTab").setAttribute("aria-expanded", String(!on)); $("#topTab").setAttribute("aria-label", on ? "展开顶栏" : "收起顶栏");
-    try { localStorage.setItem("gbc-top-fold", on ? "1" : "0"); } catch (e) {}
-  }
-  $("#topTab").addEventListener("click", () => topFold(!topBar.classList.contains("folded")));
-  try { if (localStorage.getItem("gbc-top-fold") === "1") topFold(true); } catch (e) {}
+  try { localStorage.removeItem("gbc-top-fold"); } catch (e) {}   // the top bar no longer folds
   // ---- admin: one account (named only in the database rules) may list every user and give or take chips.
   // The app finds out by asking for the user list: the rules refuse everyone else.
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
