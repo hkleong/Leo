@@ -7,15 +7,13 @@
 
 | 项目 | 内容 |
 |---|---|
-| 正式版 | https://hkleong.github.io/Leo/vip/ — **v1.0.4**（还没有 drand 和每日上限） |
+| 正式版 | https://hkleong.github.io/Leo/vip/ — **v1.1.0**（2026-12-02 上线，Firestore 规则已同步发布） |
 | 测试版 | https://hkleong.github.io/Leo/vip-test/ — **v1.1.0**（drand 开牌 + 三项防护，已全部测过） |
 | 管理页（旧，独立页面） | https://hkleong.github.io/Leo/vip/admin.html（App 菜单里的「管理」已取代它，可以不用） |
 | 姐妹 App「俱乐部」 | https://hkleong.github.io/Leo/casino/ — 同一份代码，不连 Firebase，归原来的对话管 |
 
-### ⚠️ 马上要处理的：v1.1.0 上正式版
-v1.1.0 的 App 和新规则**必须同时上**（新 App + 旧规则、旧 App + 新规则，VIP 下注都会失败）：
-1. 用户说「上正式版」后，发布 `docs/vip`（见第 4 节）。
-2. 马上请用户到 Firebase →「Firestore Database」→「规则」，用 `casino/firestore.rules` **整段替换**后点「发布」（贴给用户时可以去掉注释行）。
+### 发布须知
+以后凡是改到规则的版本，App 和规则都**必须同时上**：发布 `docs/vip`（见第 4 节）后，马上请用户到 Firebase →「Firestore Database」→「规则」，用 `casino/firestore.rules` **整段替换**后点「发布」（贴给用户时可以去掉注释行）。
 
 ## 2. 代码在哪里
 
