@@ -8,6 +8,17 @@ service cloud.firestore {
         && request.auth.token.email_verified == true;
     }
     function isMe(uid) { return request.auth != null && request.auth.uid == uid; }
+    // a purchase: chips go down by exactly the item's price, and the item is recorded as owned in the same write
+    function isPurchase(uid) {
+      let id = request.resource.data.lastBuy;
+      let item = get(/databases/$(database)/documents/items/$(id)).data;
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['chips', 'lastBuy'])
+        && item.active == true
+        && request.resource.data.chips == resource.data.chips - item.price
+        && request.resource.data.chips >= 0
+        && !exists(/databases/$(database)/documents/users/$(uid)/owned/$(id))
+        && existsAfter(/databases/$(database)/documents/users/$(uid)/owned/$(id));
+    }
 
     match /users/{uid} {
       allow get: if isMe(uid) || isAdmin();
@@ -18,8 +29,9 @@ service cloud.firestore {
         && request.resource.data.chips == 0
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.pid is string && request.resource.data.pid.size() == 6;
-      // players may change their name only; chips change only by the admin
+      // players may change their name, or spend chips in the shop; anything else only the admin
       allow update: if (isMe(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']))
+        || (isMe(uid) && isPurchase(uid))
         || (isAdmin() && request.resource.data.chips is number && request.resource.data.chips >= 0);
       allow delete: if isAdmin();
 
@@ -27,6 +39,16 @@ service cloud.firestore {
       match /ledger/{entry} {
         allow read: if isMe(uid) || isAdmin();
         allow create: if isAdmin();
+      }
+      // what the player bought; created only together with paying for it
+      match /owned/{itemId} {
+        allow read: if isMe(uid) || isAdmin();
+        allow create: if isMe(uid)
+          && request.resource.data.keys().hasOnly(['at', 'price', 'title'])
+          && getAfter(/databases/$(database)/documents/users/$(uid)).data.lastBuy == itemId
+          && getAfter(/databases/$(database)/documents/users/$(uid)).data.chips
+             == get(/databases/$(database)/documents/users/$(uid)).data.chips - get(/databases/$(database)/documents/items/$(itemId)).data.price;
+        allow delete: if isAdmin();
       }
     }
 
@@ -40,6 +62,19 @@ service cloud.firestore {
         && request.resource.data.ref is string && request.resource.data.ref.size() <= 60;
       allow read: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
       allow update: if isAdmin();
+    }
+
+    // shop items: anyone may browse (title, price, preview); only the admin adds or edits them
+    match /items/{id} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && (request.resource == null || (request.resource.data.price is int && request.resource.data.price > 0));
+      // the full picture: only for people who bought it
+      match /full/{doc} {
+        allow read: if isAdmin()
+          || (request.auth != null && exists(/databases/$(database)/documents/users/$(request.auth.uid)/owned/$(id)));
+        allow write: if isAdmin();
+      }
     }
   }
 }
