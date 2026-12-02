@@ -4453,11 +4453,12 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       idle: { n: 62, fps: 12 }, clipW: 592, clipH: 399, wide: { ...wideShift("caishen-v3"), fw: 1269, fh: 399 },
       hands: [[5, 0.801, 0.835], [8, 0.717, 0.837], [12, 0.491, 0.825], [15, 0.187, 0.842], [17, 0.167, 0.849]], shoe: [0.851, 0.835],
       sweep: [[7, 0.411, 0.836], [8, 0.371, 0.838], [9, 0.276, 0.845], [10, 0.207, 0.847], [11, 0.150, 0.851], [12, 0.116, 0.852], [13, 0.116, 0.852]] },
-    THANOS: { tableEdgeY: 631.9, cut: 213.2, art: "thanos", face: "art/dealers-v3/thanos-face.webp",
-      idle: { n: 62, fps: 12 }, clipW: 592, clipH: 399, portraitScale: 1.1, previousPortraitScale: 1, smoothMotion: true,
-      wide: { ...wideShift("thanos-walk2"), fw: 1269, fh: 399 },
-      hands: [[5, .76, .86], [8, .67, .86], [10, .55, .86], [12, .36, .86], [14, .27, .86]], shoe: [.82, .86],
-      sweep: [[4, .36, .78], [6, .28, .81], [8, .20, .83], [10, .17, .83], [12, .20, .83], [14, .28, .82], [16, .36, .81]] },
+    // final green-screen set (2026-12-02, source-assets/thanos-final): same pipeline as the Christmas dealers, his waist on
+    // the standard table edge and the walk clips lined up with it, so there is no gap between him and the table
+    THANOS: { cut: 209, art: "thanosf", idle: { n: 62, fps: 12 }, clipW: 592, clipH: 399, smoothMotion: true,
+      wide: { ...wideShift("thanosf"), fw: 1116, fh: 351 },
+      hands: [[6,  0.788,  0.806],  [8,  0.689,  0.844],  [9,  0.59,  0.882]], shoe: [0.822,  0.806],
+      sweep: [[5,  0.275,  0.841],  [6,  0.216,  0.85],  [7,  0.17,  0.85],  [8,  0.155,  0.85],  [9,  0.155,  0.85],  [10,  0.155,  0.85],  [11,  0.166,  0.85]] },
     // final green-screen set (2026-12-01): her waist already sits on the standard table edge, so no scaling or lift
     CHRISTMAS1: { cut: 209, art: "christmas1f", idle: { n: 62, fps: 12 }, clipW: 592, clipH: 399, smoothMotion: true,
       wide: { ...wideShift("christmas1f"), fw: 1116, fh: 351 },
@@ -4516,7 +4517,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   const WIDE_SET = /[?&]exitwide=2\b/.test(location.search) ? "w2" : /[?&]exitwide=1\b/.test(location.search) ? "w" : "w3";
   if (EXIT_WIDE) for (const key of WIDE_SET === "w3" ? ["A", "B", "C", "D", "ROOM", "DRAGON", "TIGER"] : ["A"]) DEALER_V3[key].wide = wideShift(DEALER_V3[key].art, WIDE_SET);
   // dealers whose wide walk clips were already cut at the table edge when they were made
-  const CLEAN_WALK = new Set(["A", "B", "C", "D", "ROOM", "DRAGON", "TIGER", "CHRISTMAS1", "CHRISTMAS3"]);   // the Christmas clips have the table in them
+  const CLEAN_WALK = new Set(["A", "B", "C", "D", "ROOM", "DRAGON", "TIGER", "CHRISTMAS1", "CHRISTMAS3", "THANOS"]);   // the Christmas and Thanos clips have the table in them
   // the online room's dealers: a number and a name each
   const dealerName = (k) => (DEALER_LABEL[k] || "").split(" · ").pop();   // on the table: the name only, no number
   const DEALER_LABEL = { A: "1 号 · 莉莉", B: "2 号 · 娜娜", C: "3 号 · 琪琪", D: "4 号 · 薇薇", ROOM: "5 号 · 甜甜", DRAGON: "6 号 · 菲菲", TIGER: "7 号 · 露露",
