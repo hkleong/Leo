@@ -86,7 +86,6 @@ html.ios-app .top { padding-top: calc(env(safe-area-inset-top, 0px) + 34px); }
 @keyframes bump { 30% { transform: scale(1.18); color: #fff3c4; } }
 .chips2 { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; padding-left: 8px; border-left: 1px solid var(--brass-lo); }
 .chips2[hidden] { display: none; }
-.chips2.out #chips2 { font-family: inherit; font-size: 13px; color: var(--muted); }
 .chip2-ic { width: 18px; height: 18px; flex: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
 #chips2 { font-family: var(--mono); font-size: 15px; color: var(--ivory); font-variant-numeric: tabular-nums; }
 .pay-in { text-align: center; }
@@ -1682,7 +1681,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       <span class="bank-label">余额</span>
       <span id="bank">10,000</span>
       <button class="iconbtn addbtn" id="addBank" type="button" title="余额增加 100 万" aria-label="余额增加 100 万">+</button>
-      <span class="chips2" id="chips2Box" hidden><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><symbol id="chip2Sym" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#c8202a"/><circle cx="12" cy="12" r="10.5" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3.3 4.95"/><circle cx="12" cy="12" r="6.4" fill="#e23a40" stroke="#fff" stroke-width="1"/><circle cx="12" cy="12" r="3" fill="#fff" opacity=".9"/></symbol><use href="#chip2Sym"/></svg><span id="chips2">0</span><button class="iconbtn addbtn" id="addChips2" type="button" title="我的账号 · 增加筹码" aria-label="我的账号，增加筹码" data-rules="paySheet">+</button></span>
+      <button class="acbtn" id="acBtn" type="button" hidden aria-label="登录 / 注册"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>登录</span></button>
+      <span class="chips2" id="chips2Box" hidden><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><symbol id="chip2Sym" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#c8202a"/><circle cx="12" cy="12" r="10.5" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3.3 4.95"/><circle cx="12" cy="12" r="6.4" fill="#e23a40" stroke="#fff" stroke-width="1"/><circle cx="12" cy="12" r="3" fill="#fff" opacity=".9"/></symbol><use href="#chip2Sym"/></svg><span id="chips2">0</span><button class="iconbtn addbtn" id="addChips2" type="button" title="我的账号 · 增加筹码" aria-label="我的账号，增加筹码">+</button></span>
       <button class="iconbtn musbtn" id="musicBtn" type="button" title="背景音乐" aria-label="背景音乐" data-rules="musicSheet">♪</button>
     </div>
   </div>
@@ -2225,28 +2225,43 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     <div class="pc-dots" id="promoDots"><i class="on"></i><i></i></div>
     <div class="pc-acts"><button class="btn promo-go" type="button" id="promoOk">确认</button></div>
   </div></div>
-  <div class="sheet" id="paySheet" hidden><div class="sheet-in pay-in" role="dialog" aria-label="我的账号">
-    <div class="sheet-head"><h3 id="payTitle">登录账号</h3><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>
-    <div id="acOut">
-      <p class="pay-note">登录后筹码存在你的账号里，换手机也不会丢</p>
-      <div class="ac-form">
-        <input id="acEmail" type="email" placeholder="邮箱" autocomplete="email" autocapitalize="off" spellcheck="false">
-        <input id="acPass" type="password" placeholder="密码（至少 6 位）" autocomplete="current-password">
-        <div class="ac-row"><button class="btn" id="acLogin" type="button">登录</button><button class="btn ghost" id="acSignup" type="button">注册新账号</button></div>
-        <button class="ac-link" id="acForgot" type="button">忘记密码</button>
+  <div class="sheet" id="paySheet" hidden><div class="sheet-in pay-in" role="dialog" aria-label="增加筹码">
+    <div class="sheet-head"><h3>增加筹码</h3><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>
+    <div class="pay-id">你的玩家 ID <b id="payPid">——</b><button class="btn ghost" id="payCopyId" type="button">复制</button></div>
+    <img class="pay-qr" src="art/pay-qr.webp" alt="付款二维码" width="468" height="522" loading="lazy">
+    <p class="pay-note">用任何银行 App 或电子钱包扫码付款<br>把付款截图和你的玩家 ID 发给作者，筹码会直接加进你的账号</p>
+    <p class="pay-msg" id="payMsg" aria-live="polite"></p>
+  </div></div>
+  <section class="acpage" id="acPage" hidden role="dialog" aria-label="登录 / 注册">
+    <button class="acp-back" id="acBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>返回</button>
+    <div class="acp-in">
+      <div class="acp-brand"><svg class="acp-chip" viewBox="0 0 24 24" aria-hidden="true"><use href="#chip2Sym"/></svg><h2>俱乐部</h2><p id="acpLead">登录后筹码存在账号里，换手机也不会丢</p></div>
+      <div id="acOut">
+        <div class="acp-tabs" role="tablist"><button type="button" role="tab" id="acTabIn" aria-selected="true">登录</button><button type="button" role="tab" id="acTabUp" aria-selected="false">注册</button></div>
+        <form class="ac-form" id="acForm" novalidate>
+          <input id="acName" type="text" placeholder="昵称" autocomplete="nickname" maxlength="20" hidden>
+          <input id="acEmail" type="email" placeholder="邮箱" autocomplete="email" autocapitalize="off" spellcheck="false">
+          <input id="acPass" type="password" placeholder="密码（至少 6 位）" autocomplete="current-password">
+          <input id="acPass2" type="password" placeholder="再输入一次密码" autocomplete="new-password" hidden>
+          <button class="btn acp-go" id="acGo" type="submit">登录</button>
+          <button class="ac-link" id="acForgot" type="button">忘记密码</button>
+        </form>
         <div class="ac-or"><span>或</span></div>
         <button class="btn ghost ac-google" id="acGoogle" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9l3.7-2.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>用 Google 登录</button>
       </div>
+      <div id="acIn" hidden>
+        <div class="acp-card">
+          <div class="acp-row"><span>昵称</span><b id="acNameShow">—</b></div>
+          <div class="acp-row"><span>邮箱</span><b id="acWho">—</b></div>
+          <div class="acp-row"><span>玩家 ID</span><b id="acPidShow" class="mono">—</b></div>
+          <div class="acp-row"><span>筹码</span><b class="acp-bal"><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#chip2Sym"/></svg><i id="acChips">0</i></b></div>
+        </div>
+        <button class="btn acp-go" id="acTopup" type="button">增加筹码</button>
+        <button class="btn ghost acp-go" id="acLogout" type="button">退出登录</button>
+      </div>
+      <p class="pay-msg" id="acMsg" aria-live="polite"></p>
     </div>
-    <div id="acIn" hidden>
-      <div class="ac-me"><span id="acWho"></span><span class="ac-bal"><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#chip2Sym"/></svg><b id="acChips">0</b></span></div>
-      <div class="pay-id">你的玩家 ID <b id="payPid">——</b><button class="btn ghost" id="payCopyId" type="button">复制</button></div>
-      <img class="pay-qr" src="art/pay-qr.webp" alt="付款二维码" width="468" height="522" loading="lazy">
-      <p class="pay-note">用任何银行 App 或电子钱包扫码付款<br>把付款截图和你的玩家 ID 发给作者，筹码会直接加进你的账号</p>
-      <button class="ac-link" id="acLogout" type="button">退出登录</button>
-    </div>
-    <p class="pay-msg" id="payMsg" aria-live="polite"></p>
-  </div></div>
+  </section>
   <div class="sheet" id="verSheet" hidden><div class="sheet-in" role="dialog" aria-label="更新记录">
     <div class="sheet-head"><h3>更新记录</h3><span class="note">大改版 +0.1.0 · 小版本 +0.0.1</span><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>
     <ol class="vlist"><li><b>v0.28.1</b><span>咪牌时右上角显示咪牌倒计时</span></li><li><b>v0.28.0</b> <i class="vmaj">大改版</i><span>圣诞版：雪夜主题与圣诞装饰；百家乐新增 E、F 圣诞咪牌桌（雪儿、铃铃发牌），牌盖着发、自己咪牌；两则新公告；大厅百家乐 B、C 桌换新荷官，牌桌加收牌盒，名牌只显示名字，整个画面滑动换桌；联机页整合德州练习桌、开房按钮统一大小；限额牌新样式</span></li><li><b>v0.27.8</b><span>顶栏改成「公告」按钮，随时查看最新公告</span></li><li><b>v0.27.7</b><span>联机百家乐：荷官有了艺名，换班时从画面一侧走进走出；财神爷暂时下架</span></li><li><b>v0.27.6</b><span>修正部分画面一屏放不下</span></li><li><b>v0.27.5</b><span>更多老虎机可购买免费旋转；限额牌放大</span></li><li><b>v0.27.4</b><span>老虎机调整：更常中奖，起伏更小</span></li><li><b>v0.27.3</b><span>雷神之锤免费旋转更平稳</span></li><li><b>v0.27.2</b><span>洗牌时也能换桌</span></li><li><b>v0.27.1</b><span>联机换班恢复旧样式；各桌错开洗牌；路单稍后才记结果</span></li><li><b>v0.27.0</b> <i class="vmaj">大改版</i><span>牌桌限红</span></li><li><b>v0.26.8</b><span>十三张开局倒数、可取消准备</span></li><li><b>v0.26.7</b><span>修正荷官画面问题</span></li><li><b>v0.26.6</b><span>财神爷换新动画</span></li><li><b>v0.26.5</b><span>联机百家乐提示换位置</span></li><li><b>v0.26.4</b><span>换荷官不再遮挡画面</span></li><li><b>v0.26.3</b><span>修正荷官动画显示</span></li><li><b>v0.26.2</b><span>新荷官「财神爷」</span></li><li><b>v0.26.1</b><span>换荷官改在下一局</span></li><li><b>v0.26.0</b> <i class="vmaj">大改版</i><span>联机百家乐可选、换荷官</span></li><li><b>v0.25.0</b> <i class="vmaj">大改版</i><span>百家乐、龙虎全球同步牌桌</span></li><li><b>v0.24.3</b><span>荷官新发牌动作</span></li><li><b>v0.24.2</b><span>最后一局切牌卡</span></li><li><b>v0.24.1</b><span>荷官与桌面贴合</span></li><li><b>v0.24.0</b> <i class="vmaj">大改版</i><span>高清真人荷官回归</span></li><li><b>v0.23.0</b> <i class="vmaj">大改版</i><span>麻将新玩法「三人快打」；碰吃杠胡动画</span></li><li><b>v0.22.11</b><span>滚动公告</span></li><li><b>v0.22.10</b><span>荷官暂时下桌，直接显示牌局</span></li><li><b>v0.22.9</b><span>荷官动画优化</span></li><li><b>v0.22.8</b><span>修正荷官画面</span></li><li><b>v0.22.7</b><span>荷官新动画；龙虎新布局</span></li><li><b>v0.22.6</b><span>修正荷官闪烁</span></li><li><b>v0.22.5</b><span>百家乐牌面透视调整</span></li><li><b>v0.22.4</b><span>百家乐画面更大</span></li><li><b>v0.22.3</b><span>百家乐新牌桌造型</span></li><li><b>v0.22.2</b><span>牌桌对齐荷官；一屏放得下</span></li><li><b>v0.22.1</b><span>修正结算显示</span></li><li><b>v0.22.0</b> <i class="vmaj">大改版</i><span>新游戏「麻将」；十三张立体牌桌</span></li><li><b>v0.21.2</b><span>新增五位荷官</span></li><li><b>v0.21.1</b><span>荷官发牌动画；老虎机重绘</span></li><li><b>v0.21.0</b> <i class="vmaj">大改版</i><span>新游戏「十三张」</span></li><li><b>v0.20.2</b><span>收牌动画</span></li><li><b>v0.20.1</b><span>联机百家乐完整路单</span></li><li><b>v0.20.0</b><span>老虎机动画升级</span></li><li><b>v0.19.1</b><span>大奖动画优化</span></li><li><b>v0.19.0</b><span>老虎机中奖特效</span></li><li><b>v0.18.9</b><span>老虎机标题重做</span></li><li><b>v0.18.8</b><span>老虎机布局调整</span></li><li><b>v0.18.7</b><span>性能优化；德州摊牌显示牌型</span></li><li><b>v0.18.6</b><span>雷球动画</span></li><li><b>v0.18.5</b><span>金龙、雷神新动画</span></li><li><b>v0.18.4</b><span>金龙、雷神待机动画</span></li><li><b>v0.18.3</b><span>金龙、雷神奖励动画</span></li><li><b>v0.18.2</b><span>金龙、雷神动画</span></li><li><b>v0.18.1</b><span>龙腾财宝、雷神之锤重绘</span></li><li><b>v0.18.0</b> <i class="vmaj">大改版</i><span>新老虎机「雷神之锤」</span></li><li><b>v0.17.2</b><span>最后一局提醒</span></li><li><b>v0.17.1</b><span>爵士背景音乐；可加自己的歌</span></li><li><b>v0.17.0</b> <i class="vmaj">大改版</i><span>德州联机准备、发牌动画</span></li><li><b>v0.16.4</b><span>免费旋转按开始；修正转盘</span></li><li><b>v0.16.3</b><span>特殊玩法更易触发</span></li><li><b>v0.16.2</b><span>修正 iPhone 音量</span></li><li><b>v0.16.1</b><span>房间开始 / 暂停</span></li><li><b>v0.16.0</b> <i class="vmaj">大改版</i><span>背景音乐与新音效</span></li><li><b>v0.15.1</b><span>牛牛对子规则</span></li><li><b>v0.15.0</b> <i class="vmaj">大改版</i><span>真实录音音效</span></li><li><b>v0.14.9</b><span>音效重做</span></li><li><b>v0.14.8</b><span>洗牌显示调整</span></li><li><b>v0.14.7</b><span>修正联机百家乐</span></li><li><b>v0.14.6</b><span>清理旧代码</span></li><li><b>v0.14.5</b><span>龙虎路单配色</span></li><li><b>v0.14.4</b><span>修正结果公布时机</span></li><li><b>v0.14.3</b><span>龙虎新配色</span></li><li><b>v0.14.2</b><span>龙虎问路</span></li><li><b>v0.14.1</b><span>联机聊天</span></li><li><b>v0.14.0</b> <i class="vmaj">大改版</i><span>德州练习桌；联机合并入口</span></li><li><b>v0.13.0</b> <i class="vmaj">大改版</i><span>德州扑克联机房</span></li><li><b>v0.12.0</b> <i class="vmaj">大改版</i><span>联机房间</span></li><li><b>v0.11.1</b><span>牛牛对子；大厅排版</span></li><li><b>v0.11.0</b> <i class="vmaj">大改版</i><span>新老虎机「深海寻宝」</span></li><li><b>v0.10.0</b> <i class="vmaj">大改版</i><span>新游戏：龙虎、牛牛、水果转轮</span></li><li><b>v0.9.3</b><span>大厅显示洗牌过程</span></li><li><b>v0.9.2</b><span>发牌中可换桌</span></li><li><b>v0.9.1</b><span>滑动换桌更顺</span></li><li><b>v0.9.0</b> <i class="vmaj">大改版</i><span>新老虎机「宝石瀑布」</span></li><li><b>v0.8.10</b><span>加上版本号与更新记录</span></li><li><b>v0.8.9</b><span>金币锁定重转更易出金币，转动更久</span></li><li><b>v0.8.8</b><span>金币锁定更常出现，金币金额调低</span></li><li><b>v0.8.7</b><span>GRAND、MAJOR 数字滚动；大厅选机弹窗</span></li><li><b>v0.8.6</b><span>龙腾财宝中奖率提高；选机弹窗</span></li><li><b>v0.8.5</b><span>金币锁定由玩家旋转，空格有转轮效果</span></li><li><b>v0.8.4</b><span>老虎机直接选每局金额</span></li><li><b>v0.8.3</b><span>老虎机合并为系列；大奖动画 20 秒</span></li><li><b>v0.8.2</b><span>老虎机符号重绘为写实风格</span></li><li><b>v0.8.1</b><span>老虎机加速；大奖动画</span></li><li><b>v0.8.0</b> <i class="vmaj">大改版</i><span>新老虎机「龙腾财宝」：243 路、金币锁定、四级头奖</span></li><li><b>v0.7.2</b><span>老虎机自动旋转</span></li><li><b>v0.7.1</b><span>去掉重置 10,000 按钮</span></li><li><b>v0.7.0</b> <i class="vmaj">大改版</i><span>新游戏：德州扑克、老虎机；滑动换桌；大厅图标</span></li><li><b>v0.6.2</b><span>离开牌桌也照常开局并提示结果</span></li><li><b>v0.6.1</b><span>改名「俱乐部」；换牌靴动画与烧牌</span></li><li><b>v0.6.0</b> <i class="vmaj">大改版</i><span>黑金配色与新图标</span></li><li><b>v0.5.2</b><span>每个游戏加「重复」下注</span></li><li><b>v0.5.1</b><span>+100 万余额按钮；10k、100k 筹码</span></li><li><b>v0.5.0</b> <i class="vmaj">大改版</i><span>所有游戏统一界面；百家乐 4 桌；新游戏三张牌</span></li><li><b>v0.4.4</b><span>修 iPhone 主屏幕底部被裁</span></li><li><b>v0.4.3</b><span>修 iPhone 主屏幕顶部被挡</span></li><li><b>v0.4.2</b><span>21点也从牌靴发牌；修主屏幕位置</span></li><li><b>v0.4.1</b><span>音效；发牌从牌靴飞出并翻牌；筹码居中</span></li><li><b>v0.4.0</b> <i class="vmaj">大改版</i><span>百家乐改成真人桌布局：下三路、问路、龙宝、完美对子</span></li><li><b>v0.3.1</b><span>百家乐改为 15 秒自动开局</span></li><li><b>v0.3.0</b> <i class="vmaj">大改版</i><span>做成可加到主屏幕的 App（离线可用）</span></li><li><b>v0.2.1</b><span>大厅显示路单、路单保存、洗牌按钮</span></li><li><b>v0.2.0</b> <i class="vmaj">大改版</i><span>重新布局：整个画面一屏不用滑动</span></li><li><b>v0.1.4</b><span>21点投降；路单移到上方；筹码栏固定底部</span></li><li><b>v0.1.3</b><span>下注处显示筹码叠；百家乐 30 秒自动开局</span></li><li><b>v0.1.2</b><span>轮盘加分注、街注、角注、线注；修竖屏比例</span></li><li><b>v0.1.1</b><span>百家乐不下注也可发牌，改为大路</span></li><li><b>v0.1.0</b> <i class="vmaj">大改版</i><span>首版：百家乐、21点、轮盘，虚拟筹码</span></li></ol>
@@ -4315,7 +4330,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   // Only the admin account can change chips (see firestore.rules); the app just shows them.
   const FB_CFG = { apiKey: "AIzaSyCgqbJq4RlwQNn47Hnr860b-_qyM6KgM8M", authDomain: "imperialclub-53433.firebaseapp.com", projectId: "imperialclub-53433", storageBucket: "imperialclub-53433.firebasestorage.app", messagingSenderId: "397163161764", appId: "1:397163161764:web:619c47a2576059259ade31" };
   const FB_SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
-  let FB = null, acUser = null, acDoc = null, acUnsub = null;
+  let FB = null, acUser = null, acDoc = null, acUnsub = null, acMode = "in", acAfter = "", acNewName = "";
   async function fb() {
     if (FB) return FB;
     const [app, auth, fs] = await Promise.all(["app", "auth", "firestore"].map((m) => import(FB_SDK + "firebase-" + m + ".js")));
@@ -4326,28 +4341,32 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   const AC_ERR = {
     "auth/invalid-credential": "邮箱或密码不对", "auth/wrong-password": "邮箱或密码不对", "auth/user-not-found": "这个邮箱还没注册",
     "auth/email-already-in-use": "这个邮箱已经注册过，请直接登录", "auth/weak-password": "密码至少 6 位", "auth/invalid-email": "邮箱格式不对",
-    "auth/missing-password": "请输入密码", "auth/too-many-requests": "尝试太多次了，请稍后再试", "auth/network-request-failed": "网络不通，请检查网络",
+    "auth/missing-password": "请输入密码", "auth/missing-email": "请输入邮箱", "auth/too-many-requests": "尝试太多次了，请稍后再试", "auth/network-request-failed": "网络不通，请检查网络",
     "auth/popup-blocked": "弹窗被拦截了，请改用邮箱登录", "auth/popup-closed-by-user": "已取消 Google 登录", "auth/cancelled-popup-request": "已取消 Google 登录",
     "auth/operation-not-allowed": "这种登录方式还没开启", "auth/configuration-not-found": "登录功能还没开启", "auth/unauthorized-domain": "这个网址还没获得登录授权",
     "permission-denied": "没有权限读取账号", "unavailable": "连不上服务器，请稍后再试",
   };
-  const acSay = (t, ok) => { const m = $("#payMsg"); m.textContent = t || ""; m.className = "pay-msg " + (ok ? "ok" : "bad"); };
+  const acSay = (t, ok) => { const m = $("#acMsg"); m.textContent = t || ""; m.className = "pay-msg " + (ok ? "ok" : "bad"); };
   const acFail = (e) => { console.warn(e); acSay(AC_ERR[e && e.code] || "出错了：" + ((e && (e.code || e.message)) || "未知")); };
   function newPid() {
     const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r = crypto.getRandomValues(new Uint8Array(6));
     return [...r].map((x) => A[x % 32]).join("");
   }
+  const acName = () => (acDoc && acDoc.name) || (acUser && (acUser.displayName || (acUser.email || "").split("@")[0])) || "";
   function acRender() {
-    const on = !!acUser;
+    const on = !!acUser, n = acDoc && typeof acDoc.chips === "number" ? acDoc.chips : null;
     $("#acOut").hidden = on; $("#acIn").hidden = !on;
-    $("#payTitle").textContent = on ? "我的账号" : "登录账号";
-    const n = acDoc && typeof acDoc.chips === "number" ? acDoc.chips : null;
-    $("#chips2").textContent = !on ? "登录" : n == null ? "…" : fmt(n);
-    $("#chips2Box").classList.toggle("out", !on);
+    $("#chips2Box").hidden = !on;
+    const b = $("#acBtn");
+    b.classList.toggle("in", on);
+    b.querySelector("span").textContent = on ? (acName().slice(0, 1).toUpperCase() || "我") : "登录";
+    b.title = on ? "我的账号" : "登录 / 注册"; b.setAttribute("aria-label", b.title);
+    $("#chips2").textContent = n == null ? "…" : fmt(n);
     if (on) {
-      $("#acWho").textContent = acUser.email || acUser.displayName || "";
+      $("#acNameShow").textContent = acName() || "—";
+      $("#acWho").textContent = acUser.email || "—";
+      $("#acPidShow").textContent = $("#payPid").textContent = (acDoc && acDoc.pid) || "——";
       $("#acChips").textContent = n == null ? "…" : fmt(n);
-      $("#payPid").textContent = (acDoc && acDoc.pid) || "——";
     }
   }
   function acWatch(u) {
@@ -4358,10 +4377,13 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
         // first sign-in: make the account (0 chips) once the server confirms there is none
         if (s.metadata.fromCache || making) return;
         making = true;
-        try { await F.setDoc(ref, { email: u.email || "", name: (u.displayName || (u.email || "").split("@")[0] || "").slice(0, 40), pid: newPid(), chips: 0, created: F.serverTimestamp() }); }
+        const name = (acNewName || u.displayName || (u.email || "").split("@")[0] || "").slice(0, 20);
+        try { await F.setDoc(ref, { email: u.email || "", name, pid: newPid(), chips: 0, created: F.serverTimestamp() }); }
         catch (e) { acFail(e); }
         return;
       }
+      // wait for the server to confirm a new account before showing it
+      if (s.metadata.hasPendingWrites) return;
       const before = acDoc && acDoc.chips;
       acDoc = s.data(); acRender();
       if (typeof before === "number" && acDoc.chips > before) {
@@ -4371,30 +4393,66 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     }, acFail);
   }
   async function acStart() {
-    try { await fb(); } catch (e) { $("#chips2").textContent = "—"; return; }
+    try { await fb(); } catch (e) { return; }
     FB.A.onAuthStateChanged(FB.auth, (u) => {
       if (acUnsub) { acUnsub(); acUnsub = null; }
       acUser = u; acDoc = null; acRender();
-      if (u) { acSay(""); acWatch(u); }
+      if (u) acWatch(u);
     });
   }
-  const acCreds = () => [$("#acEmail").value.trim(), $("#acPass").value];
+  function acTab(m) {
+    acMode = m; const up = m === "up";
+    $("#acTabIn").setAttribute("aria-selected", String(!up)); $("#acTabUp").setAttribute("aria-selected", String(up));
+    $("#acName").hidden = $("#acPass2").hidden = !up; $("#acForgot").hidden = up;
+    $("#acGo").textContent = up ? "注册" : "登录";
+    $("#acPass").autocomplete = up ? "new-password" : "current-password";
+    acSay("");
+  }
+  function acOpen(lead, after) {
+    closePops(); $$(".sheet").forEach((s) => { s.hidden = true; });
+    acAfter = after || ""; acSay("");
+    $("#acpLead").textContent = lead || (acUser ? "你的账号" : "登录后筹码存在账号里，换手机也不会丢");
+    $("#acPage").hidden = false;
+  }
+  const acClose = () => { $("#acPage").hidden = true; };
+  // signed in from the page: say so, close it, and carry on where the player was going
+  function acDone(t) {
+    acSay(t, true);
+    setTimeout(() => { if (!acUser) return; acClose(); if (acAfter === "topup") $("#paySheet").hidden = false; acAfter = ""; }, 700);
+  }
   async function acRun(btn, job) {
     btn.disabled = true; acSay("请稍候…", true);
     try { await fb(); await job(); } catch (e) { acFail(e); } finally { btn.disabled = false; }
   }
   if (MORE_DEALERS) {
-    $("#chips2Box").hidden = false; acRender();
-    $("#acLogin").addEventListener("click", (e) => acRun(e.currentTarget, async () => { const [m, p] = acCreds(); await FB.A.signInWithEmailAndPassword(FB.auth, m, p); acSay("已登录", true); }));
-    $("#acPass").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#acLogin").click(); });
-    $("#acSignup").addEventListener("click", (e) => acRun(e.currentTarget, async () => { const [m, p] = acCreds(); await FB.A.createUserWithEmailAndPassword(FB.auth, m, p); acSay("注册成功", true); }));
+    $("#acBtn").hidden = false; acRender();
+    $("#acBtn").addEventListener("click", () => acOpen());
+    $("#addChips2").addEventListener("click", () => { if (acUser) { closePops(); $("#paySheet").hidden = false; } else acOpen("登录后才能增加筹码", "topup"); });
+    $("#acBack").addEventListener("click", acClose);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") acClose(); });
+    $("#acTabIn").addEventListener("click", () => acTab("in"));
+    $("#acTabUp").addEventListener("click", () => acTab("up"));
+    $("#acForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const m = $("#acEmail").value.trim(), p = $("#acPass").value;
+      if (acMode === "up") {
+        const name = $("#acName").value.trim();
+        if (!name) return acSay("请填昵称");
+        if (p !== $("#acPass2").value) return acSay("两次输入的密码不一样");
+        acRun($("#acGo"), async () => { acNewName = name; await FB.A.createUserWithEmailAndPassword(FB.auth, m, p); acDone("注册成功，欢迎 " + name); });
+      } else acRun($("#acGo"), async () => { await FB.A.signInWithEmailAndPassword(FB.auth, m, p); acDone("已登录"); });
+    });
     $("#acForgot").addEventListener("click", (e) => acRun(e.currentTarget, async () => {
-      const m = acCreds()[0]; if (!m) return acSay("先在上面填你的邮箱");
+      const m = $("#acEmail").value.trim(); if (!m) return acSay("先在上面填你的邮箱");
       await FB.A.sendPasswordResetEmail(FB.auth, m); acSay("重设密码的邮件已发到 " + m, true);
     }));
-    $("#acGoogle").addEventListener("click", (e) => acRun(e.currentTarget, async () => { await FB.A.signInWithPopup(FB.auth, new FB.A.GoogleAuthProvider()); acSay("已登录", true); }));
-    $("#acLogout").addEventListener("click", (e) => acRun(e.currentTarget, async () => { await FB.A.signOut(FB.auth); acSay("已退出登录", true); }));
-    $("#payCopyId").addEventListener("click", () => { const p = acDoc && acDoc.pid; if (p) navigator.clipboard?.writeText(p).then(() => acSay("已复制玩家 ID", true), () => {}); });
+    $("#acGoogle").addEventListener("click", (e) => acRun(e.currentTarget, async () => { await FB.A.signInWithPopup(FB.auth, new FB.A.GoogleAuthProvider()); acDone("已登录"); }));
+    $("#acTopup").addEventListener("click", () => { acClose(); $("#paySheet").hidden = false; });
+    $("#acLogout").addEventListener("click", (e) => acRun(e.currentTarget, async () => { await FB.A.signOut(FB.auth); acTab("in"); acSay("已退出登录", true); }));
+    $("#payCopyId").addEventListener("click", () => {
+      const p = acDoc && acDoc.pid, m = $("#payMsg");
+      if (p) navigator.clipboard?.writeText(p).then(() => { m.textContent = "已复制玩家 ID"; m.className = "pay-msg ok"; }, () => {});
+    });
     acStart();
   }
   if (!MORE_DEALERS) { $("#onBg")?.remove(); $("#v-online .on-donate")?.remove(); }
