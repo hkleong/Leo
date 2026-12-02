@@ -4865,7 +4865,13 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
         const c = document.createElement("canvas"), w = Math.max(1, Math.round(img.naturalWidth * s)), h = Math.max(1, Math.round(img.naturalHeight * s));
         c.width = w; c.height = h; const x = c.getContext("2d");
         x.fillStyle = "#000"; x.fillRect(0, 0, w, h);
-        if (blur) { x.filter = "blur(" + Math.max(6, Math.round(w / 22)) + "px)"; x.drawImage(img, -w * .06, -h * .06, w * 1.12, h * 1.12); }
+        if (blur) {
+          // shrink to a few pixels first, then blow it up blurred: only the colours are left
+          const t = document.createElement("canvas"), tw = 14, th = Math.max(1, Math.round(14 * h / w));
+          t.width = tw; t.height = th; t.getContext("2d").drawImage(img, 0, 0, tw, th);
+          x.imageSmoothingQuality = "high"; x.filter = "blur(" + Math.round(w / 12) + "px)";
+          x.drawImage(t, -w * .15, -h * .15, w * 1.3, h * 1.3);
+        }
         else x.drawImage(img, 0, 0, w, h);
         url = c.toDataURL("image/jpeg", q);
         if (url.length <= limit) return url;
