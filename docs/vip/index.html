@@ -2300,7 +2300,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
           <div class="ad-sel"><div><b id="adSelName">—</b><small id="adSelSub"></small></div><span class="acp-bal"><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#chip2Sym"/></svg><i id="adSelChips">0</i></span></div>
           <form class="ad-add" id="adAdd" novalidate>
             <div class="ad-sign" role="radiogroup" aria-label="加或扣"><button type="button" data-s="1" aria-pressed="true">＋ 加筹码</button><button type="button" data-s="-1" aria-pressed="false">－ 扣筹码</button></div>
-            <input id="adAmt" type="number" inputmode="decimal" min="0" step="1" placeholder="数量">
+            <input id="adAmt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="数量（可以有小数）">
             <div class="ad-presets"><button type="button" data-a="100">100</button><button type="button" data-a="500">500</button><button type="button" data-a="1000">1,000</button><button type="button" data-a="5000">5,000</button><button type="button" data-a="10000">10,000</button></div>
             <input id="adNote" type="text" maxlength="60" placeholder="备注（例如付款金额）">
             <button class="btn acp-go" type="submit">确认加筹码</button>
@@ -4879,12 +4879,13 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     $("#adAdd").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!adSel) return;
-      const amt = adSign * Math.abs(Math.trunc(+$("#adAmt").value)), note = $("#adNote").value.trim().slice(0, 60);
+      // two decimals: 庄 pays 0.95, so balances like 20,000.25 happen
+      const amt = adSign * Math.round(Math.abs(+$("#adAmt").value || 0) * 100) / 100, note = $("#adNote").value.trim().slice(0, 60);
       if (!amt) return adSay("请填数量");
       try {
         const { db, F } = FB, ref = F.doc(db, "users", adSel), me = acUser.email;
         const after = await F.runTransaction(db, async (tx) => {
-          const s = await tx.get(ref), now = (s.data() || {}).chips || 0, next = now + amt;
+          const s = await tx.get(ref), now = (s.data() || {}).chips || 0, next = Math.round((now + amt) * 100) / 100;
           if (next < 0) throw { message: "扣除后会变成负数（现在只有 " + fmt(now) + "）" };
           tx.update(ref, { chips: next });
           tx.set(F.doc(F.collection(ref, "ledger")), { amount: amt, note, at: F.serverTimestamp(), by: me });
