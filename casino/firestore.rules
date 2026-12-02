@@ -4,7 +4,8 @@ rules_version = '2';
 //  - users/{uid} = { name, email, bank, t, chips, created }: each player reads and writes only their own account;
 //    the balance is play money (the + button adds 1,000,000 any time), so only its shape is checked.
 //  - chips are given out by the admin only: a player can never change them; the admin can see every account
-//    and change chips (nothing else), with a line in users/{uid}/ledger for each change.
+//    and change chips (nothing else), with a line in users/{uid}/ledger for each change;
+//  - avatar: a small picture (data URL) the player sets; the admin may only clear it.
 service cloud.firestore {
   match /databases/{database}/documents {
     function isAdmin() {
@@ -15,11 +16,12 @@ service cloud.firestore {
     match /users/{uid} {
       function mine() { return request.auth != null && request.auth.uid == uid; }
       function ok(d) {
-        return d.keys().hasOnly(['name', 'email', 'bank', 't', 'chips', 'created'])
+        return d.keys().hasOnly(['name', 'email', 'bank', 't', 'chips', 'created', 'avatar'])
           && d.bank is number && d.bank >= 0 && d.bank < 1000000000000000
           && d.t is number
           && d.name is string && d.name.size() > 0 && d.name.size() <= 20
-          && d.email is string && d.email.size() <= 200;
+          && d.email is string && d.email.size() <= 200
+          && (!('avatar' in d) || (d.avatar is string && d.avatar.size() <= 60000));
       }
       allow read: if mine() || isAdmin();
       allow create: if mine() && ok(request.resource.data) && request.resource.data.get('chips', 0) == 0;
@@ -27,7 +29,10 @@ service cloud.firestore {
                         && request.resource.data.get('chips', 0) == resource.data.get('chips', 0))
                     || (isAdmin()
                         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['chips'])
-                        && request.resource.data.chips is number && request.resource.data.chips >= 0);
+                        && request.resource.data.chips is number && request.resource.data.chips >= 0)
+                    || (isAdmin()
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatar'])
+                        && request.resource.data.avatar == '');
       allow delete: if false;
       match /ledger/{id} {
         allow read: if mine() || isAdmin();
