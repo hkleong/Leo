@@ -2168,7 +2168,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     <div class="vip-head">
       <h2><span class="vip-crown" aria-hidden="true">♛</span> VIP 大厅</h2>
       <p class="note">只能用筹码游玩 · 每注 1–200 筹码 · 荷官 8–13 号</p>
-      <p class="vip-trial" id="vipTrial">输赢直接计入账号筹码 · 同一时间只能在一张 VIP 桌下注</p>
+      <p class="vip-trial" id="vipTrial">输赢直接计入账号筹码 · 可以多桌同时下注</p>
     </div>
     <div class="lsec">
       <h3>百家乐 <span class="note">4 桌 · 全球同步</span></h3>
@@ -3917,13 +3917,14 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   // VIP wallet: starts from the account's chips. For now wins and losses stay on this phone (not written to the account)
   // VIP wallet = the account's chips. Bets are taken from the account as the cards come out, wins paid back after
   // (settled on this phone; the database rules cap how much one write may change)
-  const VIP = { pend: 0 };
-  let vipReady = () => false, vipWrite = null;
+  const VIP = { pend: 0, queue: [] };
+  let vipReady = () => false, vipWrite = null, vipFlush = () => {};
   function vipBal() {
     try {
       const chips = acDoc && typeof acDoc.chips === "number" ? acDoc.chips : 0;
       const open = [...tables, ...dtTables].filter((t) => t.vip && !t.staked).reduce((a, t) => a + sumBets(t.bets), 0);
-      return Math.round((chips + VIP.pend - open) * 100) / 100;
+      const queued = VIP.queue.reduce((a, q) => a + q.amount, 0);
+      return Math.round((chips + VIP.pend + queued - open) * 100) / 100;
     } catch (e) { return 0; }
   }
   // VIP bets live on the table until the deal, so there is nothing to move here; just redraw
@@ -3941,9 +3942,10 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     });
   }
   // the hand is over: winnings go back to the account
+  // wins wait in a queue: the database takes one win every 15 s, so wins from several tables are paid one after another
   function vipPay(tb, game, pay) {
     tb.staked = false;
-    if (pay > 0 && vipWrite) vipWrite(pay, { game, table: tb.name, kind: "win" }).catch(() => toast("派彩没有记入账号，请联系管理员（" + tb.name + " 桌）"));
+    if (pay > 0) { VIP.queue.push({ amount: pay, game, table: tb.name }); vipFlush(); }
     balMirrors();
   }
   // the 余额 line under a table shows the wallet that table plays with
@@ -4613,6 +4615,31 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       if (!acDoc || typeof acDoc.chips !== "number") { toast("账号筹码还在加载，请稍等"); return false; }
       return true;
     };
+    // the win queue: kept on the phone (per account) until it is in the database, paid at most once every 15 s
+    const VQ_GAP = 15500, VQ_MAX = 2500;
+    let vqBusy = false, vqTimer = 0, vqLast = 0;
+    const vqKey = () => "gbc-vipq-" + (acUser ? acUser.uid : "");
+    const vqSave = () => { try { if (acUser) localStorage.setItem(vqKey(), JSON.stringify(VIP.queue)); } catch (e) {} };
+    const vqLoad = () => { try { VIP.queue = (acUser && JSON.parse(localStorage.getItem(vqKey()) || "[]")) || []; } catch (e) { VIP.queue = []; } };
+    vipFlush = () => {
+      vqSave(); balMirrors();
+      if (vqBusy || !VIP.queue.length || !acUser || !vipWrite) return;
+      const last = Math.max(vqLast, acDoc && acDoc.lastWin && acDoc.lastWin.toMillis ? acDoc.lastWin.toMillis() : 0);
+      const wait = last + VQ_GAP - Date.now();
+      if (wait > 0) { clearTimeout(vqTimer); vqTimer = setTimeout(vipFlush, wait + 50); return; }
+      // as many queued wins as fit under the cap go in one write
+      let sum = 0, n = 0;
+      while (n < VIP.queue.length && (n === 0 || sum + VIP.queue[n].amount <= VQ_MAX)) { sum += VIP.queue[n].amount; n++; }
+      const part = VIP.queue.splice(0, n);
+      if (sum > VQ_MAX) { part[0] = { ...part[0], amount: VQ_MAX }; VIP.queue.unshift({ ...part[0], amount: Math.round((sum - VQ_MAX) * 100) / 100 }); sum = VQ_MAX; }
+      sum = Math.round(sum * 100) / 100;
+      const info = { game: [...new Set(part.map((q) => q.game))].join("+"), table: [...new Set(part.map((q) => q.table))].join("+"), kind: "win" };
+      vqBusy = true; vqSave();
+      vipWrite(sum, info).then(() => { vqLast = Date.now(); }, () => { VIP.queue.unshift({ amount: sum, game: info.game, table: info.table }); vqLast = Date.now(); })
+        .finally(() => { vqBusy = false; vqSave(); balMirrors(); if (VIP.queue.length) { clearTimeout(vqTimer); vqTimer = setTimeout(vipFlush, VQ_GAP); } });
+    };
+    // signing in picks up wins left over from last time
+    acHooks.push(() => { clearTimeout(vqTimer); vqLoad(); balMirrors(); setTimeout(vipFlush, 1500); });
     // one change to the account's chips, with a line in its play log
     vipWrite = async (delta, info) => {
       if (!acUser) throw new Error("not signed in");
@@ -6086,7 +6113,6 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     $$(o.spots).forEach((s) => s.addEventListener("click", () => {
       const t = tb(); if (t.busy) return;
       o.clearWins();
-      if (t.vip) { const other = [...tables, ...dtTables].find((x) => x.vip && x !== t && (sumBets(x.bets) > 0 || x.staked)); if (other) { note("你在 " + other.name + " 桌还有下注，结算后才能在别的 VIP 桌下注"); return; } }
       const k = s.dataset[o.attr], r = betAdd(o.game, t, k, t.bets, S.chip); if (r.err) { note(r.err); return; }
       if (!wTake(t, r.add)) { note(t.vip ? "筹码不足，可以在菜单里增加筹码" : "筹码不足"); return; }
       t.bets[k] += r.add; t.hist.push([k, r.add]); o.render();
