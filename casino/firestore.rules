@@ -21,22 +21,39 @@ service cloud.firestore {
         && !exists(/databases/$(database)/documents/users/$(uid)/owned/$(id))
         && existsAfter(/databases/$(database)/documents/users/$(uid)/owned/$(id));
     }
-    // VIP tables, settled on the phone: a stake only takes chips away (at most 600 at once);
-    // a win adds at most 2,500 and no sooner than 15 seconds after the last win
+    // VIP tables, settled on the phone, inside these limits:
+    //  - a stake only takes chips away (at most 600 at once) and is remembered in 'staked';
+    //  - a win must use up stakes ('staked' goes down) and may pay at most 201 times what it uses, at most 2,500,
+    //    and no sooner than 15 seconds after the last win;
+    //  - all players together may win at most 20,000 a day (Malaysian time) from the house; after that no new stakes
+    //    (wins already on their way may still land, up to 25,000); 'vipday/{day}' keeps the count;
+    //  - 'vipNet' keeps each player's running VIP result, for the admin's list.
+    function dayId() { return string(int((request.time.toMillis() + 28800000) / 86400000)); }
+    function dayPath() { return /databases/$(database)/documents/vipday/$(dayId()); }
+    function dayNet() { return exists(dayPath()) ? get(dayPath()).data.net : 0; }
+    function dayMoved(delta) { return existsAfter(dayPath()) && getAfter(dayPath()).data.net == dayNet() + delta; }
     function isStake() {
-      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['chips'])
-        && request.resource.data.chips is number
-        && request.resource.data.chips < resource.data.chips
-        && request.resource.data.chips >= resource.data.chips - 600
-        && request.resource.data.chips >= 0;
+      let before = resource.data;
+      let after = request.resource.data;
+      let x = before.chips - after.chips;
+      return after.diff(before).affectedKeys().hasOnly(['chips', 'staked', 'vipNet'])
+        && after.chips is number && x > 0 && x <= 600 && after.chips >= 0
+        && after.staked == before.get('staked', 0) + x
+        && after.vipNet == before.get('vipNet', 0) - x
+        && dayNet() < 20000 && dayMoved(-x);
     }
     function isWin() {
-      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['chips', 'lastWin'])
-        && request.resource.data.lastWin == request.time
-        && (!('lastWin' in resource.data) || request.time > resource.data.lastWin + duration.value(15, 's'))
-        && request.resource.data.chips is number
-        && request.resource.data.chips > resource.data.chips
-        && request.resource.data.chips <= resource.data.chips + 2500;
+      let before = resource.data;
+      let after = request.resource.data;
+      let w = after.chips - before.chips;
+      let used = before.get('staked', 0) - after.staked;
+      return after.diff(before).affectedKeys().hasOnly(['chips', 'lastWin', 'staked', 'vipNet'])
+        && after.chips is number && w > 0 && w <= 2500
+        && after.staked is number && after.staked >= 0 && used > 0 && w <= used * 201
+        && after.vipNet == before.get('vipNet', 0) + w
+        && after.lastWin == request.time
+        && (!('lastWin' in before) || request.time > before.lastWin + duration.value(15, 's'))
+        && dayNet() < 25000 && dayMoved(w);
     }
 
     match /users/{uid} {
@@ -77,6 +94,18 @@ service cloud.firestore {
              == get(/databases/$(database)/documents/users/$(uid)).data.chips - get(/databases/$(database)/documents/items/$(itemId)).data.price;
         allow delete: if isAdmin();
       }
+    }
+
+    // the day's VIP total: moved only together with the caller's own chips, by the same amount; the admin may reset it
+    match /vipday/{day} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null && day == dayId()
+        && request.resource.data.keys().hasOnly(['net'])
+        && request.resource.data.net is number
+        && request.resource.data.net - (resource == null ? 0 : resource.data.net)
+           == getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.chips
+            - get(/databases/$(database)/documents/users/$(request.auth.uid)).data.chips;
+      allow write: if isAdmin();
     }
 
     // a player files an order after paying; only the admin confirms or rejects it
