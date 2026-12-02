@@ -23,7 +23,8 @@
   - `build_app.py --app vip` 会把它换成 `true`，名字换成 Imperial Club、图标用 `icons-vip/`、关掉圣诞主题（`XMAS_THEME = "off"`）、带上 `admin.html`。
   - 只给 VIP 的 CSS 用 `.app-vip` 前缀（`<html>` 上的 class）。
 - **重要的常量 / 位置**（行号会变，用 grep 找）：
-  - `VIP_BAC = { G: "M8", H: "M9", I: "M10", J: "M11" }`、`VIP_DT = { C: "M12", D: "M13" }`：VIP 桌名和荷官。
+  - `VIP_BAC = { 1: "A", 2: "B", 3: "C", 4: "D", 5: "M8", 6: "M9", 7: "M10", 8: "M11" }`、`VIP_DT = { 1: "DRAGON", 2: "TIGER", 3: "M12", 4: "M13" }`：VIP 桌号和荷官（v1.2.0 起百家乐 8 桌、龙虎 4 桌，荷官按号码排；5 号甜甜没有上 VIP 桌）。VIP 桌的限红看 `tb.vip`，不看桌名。
+  - drand 随机数会存在手机的 localStorage（`ic-beacons`），下次打开只抓新的；进场补抓只问一个服务器，单局开牌才两个服务器一起问。
   - `LIMIT_TIERS.vip` / `DT_VIP_LIMITS`：限红（主注 1–200；和 25、对子 18、任一对子 40、完美对子 5、龙宝 7；龙虎同花和 4）。
   - `VIP_CHIPS = [1, 5, 10, 25, 50, 100]`：VIP 筹码面额。
   - `FB_CFG`：Firebase 网页配置（项目 `imperialclub-53433`，公开的，不是机密）。
