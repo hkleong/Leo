@@ -1,0 +1,24 @@
+rules_version = '2';
+// 俱乐部 (Firebase project impcsn-708d0). Paste this into Firestore → Rules and publish.
+// Each player can read and write only their own account: users/{uid} = { name, email, bank, t }.
+// The balance is play money (the + button adds 1,000,000 any time), so the rules only check its shape.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      function mine() { return request.auth != null && request.auth.uid == uid; }
+      function ok(d) {
+        return d.keys().hasOnly(['name', 'email', 'bank', 't'])
+          && d.bank is number && d.bank >= 0 && d.bank < 1000000000000000
+          && d.t is number
+          && d.name is string && d.name.size() > 0 && d.name.size() <= 20
+          && d.email is string && d.email.size() <= 200;
+      }
+      allow read: if mine();
+      allow create, update: if mine() && ok(request.resource.data);
+      allow delete: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
