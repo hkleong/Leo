@@ -11,7 +11,7 @@
 
 | 项目 | 内容 |
 |---|---|
-| 正式版 | https://hkleong.github.io/Leo/vip/ — **v1.3.3**（NN、MP、分开改 CC / MP 价格、报表 NN 当充值；规则含新上传账号） |
+| 正式版 | https://hkleong.github.io/Leo/vip/ — **v1.3.4**（默认 NN、NN、MP、分开改 CC / MP 价格、报表 NN 当充值；规则含新上传账号） |
 | 测试版 | https://hkleong.github.io/Leo/vip-test/ — **v1.2.0**（百家乐 8 桌 + 龙虎 4 桌、开牌提速、iPad 版面） |
 | 管理页（旧，独立页面） | https://hkleong.github.io/Leo/vip/admin.html（App 菜单里的「管理」已取代它，可以不用） |
 | 姐妹 App「俱乐部」 | https://hkleong.github.io/Leo/casino/ — 代码在 `casino/`，归另一个对话管（拆分后它会接自己的 Firebase 项目 `impcsn-708d0`，和这里无关） |
