@@ -1,0 +1,24 @@
+const { chromium, devices } = require('playwright');
+(async () => {
+  const b = await chromium.launch();
+  const h = await (await b.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 2 })).newPage(); const errs = [];
+  h.on('pageerror', e => errs.push(e.message));
+  await h.goto(process.argv[2] + '/index.html?emu'); await h.waitForTimeout(2500);
+  await h.click('#menuBtn'); await h.waitForTimeout(350); await h.click('#drLogin'); await h.waitForTimeout(300);
+  await h.click('#acTabUp'); await h.fill('#acName', 'Leo'); await h.fill('#acEmail', 'wa@example.com'); await h.fill('#acPass', 'abcdef'); await h.fill('#acPass2', 'abcdef'); await h.click('#acGo');
+  const t0 = Date.now(); while (Date.now() - t0 < 15000 && !/^[0-9,.]+$/.test(await h.textContent('#chips2'))) await h.waitForTimeout(200);
+  await h.waitForTimeout(800);
+  await h.click('#addChips2'); await h.waitForTimeout(500);
+  console.log('button before order:', await h.isVisible('#poWa'));
+  await h.fill('#poRm', '10'); await h.fill('#poRef', '下午 3 点'); await h.click('#poGo');
+  for (let i = 0; i < 30 && /提交中/.test(await h.textContent('#payMsg')); i++) await h.waitForTimeout(300);
+  await h.waitForTimeout(800);
+  console.log('msg:', await h.textContent('#payMsg'));
+  console.log('button after order:', await h.isVisible('#poWa'));
+  const href = await h.getAttribute('#poWa', 'href');
+  console.log('link to:', href.split('?')[0]);
+  console.log('message:\n' + decodeURIComponent(href.split('text=')[1]));
+  await h.evaluate(() => document.querySelector('#poWa').scrollIntoView({ block: 'center' }));
+  await h.screenshot({ path: 'qa/wa_button.png' });
+  console.log('errors', errs); await b.close();
+})();

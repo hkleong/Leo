@@ -1,0 +1,110 @@
+# Imperial Club（VIP App）交接包
+
+> 写给接手 Imperial Club 的新对话。原来的对话以后只管「俱乐部」（娱乐场），Imperial Club 的事都在这里继续。
+> 回复用户一律用中文。
+
+## 1. 现况一览
+
+| 项目 | 内容 |
+|---|---|
+| 正式版 | https://hkleong.github.io/Leo/vip/ — **v1.0.4**（还没有 drand 和每日上限） |
+| 测试版 | https://hkleong.github.io/Leo/vip-test/ — **v1.1.0**（drand 开牌 + 三项防护，已全部测过） |
+| 管理页（旧，独立页面） | https://hkleong.github.io/Leo/vip/admin.html（App 菜单里的「管理」已取代它，可以不用） |
+| 姐妹 App「俱乐部」 | https://hkleong.github.io/Leo/casino/ — 同一份代码，不连 Firebase，归原来的对话管 |
+
+### ⚠️ 马上要处理的：v1.1.0 上正式版
+v1.1.0 的 App 和新规则**必须同时上**（新 App + 旧规则、旧 App + 新规则，VIP 下注都会失败）：
+1. 用户说「上正式版」后，发布 `docs/vip`（见第 4 节）。
+2. 马上请用户到 Firebase →「Firestore Database」→「规则」，用 `casino/firestore.rules` **整段替换**后点「发布」（贴给用户时可以去掉注释行）。
+
+## 2. 代码在哪里
+
+- **代码仓库分支**：`claude/trusting-johnson-mb093l`（仓库 hkleong/Leo）。只推这个分支，不要开 PR，除非用户要求。
+- **两个 App 共用** `casino/index.html` + `casino/cabinet-test.css`。用 `APP_VIP` 开关区分：
+  - 源码里是 `const APP_VIP = /[?&]app=vip\b/.test(location.search);`（本地加 `?app=vip` 可以预览 VIP）。
+  - `build_app.py --app vip` 会把它换成 `true`，名字换成 Imperial Club、图标用 `icons-vip/`、关掉圣诞主题（`XMAS_THEME = "off"`）、带上 `admin.html`。
+  - 只给 VIP 的 CSS 用 `.app-vip` 前缀（`<html>` 上的 class）。
+- **重要的常量 / 位置**（行号会变，用 grep 找）：
+  - `VIP_BAC = { G: "M8", H: "M9", I: "M10", J: "M11" }`、`VIP_DT = { C: "M12", D: "M13" }`：VIP 桌名和荷官。
+  - `LIMIT_TIERS.vip` / `DT_VIP_LIMITS`：限红（主注 1–200；和 25、对子 18、任一对子 40、完美对子 5、龙宝 7；龙虎同花和 4）。
+  - `VIP_CHIPS = [1, 5, 10, 25, 50, 100]`：VIP 筹码面额。
+  - `FB_CFG`：Firebase 网页配置（项目 `imperialclub-53433`，公开的，不是机密）。
+  - `ADMIN_EMAIL = "imperial26club@gmail.com"`：管理员（规则里也写死了，要邮箱已验证，即 Google 登录）。
+  - `WA_NUMBER = "601154312241"`：订单通知的 WhatsApp 号码（用户本人同意公开在网页里）。
+  - `art/pay-qr-vip.webp`：「增加筹码」的付款二维码（TNG / DuitNow）。`art/pay-qr.webp` 是俱乐部「请我喝杯咖啡」用的，另一张。
+  - `VIP_LOCK = 3500`、`DRAND`、`beacon()`、`vipEnsure()`：drand 开牌（见第 5 节）。
+  - `VQ_GAP = 15500, VQ_MAX = 2500`：派彩队列。
+  - `VIP_DAY_CAP = 20000`：每日上限（规则里也写死 20000 / 25000，两边要一起改）。
+- **版本号**：VIP 有自己的更新记录 `<ol id="vipVlist">`，第一行就是版本号（菜单底部显示）。规则：小改 +0.0.1，大改版 +0.1.0 并加 `<i class="vmaj">大改版</i>`。俱乐部的更新记录是 `#clubVlist`，别动。
+
+## 3. Firebase（免费 Spark 方案，没有服务器）
+
+- 项目：`imperialclub-53433`；Firestore 位置 asia-southeast1；登录方式：邮箱/密码 + Google。已授权网域含 `hkleong.github.io`。
+- 用户**决定不升级 Blaze**（要预付 RM 120）。所以没有 Cloud Functions，结算在手机上做，靠规则限制。
+- **规则只能由用户自己在 Firebase 控制台发布**，我们改不了。规则源文件：`casino/firestore.rules`，每次改都给用户整段贴上。
+- 数据结构：
+  - `users/{uid}`：`email, name, pid(6 位), chips, created`，VIP 另加 `staked`（已扣未结算的下注）、`vipNet`（累计输赢）、`lastWin`（上次派彩时间）、`lastBuy`（商场）。
+    - 子集合 `ledger`（管理员加减记录）、`plays`（每笔扣注/派彩）、`owned`（买过的商品）。
+  - `orders/{id}`：玩家「我已付款」的订单（`pending / done / rejected`）。
+  - `items/{id}` + `items/{id}/full/main`：商场商品（预览公开；原图 / 短视频只有买家能读；免费方案所以存成 data URL，视频限 0.7 MB）。
+  - `vipday/{马来西亚日期序号}`：`net` = 当天所有玩家合计净赢。
+- 规则要点（详见文件注释）：
+  - 玩家只能改自己的昵称、商场购买（扣刚好标价）、VIP 扣注（≤600，记入 staked）、VIP 派彩（≤2500、≤ 用掉的 staked × 201、距上次 ≥15 秒）。
+  - 每笔扣注/派彩必须同时把 `vipday` 移动同样金额；当天合计 ≥20,000 不能再扣注，≥25,000 派彩也停。
+  - 管理员能改任何人的筹码、处理订单、归零 `vipday`。
+  - `isUploader()`：上传专用账号 `shop-uploader@imperialclub.app`（UID `NseHszoroxeS98SINFHgnpYvgSz1`）只能改商场商品。**它的密码只存在旧对话的临时目录里，新对话拿不到**；要用的话请用户同意后重新建一个，并把规则里的 UID 换掉。
+
+## 4. 发布流程
+
+Pages 分支是 `claude/nice-mayer-kj72ni`（另一位作者 EvilWind 也会推这个分支，**每次发布前先 fetch，确认本地和远端一致**）。
+
+```bash
+P=<Pages 分支的 worktree>     # 例如：git worktree add $P origin/claude/nice-mayer-kj72ni
+cd $P && git fetch -q origin claude/nice-mayer-kj72ni   # 远端要和本地 HEAD 一样，不一样先合并
+python3 /home/user/Leo/casino/build_app.py $P/docs/vip --app vip        # 正式版（用户说「上正式版」才做）
+APPARG="--app vip" casino/tools/vip/mktest.sh $P/docs/vip-test          # 测试版
+git add docs/vip docs/vip-test && git commit && git push origin HEAD:claude/nice-mayer-kj72ni
+```
+
+- **只动 `docs/vip` 和 `docs/vip-test`**。`docs/casino`、`docs/casino-test` 归原来的对话。
+- 发布到正式版前要用户明确同意（自动安全检查也会拦）。
+- 发布后用 curl 轮询正式网址，确认新内容上线（例如 grep 新版本号）。
+- commit 结尾加：
+  ```
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  Claude-Session: <本对话的 session 链接>
+  ```
+
+## 5. drand 开牌（v1.1.0）
+
+- 每张 VIP 桌的牌靴组成在洗牌时定好（`shoePlan`，种子公开无所谓）；**每一局**在停止下注（开牌前 `VIP_LOCK` = 3.5 秒）之后，用 drand quicknet（每 3 秒一个随机数）在那一刻之后发布的第一个随机数，把剩余牌洗一次再抽牌（`vipEnsure`）。下注时谁都算不出结果，所有手机拿到同一个随机数，所以仍是全球同步。
+- 中途进场会一次抓回这一靴之前每局的随机数（约几十个请求，会缓存）。
+- 两个来源：`api.drand.sh`、`drand.cloudflare.com`。连不上会停在「开牌中」，连上后自动补开。
+
+## 6. 测试方法（Firebase 官方模拟器，本机）
+
+工具在 `casino/tools/vip/`：
+- `mktest.sh`：生成测试版（`APPARG="--app vip"` 生成 VIP）。
+- `emupatch.py <目录>`：让该目录的 App 加 `?emu` 时连本机模拟器。
+- `firebase.json`：模拟器设定（Firestore 8089、Auth 9099）。
+- `rules-tests/`：规则测试（`rules.test.mjs` 34 项、`vip2.test.mjs` 17 项 VIP、`up.test.mjs` 9 项上传账号）。
+- `app-tests/`：Playwright 走完整流程（VIP 牌桌、多桌派彩队列、三项防护、商场、管理页、订单 WhatsApp）。
+
+做法（在一个放了 `firebase-tools@13`、`@firebase/rules-unit-testing@3`、`firebase@10` 的目录里）：
+```bash
+cp casino/firestore.rules rules.rules   # 测试读 rules.rules
+npx firebase emulators:exec --only firestore --project imperialclub-rules "node vip2.test.mjs; node rules.test.mjs rules.rules; node up.test.mjs"
+# App 流程：先 build + emupatch，开 http.server，再
+npx firebase emulators:exec --only firestore,auth --project imperialclub-53433 "node vip-protections.js http://localhost:8791"
+```
+- 规则里用 `int()` 不要用 `math.floor()`（后者变成 "20789.0"，日期对不上）。
+- 管理员账号在模拟器里要把 emailVerified 设为 true（测试脚本里有写法）。
+- **不要在正式数据库里留测试账号**；之前留下的 7 个 `@example.com` 测试账号资料，已请用户在控制台删除（登录已删）。
+
+## 7. 已知限制 / 可以做的下一步
+
+- **伪造派彩**：手机结算，懂技术的人仍能在规则上限内伪造（每次 ≤2,500、≤已下注×201、每 15 秒一次、全站每天约 2 万多封顶）。彻底解决要服务器结算：Blaze + Cloud Functions，或免费的 Cloudflare Workers（用 Firebase 服务账号写入）。用户目前选择不做。
+- 订单通知是玩家点按钮发 WhatsApp，不是自动推送（自动推送要服务器）。
+- 付款不能一键跳 TNG（个人收款码没有公开链接；要 TNG 商家账号的付款链接）。现在是「保存二维码到相册 → 在 TNG 里从相册扫」。
+- 用户想要自定义网址（impclub.com 已被注册；impclubapp.com、imperialclubvip.com 等可用），要用户自己买域名，且 GitHub Pages 自定义域名会作用于整个站点。
+- 可以加：管理页「删除玩家」按钮（规则已允许管理员删 users）。
