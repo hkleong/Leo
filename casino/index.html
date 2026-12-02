@@ -224,26 +224,30 @@ main > section > * { min-width: 0; }
 .chip {
   --c: #e9e2cf;
   width: 38px; height: 38px; flex: 0 0 auto; border-radius: 50%; border: 0; padding: 0;
-  background: radial-gradient(circle, var(--c) 52%, transparent 53%), repeating-conic-gradient(var(--c) 0 20deg, #fff 20deg 40deg);
+  background: radial-gradient(circle, var(--c) 52%, transparent 53%), repeating-conic-gradient(var(--c) 0 20deg, var(--s, #fff) 20deg 40deg);
   color: var(--ink); font-family: var(--mono); font-size: 11px; font-weight: 500;
   box-shadow: 0 2px 0 rgba(0,0,0,.5), inset 0 0 0 2px rgba(0,0,0,.25);
   transition: transform .12s ease;
 }
 .chip[aria-pressed="true"] { transform: translateY(-3px); box-shadow: 0 0 0 3px var(--win), 0 6px 10px rgba(0,0,0,.4); }
-[data-v="10"] { --c: #d9d4c6; }
-[data-v="50"] { --c: #d0473f; color: #fff; }
-[data-v="100"] { --c: #2b6cc4; color: #fff; }
+/* every value its own colour */
+[data-v="1"] { --c: #f4f1e8; --s: #2b6cc4; }
+[data-v="5"] { --c: #c62f36; color: #fff; }
+[data-v="10"] { --c: #4fa3e0; color: #fff; }
+[data-v="25"] { --c: #2f9a4a; color: #fff; }
+[data-v="50"] { --c: #e07b22; color: #fff; }
+[data-v="100"] { --c: #2546a8; color: #fff; }
 [data-v="500"] { --c: #6b3fa0; color: #fff; }
 [data-v="1000"] { --c: #e0b647; }
 [data-v="5000"] { --c: #2a2a2a; color: #fff; }
 [data-v="10000"] { --c: #1d8a72; color: #fff; }
-[data-v="100000"] { --c: #d0661f; color: #fff; }
+[data-v="100000"] { --c: #c2367f; color: #fff; }
 .stake { display: inline-block; line-height: 0; --d: 26px; }
 .stake:empty { display: none; }
 .cstack { position: relative; display: inline-block; width: var(--d); height: calc(var(--d) + (var(--n) - 1) * 3px); }
 .mchip {
   position: absolute; left: 0; bottom: calc(var(--i) * 3px); width: var(--d); height: var(--d); border-radius: 50%;
-  background: radial-gradient(circle, var(--c) 50%, transparent 51%), repeating-conic-gradient(var(--c) 0 30deg, #fff 30deg 60deg);
+  background: radial-gradient(circle, var(--c) 50%, transparent 51%), repeating-conic-gradient(var(--c) 0 30deg, var(--s, #fff) 30deg 60deg);
   box-shadow: 0 1px 0 rgba(0,0,0,.65), inset 0 0 0 1px rgba(0,0,0,.3);
   animation: chipin .18s ease-out;
 }
@@ -3936,8 +3940,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   /* ---------- Chip stacks on bets ---------- */
   function chipBreak(a) {
     const out = []; let r = Math.round(a * 100) / 100;
-    for (const v of [100000, 10000, 5000, 1000, 500, 100, 50, 10]) while (r >= v && out.length < 60) { out.push(v); r = Math.round((r - v) * 100) / 100; }
-    if (!out.length && a > 0) out.push(10);
+    for (const v of [100000, 10000, 5000, 1000, 500, 100, 50, 25, 10, 5, 1]) while (r >= v && out.length < 60) { out.push(v); r = Math.round((r - v) * 100) / 100; }
+    if (!out.length && a > 0) out.push(1);
     return out;
   }
   function stakeHTML(a) {
