@@ -7,6 +7,8 @@ service cloud.firestore {
         && request.auth.token.email == 'imperial26club@gmail.com'
         && request.auth.token.email_verified == true;
     }
+    // a login only for putting items in the shop (can't touch chips, orders or players)
+    function isUploader() { return request.auth != null && request.auth.uid == 'NseHszoroxeS98SINFHgnpYvgSz1'; }
     function isMe(uid) { return request.auth != null && request.auth.uid == uid; }
     // a purchase: chips go down by exactly the item's price, and the item is recorded as owned in the same write
     function isPurchase(uid) {
@@ -67,13 +69,13 @@ service cloud.firestore {
     // shop items: anyone may browse (title, price, preview); only the admin adds or edits them
     match /items/{id} {
       allow read: if true;
-      allow write: if isAdmin()
+      allow write: if (isAdmin() || isUploader())
         && (request.resource == null || (request.resource.data.price is int && request.resource.data.price > 0));
       // the full picture: only for people who bought it
       match /full/{doc} {
-        allow read: if isAdmin()
+        allow read: if isAdmin() || isUploader()
           || (request.auth != null && exists(/databases/$(database)/documents/users/$(request.auth.uid)/owned/$(id)));
-        allow write: if isAdmin();
+        allow write: if isAdmin() || isUploader();
       }
     }
   }
