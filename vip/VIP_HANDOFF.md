@@ -56,7 +56,7 @@
   - 玩家只能改自己的昵称、商场购买（扣刚好标价）、VIP 扣注（≤600，记入 staked）、VIP 派彩（≤2500、≤ 用掉的 staked × 201、距上次 ≥15 秒）。
   - 每笔扣注/派彩必须同时把 `vipday` 移动同样金额；当天合计 ≥20,000 不能再扣注，≥25,000 派彩也停。
   - 管理员能改任何人的筹码、处理订单、归零 `vipday`。
-  - `isUploader()`：上传专用账号 `shop-uploader@imperialclub.app`（UID `NseHszoroxeS98SINFHgnpYvgSz1`）只能改商场商品。**它的密码只存在旧对话的临时目录里，新对话拿不到**；要用的话请用户同意后重新建一个，并把规则里的 UID 换掉。
+  - `isUploader()`：上传专用账号 `shop-uploader2@imperialclub.app`（UID `jYfJvnQMk4PM05rJLzUPUY3X4Bo1`，2026-12-02 新建）只能新增 / 修改商场商品，不能碰筹码、订单、玩家。**密码不放在仓库里**（仓库是公开网站的来源）；用户手上有，新对话需要时请用户提供，存成文件后用 `UPLOADER_PW_FILE=<文件> node tools/upload.mjs <名称> <CC价格或0> <MP价格或0> <原图/视频> <预览jpg> [介绍]`。旧的 `shop-uploader@imperialclub.app`（UID NseHsz…）已从规则移除。
 
 ## NN 与 MP（v1.3.0）
 

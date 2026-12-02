@@ -3,8 +3,11 @@ import { doc, setDoc, updateDoc, getDoc, getDocs, collection } from "firebase/fi
 import fs from "fs";
 const env = await initializeTestEnvironment({ projectId: "imperialclub-rules", firestore: { rules: fs.readFileSync("rules.rules", "utf8"), host: "127.0.0.1", port: 8089 } });
 await env.withSecurityRulesDisabled(async (c) => { const f = c.firestore(); await setDoc(doc(f, "users/p"), { chips: 5, name: "p" }); await setDoc(doc(f, "orders/o"), { uid: "p", status: "pending" }); });
-const up = env.authenticatedContext("NseHszoroxeS98SINFHgnpYvgSz1", { email: "shop-uploader@imperialclub.app" }).firestore();
+const up = env.authenticatedContext("jYfJvnQMk4PM05rJLzUPUY3X4Bo1", { email: "shop-uploader2@imperialclub.app" }).firestore();
 const r = [], c = async (n, p, ok) => { try { await (ok ? assertSucceeds(p) : assertFails(p)); r.push("PASS " + n); } catch (e) { r.push("FAIL " + n); } };
+const old = env.authenticatedContext("NseHszoroxeS98SINFHgnpYvgSz1", { email: "shop-uploader@imperialclub.app" }).firestore();
+await c("the old uploader account no longer adds items", setDoc(doc(old, "items/old"), { title: "o", price: 100, thumb: "", active: true }), false);
+await c("uploader adds an MP-priced item", setDoc(doc(up, "items/m"), { title: "m", mp: 50, price: 20, thumb: "", active: true }), true);
 await c("uploader adds an item", setDoc(doc(up, "items/a"), { title: "a", price: 100, thumb: "", active: true }), true);
 await c("uploader adds the full picture", setDoc(doc(up, "items/a/full/main"), { img: "x" }), true);
 await c("uploader changes price", updateDoc(doc(up, "items/a"), { price: 200 }), true);
