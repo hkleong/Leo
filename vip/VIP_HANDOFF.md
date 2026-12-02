@@ -11,7 +11,7 @@
 
 | 项目 | 内容 |
 |---|---|
-| 正式版 | https://hkleong.github.io/Leo/vip/ — **v1.2.0**（百家乐 8 桌 + 龙虎 4 桌、开牌提速、iPad 版面；规则同 v1.1.0） |
+| 正式版 | https://hkleong.github.io/Leo/vip/ — **v1.3.4**（默认 NN、NN、MP、分开改 CC / MP 价格、报表 NN 当充值；规则含新上传账号） |
 | 测试版 | https://hkleong.github.io/Leo/vip-test/ — **v1.2.0**（百家乐 8 桌 + 龙虎 4 桌、开牌提速、iPad 版面） |
 | 管理页（旧，独立页面） | https://hkleong.github.io/Leo/vip/admin.html（App 菜单里的「管理」已取代它，可以不用） |
 | 姐妹 App「俱乐部」 | https://hkleong.github.io/Leo/casino/ — 代码在 `casino/`，归另一个对话管（拆分后它会接自己的 Firebase 项目 `impcsn-708d0`，和这里无关） |
@@ -56,7 +56,19 @@
   - 玩家只能改自己的昵称、商场购买（扣刚好标价）、VIP 扣注（≤600，记入 staked）、VIP 派彩（≤2500、≤ 用掉的 staked × 201、距上次 ≥15 秒）。
   - 每笔扣注/派彩必须同时把 `vipday` 移动同样金额；当天合计 ≥20,000 不能再扣注，≥25,000 派彩也停。
   - 管理员能改任何人的筹码、处理订单、归零 `vipday`。
-  - `isUploader()`：上传专用账号 `shop-uploader@imperialclub.app`（UID `NseHszoroxeS98SINFHgnpYvgSz1`）只能改商场商品。**它的密码只存在旧对话的临时目录里，新对话拿不到**；要用的话请用户同意后重新建一个，并把规则里的 UID 换掉。
+  - `isUploader()`：上传专用账号 `shop-uploader2@imperialclub.app`（UID `jYfJvnQMk4PM05rJLzUPUY3X4Bo1`，2026-12-02 新建）只能新增 / 修改商场商品，不能碰筹码、订单、玩家。**密码不放在仓库里**（仓库是公开网站的来源）；用户手上有，新对话需要时请用户提供，存成文件后用 `UPLOADER_PW_FILE=<文件> node tools/upload.mjs <名称> <CC价格或0> <MP价格或0> <原图/视频> <预览jpg> [介绍]`。旧的 `shop-uploader@imperialclub.app`（UID NseHsz…）已从规则移除。
+
+## NN 与 MP（v1.3.0）
+
+- **CC** = 原来的红色筹码（`chips`）。**NN** = 蓝色筹码（`nn`），只有管理员能加减（管理页「找玩家」选 NN）。**MP** = 金色积分，不存余额，按公式算：`int(wagered / 50) * 10 + mpBonus - mpSpent`（App 的 `mpOf()` 和规则的 `mpEarned()` 要一致）。
+- **不能押两边**：同一局不能同时押闲+庄、龙+虎、龙单+龙双、虎单+虎双（`VIP_OPP`，只在 App 里挡；规则看不到注项）。
+- 牌桌下方的 CC / NN 切换（`VIP.cur`）：v1.3.4 起每次打开 App 都默认 NN（用户要求），切到 CC 只到关掉 App 为止，不记住。一张桌一局只能用一种（`tb.cur`）；桌上有注时不能换。
+- NN 结算（用户决定）：赢了**本金退回 NN、赢的部分给 CC**；和局退回 NN；龙虎和局押龙/虎退一半 NN。按注项算：倍数 ≥1 的本金回 NN，多出的给 CC（`vipPay` 的 `nnBack`）。
+- 用户字段：`nn`、`nnStaked`（NN 在桌上未结算）、`wagered`（CC+NN 累积下注，算 MP）、`mpSpent`、`mpBonus`（预留，管理员可手动改）。`plays` 多了 `nn` 字段；`ledger` 多了 `cur`（"cc"/"nn"）。
+- 规则：`isNNStake`（≤600，记入 nnStaked 和 wagered，不动 vipday）；`isWin` 一次可同时给 CC 和退 NN：CC ≤ 用掉的 CC 注 ×201 + NN 注 ×200，退的 NN ≤ 用掉的 NN 注。CC 下注的 `wagered` 可加可不加（旧版 App 不加，所以旧 App 配新规则仍能玩）。
+- 报表（v1.3.3 起）：NN 当成充值购买，1 NN = 1 CC。输赢 = plays 的 `amount + nn`；买入 / 拿出 = ledger 里 CC 和 NN 的加 / 扣合计（小字列出其中 NN 和订单 RM）。
+- 商场：商品可以有 `price`（CC）和/或 `mp`（MP），至少一个；管理员「改价格」会问两个价格，留空就是不能用那种买。`owned` 多了 `cur`。
+- 规则测试：`tools/rules-tests/nnmp.test.mjs`（35 项）。
 
 ## 4. 发布流程
 
