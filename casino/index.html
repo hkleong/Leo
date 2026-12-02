@@ -2294,7 +2294,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   </section>
   <div class="sheet" id="shItem" hidden><div class="sheet-in sh-item" role="dialog" aria-label="商品">
     <div class="sheet-head"><h3 id="shItTitle">商品</h3><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>
-    <div class="sh-big"><img id="shItImg" alt=""><span class="sh-lock" id="shItLock">🔒 购买后查看</span></div>
+    <div class="sh-big"><img id="shItImg" alt=""><video id="shItVid" controls playsinline preload="metadata" hidden></video><span class="sh-lock" id="shItLock">🔒 购买后查看</span></div>
     <p class="sh-desc" id="shItDesc"></p>
     <button class="btn acp-go" id="shItBuy" type="button">购买</button>
     <div class="sh-admin" id="shItAdmin" hidden><button class="btn ghost" id="shItPrice" type="button">改价格</button><button class="btn ghost" id="shItToggle" type="button">下架</button></div>
@@ -2303,7 +2303,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   <div class="sheet" id="shAdd" hidden><div class="sheet-in sh-add" role="dialog" aria-label="上架新商品">
     <div class="sheet-head"><h3>上架新商品</h3><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>
     <form id="shAddForm" novalidate>
-      <label class="sh-pick"><input id="shFile" type="file" accept="image/*"><img id="shPrev" alt="" hidden><span id="shPickTxt">点这里选图片</span></label>
+      <label class="sh-pick"><input id="shFile" type="file" accept="image/*,video/*"><img id="shPrev" alt="" hidden><span id="shPickTxt">点这里选图片或短视频</span></label>
       <input id="shName" type="text" maxlength="40" placeholder="商品名称">
       <textarea id="shDescIn" maxlength="300" rows="2" placeholder="介绍（可不填）"></textarea>
       <input id="shPriceIn" type="number" inputmode="numeric" min="1" step="1" placeholder="价格（筹码）">
@@ -2312,7 +2312,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       <p class="pay-msg" id="shAddMsg" aria-live="polite"></p>
     </form>
   </div></div>
-  <div class="sh-viewer" id="shViewer" hidden><img id="shViewImg" alt=""><button class="iconbtn" id="shViewX" type="button" aria-label="关闭">×</button></div>
+  <div class="sh-viewer" id="shViewer" hidden><img id="shViewImg" alt=""><video id="shViewVid" controls playsinline hidden></video><button class="iconbtn" id="shViewX" type="button" aria-label="关闭">×</button></div>
   <section class="acpage" id="acPage" hidden role="dialog" aria-label="登录 / 注册">
     <button class="acp-back" id="acBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>返回</button>
     <div class="acp-in">
@@ -4758,6 +4758,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
         const img = el("img"); img.src = it.thumb || ""; img.alt = ""; img.loading = "lazy";
         const p = el("span", "sh-price"); p.append(chipIcon(), document.createTextNode(fmt(it.price)));
         c.append(img, el("b", null, it.title || "商品"), p);
+        if (it.kind === "video") c.append(el("span", "sh-kind", "▶ 视频"));
         if (shOwned.has(it.id)) c.append(el("span", "sh-tag", "已拥有"));
         else if (!it.active) c.append(el("span", "sh-tag off", "已下架"));
         c.addEventListener("click", () => shOpenItem(it.id));
@@ -4781,26 +4782,33 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     }
     async function shFullImg(id) {
       const { db, F } = FB, s = await F.getDoc(F.doc(db, "items", id, "full", "main"));
-      return s.exists() ? s.data().img : "";
+      return s.exists() ? s.data() : null;
+    }
+    // put the bought picture or video in the item sheet
+    function shShow(full, id) {
+      if (!full || shCur !== id) return;
+      const v = $("#shItVid");
+      if (full.video) { $("#shItImg").hidden = true; v.hidden = false; if (v.src !== full.video) v.src = full.video; }
+      else if (full.img) { v.hidden = true; v.removeAttribute("src"); $("#shItImg").hidden = false; $("#shItImg").src = full.img; }
     }
     async function shOpenItem(id, refresh) {
       const it = shItems.find((x) => x.id === id); if (!it) return;
       shCur = id;
       const owned = shOwned.has(id), admin = isAdmin(acUser);
       $("#shItTitle").textContent = it.title || "商品"; $("#shItDesc").textContent = it.desc || "";
-      if (!refresh) { $("#shItImg").src = it.thumb || ""; shSay("#shItMsg", ""); }
+      if (!refresh) { const v = $("#shItVid"); v.pause(); v.hidden = true; v.removeAttribute("src"); $("#shItImg").hidden = false; $("#shItImg").src = it.thumb || ""; shSay("#shItMsg", ""); }
       $("#shItLock").hidden = owned || admin;
       const buy = $("#shItBuy");
-      buy.textContent = owned ? "查看大图" : !acUser ? "登录后购买" : "用 " + fmt(it.price) + " 筹码购买";
+      buy.textContent = owned ? (it.kind === "video" ? "全屏播放" : "查看大图") : !acUser ? "登录后购买" : "用 " + fmt(it.price) + " 筹码购买";
       buy.disabled = !owned && !!acUser && !it.active;
       if (!owned && !it.active && acUser) buy.textContent = "已下架";
       $("#shItAdmin").hidden = !admin; $("#shItToggle").textContent = it.active ? "下架" : "重新上架";
       $("#shItem").hidden = false;
-      if ((owned || admin) && !refresh) { try { const full = await shFullImg(id); if (full && shCur === id) $("#shItImg").src = full; } catch (e) {} }
+      if ((owned || admin) && !refresh) { try { shShow(await shFullImg(id), id); } catch (e) {} }
     }
     $("#shItBuy").addEventListener("click", async () => {
       const it = shItems.find((x) => x.id === shCur); if (!it) return;
-      if (shOwned.has(it.id)) { const src = $("#shItImg").src; $("#shViewImg").src = src; $("#shViewer").hidden = false; return; }
+      if (shOwned.has(it.id)) return shView();
       if (!acUser) { $("#shItem").hidden = true; return acOpen("登录后才能购买"); }
       const have = (acDoc && acDoc.chips) || 0;
       if (have < it.price) return shSay("#shItMsg", "筹码不够（还差 " + fmt(it.price - have) + "），可以在菜单里增加筹码");
@@ -4817,13 +4825,23 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
         });
         shOwned.add(it.id); shSay("#shItMsg", "购买成功！", true); toast("🛍️ 已购买「" + (it.title || "商品") + "」");
         shOpenItem(it.id, true);
-        try { const full = await shFullImg(it.id); if (full && shCur === it.id) $("#shItImg").src = full; } catch (e) {}
+        try { shShow(await shFullImg(it.id), it.id); } catch (e) {}
       } catch (e) { shSay("#shItMsg", e && e.message && !e.code ? e.message : e && e.code === "permission-denied" ? "购买失败：价格可能刚改过，请重新打开再试" : "购买失败，请稍后再试"); }
       finally { btn.disabled = false; }
     });
-    $("#shItImg").addEventListener("click", () => { if (shOwned.has(shCur) || isAdmin(acUser)) { $("#shViewImg").src = $("#shItImg").src; $("#shViewer").hidden = false; } });
-    $("#shViewX").addEventListener("click", () => { $("#shViewer").hidden = true; });
-    $("#shViewer").addEventListener("click", (e) => { if (e.target === $("#shViewer")) $("#shViewer").hidden = true; });
+    // full screen: the picture, or the video playing
+    function shView() {
+      const iv = $("#shItVid"), vv = $("#shViewVid"), video = !iv.hidden && iv.src;
+      iv.pause();
+      $("#shViewImg").hidden = !!video; vv.hidden = !video;
+      if (video) { vv.src = iv.src; vv.play().catch(() => {}); } else $("#shViewImg").src = $("#shItImg").src;
+      $("#shViewer").hidden = false;
+    }
+    const shViewClose = () => { $("#shViewVid").pause(); $("#shViewer").hidden = true; };
+    $("#shItImg").addEventListener("click", () => { if (shOwned.has(shCur) || isAdmin(acUser)) shView(); });
+    $("#shViewX").addEventListener("click", shViewClose);
+    $("#shViewer").addEventListener("click", (e) => { if (e.target === $("#shViewer")) shViewClose(); });
+    $("#shItem").addEventListener("click", (e) => { if (e.target === $("#shItem") || e.target.closest("[data-close]")) $("#shItVid").pause(); });
     // admin: change the price, take an item off the shelf
     $("#shItPrice").addEventListener("click", async () => {
       const it = shItems.find((x) => x.id === shCur); if (!it) return;
@@ -4854,9 +4872,31 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       return url.length <= limit ? url : "";
     }
     let shPicked = null;
+    const SH_VIDEO_MAX = 700 * 1024;
+    // a frame of the video, as a picture, for the preview
+    function shFrame(file) {
+      return new Promise((res, rej) => {
+        const u = URL.createObjectURL(file), v = document.createElement("video");
+        v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = u;
+        v.onloadeddata = () => { v.currentTime = Math.min(1, (v.duration || 2) / 3); };
+        v.onseeked = () => {
+          const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext("2d").drawImage(v, 0, 0);
+          const i = new Image(); i.onload = () => { URL.revokeObjectURL(u); res(i); }; i.src = c.toDataURL("image/jpeg", 0.9);
+        };
+        v.onerror = () => rej(new Error("这个视频格式手机浏览器读不了，请换 MP4"));
+      });
+    }
+    const shDataUrl = (file) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(new Error("读取失败")); r.readAsDataURL(file); });
     $("#shFile").addEventListener("change", async () => {
       const f = $("#shFile").files[0]; shPicked = null; if (!f) return;
-      try { shPicked = await shLoad(f); $("#shPrev").src = shPicked.src; $("#shPrev").hidden = false; $("#shPickTxt").hidden = true; shSay("#shAddMsg", ""); }
+      try {
+        if (/^video\//.test(f.type)) {
+          if (f.size > SH_VIDEO_MAX) throw new Error("视频太大（" + (f.size / 1048576).toFixed(1) + " MB），免费方案只能放 0.7 MB 以内的短视频");
+          const frame = await shFrame(f);
+          shPicked = frame; shPicked.videoFile = f;
+        } else shPicked = await shLoad(f);
+        $("#shPrev").src = shPicked.src; $("#shPrev").hidden = false; $("#shPickTxt").hidden = true; shSay("#shAddMsg", shPicked.videoFile ? "已选视频（预览用其中一帧）" : "", true);
+      }
       catch (e) { shSay("#shAddMsg", e.message); }
     });
     $("#shNew").addEventListener("click", () => {
@@ -4865,16 +4905,17 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     $("#shAddForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const title = $("#shName").value.trim().slice(0, 40), desc = $("#shDescIn").value.trim().slice(0, 300), price = Math.trunc(+$("#shPriceIn").value);
-      if (!shPicked) return shSay("#shAddMsg", "请先选图片");
+      if (!shPicked) return shSay("#shAddMsg", "请先选图片或视频");
       if (!title) return shSay("#shAddMsg", "请填商品名称");
       if (!(price > 0)) return shSay("#shAddMsg", "请填价格");
       const btn = $("#shAddGo"); btn.disabled = true; shSay("#shAddMsg", "压缩并上传中…", true);
       try {
-        const full = shShrink(shPicked, 1600, 900000, false), thumb = shShrink(shPicked, 360, 60000, $("#shBlur").checked);
-        if (!full || !thumb) throw new Error("图片太大，压缩不下来");
+        const video = shPicked.videoFile ? await shDataUrl(shPicked.videoFile) : "";
+        const full = video ? "" : shShrink(shPicked, 1600, 900000, false), thumb = shShrink(shPicked, 360, 60000, $("#shBlur").checked);
+        if ((!full && !video) || !thumb) throw new Error("图片太大，压缩不下来");
         const { db, F } = FB, ref = F.doc(F.collection(db, "items")), b = F.writeBatch(db);
-        b.set(ref, { title, desc, price, thumb, active: true, created: F.serverTimestamp() });
-        b.set(F.doc(db, "items", ref.id, "full", "main"), { img: full });
+        b.set(ref, { title, desc, price, thumb, kind: video ? "video" : "image", active: true, created: F.serverTimestamp() });
+        b.set(F.doc(db, "items", ref.id, "full", "main"), video ? { video } : { img: full });
         await b.commit();
         $("#shAdd").hidden = true; toast("已上架「" + title + "」");
       } catch (err) { shSay("#shAddMsg", err && err.code === "permission-denied" ? "没有权限（安全规则可能还没更新）" : (err && err.message) || "上传失败"); }
