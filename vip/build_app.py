@@ -44,6 +44,10 @@ for f in os.listdir(os.path.join(HERE, "icons")):
 shutil.copytree(os.path.join(CASINO, "art"), os.path.join(out, "art"), dirs_exist_ok=True)
 if os.path.isdir(os.path.join(HERE, "art")):
     shutil.copytree(os.path.join(HERE, "art"), os.path.join(out, "art"), dirs_exist_ok=True)
+# v1.3.6: no payment QR codes in Imperial Club (俱乐部's coffee QR is not copied either)
+for qr in ("pay-qr.webp", "pay-qr-vip.webp"):
+    f = os.path.join(out, "art", qr)
+    if os.path.exists(f): os.remove(f)
 os.makedirs(os.path.join(out, "music"), exist_ok=True)
 for f in os.listdir(os.path.join(CASINO, "music")):
     shutil.copy(os.path.join(CASINO, "music", f), os.path.join(out, "music", f))
