@@ -155,6 +155,7 @@ exports.vipHands = onCall({ region: "asia-southeast1", memory: "256MiB", timeout
 /* Shop uploads without the app: POST JSON to shopUpload with the header x-shop-key. The key is the owner's own secret
  * (GitHub secret SHOP_UPLOAD_KEY, written into functions/.env when deploying); without it every request is refused.
  *   { action: "add", title, desc, price (CC), mp (MP), kind: "video" | "image", data: "data:...;base64,...", thumb: "data:image/jpeg;base64,..." }
+ *   or, for a set of up to 10 files, media: [{ kind, data }, …] instead of kind / data
  *   { action: "list" }  → the items (id, title, prices, active)
  * Same shape as the in-app upload: items/{id} (title, desc, price / mp, thumb, kind, active, created) and items/{id}/full/main. */
 function keyOk(req) {
@@ -162,7 +163,7 @@ function keyOk(req) {
   if (want.length < 16 || got.length !== want.length) return false;
   return crypto.timingSafeEqual(Buffer.from(got), Buffer.from(want));
 }
-exports.shopUpload = onRequest({ region: "asia-southeast1", memory: "512MiB", timeoutSeconds: 60, maxInstances: 2 }, async (req, res) => {
+exports.shopUpload = onRequest({ region: "asia-southeast1", memory: "1GiB", timeoutSeconds: 120, maxInstances: 2 }, async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
   if (!keyOk(req)) return res.status(403).json({ error: "bad key" });
   const b = req.body || {};
@@ -172,16 +173,23 @@ exports.shopUpload = onRequest({ region: "asia-southeast1", memory: "512MiB", ti
   }
   if (b.action !== "add") return res.status(400).json({ error: "unknown action" });
   const title = String(b.title || "").trim().slice(0, 40), desc = String(b.desc || "").trim().slice(0, 200);
-  const price = Math.trunc(+b.price) || 0, mp = Math.trunc(+b.mp) || 0, video = b.kind === "video";
-  const data = String(b.data || ""), thumb = String(b.thumb || "");
+  const price = Math.trunc(+b.price) || 0, mp = Math.trunc(+b.mp) || 0, thumb = String(b.thumb || "");
+  // one file ({ kind, data }) or a set of up to 10 ({ media: [{ kind, data }, …] }); file 0 goes in full/main, the rest in full/1, full/2, …
+  const files = (Array.isArray(b.media) && b.media.length ? b.media : [{ kind: b.kind, data: b.data }]).slice(0, 10)
+    .map((f) => ({ video: f.kind === "video", data: String(f.data || "") }));
   if (!title || (price <= 0 && mp <= 0)) return res.status(400).json({ error: "need a title and a CC or MP price" });
-  if (!data.startsWith(video ? "data:video/" : "data:image/") || data.length > 1000000) return res.status(400).json({ error: "the file must be a data URL under 1,000,000 characters" });
+  for (const [i, f] of files.entries()) if (!f.data.startsWith(f.video ? "data:video/" : "data:image/") || f.data.length > 1000000) return res.status(400).json({ error: "file " + (i + 1) + " must be a data URL under 1,000,000 characters" });
   if (!thumb.startsWith("data:image/") || thumb.length > 80000) return res.status(400).json({ error: "bad preview" });
-  const ref = db.collection("items").doc(), batch = db.batch();
-  batch.set(ref, { title, desc, ...(price > 0 ? { price } : {}), ...(mp > 0 ? { mp } : {}), thumb, kind: video ? "video" : "image", active: true, created: FieldValue.serverTimestamp() });
-  batch.set(ref.collection("full").doc("main"), video ? { video: data } : { img: data });
-  await batch.commit();
-  return res.json({ id: ref.id, title, price, mp, kind: video ? "video" : "image", kb: Math.round(data.length / 1024) });
+  const kinds = files.map((f) => (f.video ? "video" : "image")), ref = db.collection("items").doc();
+  // off the shelf until every file is in
+  await ref.set({ title, desc, ...(price > 0 ? { price } : {}), ...(mp > 0 ? { mp } : {}), thumb, kind: kinds[0], ...(kinds.length > 1 ? { media: kinds } : {}), active: false, created: FieldValue.serverTimestamp() });
+  for (let i = 0; i < files.length; i += 4) {
+    const batch = db.batch();
+    files.slice(i, i + 4).forEach((f, j) => batch.set(ref.collection("full").doc(i + j === 0 ? "main" : String(i + j)), f.video ? { video: f.data } : { img: f.data }));
+    await batch.commit();
+  }
+  await ref.update({ active: true });
+  return res.json({ id: ref.id, title, price, mp, kinds, kb: Math.round(files.reduce((a, f) => a + f.data.length, 0) / 1024) });
 });
 
 // for tests only (not deployed as a function)
