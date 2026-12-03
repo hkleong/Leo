@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imperial Club 资料导出</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --bg: #0d0f14; --card: #171a22; --line: #2c3140; --ink: #eef0f5; --muted: #9aa1b2; --gold: #e2bf6a; --ok: #6fd18a; --bad: #ff8a80; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 24px 16px 60px; display: grid; gap: 16px; }
+  h1 { margin: 0; font-size: 22px; color: var(--gold); }
+  p { margin: 0; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 10px; }
+  button { font: inherit; border-radius: 10px; border: 1px solid var(--gold); background: var(--gold); color: #1a1405; padding: 10px 14px; font-weight: 700; cursor: pointer; }
+  button.ghost { background: none; color: var(--gold); }
+  button:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .stat { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; font-size: 14px; }
+  .stat b { font-family: ui-monospace, Menlo, monospace; text-align: right; }
+  #msg.ok { color: var(--ok); } #msg.bad { color: var(--bad); }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  td, th { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: left; } td.n { text-align: right; font-family: ui-monospace, Menlo, monospace; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Imperial Club 资料导出</h1>
+  <p>用管理员 Google 账号登录后，把付款订单、加扣筹码记录、玩家、VIP 游玩记录、每日报表和商城资料下载成表格（CSV，Excel 可直接打开）。只读，不会改动任何资料。</p>
+  <div class="card">
+    <div class="row"><button id="login">用 Google 登录</button><button class="ghost" id="logout" hidden>退出</button></div>
+    <p id="who"></p>
+  </div>
+  <div class="card" id="work" hidden>
+    <div class="row"><button id="run">读取全部资料</button></div>
+    <p id="msg"></p>
+    <div class="stat" id="sum"></div>
+    <div class="row" id="dl"></div>
+    <div id="days"></div>
+  </div>
+</main>
+<script type="module">
+const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+const [app, auth, fs] = await Promise.all(["app", "auth", "firestore"].map((m) => import(SDK + "firebase-" + m + ".js")));
+const a = app.initializeApp({ apiKey: "AIzaSyCgqbJq4RlwQNn47Hnr860b-_qyM6KgM8M", authDomain: "imperialclub-53433.firebaseapp.com", projectId: "imperialclub-53433", storageBucket: "imperialclub-53433.firebasestorage.app", messagingSenderId: "397163161764", appId: "1:397163161764:web:619c47a2576059259ade31" });
+const A = auth.getAuth(a), db = fs.getFirestore(a);
+const $ = (s) => document.querySelector(s);
+const say = (t, ok) => { const m = $("#msg"); m.textContent = t; m.className = ok == null ? "" : ok ? "ok" : "bad"; };
+const fmt = (n) => (Math.round((+n || 0) * 100) / 100).toLocaleString("en-US");
+const when = (v) => { const d = v && v.toDate ? v.toDate() : typeof v === "number" ? new Date(v) : null; if (!d) return ""; const p = (x) => String(x).padStart(2, "0"); return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()); };
+// a cell for the CSV: dates as text, objects as JSON
+const cell = (v) => { if (v == null) return ""; if (v.toDate) return when(v); if (typeof v === "object") return JSON.stringify(v); return String(v); };
+function csv(rows, cols) {
+  const q = (s) => /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  return "﻿" + [cols.map((c) => c[1]).join(",")].concat(rows.map((r) => cols.map((c) => q(cell(typeof c[0] === "function" ? c[0](r) : r[c[0]]))).join(","))).join("\r\n");
+}
+function file(name, text, type) {
+  const b = document.createElement("button"); b.className = "ghost"; b.textContent = name;
+  b.addEventListener("click", () => { const u = URL.createObjectURL(new Blob([text], { type })); const l = document.createElement("a"); l.href = u; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); });
+  $("#dl").appendChild(b);
+}
+$("#login").addEventListener("click", async () => { try { await auth.signInWithPopup(A, new auth.GoogleAuthProvider()); } catch (e) { $("#who").textContent = "登录失败：" + (e.code || e.message); } });
+$("#logout").addEventListener("click", () => auth.signOut(A));
+auth.onAuthStateChanged(A, (u) => {
+  $("#login").hidden = !!u; $("#logout").hidden = !u; $("#work").hidden = !u;
+  $("#who").textContent = u ? "已登录：" + (u.email || "") + "（必须是 Imperial Club 的管理员账号才读得到）" : "还没登录";
+});
+const all = async (ref) => (await fs.getDocs(ref)).docs.map((d) => ({ id: d.id, ...d.data() }));
+$("#run").addEventListener("click", async () => {
+  const btn = $("#run"); btn.disabled = true; $("#dl").innerHTML = ""; $("#sum").innerHTML = ""; $("#days").innerHTML = "";
+  try {
+    say("读取订单…");
+    const orders = (await all(fs.collection(db, "orders"))).sort((x, y) => (y.created?.seconds || 0) - (x.created?.seconds || 0));
+    say("读取玩家…");
+    const users = await all(fs.collection(db, "users"));
+    const ledger = [], plays = [], owned = [];
+    for (const [i, u] of users.entries()) {
+      say("读取每位玩家的记录… " + (i + 1) + " / " + users.length);
+      const base = { uid: u.id, pid: u.pid || "", name: u.name || "", email: u.email || "" };
+      for (const [sub, out] of [["ledger", ledger], ["plays", plays], ["owned", owned]]) {
+        try { (await all(fs.collection(db, "users", u.id, sub))).forEach((x) => out.push({ ...base, ...x })); } catch (e) { if (sub === "ledger") throw e; }
+      }
+    }
+    say("读取每日合计和商城…");
+    let vipday = [], items = [];
+    try { vipday = await all(fs.collection(db, "vipday")); } catch (e) {}
+    try { items = await all(fs.collection(db, "items")); } catch (e) {}
+    const day = (v) => when(v).slice(0, 10);
+    ledger.sort((x, y) => (y.at?.seconds || 0) - (x.at?.seconds || 0));
+    plays.sort((x, y) => (y.at?.seconds || 0) - (x.at?.seconds || 0));
+    // the summary (the 报表)
+    const done = orders.filter((o) => o.status === "done" || o.status === "confirmed" || o.status === "ok" || o.status === "paid");
+    const sumRM = (list) => list.reduce((s, o) => s + (+o.rm || 0), 0);
+    const added = ledger.filter((x) => x.amount > 0).reduce((s, x) => s + x.amount, 0), taken = ledger.filter((x) => x.amount < 0).reduce((s, x) => s - x.amount, 0);
+    const stakes = plays.filter((p) => p.kind === "stake").reduce((s, p) => s + (+p.amount || 0), 0), wins = plays.filter((p) => p.kind === "win").reduce((s, p) => s + (+p.amount || 0), 0);
+    const st = [["订单总数", orders.length], ["已确认订单", done.length + " 笔 · RM " + fmt(sumRM(done))], ["待处理订单", orders.filter((o) => o.status === "pending").length], ["已拒绝订单", orders.filter((o) => o.status === "rejected").length],
+      ["玩家人数", users.length], ["玩家现有筹码合计", fmt(users.reduce((s, u) => s + (+u.chips || 0), 0))], ["管理员加筹码合计", fmt(added)], ["管理员扣筹码合计", fmt(taken)],
+      ["VIP 下注合计", fmt(stakes)], ["VIP 派彩合计", fmt(wins)], ["VIP 玩家净输赢（派彩 − 下注）", fmt(wins - stakes)]];
+    $("#sum").innerHTML = st.map(([k, v]) => "<span>" + k + "</span><b>" + v + "</b>").join("");
+    // per day: orders confirmed, chips added, VIP net
+    const byDay = {};
+    const bump = (d, k, v) => { if (!d) return; byDay[d] = byDay[d] || { day: d, ordersN: 0, ordersRM: 0, chipsAdded: 0, chipsTaken: 0, stakes: 0, wins: 0 }; byDay[d][k] += v; };
+    done.forEach((o) => { bump(day(o.doneAt || o.created), "ordersN", 1); bump(day(o.doneAt || o.created), "ordersRM", +o.rm || 0); });
+    ledger.forEach((x) => bump(day(x.at), x.amount > 0 ? "chipsAdded" : "chipsTaken", Math.abs(x.amount || 0)));
+    plays.forEach((p) => bump(day(p.at), p.kind === "win" ? "wins" : "stakes", +p.amount || 0));
+    const days = Object.values(byDay).sort((x, y) => (x.day < y.day ? 1 : -1));
+    days.forEach((d) => { d.net = Math.round((d.wins - d.stakes) * 100) / 100; });
+    $("#days").innerHTML = "<table><tr><th>日期</th><th>确认订单</th><th>RM</th><th>加筹码</th><th>扣筹码</th><th>VIP 净输赢</th></tr>" +
+      days.slice(0, 60).map((d) => "<tr><td>" + d.day + '</td><td class="n">' + d.ordersN + '</td><td class="n">' + fmt(d.ordersRM) + '</td><td class="n">' + fmt(d.chipsAdded) + '</td><td class="n">' + fmt(d.chipsTaken) + '</td><td class="n">' + fmt(d.net) + "</td></tr>").join("") + "</table>";
+    // the files
+    const stamp = new Date().toISOString().slice(0, 10);
+    file("订单-" + stamp + ".csv", csv(orders, [["created", "提交时间"], ["name", "昵称"], ["pid", "玩家ID"], ["email", "邮箱"], ["rm", "金额 RM"], ["ref", "付款备注"], ["status", "状态"], ["doneAt", "处理时间"], ["by", "处理人"], ["id", "订单编号"], ["uid", "用户UID"]]), "text/csv");
+    file("加扣筹码记录-" + stamp + ".csv", csv(ledger, [["at", "时间"], ["name", "昵称"], ["pid", "玩家ID"], ["email", "邮箱"], ["amount", "筹码变动"], ["note", "备注"], ["by", "操作人"], ["uid", "用户UID"]]), "text/csv");
+    file("玩家-" + stamp + ".csv", csv(users, [["name", "昵称"], ["pid", "玩家ID"], ["email", "邮箱"], ["chips", "筹码"], ["vipNet", "VIP累计输赢"], ["mpSpent", "已用MP"], ["created", "注册时间"], ["id", "用户UID"]]), "text/csv");
+    file("VIP游玩记录-" + stamp + ".csv", csv(plays, [["at", "时间"], ["name", "昵称"], ["pid", "玩家ID"], ["game", "游戏"], ["table", "桌"], ["kind", "类型"], ["amount", "金额"], ["nn", "nn"], ["uid", "用户UID"]]), "text/csv");
+    file("每日报表-" + stamp + ".csv", csv(days, [["day", "日期"], ["ordersN", "确认订单数"], ["ordersRM", "确认订单RM"], ["chipsAdded", "加筹码"], ["chipsTaken", "扣筹码"], ["stakes", "VIP下注"], ["wins", "VIP派彩"], ["net", "VIP玩家净输赢"]]), "text/csv");
+    file("每日VIP合计-" + stamp + ".csv", csv(vipday, [["id", "日期编号"], ["net", "当日合计"]]), "text/csv");
+    file("商城购买-" + stamp + ".csv", csv(owned, [["at", "时间"], ["name", "昵称"], ["pid", "玩家ID"], ["title", "商品"], ["price", "价格"], ["cur", "币种"], ["id", "商品ID"]]), "text/csv");
+    file("商城商品-" + stamp + ".csv", csv(items, [["id", "商品ID"], ["title", "名称"], ["price", "CC价格"], ["mp", "MP价格"], ["active", "上架中"]]), "text/csv");
+    file("全部资料-" + stamp + ".json", JSON.stringify({ exportedAt: new Date().toISOString(), orders, users, ledger, plays, owned, vipday, items }, (k, v) => (v && typeof v === "object" && typeof v.toDate === "function" ? when(v) : v), 1), "application/json");
+    say("完成：订单 " + orders.length + " 笔，玩家 " + users.length + " 人，加扣记录 " + ledger.length + " 条，游玩记录 " + plays.length + " 条。点下面的按钮下载。", true);
+  } catch (e) {
+    console.warn(e);
+    say(e && e.code === "permission-denied" ? "没有权限：请用 Imperial Club 的管理员 Google 账号登录" : "读取失败：" + ((e && (e.code || e.message)) || "未知"), false);
+  } finally { btn.disabled = false; }
+});
+</script>
+</body>
+</html>
