@@ -60,11 +60,14 @@ service cloud.firestore {
       let before = resource.data;
       let after = request.resource.data;
       let x = before.get('nn', 0) - after.nn;
-      return after.diff(before).affectedKeys().hasOnly(['nn', 'nnStaked', 'wagered'])
+      return after.diff(before).affectedKeys().hasOnly(['nn', 'nnStaked', 'wagered', 'vipNet'])
         && after.nn is number && x > 0 && x <= 600 && after.nn >= 0
         && after.nnStaked == before.get('nnStaked', 0) + x
         && after.wagered == before.get('wagered', 0) + x
-        && dayNet() < 20000;
+        && dayNet() < 20000
+        // v1.4.5: the NN stake counts as a loss in vipNet and the day's total, like CC (older apps leave both alone)
+        && ((after.get('vipNet', 0) == before.get('vipNet', 0) - x && dayMoved(-x))
+            || (after.get('vipNet', 0) == before.get('vipNet', 0)));
     }
     // a win pays CC (at most 201 times the CC stakes it uses, 200 times the NN stakes) and gives back NN stakes as NN
     function isWin() {
@@ -79,10 +82,11 @@ service cloud.firestore {
         && after.get('staked', 0) is number && after.get('staked', 0) >= 0 && used >= 0
         && after.get('nnStaked', 0) is number && after.get('nnStaked', 0) >= 0 && usedNN >= 0
         && used + usedNN > 0 && w <= used * 201 + usedNN * 200 && r <= usedNN
-        && after.vipNet == before.get('vipNet', 0) + w
+        // v1.4.5: NN stakes coming back count too (w + r); older apps count the CC only (w)
+        && (after.vipNet == before.get('vipNet', 0) + w + r || after.vipNet == before.get('vipNet', 0) + w)
         && after.lastWin == request.time
         && (!('lastWin' in before) || request.time > before.lastWin + duration.value(15, 's'))
-        && dayNet() < 25000 && dayMoved(w);
+        && dayNet() < 25000 && (dayMoved(w + r) || dayMoved(w));
     }
 
     match /users/{uid} {
@@ -136,9 +140,15 @@ service cloud.firestore {
       allow create, update: if request.auth != null && day == dayId()
         && request.resource.data.keys().hasOnly(['net'])
         && request.resource.data.net is number
-        && request.resource.data.net - (resource == null ? 0 : resource.data.net)
+        // the day's total moves with the caller's CC (and, since v1.4.5, NN) in the same write
+        && (request.resource.data.net - (resource == null ? 0 : resource.data.net)
            == getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.chips
-            - get(/databases/$(database)/documents/users/$(request.auth.uid)).data.chips;
+            - get(/databases/$(database)/documents/users/$(request.auth.uid)).data.chips
+          || request.resource.data.net - (resource == null ? 0 : resource.data.net)
+           == getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.chips
+            - get(/databases/$(database)/documents/users/$(request.auth.uid)).data.chips
+            + getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('nn', 0)
+            - get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('nn', 0));
       allow write: if isAdmin();
     }
 

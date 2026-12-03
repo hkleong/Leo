@@ -213,6 +213,25 @@ exports.shopUpload = onRequest({ region: "asia-southeast1", memory: "1GiB", time
     for (const s of olds) { const kinds = kindsOf(s.data()), batch = db.batch(); kinds.forEach((_, i) => batch.delete(s.ref.collection("full").doc(fullId(i)))); batch.delete(s.ref); await batch.commit(); }
     return res.json({ id: ref.id, title, price, mp, kinds, owners: moved.size, removed: ids });
   }
+  // { action: "recount" }: every player's vipNet and today's vipday total, counted again from the play log (CC + NN, as the report does)
+  if (b.action === "recount") {
+    const day = Math.floor((Date.now() + 28800000) / 86400000), dayStart = day * 86400000 - 28800000;
+    const users = await db.collection("users").get();
+    let today = 0; const out = [];
+    for (const u of users.docs) {
+      const plays = await u.ref.collection("plays").get();
+      let net = 0, t = 0;
+      plays.forEach((p) => { const x = p.data(), v = (+x.amount || 0) + (+x.nn || 0), at = x.at && x.at.toMillis ? x.at.toMillis() : 0; net += v; if (at >= dayStart) t += v; });
+      net = Math.round(net * 100) / 100; today += t;
+      const was = u.data().vipNet || 0;
+      if (Math.abs(was - net) > 0.001) await u.ref.update({ vipNet: net });
+      out.push({ name: u.data().name || "", was, now: net, today: Math.round(t * 100) / 100 });
+    }
+    today = Math.round(today * 100) / 100;
+    const dref = db.doc("vipday/" + day), dwas = (await dref.get()).data() || {};
+    await dref.set({ net: today });
+    return res.json({ day, vipday: { was: dwas.net || 0, now: today }, players: out });
+  }
   if (b.action !== "add") return res.status(400).json({ error: "unknown action" });
   const title = String(b.title || "").trim().slice(0, 40), desc = String(b.desc || "").trim().slice(0, 200);
   const price = Math.trunc(+b.price) || 0, mp = Math.trunc(+b.mp) || 0, thumb = String(b.thumb || "");
