@@ -1,0 +1,32 @@
+# Deploys Imperial Club's server part (Cloud Function vipHands + Firestore rules) to Firebase project imperialclub-53433.
+# Runs when vip/functions, vip/firestore.rules or vip/firebase.json change on this branch, or by hand (Actions → Run workflow).
+# Needs one repository secret: IMPERIAL_FIREBASE_SA = the JSON key of a Google Cloud service account of that project.
+name: Imperial Club functions
+on:
+  push:
+    branches: [claude/trusting-johnson-mb093l]
+    paths: ["vip/functions/**", "vip/firestore.rules", "vip/firebase.json", ".github/workflows/imperial-functions.yml"]
+  workflow_dispatch:
+concurrency: imperial-functions
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Install function dependencies
+        run: npm install --no-audit --no-fund
+        working-directory: vip/functions
+      - name: Service account key
+        env: { SA: "${{ secrets.IMPERIAL_FIREBASE_SA }}" }
+        run: |
+          if [ -z "$SA" ]; then echo "::error::Add the IMPERIAL_FIREBASE_SA secret first"; exit 1; fi
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+      - name: Deploy
+        working-directory: vip
+        env: { GOOGLE_APPLICATION_CREDENTIALS: "${{ runner.temp }}/sa.json" }
+        run: npx --yes firebase-tools@13 deploy --only functions,firestore:rules --project imperialclub-53433 --non-interactive --force
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"

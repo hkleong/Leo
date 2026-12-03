@@ -1,0 +1,144 @@
+/* Imperial Club: the VIP tables' hands come from here.
+ *
+ * Every VIP table runs on a fixed clock (the same constants as the app: SYNC, syncOff, VIP_LOCK). When betting on a hand
+ * closes, players' phones write what they staked on it (vipBets/{round}/b/{uid}, in the same write that takes the chips),
+ * then ask vipHands for the cards. The first call for a hand decides it, once, inside a transaction; every later call gets
+ * the same hand back, so every phone deals the same cards.
+ *
+ * The house rule (asked for by the owner): when players have staked more on one main side (闲 / 庄, or 龙 / 虎), that side
+ * loses 4 hands out of every 6 such hands. Each table keeps a bag of 6 outcomes (4 "lose", 2 "win"), shuffled; a hand with
+ * a heavier side takes the next one. Hands nobody bet on are simply random.
+ * The cards always come from the table's real shoe (the same seeded 8 decks and burn the app shows), minus everything
+ * dealt from it so far, shuffled again with crypto randomness for each hand; a hand is redrawn until its result fits.
+ */
+const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { initializeApp } = require("firebase-admin/app");
+const { getFirestore, FieldValue } = require("firebase-admin/firestore");
+const crypto = require("crypto");
+
+initializeApp();
+const db = getFirestore();
+
+// ---- the table clock: must match vip/index.html ----
+const SYNC_T0 = Date.UTC(2026, 10, 28);
+const SHUFFLE = 20000;
+const SYNC = { bac: { hands: 60, bet: 15000, hand: 25000 }, dt: { hands: 150, bet: 15000, hand: 20000 } };
+for (const c of Object.values(SYNC)) c.period = SHUFFLE + c.hands * c.hand;
+const VIP_LOCK = 3500;                       // betting closes this long before the deal
+const GRACE = 1500;                          // stakes written up to this long after the close still count
+const TABLES = { bac: ["1", "2", "3", "4", "5", "6", "7", "8"], dt: ["1", "2", "3", "4"] };
+const syncOff = (game, table) => { const i = TABLES[game].indexOf(table); return game === "bac" ? i * 190625 : 3000 + i * 756250; };
+const closeAt = (game, table, no, k) => { const c = SYNC[game]; return SYNC_T0 + syncOff(game, table) + no * c.period + SHUFFLE + k * c.hand + c.bet - VIP_LOCK; };
+
+// ---- the shoe: must match the app's Shoe / seeded / hashStr / burn ----
+const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+const SUITS = ["♠", "♥", "♦", "♣"];
+const hashStr = (str) => { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+function seeded(a) {
+  return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function seededShoe(seed) {
+  const rng = seeded(seed), c = [];
+  for (let d = 0; d < 8; d++) for (const s of SUITS) for (const r of RANKS) c.push({ r, s });
+  for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; }
+  return c;
+}
+const burnCount = (c) => (c.r === "A" ? 1 : ["10", "J", "Q", "K"].includes(c.r) ? 10 : +c.r);
+// what is left of a table's shoe after the burn (the app burns from the same seed: game|table|no)
+function afterBurn(game, table, no) {
+  const cards = seededShoe(hashStr(game + "|" + table + "|" + no)), first = cards.pop();
+  for (let i = 0; i < burnCount(first); i++) cards.pop();
+  return cards;
+}
+const key = (c) => c.r + c.s;
+// fair shuffle with crypto randomness
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+// ---- baccarat and dragon tiger hands: must match the app's drawHand / dtv ----
+const bv = (c) => (c.r === "A" ? 1 : ["10", "J", "Q", "K"].includes(c.r) ? 0 : +c.r);
+const bt = (h) => h.reduce((a, c) => a + bv(c), 0) % 10;
+function drawBac(cards) {
+  const P = [], B = [], order = [];
+  const d = (h, s) => { const c = cards.pop(); h.push(c); order.push([s, c]); return c; };
+  d(P, "P"); d(B, "B"); d(P, "P"); d(B, "B");
+  const p = bt(P), b = bt(B);
+  if (p < 8 && b < 8) {
+    let p3 = null;
+    if (p <= 5) p3 = d(P, "P");
+    if (p3 === null) { if (b <= 5) d(B, "B"); }
+    else {
+      const t = bv(p3);
+      const draw = b <= 2 || (b === 3 && t !== 8) || (b === 4 && t >= 2 && t <= 7) || (b === 5 && t >= 4 && t <= 7) || (b === 6 && (t === 6 || t === 7));
+      if (draw) d(B, "B");
+    }
+  }
+  return { P, B, order };
+}
+const dtv = (c) => ({ A: 1, J: 11, Q: 12, K: 13 }[c.r] || +c.r);
+// which main side a hand pays: "a" (闲 / 龙), "b" (庄 / 虎) or "tie"
+function winner(game, h) {
+  if (game === "bac") { const p = bt(h.P), b = bt(h.B); return p > b ? "a" : b > p ? "b" : "tie"; }
+  const d = dtv(h.D), t = dtv(h.T); return d > t ? "a" : t > d ? "b" : "tie";
+}
+function drawHand(game, remaining, want) {
+  // want: null (any), or "a" / "b": the side that must win (a tie never counts as a win for either side)
+  for (let tries = 0; tries < 500; tries++) {
+    const cards = shuffle(remaining.slice());
+    const h = game === "bac" ? drawBac(cards) : { D: cards.pop(), T: cards.pop() };
+    if (!want || winner(game, h) === want) return h;
+  }
+  const cards = shuffle(remaining.slice());
+  return game === "bac" ? drawBac(cards) : { D: cards.pop(), T: cards.pop() };
+}
+const handCards = (game, h) => (game === "bac" ? h.P.concat(h.B) : [h.D, h.T]);
+
+exports.vipHands = onCall({ region: "asia-southeast1", memory: "256MiB", timeoutSeconds: 30, maxInstances: 20 }, async (req) => {
+  const { game, table } = req.data || {};
+  const no = Math.floor(+req.data.no), upto = Math.floor(+req.data.upto);
+  if (!SYNC[game] || !TABLES[game].includes(String(table)) || !(no >= 0) || !(upto >= 0) || upto >= SYNC[game].hands) throw new HttpsError("invalid-argument", "bad round");
+  // a hand is decided only once its betting has closed (plus a moment for the last stakes to arrive)
+  const ready = closeAt(game, table, no, upto) + GRACE, wait = ready - Date.now();
+  if (wait > 8000) throw new HttpsError("failed-precondition", "too early");
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+  const id = game + "-" + table + "-" + no, shoeRef = db.doc("vipShoes/" + id), bagRef = db.doc("vipBag/" + game + "-" + table);
+  const hands = await db.runTransaction(async (tx) => {
+    const [shoeSnap, bagSnap] = await Promise.all([tx.get(shoeRef), tx.get(bagRef)]);
+    // (each hand is kept as JSON text: Firestore can't hold the deal order's nested arrays)
+    const have = (shoeSnap.exists ? shoeSnap.data().hands || [] : []).map((x) => JSON.parse(x));
+    if (have.length > upto) return have;
+    // the shoe as it is now: the seeded cards after the burn, minus every card dealt so far
+    const remaining = afterBurn(game, table, no), used = new Map();
+    for (const h of have) for (const c of handCards(game, h)) used.set(key(c), (used.get(key(c)) || 0) + 1);
+    for (let i = remaining.length - 1; i >= 0; i--) { const k = key(remaining[i]), n = used.get(k); if (n) { used.set(k, n - 1); remaining.splice(i, 1); } }
+    let bag = bagSnap.exists ? bagSnap.data().bag || [] : [];
+    const out = have.slice(), log = shoeSnap.exists ? shoeSnap.data().log || [] : [];
+    for (let k = have.length; k <= upto; k++) {
+      // the stakes on this hand: main sides only, CC and NN alike
+      const round = id + "-" + k, limit = closeAt(game, table, no, k) + GRACE;
+      const bets = await tx.get(db.collection("vipBets/" + round + "/b"));
+      let a = 0, b = 0;
+      bets.forEach((d) => { const x = d.data(), at = x.at && x.at.toMillis ? x.at.toMillis() : 0; if (at && at <= limit) { a += +x.a || 0; b += +x.b || 0; } });
+      let want = null, rig = null;
+      if (a !== b) {
+        if (!bag.length) bag = shuffle(["L", "L", "L", "L", "W", "W"]);
+        rig = bag.shift();
+        const heavy = a > b ? "a" : "b", light = heavy === "a" ? "b" : "a";
+        want = rig === "L" ? light : heavy;
+      }
+      const h = drawHand(game, remaining, want);
+      for (const c of handCards(game, h)) { const i = remaining.findIndex((x) => x.r === c.r && x.s === c.s); if (i >= 0) remaining.splice(i, 1); }
+      out.push(h);
+      log.push({ k, a, b, rig, won: winner(game, h) });
+    }
+    tx.set(shoeRef, { hands: out.map((x) => JSON.stringify(x)), log, updated: FieldValue.serverTimestamp() });
+    tx.set(bagRef, { bag });
+    return out;
+  });
+  return { hands };
+});
+
+// for tests only (not deployed as a function)
+if (process.env.VIP_UNIT_TEST) module.exports._test = { closeAt, afterBurn, drawHand, winner, SYNC, VIP_LOCK, GRACE };
