@@ -127,3 +127,16 @@ npx firebase emulators:exec --only firestore,auth --project imperialclub-53433 "
 - 付款不能一键跳 TNG（个人收款码没有公开链接；要 TNG 商家账号的付款链接）。现在是「保存二维码到相册 → 在 TNG 里从相册扫」。
 - 用户想要自定义网址（impclub.com 已被注册；impclubapp.com、imperialclubvip.com 等可用），要用户自己买域名，且 GitHub Pages 自定义域名会作用于整个站点。
 - 可以加：管理页「删除玩家」按钮（规则已允许管理员删 users）。
+
+## v1.4.1：VIP 牌由服务器发（云端函数 vipHands）
+
+- 用户要求：同一局里**下注多的主注方（闲/庄，或龙/虎）每 6 局输 4 局**。这只能在服务器上做，所以 VIP 桌的牌改由 Firebase 云端函数决定（项目 imperialclub-53433，已升级 Blaze）。
+- **服务器**：`vip/functions/index.js`（Node.js 22，区域 asia-southeast1）。
+  - 每桌每副牌靴存在 `vipShoes/{game}-{table}-{no}`（每局一段 JSON 文字，另有 `log`：每局的 a/b 下注额、rig = L/W、结果）。
+  - 每桌一个「6 局袋子」`vipBag/{game}-{table}`：4 个 L（下注多的一方输）+ 2 个 W（赢），打乱后依序取；没人下主注的局纯随机、不消耗袋子。
+  - 牌一定来自这副牌靴（和 App 同一个种子、同样的烧牌），扣掉已发的牌，每局用 crypto 随机重洗后按标准补牌规则发，直到结果符合。
+  - 时钟常数（SYNC、syncOff、VIP_LOCK、桌名）**必须和 `vip/index.html` 一致**，改其中一边就要改另一边。
+- **App**：下注在开牌前 `VIP_LOCK = 3500` 毫秒截止；截止时扣筹码（`vipStake`），同一笔写入带上 `vipBets/{game}-{table}-{no}-{k}/b/{uid}`（a = 闲/龙，b = 庄/虎）；然后 `vipEnsure` 调用 `vipHands` 拿牌。派彩、NN/CC、每日上限等都没改，仍在手机上结算。
+- **规则**：`vipBets` 只能和真实扣筹码的同一笔写入一起创建，a + b 不能超过这笔扣掉的 CC + NN，每局一次，玩家不能读；`vipShoes`/`vipBag` 玩家不能读写。
+- **部署**：`.github/workflows/imperial-functions.yml`。推送 `vip/functions/**`、`vip/firestore.rules`、`vip/firebase.json` 到 `claude/trusting-johnson-mb093l` 时自动部署函数**和规则**（GitHub Secret `IMPERIAL_FIREBASE_SA` = 服务账号 github-deploy 的 JSON 密钥）。所以以后改规则**不用再请用户手动贴**，推送就会生效。
+- **测试**：模拟器 `firebase emulators:start --only firestore,auth,functions --project imperialclub-53433`（functions 端口 5001；App 带 `?emu` 会自动连）。
