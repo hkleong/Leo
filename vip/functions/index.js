@@ -156,6 +156,7 @@ exports.vipHands = onCall({ region: "asia-southeast1", memory: "256MiB", timeout
  * (GitHub secret SHOP_UPLOAD_KEY, written into functions/.env when deploying); without it every request is refused.
  *   { action: "add", title, desc, price (CC), mp (MP), kind: "video" | "image", data: "data:...;base64,...", thumb: "data:image/jpeg;base64,..." }
  *   or, for a set of up to 10 files, media: [{ kind, data }, …] instead of kind / data
+ *   { action: "get", id } → one item with its files;  { action: "remake", from: [ids], title?, desc?, price?, mp?, thumb? } → see below
  *   { action: "list" }  → the items (id, title, prices, active)
  * Same shape as the in-app upload: items/{id} (title, desc, price / mp, thumb, kind, active, created) and items/{id}/full/main. */
 function keyOk(req) {
@@ -170,6 +171,47 @@ exports.shopUpload = onRequest({ region: "asia-southeast1", memory: "1GiB", time
   if (b.action === "list") {
     const snap = await db.collection("items").orderBy("created", "desc").limit(100).get();
     return res.json({ items: snap.docs.map((d) => { const x = d.data(); return { id: d.id, title: x.title, price: x.price || 0, mp: x.mp || 0, kind: x.kind, active: !!x.active }; }) });
+  }
+  const kindsOf = (x) => (Array.isArray(x.media) && x.media.length ? x.media : [x.kind === "video" ? "video" : "image"]);
+  const fullId = (i) => (i === 0 ? "main" : String(i));
+  // { action: "get", id }: one item with its files (to look at it or rework it)
+  if (b.action === "get") {
+    const s = await db.doc("items/" + String(b.id || "")).get();
+    if (!s.exists) return res.status(404).json({ error: "no such item" });
+    const x = s.data(), kinds = kindsOf(x), files = [];
+    for (let i = 0; i < kinds.length; i++) { const f = await s.ref.collection("full").doc(fullId(i)).get(); files.push(f.exists ? f.data() : null); }
+    return res.json({ id: s.id, title: x.title, desc: x.desc || "", price: x.price || 0, mp: x.mp || 0, thumb: x.thumb, kinds, files });
+  }
+  // { action: "remake", from: [id, …], title?, desc?, price?, mp?, thumb? }: a new item made of the files of the given ones (in that order),
+  // owned by everyone who owned any of them; the old ones are then removed. Unset fields come from the first one.
+  if (b.action === "remake") {
+    const ids = (Array.isArray(b.from) ? b.from : []).map(String).slice(0, 10);
+    if (!ids.length) return res.status(400).json({ error: "from: the items to remake" });
+    const olds = [];
+    for (const id of ids) { const s = await db.doc("items/" + id).get(); if (!s.exists) return res.status(404).json({ error: "no such item " + id }); olds.push(s); }
+    const first = olds[0].data(), files = [];
+    for (const s of olds) { const kinds = kindsOf(s.data()); for (let i = 0; i < kinds.length; i++) { const f = await s.ref.collection("full").doc(fullId(i)).get(); if (f.exists) files.push(f.data()); } }
+    if (!files.length || files.length > 10) return res.status(400).json({ error: "1 to 10 files, got " + files.length });
+    const title = String(b.title || first.title || "").trim().slice(0, 40), desc = String(b.desc != null ? b.desc : first.desc || "").trim().slice(0, 300);
+    const price = b.price != null ? Math.trunc(+b.price) || 0 : first.price || 0, mp = b.mp != null ? Math.trunc(+b.mp) || 0 : first.mp || 0;
+    const thumb = String(b.thumb || first.thumb || "");
+    if (!title || (price <= 0 && mp <= 0) || !thumb.startsWith("data:image/")) return res.status(400).json({ error: "need a title, a price and a preview" });
+    const kinds = files.map((f) => (f.video ? "video" : "image")), ref = db.collection("items").doc();
+    await ref.set({ title, desc, ...(price > 0 ? { price } : {}), ...(mp > 0 ? { mp } : {}), thumb, kind: kinds[0], ...(kinds.length > 1 ? { media: kinds } : {}), active: false, created: FieldValue.serverTimestamp() });
+    for (let i = 0; i < files.length; i += 4) { const batch = db.batch(); files.slice(i, i + 4).forEach((f, j) => batch.set(ref.collection("full").doc(fullId(i + j)), f)); await batch.commit(); }
+    // whoever bought any of the old ones keeps it: they own the new one
+    const owners = await db.collectionGroup("owned").get(), moved = new Set();
+    for (const o of owners.docs) {
+      if (!ids.includes(o.id)) continue;
+      const user = o.ref.parent.parent; if (!user || moved.has(user.id)) continue;
+      moved.add(user.id);
+      const od = o.data();
+      await user.collection("owned").doc(ref.id).set({ at: od.at || FieldValue.serverTimestamp(), price: od.price || 0, cur: od.cur || "cc", title: title.slice(0, 40), from: ids });
+    }
+    await ref.update({ active: true });
+    // the old items go (their owned records stay as a history)
+    for (const s of olds) { const kinds = kindsOf(s.data()), batch = db.batch(); kinds.forEach((_, i) => batch.delete(s.ref.collection("full").doc(fullId(i)))); batch.delete(s.ref); await batch.commit(); }
+    return res.json({ id: ref.id, title, price, mp, kinds, owners: moved.size, removed: ids });
   }
   if (b.action !== "add") return res.status(400).json({ error: "unknown action" });
   const title = String(b.title || "").trim().slice(0, 40), desc = String(b.desc || "").trim().slice(0, 200);
