@@ -94,6 +94,11 @@ function drawHand(game, remaining, want) {
   return game === "bac" ? drawBac(cards) : { D: cards.pop(), T: cards.pop() };
 }
 const handCards = (game, h) => (game === "bac" ? h.P.concat(h.B) : [h.D, h.T]);
+// one player's result on the main bets of a hand (a = 闲/龙, b = 庄/虎, t = 和), for the winners' list
+function netOf(game, won, a, b, t) {
+  if (game === "bac") return won === "a" ? a - b - t : won === "b" ? 0.95 * b - a - t : 8 * t;
+  return won === "a" ? a - b - t : won === "b" ? b - a - t : 8 * t - 0.5 * a - 0.5 * b;
+}
 
 exports.vipHands = onCall({ region: "asia-southeast1", memory: "256MiB", timeoutSeconds: 30, maxInstances: 20 }, async (req) => {
   const { game, table } = req.data || {};
@@ -108,7 +113,10 @@ exports.vipHands = onCall({ region: "asia-southeast1", memory: "256MiB", timeout
     const [shoeSnap, bagSnap] = await Promise.all([tx.get(shoeRef), tx.get(bagRef)]);
     // (each hand is kept as JSON text: Firestore can't hold the deal order's nested arrays)
     const have = (shoeSnap.exists ? shoeSnap.data().hands || [] : []).map((x) => JSON.parse(x));
-    if (have.length > upto) return have;
+    // the winners of each hand (name and amount), shown on every phone after the result
+    const winsHave = (shoeSnap.exists ? shoeSnap.data().wins || [] : []).map((x) => JSON.parse(x));
+    while (winsHave.length < have.length) winsHave.push([]);
+    if (have.length > upto) return { hands: have, wins: winsHave };
     // the shoe as it is now: the seeded cards after the burn, minus every card dealt so far
     const remaining = afterBurn(game, table, no), used = new Map();
     for (const h of have) for (const c of handCards(game, h)) used.set(key(c), (used.get(key(c)) || 0) + 1);
@@ -120,7 +128,8 @@ exports.vipHands = onCall({ region: "asia-southeast1", memory: "256MiB", timeout
       const round = id + "-" + k, limit = closeAt(game, table, no, k) + GRACE;
       const bets = await tx.get(db.collection("vipBets/" + round + "/b"));
       let a = 0, b = 0;
-      bets.forEach((d) => { const x = d.data(), at = x.at && x.at.toMillis ? x.at.toMillis() : 0; if (at && at <= limit) { a += +x.a || 0; b += +x.b || 0; } });
+      const players = [];
+      bets.forEach((d) => { const x = d.data(), at = x.at && x.at.toMillis ? x.at.toMillis() : 0; if (at && at <= limit) { a += +x.a || 0; b += +x.b || 0; players.push(x); } });
       let want = null, rig = null;
       if (a !== b) {
         if (!bag.length) bag = shuffle(["L", "L", "L", "L", "W", "W"]);
@@ -131,13 +140,16 @@ exports.vipHands = onCall({ region: "asia-southeast1", memory: "256MiB", timeout
       const h = drawHand(game, remaining, want);
       for (const c of handCards(game, h)) { const i = remaining.findIndex((x) => x.r === c.r && x.s === c.s); if (i >= 0) remaining.splice(i, 1); }
       out.push(h);
-      log.push({ k, a, b, rig, won: winner(game, h) });
+      const won = winner(game, h);
+      log.push({ k, a, b, rig, won });
+      winsHave.push(players.map((x) => ({ n: String(x.n || "玩家").slice(0, 20), w: Math.round(netOf(game, won, +x.a || 0, +x.b || 0, +x.t || 0) * 100) / 100 }))
+        .filter((x) => x.w > 0).sort((p, q) => q.w - p.w).slice(0, 8));
     }
-    tx.set(shoeRef, { hands: out.map((x) => JSON.stringify(x)), log, updated: FieldValue.serverTimestamp() });
+    tx.set(shoeRef, { hands: out.map((x) => JSON.stringify(x)), wins: winsHave.map((x) => JSON.stringify(x)), log, updated: FieldValue.serverTimestamp() });
     tx.set(bagRef, { bag });
-    return out;
+    return { hands: out, wins: winsHave };
   });
-  return { hands };
+  return hands;
 });
 
 // for tests only (not deployed as a function)

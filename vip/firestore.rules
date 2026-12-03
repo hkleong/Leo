@@ -142,16 +142,18 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // v1.4: what a player staked on each main side of one VIP hand (a = 闲/龙, b = 庄/虎), for the server that decides the hand.
+    // v1.4: what a player staked on each main side of one VIP hand (a = 闲/龙, b = 庄/虎, t = 和) and their nickname (n), for the
+    // server that decides the hand and lists its winners.
     // Written only together with the stake itself: the two sides together can't be more than the CC + NN this same write
     // takes off the account, so nobody can claim a bet they did not make. Nobody reads these but the server.
     match /vipBets/{round}/b/{uid} {
       allow create: if isMe(uid)
-        && request.resource.data.keys().hasOnly(['a', 'b', 'cur', 'at'])
-        && request.resource.data.a is number && request.resource.data.b is number
-        && request.resource.data.a >= 0 && request.resource.data.b >= 0
+        && request.resource.data.keys().hasOnly(['a', 'b', 't', 'n', 'cur', 'at'])
+        && request.resource.data.a is number && request.resource.data.b is number && request.resource.data.get('t', 0) is number
+        && request.resource.data.a >= 0 && request.resource.data.b >= 0 && request.resource.data.get('t', 0) >= 0
+        && request.resource.data.get('n', '') is string && request.resource.data.get('n', '').size() <= 20
         && request.resource.data.at == request.time
-        && request.resource.data.a + request.resource.data.b
+        && request.resource.data.a + request.resource.data.b + request.resource.data.get('t', 0)
            <= (getAfter(/databases/$(database)/documents/users/$(uid)).data.get('staked', 0) - get(/databases/$(database)/documents/users/$(uid)).data.get('staked', 0))
             + (getAfter(/databases/$(database)/documents/users/$(uid)).data.get('nnStaked', 0) - get(/databases/$(database)/documents/users/$(uid)).data.get('nnStaked', 0));
     }
