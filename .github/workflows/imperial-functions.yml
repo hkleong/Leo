@@ -27,6 +27,10 @@ jobs:
         working-directory: vip
         env: { GOOGLE_APPLICATION_CREDENTIALS: "${{ runner.temp }}/sa.json" }
         run: npx --yes firebase-tools@latest deploy --only functions,firestore:rules --project imperialclub-53433 --non-interactive --force
+      - name: Keep only recent function images (no slowly growing storage bill)
+        working-directory: vip
+        env: { GOOGLE_APPLICATION_CREDENTIALS: "${{ runner.temp }}/sa.json" }
+        run: npx --yes firebase-tools@latest functions:artifacts:setpolicy --project imperialclub-53433 --location asia-southeast1 --days 1 --force || true
       - name: Remove the key
         if: always()
         run: rm -f "$RUNNER_TEMP/sa.json"
