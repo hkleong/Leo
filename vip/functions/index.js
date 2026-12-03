@@ -11,7 +11,7 @@
  * The cards always come from the table's real shoe (the same seeded 8 decks and burn the app shows), minus everything
  * dealt from it so far, shuffled again with crypto randomness for each hand; a hand is redrawn until its result fits.
  */
-const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https");
 const { initializeApp } = require("firebase-admin/app");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const crypto = require("crypto");
@@ -150,6 +150,38 @@ exports.vipHands = onCall({ region: "asia-southeast1", memory: "256MiB", timeout
     return { hands: out, wins: winsHave };
   });
   return hands;
+});
+
+/* Shop uploads without the app: POST JSON to shopUpload with the header x-shop-key. The key is the owner's own secret
+ * (GitHub secret SHOP_UPLOAD_KEY, written into functions/.env when deploying); without it every request is refused.
+ *   { action: "add", title, desc, price (CC), mp (MP), kind: "video" | "image", data: "data:...;base64,...", thumb: "data:image/jpeg;base64,..." }
+ *   { action: "list" }  → the items (id, title, prices, active)
+ * Same shape as the in-app upload: items/{id} (title, desc, price / mp, thumb, kind, active, created) and items/{id}/full/main. */
+function keyOk(req) {
+  const want = process.env.SHOP_UPLOAD_KEY || "", got = String(req.get("x-shop-key") || "");
+  if (want.length < 16 || got.length !== want.length) return false;
+  return crypto.timingSafeEqual(Buffer.from(got), Buffer.from(want));
+}
+exports.shopUpload = onRequest({ region: "asia-southeast1", memory: "512MiB", timeoutSeconds: 60, maxInstances: 2 }, async (req, res) => {
+  if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
+  if (!keyOk(req)) return res.status(403).json({ error: "bad key" });
+  const b = req.body || {};
+  if (b.action === "list") {
+    const snap = await db.collection("items").orderBy("created", "desc").limit(100).get();
+    return res.json({ items: snap.docs.map((d) => { const x = d.data(); return { id: d.id, title: x.title, price: x.price || 0, mp: x.mp || 0, kind: x.kind, active: !!x.active }; }) });
+  }
+  if (b.action !== "add") return res.status(400).json({ error: "unknown action" });
+  const title = String(b.title || "").trim().slice(0, 40), desc = String(b.desc || "").trim().slice(0, 200);
+  const price = Math.trunc(+b.price) || 0, mp = Math.trunc(+b.mp) || 0, video = b.kind === "video";
+  const data = String(b.data || ""), thumb = String(b.thumb || "");
+  if (!title || (price <= 0 && mp <= 0)) return res.status(400).json({ error: "need a title and a CC or MP price" });
+  if (!data.startsWith(video ? "data:video/" : "data:image/") || data.length > 1000000) return res.status(400).json({ error: "the file must be a data URL under 1,000,000 characters" });
+  if (!thumb.startsWith("data:image/") || thumb.length > 80000) return res.status(400).json({ error: "bad preview" });
+  const ref = db.collection("items").doc(), batch = db.batch();
+  batch.set(ref, { title, desc, ...(price > 0 ? { price } : {}), ...(mp > 0 ? { mp } : {}), thumb, kind: video ? "video" : "image", active: true, created: FieldValue.serverTimestamp() });
+  batch.set(ref.collection("full").doc("main"), video ? { video: data } : { img: data });
+  await batch.commit();
+  return res.json({ id: ref.id, title, price, mp, kind: video ? "video" : "image", kb: Math.round(data.length / 1024) });
 });
 
 // for tests only (not deployed as a function)

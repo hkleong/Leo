@@ -23,6 +23,9 @@ jobs:
         run: |
           if [ -z "$SA" ]; then echo "::error::Add the IMPERIAL_FIREBASE_SA secret first"; exit 1; fi
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+      - name: Shop upload key (optional secret SHOP_UPLOAD_KEY) for the shopUpload function
+        env: { K: "${{ secrets.SHOP_UPLOAD_KEY }}" }
+        run: printf 'SHOP_UPLOAD_KEY=%s\n' "$K" > vip/functions/.env
       - name: Deploy
         working-directory: vip
         env: { GOOGLE_APPLICATION_CREDENTIALS: "${{ runner.temp }}/sa.json" }
@@ -33,4 +36,4 @@ jobs:
         run: npx --yes firebase-tools@latest functions:artifacts:setpolicy --project imperialclub-53433 --location asia-southeast1 --days 1 --force || true
       - name: Remove the key
         if: always()
-        run: rm -f "$RUNNER_TEMP/sa.json"
+        run: rm -f "$RUNNER_TEMP/sa.json" vip/functions/.env
