@@ -98,6 +98,8 @@ service cloud.firestore {
       allow update: if (isMe(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']))
         || (isMe(uid) && (isPurchase(uid) || isMPPurchase(uid)))
         || (isMe(uid) && (isStake() || isNNStake() || isWin()))
+        // pure play (v1.4.0): a player may give themselves exactly 1,000 CC at a time
+        || (isMe(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['chips']) && request.resource.data.chips == resource.data.chips + 1000)
         || (isAdmin() && request.resource.data.chips is number && request.resource.data.chips >= 0
             && request.resource.data.get('nn', 0) is number && request.resource.data.get('nn', 0) >= 0);
       allow delete: if isAdmin();
