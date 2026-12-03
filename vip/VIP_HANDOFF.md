@@ -140,3 +140,10 @@ npx firebase emulators:exec --only firestore,auth --project imperialclub-53433 "
 - **规则**：`vipBets` 只能和真实扣筹码的同一笔写入一起创建，a + b 不能超过这笔扣掉的 CC + NN，每局一次，玩家不能读；`vipShoes`/`vipBag` 玩家不能读写。
 - **部署**：`.github/workflows/imperial-functions.yml`。推送 `vip/functions/**`、`vip/firestore.rules`、`vip/firebase.json` 到 `claude/trusting-johnson-mb093l` 时自动部署函数**和规则**（GitHub Secret `IMPERIAL_FIREBASE_SA` = 服务账号 github-deploy 的 JSON 密钥）。所以以后改规则**不用再请用户手动贴**，推送就会生效。
 - **测试**：模拟器 `firebase emulators:start --only firestore,auth,functions --project imperialclub-53433`（functions 端口 5001；App 带 `?emu` 会自动连）。
+
+## v1.4.3 / v1.4.4：赢家播报、商城多文件、服务器上传接口
+
+- **赢家播报（v1.4.3）**：`vipHands` 决定每局时顺便算出每位玩家在主注（a/b/t = 闲/庄/和 或 龙/虎/和）上的净赢，存进 `vipShoes` 的 `wins`（每局一段 JSON），随牌一起返回；App 结果出来后在荷官画面左下角逐条浮现「🏆 昵称 +金额」（`winFeed`）。下注单 `vipBets` 多了 `t`（押和）和 `n`（昵称），规则要求 a + b + t ≤ 这笔扣掉的 CC + NN。边注（对子、单双等）不算进播报。
+- **商城多文件（v1.4.4）**：一件商品最多 10 个文件。商品文档多了 `media`（每个文件的类型列表），文件 0 在 `full/main`，其余在 `full/1`、`full/2`…；只有一个文件的旧商品没有 `media`，照旧。上传时先以 `active: false` 建商品，所有文件写完才改成 `true`。删除商品会删掉全部文件。
+- **服务器上传接口 `shopUpload`**（HTTP，`https://shopupload-lavwrmfx4a-as.a.run.app`）：POST JSON，请求头 `x-shop-key` 必须等于 GitHub Secret `SHOP_UPLOAD_KEY`（部署时写进 `functions/.env`）。`{ action: "list" }` 列商品；`{ action: "add", title, desc, price, mp, thumb, kind, data }` 或 `media: [{ kind, data }, …]` 上架。用户会把照片 / 视频发进对话，由 Claude 压缩（视频 < 700 KB）、做模糊预览（缩到 32 px 再放大模糊，360 px 宽）后上架。密钥不要写进仓库。
+- 推送时如果**不想**马上部署服务器（`vip/functions/**` 有改动），提交说明里加 `[skip ci]`；之后用 `gh api -X POST repos/hkleong/Leo/actions/workflows/imperial-functions.yml/dispatches -f ref=claude/trusting-johnson-mb093l` 手动部署。
