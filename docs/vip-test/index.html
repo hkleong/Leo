@@ -957,7 +957,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 #v-lobby > .notice { margin-bottom: 8px; }
 @media (prefers-reduced-motion: reduce) { .notice-text { animation: none; transform: translate(0, -50%); } }
 </style>
-<link rel="stylesheet" href="cabinet-test.css?v=ba088562-table-racks">
+<link rel="stylesheet" href="cabinet-test.css?v=7d17233d-table-racks">
 
 <script>
   // Christmas look (snowy night, lights, snow on the frames): "auto" = 1 December to 1 January, "on" / "off" to force it.
@@ -2952,12 +2952,17 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   const FB_SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
   const acHooks = [], acRenderHooks = [];
   let FB = null, acUser = null, acDoc = null, acUnsub = null, acMode = "in", acAfter = "", acNewName = "";
-  async function fb() {
-    if (FB) return FB;
-    const [app, auth, fs] = await Promise.all(["app", "auth", "firestore"].map((m) => import(FB_SDK + "firebase-" + m + ".js")));
-    const a = app.initializeApp(FB_CFG);
-    FB = { auth: auth.getAuth(a), db: fs.getFirestore(a), A: auth, F: fs };
-    return FB;
+  // started once: callers that arrive while it is still loading wait for the same start (a second start raced the first)
+  let fbStart = null;
+  function fb() {
+    if (FB) return Promise.resolve(FB);
+    if (!fbStart) fbStart = (async () => {
+      const [app, auth, fs] = await Promise.all(["app", "auth", "firestore"].map((m) => import(FB_SDK + "firebase-" + m + ".js")));
+      const a = app.initializeApp(FB_CFG);
+      FB = { auth: auth.getAuth(a), db: fs.getFirestore(a), A: auth, F: fs };
+      return FB;
+    })().catch((e) => { fbStart = null; throw e; });   // a failed download can be tried again
+    return fbStart;
   }
   const AC_ERR = {
     "auth/invalid-credential": "邮箱或密码不对", "auth/wrong-password": "邮箱或密码不对", "auth/user-not-found": "这个邮箱还没注册",
