@@ -1597,31 +1597,26 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     <button class="acp-back" id="adBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>返回</button>
     <div class="ad-in">
       <h2 class="ad-title">管理</h2>
-      <div class="acp-tabs" role="tablist"><button type="button" role="tab" id="adTabO" aria-selected="true">待处理订单 <i id="adCount"></i></button><button type="button" role="tab" id="adTabP" aria-selected="false">找玩家</button><button type="button" role="tab" id="adTabR" aria-selected="false">报表</button><button type="button" role="tab" id="adTabM" aria-selected="false">消息</button></div>
-      <div class="ad-day" id="adDay"><span>今日 VIP 玩家合计</span><b id="adDayNet">0</b><small id="adDayState"></small><button class="btn ghost" id="adDayReset" type="button" hidden>归零，重新开放</button>
-        <form class="ad-cap" id="adCap" novalidate><label for="adCapIn">每日本钱上限</label><input id="adCapIn" type="number" inputmode="numeric" min="1000" step="1000" value="20000"><button class="btn" type="submit">保存</button></form>
-        <form class="ad-cap" id="adGiftPct" novalidate><label for="adGiftPctIn">默认赠送 %</label><input id="adGiftPctIn" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="0"><button class="btn" type="submit">保存</button></form></div>
-      <div id="adOrders"><p class="ad-empty">没有待处理的订单</p></div>
+      <div class="acp-tabs" role="tablist"><button type="button" role="tab" id="adTabR" aria-selected="true">报表</button><button type="button" role="tab" id="adTabO" aria-selected="false">待处理订单 <i id="adCount"></i></button><button type="button" role="tab" id="adTabP" aria-selected="false">找玩家</button><button type="button" role="tab" id="adTabM" aria-selected="false">消息</button></div>
+      <div id="adOrders" hidden><p class="ad-empty">没有待处理的订单</p></div>
       <div id="adPlayers" hidden>
         <div class="ad-search"><input id="adQ" type="search" placeholder="筛选：名字、玩家 ID 或邮箱" autocomplete="off" autocapitalize="off" spellcheck="false"><span class="ad-count" id="adCountP"></span></div>
-        <div class="ad-top" id="adTop"></div>
         <div class="ad-edit" id="adEdit" hidden>
-          <div class="ad-sel"><div><b id="adSelName">—</b><small id="adSelSub"></small></div><span class="acp-bal ad-bals"><span><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#chip2Sym"/></svg><i id="adSelChips">0</i></span><span><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#chipNNSym"/></svg><i id="adSelNN">0</i></span><span><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#mpSym"/></svg><i id="adSelMP">0</i></span></span></div>
+          <div class="ad-sel"><div><b id="adSelName">—</b><small id="adSelSub"></small><label class="ad-agent"><span>代理</span><button class="ad-switch" id="adAgent" type="button" role="switch" aria-checked="false"><i></i></button></label></div><span class="acp-bal ad-bals"><span><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#chip2Sym"/></svg><i id="adSelChips">0</i></span><span><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#chipNNSym"/></svg><i id="adSelNN">0</i></span><span><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#mpSym"/></svg><i id="adSelMP">0</i></span></span></div>
           <form class="ad-add" id="adAdd" novalidate>
-            <div class="ad-sign ad-cur" role="radiogroup" aria-label="哪种筹码"><button type="button" data-c="cc" aria-pressed="true">CC 红色筹码</button><button type="button" data-c="nn" aria-pressed="false">NN 蓝色筹码</button></div><div class="ad-sign" role="radiogroup" aria-label="加或扣"><button type="button" data-s="1" aria-pressed="true">＋ 加筹码</button><button type="button" data-s="-1" aria-pressed="false">－ 扣筹码</button></div>
+            <div class="ad-sign ad-cur" role="radiogroup" aria-label="哪种筹码"><button type="button" data-c="cc" aria-pressed="true">CC 红</button><button type="button" data-c="nn" aria-pressed="false">NN 蓝</button></div><div class="ad-sign" role="radiogroup" aria-label="加或扣"><button type="button" data-s="1" aria-pressed="true">＋ 加</button><button type="button" data-s="-1" aria-pressed="false">－ 扣</button></div>
             <input id="adAmt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="数量（可以有小数）">
             <div class="ad-presets"><button type="button" data-a="100">100</button><button type="button" data-a="500">500</button><button type="button" data-a="1000">1,000</button><button type="button" data-a="5000">5,000</button><button type="button" data-a="10000">10,000</button></div>
             <input id="adNote" type="text" maxlength="60" placeholder="备注（例如付款金额）">
             <button class="btn acp-go" type="submit">确认加筹码</button>
           </form>
-          <div class="ad-agent"><span>代理</span><button class="ad-switch" id="adAgent" type="button" role="switch" aria-checked="false"><i></i></button><small id="adUpline"></small><button class="btn ghost" id="adUnlink" type="button" hidden>移出下线</button></div>
+          <details class="ad-fold"><summary>发消息给这个玩家</summary>
           <form class="ad-msgform" id="adPm" novalidate>
-            <b>发消息给这个玩家</b>
             <input id="adPmT" type="text" maxlength="40" placeholder="标题">
             <textarea id="adPmB" maxlength="1000" rows="3" placeholder="内容"></textarea>
             <button class="btn acp-go" type="submit">发送</button>
-          </form>
-          <div class="ad-ledger" id="adLedger"></div>
+          </form></details>
+          <details class="ad-fold"><summary>转账记录</summary><div class="ad-ledger" id="adLedger"></div></details>
         </div>
         <div class="ad-plist" id="adPlist"></div>
       </div>
@@ -1641,7 +1636,10 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
         <b class="ad-rp-h">已发出的群发消息</b>
         <div class="ib-list" id="adBcList"><p class="ad-empty">载入中…</p></div>
       </div>
-      <div id="adReport" hidden>
+      <div id="adReport">
+        <div class="ad-day" id="adDay"><span>今日 VIP 玩家合计</span><b id="adDayNet">0</b><small id="adDayState"></small><button class="btn ghost" id="adDayReset" type="button" hidden>归零，重新开放</button>
+        <form class="ad-cap" id="adCap" novalidate><label for="adCapIn">每日本钱上限</label><input id="adCapIn" type="number" inputmode="numeric" min="1000" step="1000" value="20000"><button class="btn" type="submit">保存</button></form>
+        <form class="ad-cap" id="adGiftPct" novalidate><label for="adGiftPctIn">默认赠送 %</label><input id="adGiftPctIn" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="0"><button class="btn" type="submit">保存</button></form></div>
         <div class="ad-rp-per" role="radiogroup" aria-label="期间"><button type="button" data-p="1" aria-pressed="true">今日</button><button type="button" data-p="7" aria-pressed="false">近 7 日</button><button type="button" data-p="30" aria-pressed="false">近 30 日</button><label class="ad-rp-date"><span id="adRpDateLab">选日期</span><input type="date" id="adRpDate" aria-label="选一天看输赢"></label></div>
         <p class="ad-rp-range" id="adRpRange"></p>
         <div class="ad-rp-sum" id="adRpSum"></div>
@@ -3755,11 +3753,6 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       try { const { db, F } = FB; await F.addDoc(F.collection(db, "users", adSel, "inbox"), { title, body, read: false, at: F.serverTimestamp(), by: acUser.email }); $("#adPmT").value = $("#adPmB").value = ""; adSay((EN ? `Sent to ${$("#adSelName").textContent}` : "已发送给 " + $("#adSelName").textContent), true); }
       catch (err) { adFail(err); }
     });
-    $("#adUnlink").addEventListener("click", async () => {
-      if (!adSel || !confirm((EN ? `Remove ${$("#adSelName").textContent} from the agent's downline?` : "把 " + $("#adSelName").textContent + " 移出代理的下线？"))) return;
-      try { const { db, F } = FB; await F.updateDoc(F.doc(db, "users", adSel), { upline: "", invite: "" }); adSay((EN ? `Removed from downline` : "已移出下线"), true); }
-      catch (err) { adFail(err); }
-    });
     $("#adAgent").addEventListener("click", async () => {
       if (!adSel) return;
       const on = $("#adAgent").getAttribute("aria-checked") !== "true", nm = $("#adSelName").textContent;
@@ -3874,19 +3867,18 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     });
     $("#adRpReload").addEventListener("click", () => { if (!adRp.busy) adRpLoad(); });
     $("#adBack").addEventListener("click", () => { $("#adPage").hidden = true; adPlayersWatch(false); });
-    $("#drAdmin").addEventListener("click", () => drClose(() => { adTab(true); $("#adPage").hidden = false; }));
+    $("#drAdmin").addEventListener("click", () => drClose(() => { adTab("r"); $("#adPage").hidden = false; }));
     // every player, kept live while the tab is open; the box above only filters what is shown
     let adUsers = [], adUsersUnsub = null;
-    function adRenderTop() {
-      const top = adUsers.filter((x) => (x.vipNet || 0) > 0).sort((a, b) => b.vipNet - a.vipNet).slice(0, 5), box = $("#adTop");
-      box.innerHTML = "";
-      box.append(el("b", null, (EN ? `VIP top total winners` : "VIP 累计赢最多")));
-      if (!top.length) { box.append(el("small", null, (EN ? `No one has won at VIP yet` : "还没有人在 VIP 赢钱"))); return; }
-      top.forEach((x, i) => { const r = el("button", "ad-toprow"); r.type = "button"; r.append(el("span", null, (i + 1) + ". " + (x.name || (EN ? `Player` : "玩家")) + " · " + (x.pid || "")), el("i", null, "+" + fmt(Math.round(x.vipNet * 100) / 100))); r.addEventListener("click", () => adPick(x.id)); box.append(r); });
+    // v1.4.9: the add-chips panel sits under the chosen player, after the end of that player's row
+    function adPlaceEdit() {
+      const ed = $("#adEdit"), tiles = $$("#adPlist .ad-p"), k = tiles.findIndex((b) => b.dataset.id === adSel);
+      if (k < 0) { ed.hidden = true; $("#adPlayers").append(ed); return; }
+      const cols = getComputedStyle($("#adPlist")).gridTemplateColumns.split(" ").length || 1;
+      tiles[Math.min(tiles.length - 1, k - (k % cols) + cols - 1)].after(ed);
     }
     function adRenderPlayers() {
-      adRenderTop();
-      const q = $("#adQ").value.trim().toLowerCase(), box = $("#adPlist"); box.innerHTML = "";
+      const q = $("#adQ").value.trim().toLowerCase(), box = $("#adPlist"); $("#adPlayers").append($("#adEdit")); box.innerHTML = "";
       const list = adUsers.filter((x) => !q || [x.name, x.pid, x.email].some((v) => String(v || "").toLowerCase().includes(q)));
       $("#adCountP").textContent = (EN ? `${list.length} / ${adUsers.length} players` : list.length + " / " + adUsers.length + " 人");
       list.forEach((x) => {
@@ -3894,6 +3886,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
         b.append(el("b", null, x.name || (EN ? `Player` : "玩家")), ...(x.agent ? [el("span", "agent-tag", (EN ? `Agent` : "代理"))] : []), ...(x.upline ? [el("span", "agent-tag dl", (EN ? `Downline` : "下线"))] : []), el("small", "ad-pid", x.pid || ""), el("small", null, x.email || ""), el("i", null, fmt(x.chips || 0) + (x.nn ? " · " + fmt(x.nn) + " NN" : "")));
         b.addEventListener("click", () => adPick(x.id)); box.append(b);
       });
+      if (adSel && !$("#adEdit").hidden) adPlaceEdit();
       if (!list.length) box.append(el("p", "ad-empty", adUsers.length ? (EN ? `No matching players` : "没有符合的玩家") : (EN ? `No players registered yet` : "还没有玩家注册")));
     }
     function adPlayersWatch(on) {
@@ -3909,8 +3902,9 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     $("#adQ").addEventListener("input", adRenderPlayers);
     function adPick(id) {
       if (adSelUnsub) adSelUnsub();
-      adSel = id; $("#adEdit").hidden = false; $("#adEdit").scrollIntoView({ behavior: "smooth", block: "start" });
+      adSel = id; $("#adEdit").hidden = false;
       $$("#adPlist .ad-p").forEach((b) => b.classList.toggle("on", b.dataset.id === id));
+      adPlaceEdit(); $("#adEdit").scrollIntoView({ behavior: "smooth", block: "nearest" });
       const { db, F } = FB, ref = F.doc(db, "users", id);
       adSelUnsub = F.onSnapshot(ref, (s) => {
         const x = s.data() || {};
@@ -3918,11 +3912,10 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
         $("#adSelNN").textContent = fmt(x.nn || 0); $("#adSelMP").textContent = fmt(mpOf(x));
         $("#adAgent").setAttribute("aria-checked", String(!!x.agent));
         const up = x.upline ? adUsers.find((y) => y.id === x.upline) : null;
-        $("#adUpline").textContent = x.upline ? (EN ? `Upline agent: ${up ? (up.name || (EN ? `Player` : "玩家")) + " · " + (up.pid || "") : x.upline.slice(0, 8)}` : "上线代理：" + (up ? (up.name || (EN ? `Player` : "玩家")) + " · " + (up.pid || "") : x.upline.slice(0, 8))) : (EN ? `No upline agent` : "没有上线代理");
-        $("#adUnlink").hidden = !x.upline;
       }, adFail);
       F.getDocs(F.query(F.collection(ref, "ledger"), F.orderBy("at", "desc"), F.limit(20))).then((snap) => {
         const box = $("#adLedger"); box.innerHTML = "";
+        if (snap.empty) box.append(el("p", "ad-empty", (EN ? `No transfers yet` : "还没有转账记录")));
         snap.forEach((d) => { const x = d.data(), r = el("div"); r.append(el("span", null, when(x.at) + (x.note ? " · " + noteText(x.note) : "")), el("span", "n" + (x.amount < 0 ? " neg" : "") + (x.cur === "nn" ? " nn" : ""), (x.amount > 0 ? "+" : "") + fmt(x.amount) + (x.cur === "nn" ? " NN" : " CC"))); box.append(r); });
       }).catch(adFail);
     }
