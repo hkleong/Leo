@@ -8,11 +8,12 @@ p=sys.argv[1]; s=open(p).read()
 R=[(r'const PR_ANIM = /[?&]prdealer\b/.test(location.search);','const PR_ANIM = true;'),
    (r'const MORE_DEALERS = /[?&]moredealers\b/.test(location.search);','const MORE_DEALERS = true;')]
 for a,b in R:
+    if s.count(a)==0: continue   # that code is gone from this app
     assert s.count(a)==1,a; s=s.replace(a,b)
 s=re.sub(r'(俱乐部|版本) <b>(v[0-9.]+)</b>',r'\1 <b>\2 测试版</b>',s,count=1)
 import os
 if os.environ.get('QA'):
     a='  const dtScene = new DealerScene("dt", ["D", "T"], ["龙", "虎"], cards => cards[0].r);'
-    assert s.count(a)==1; s=s.replace(a,a+'\n  window.__qa = { roomScene, DEALER_V3, sqPips: typeof sqPips === "function" ? sqPips : null };')
+    assert s.count(a)==1; s=s.replace(a,a+'\n  window.__qa = { DEALER_V3, sqPips: typeof sqPips === "function" ? sqPips : null };')
 open(p,'w').write(s)
 PY
