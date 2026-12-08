@@ -1,6 +1,6 @@
 // Offline support for the 俱乐部 home-screen app.
 // Bump VERSION whenever index.html changes so installed copies pick up the update.
-const VERSION = "icv-66b0992168";
+const VERSION = "icv-6fa5d755eb";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png",
   "cabinet-test.css?v=29e50ff8-table-racks", "art/baccarat-discard-rack.webp", "art/promo-new-models.webp", "art/cabinets/NotoSerifSC-cabinet.otf", "art/fonts/cinzel-digits.woff2", "art/baccarat-shoe.webp",
   ...["a", "d", "dragon", "tiger"].flatMap(art => ["body", "blink", "deal-0", "deal-1", "deal-2", "collect-0", "collect-1", "collect-2"].map(part => "art/dealers-v3/" + art + "-" + part + ".webp")),
@@ -26,7 +26,7 @@ self.addEventListener("fetch", (e) => {
   // v1.4.9: wait at most 2.5 s for the network, then open the saved copy (the download still finishes and is saved for next time);
   // each page is saved under its own name, so opening admin.html no longer replaces the saved index.html
   if (req.mode === "navigate") {
-    const key = /\/admin\.html$/.test(url.pathname) ? "admin.html" : "index.html";
+    const key = /\/admin\.html$/.test(url.pathname) ? "admin.html" : /\/en\.html$/.test(url.pathname) ? "en.html" : "index.html";
     const net = fetch(req).then((r) => { if (r && r.ok) { const cp = r.clone(); caches.open(VERSION).then((c) => c.put(key, cp)); } return r; });
     e.waitUntil(net.catch(() => {}));
     e.respondWith(caches.match(key).then((hit) => {
