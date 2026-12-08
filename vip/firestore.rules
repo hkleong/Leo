@@ -250,6 +250,11 @@ service cloud.firestore {
       allow update: if isAdmin();
     }
 
+    // v1.4.9: the lobby's ad banner (ads/{id}: kind, data, order, active, at); everyone sees them, the admin manages them
+    match /ads/{id} {
+      allow read: if true;
+      allow write: if isAdmin() || isUploader();
+    }
     // shop items: anyone may browse (title, price, preview); only the admin adds or edits them
     match /items/{id} {
       allow read: if true;
