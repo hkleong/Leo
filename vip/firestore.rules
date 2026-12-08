@@ -194,6 +194,11 @@ service cloud.firestore {
             + (getAfter(/databases/$(database)/documents/users/$(uid)).data.get('nnStaked', 0) - get(/databases/$(database)/documents/users/$(uid)).data.get('nnStaked', 0));
     }
 
+    // v1.5.0: blackjack tables — every signed-in phone watches them; only the server (bjAct) changes them.
+    // The shoe and the dealer's hole card (bjPriv) are for the server alone.
+    match /bjTables/{t} {
+      allow read: if request.auth != null;
+    }
     // v1.4.9: settings the admin changes (config/vip: dayCap); every signed-in phone reads them
     match /config/{id} {
       allow read: if request.auth != null;

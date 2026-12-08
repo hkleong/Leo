@@ -257,3 +257,7 @@ exports.shopUpload = onRequest({ region: "asia-southeast1", memory: "1GiB", time
 
 // for tests only (not deployed as a function)
 if (process.env.VIP_UNIT_TEST) module.exports._test = { closeAt, afterBurn, drawHand, winner, SYNC, VIP_LOCK, GRACE };
+
+// v1.5.0: blackjack tables for up to 5 players (see bj.js)
+const bjAct = require("./bj.js")(db);
+exports.bjAct = onCall({ region: "asia-southeast1", memory: "256MiB", timeoutSeconds: 30, maxInstances: 20 }, bjAct);
