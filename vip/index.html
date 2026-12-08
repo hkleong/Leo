@@ -13,6 +13,11 @@
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,700&family=IBM+Plex+Mono:wght@500&display=swap">
 <!-- v1.4.9: a plain splash while the (large) page downloads and starts, so half-built markup never shows -->
 <style>
@@ -2957,7 +2962,11 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     if (!fbStart) fbStart = (async () => {
       const [app, auth, fs] = await Promise.all(["app", "auth", "firestore"].map((m) => import(FB_SDK + "firebase-" + m + ".js")));
       const a = app.initializeApp(FB_CFG);
-      FB = { auth: auth.getAuth(a), db: fs.getFirestore(a), A: auth, F: fs };
+      // the account is kept on the phone too, so the chips show at once on the next start (the server then brings it up to date)
+      let db;
+      try { db = fs.initializeFirestore(a, { localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) }); }
+      catch (e) { db = fs.getFirestore(a); }   // private browsing and old browsers: no local copy
+      FB = { auth: auth.getAuth(a), db, A: auth, F: fs };
       return FB;
     })().catch((e) => { fbStart = null; throw e; });   // a failed download can be tried again
     return fbStart;
