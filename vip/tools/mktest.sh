@@ -17,3 +17,5 @@ if os.environ.get('QA'):
     assert s.count(a)==1; s=s.replace(a,a+'\n  window.__qa = { DEALER_V3, sqPips: typeof sqPips === "function" ? sqPips : null };')
 open(p,'w').write(s)
 PY
+# the English page follows the test build
+node "$(cd "$(dirname "$0")" && pwd)/en_build.js" "$1/index.html" "$1/en.html"

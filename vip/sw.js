@@ -26,7 +26,7 @@ self.addEventListener("fetch", (e) => {
   // v1.4.9: wait at most 2.5 s for the network, then open the saved copy (the download still finishes and is saved for next time);
   // each page is saved under its own name, so opening admin.html no longer replaces the saved index.html
   if (req.mode === "navigate") {
-    const key = /\/admin\.html$/.test(url.pathname) ? "admin.html" : "index.html";
+    const key = /\/admin\.html$/.test(url.pathname) ? "admin.html" : /\/en\.html$/.test(url.pathname) ? "en.html" : "index.html";
     const net = fetch(req).then((r) => { if (r && r.ok) { const cp = r.clone(); caches.open(VERSION).then((c) => c.put(key, cp)); } return r; });
     e.waitUntil(net.catch(() => {}));
     e.respondWith(caches.match(key).then((hit) => {
