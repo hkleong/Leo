@@ -3,6 +3,12 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+"21点":"Blackjack",
+"要牌":"Hit",
+"停牌":"Stand",
+"分牌":"Split",
+"清除":"Clear",
+"离座":"Leave seat",
 "玩家在收件箱同意后就会成为你的下线":"The player becomes your downline after accepting in their inbox",
 "点一下屏幕任何地方就会开始播放":"Tap anywhere on the screen to start playing",
 "下三路的推算方法与百家乐相同":"the derived roads work the same as in baccarat",

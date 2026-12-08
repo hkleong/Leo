@@ -960,6 +960,94 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 .notice-x { flex: none; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.08); color: #d8c38f; font-size: 14px; line-height: 1; }
 #v-lobby > .notice { margin-bottom: 8px; }
 @media (prefers-reduced-motion: reduce) { .notice-text { animation: none; transform: translate(0, -50%); } }
+/* v1.5.0 blackjack: the felt is a half-moon lying flat, seen from a player's chair (tilted back like a real table);
+   the dealer stands behind the straight far edge, five seats round the curved near edge */
+.bjv { --cw: clamp(22px, 3.5vh, 34px); gap: 6px !important; padding-top: 6px !important; padding-bottom: 6px !important; }
+@media (min-width: 700px) { .bjv { max-width: 760px !important; } }
+.bjv > * { flex: none; }
+.bj-bar { display: flex; align-items: baseline; gap: 10px; font-size: 13px; color: var(--muted); }
+.bj-bar b { font-family: var(--display); font-size: 18px; color: var(--ivory); }
+.bj-clock { margin-left: auto; font: 600 15px/1 var(--mono); color: var(--win); min-width: 2.5em; text-align: right; }
+.bj-clock.soon { color: #ff8a80; }
+.bj-scene { flex: 1 1 auto !important; position: relative; min-height: 300px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; border-radius: 12px;
+  background: radial-gradient(80% 70% at 50% 18%, #2a2530, #121014 70%); }
+.bj-dealer { position: absolute; left: 50%; top: var(--bj-dtop, 0px); height: var(--bj-dh, 46%); transform: translateX(-50%); pointer-events: none; user-select: none; -webkit-user-drag: none; z-index: 0; }
+.bj-persp { position: relative; z-index: 1; perspective: 900px; perspective-origin: 50% -20%; padding: 0 2%; }
+.bj-felt {
+  position: relative; width: 100%; aspect-ratio: 1.3; transform: rotateX(38deg); transform-origin: 50% 100%;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  background: radial-gradient(70% 90% at 50% 10%, #1f7a4f, #135c3a 55%, #0b3d26);
+  border: clamp(10px, 2.6vw, 18px) solid #3b2416; border-top-width: 4px;
+  box-shadow: inset 0 0 0 2px #c9a54a, inset 0 10px 40px rgba(0,0,0,.35), 0 18px 30px rgba(0,0,0,.6);
+  outline: 2px solid #1c0f08; outline-offset: -1px;
+  background-clip: padding-box;
+}
+.bj-felt::before { /* the padded leather rail round the curve */
+  content: ""; position: absolute; inset: calc(-1 * clamp(10px, 2.6vw, 18px)); top: -4px; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(120% 120% at 50% 0%, transparent 60%, rgba(255,255,255,.07) 75%, transparent 90%);
+}
+.bj-print { position: absolute; left: 50%; top: 36%; transform: translateX(-50%); margin: 0; width: 60%; text-align: center; color: rgba(242,210,122,.75); pointer-events: none; display: grid; gap: 2px; }
+.bj-print b { font-family: var(--display); font-size: clamp(11px, 2.4vw, 17px); letter-spacing: .14em; }
+.bj-print small { font-size: clamp(8px, 1.6vw, 11px); letter-spacing: .08em; opacity: .8; }
+.bj-shoe { position: absolute; right: 7%; top: 3%; width: 9%; aspect-ratio: .8; border-radius: 4px 12px 4px 4px; background: linear-gradient(160deg, #2c2c31, #0c0c0d); border: 1px solid #6e5a2a; box-shadow: 0 4px 6px rgba(0,0,0,.5); }
+.bj-shoe::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: 10%; height: 30%; border-radius: 2px; background: repeating-linear-gradient(45deg, #7a1f25 0 3px, #94303a 3px 6px); }
+.bj-tray { position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: 32%; height: 9%; display: flex; gap: 3%; padding: 1% 2%; background: #24170f; border-radius: 0 0 6px 6px; box-shadow: inset 0 3px 6px rgba(0,0,0,.6); }
+.bj-tray i { flex: 1; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.35); }
+.bj-tray i:nth-child(1) { background: repeating-linear-gradient(90deg, #6b3fa0 0 3px, #5a338a 3px 5px); }
+.bj-tray i:nth-child(2) { background: repeating-linear-gradient(90deg, #2546a8 0 3px, #1d3a8c 3px 5px); }
+.bj-tray i:nth-child(3) { background: repeating-linear-gradient(90deg, #e07b22 0 3px, #c46a1a 3px 5px); }
+.bj-tray i:nth-child(4) { background: repeating-linear-gradient(90deg, #2f9a4a 0 3px, #26803c 3px 5px); }
+.bj-tray i:nth-child(5) { background: repeating-linear-gradient(90deg, #4fa3e0 0 3px, #3c8bc4 3px 5px); }
+.bj-tray i:nth-child(6) { background: repeating-linear-gradient(90deg, #f4f1e8 0 3px, #d9d3c4 3px 5px); }
+.bj-dhand { position: absolute; left: 50%; top: 11%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.bj-cards { display: flex; align-items: center; min-height: calc(var(--cw) * 1.4); }
+.bj-cards .card + .card { margin-left: calc(var(--cw) * -.45); }
+.bj-tot { font: 600 11px/1.5 var(--mono); background: rgba(0,0,0,.55); color: var(--ivory); padding: 0 7px; border-radius: 999px; min-height: 1.5em; }
+.bj-tot:empty { visibility: hidden; }
+.bj-tot.bust { background: #8e1d24; } .bj-tot.bj { background: var(--brass); color: var(--ink); }
+.bj-seat { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 3px; width: 19%; }
+.bj-spot { position: relative; width: calc(var(--cw) * 1.5); aspect-ratio: 1; border-radius: 50%; border: 2px solid rgba(242,210,122,.6); display: grid; place-items: center; background: rgba(0,0,0,.08); padding: 0; color: var(--win); font: 600 11px/1.1 var(--mono); }
+button.bj-spot { cursor: pointer; border-style: dashed; font-family: inherit; font-size: clamp(10px, 2.2vw, 13px); }
+button.bj-spot:hover { background: rgba(242,210,122,.12); }
+.bj-seat.me .bj-spot { border-color: var(--win); box-shadow: 0 0 0 2px rgba(242,210,122,.35), 0 0 14px rgba(242,210,122,.45); }
+.bj-seat.turn .bj-spot { animation: bjPulse 1s ease-in-out infinite; }
+@keyframes bjPulse { 50% { box-shadow: 0 0 0 4px rgba(255,255,255,.55), 0 0 18px rgba(255,255,255,.5); } }
+.bj-stack { position: relative; width: calc(var(--cw) * 1.05); aspect-ratio: 1; }
+.bj-stack .chip { position: absolute; inset: 0; width: 100%; height: 100%; font-size: 9px; display: grid; place-items: center; pointer-events: none; }
+.bj-amt { position: absolute; left: 50%; bottom: -4px; transform: translate(-50%, 100%); font: 600 10px/1.4 var(--mono); color: var(--ivory); background: rgba(0,0,0,.6); border-radius: 999px; padding: 0 5px; white-space: nowrap; }
+.bj-hands { position: absolute; left: 50%; bottom: calc(100% - var(--cw) * .2); transform: translateX(-50%); display: flex; gap: 6px; align-items: flex-end; }
+.bj-hand { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.bj-hand.cur .bj-cards { filter: drop-shadow(0 0 6px rgba(255,255,255,.8)); }
+.bj-hands.two { --cw: clamp(20px, 3.4vh, 30px); }
+.bj-name { margin-top: 13px; font-size: clamp(9px, 2vw, 12px); color: var(--ivory); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: rgba(0,0,0,.45); padding: 0 6px; border-radius: 999px; }
+.bj-seat.me .bj-name { color: var(--ink); background: var(--win); }
+.bj-res { position: absolute; top: -6px; right: -18px; font: 700 12px/1.4 var(--mono); padding: 0 6px; border-radius: 999px; z-index: 3; opacity: 0; transform: scale(.6); transition: opacity .25s, transform .25s; white-space: nowrap; }
+.bj-res.show { opacity: 1; transform: none; }
+.bj-res.w { background: var(--win); color: var(--ink); } .bj-res.l { background: #8e1d24; color: #fff; } .bj-res.p { background: #555; color: #fff; }
+.bj-msg { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); z-index: 4; margin: 0; padding: 4px 14px; border-radius: 999px; background: rgba(0,0,0,.65); color: var(--ivory); font-size: 13px; white-space: nowrap; max-width: 94%; overflow: hidden; text-overflow: ellipsis; }
+.bj-msg:empty { display: none; }
+.bj-msg .w { color: var(--win); font-weight: 600; }
+.bj-ctl { display: grid; gap: 6px; }
+.bj-acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.bj-act { border: 0; border-radius: 10px; padding: 10px 4px; font-size: 15px; font-weight: 700; color: #fff; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); }
+.bj-act:disabled { opacity: .35; }
+.bj-act.hit { background: #2f9a4a; } .bj-act.stand { background: #b52a31; } .bj-act.dbl { background: #2546a8; } .bj-act.split { background: #6b3fa0; }
+.bj-betrow { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.bj-chips { display: flex; gap: 6px; }
+.bj-chips .chip { width: 40px; height: 40px; }
+.bj-small { border: 1px solid var(--brass); background: transparent; color: var(--brass); border-radius: 999px; padding: 5px 12px; font-size: 13px; white-space: nowrap; }
+.bj-small:disabled { opacity: .4; }
+.bj-info { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); min-height: 26px; }
+.bj-info .bj-bal { margin-left: auto; font-family: var(--mono); color: var(--ivory); }
+.bj-info .bj-bal i { font-style: normal; color: #7fb4ff; }
+.bj-info .bj-bal b { font-weight: 500; color: #ff8a80; }
+@media (prefers-reduced-motion: reduce) { .bj-seat.turn .bj-spot { animation: none; outline: 2px solid #fff; } }
+/* lobby tiles */
+.bjt-seats { display: flex; gap: 4px; justify-content: center; padding: 6px 0 2px; }
+.bjt-seats i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--brass-lo); }
+.bjt-seats i.on { background: var(--brass); border-color: var(--brass); }
+.bjt-felt { height: 46px; border-radius: 0 0 50% 50% / 0 0 100% 100%; background: radial-gradient(70% 90% at 50% 10%, #1f7a4f, #0b3d26); border: 3px solid #3b2416; border-top-width: 1px; display: grid; place-items: center; font: 600 9px/1 var(--display); letter-spacing: .12em; color: rgba(242,210,122,.75); }
+.bjt-st { font-size: 11px; color: var(--muted); text-align: center; }
 </style>
 <link rel="stylesheet" href="cabinet-test.css?v=0.27.0-table-racks">
 
@@ -1472,6 +1560,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     <div class="vip-tabs" role="tablist" aria-label="选择游戏">
       <button type="button" role="tab" data-vt="bac" aria-selected="true">百家乐</button>
       <button type="button" role="tab" data-vt="dt" aria-selected="false">龙虎</button>
+      <button type="button" role="tab" data-vt="bj" aria-selected="false">21点</button>
     </div>
     <div class="vip-ad" id="vipAd" aria-label="广告"><div class="vip-ad-brand"><span class="vip-crown" aria-hidden="true">♛</span><b>IMPERIAL CLUB</b></div></div>
     <div class="lsec" id="vipSecBac">
@@ -1479,6 +1568,9 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     </div>
     <div class="lsec" id="vipSecDt" hidden>
       <div class="btiles dtiles" id="vipDt"></div>
+    </div>
+    <div class="lsec" id="vipSecBj" hidden>
+      <div class="btiles bjtiles" id="vipBj"></div>
     </div>
   </section>
   <section id="v-lobby">
@@ -1737,7 +1829,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   </section>
   <div class="sheet" id="verSheet" hidden><div class="sheet-in" role="dialog" aria-label="更新记录">
     <div class="sheet-head"><h3>更新记录</h3><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>
-    <ol class="vlist" id="vipVlist" hidden><li><b>v1.4.9</b><span>大厅广告可以选「中英都播 / 只播中文 / 只播英文」；英文版改成直接内建（English 是单独打包好的页面，不再边显示边翻译，句子更通顺、切换更快）；打开更快：删掉用不到的旧游戏，页面小了一半，加载时显示 IMPERIAL CLUB 画面；抽佣 / 免佣改成按钮列左边的小开关（5% / ❌，点一下切换），筹码移到正中间；可以在菜单切换中文 / English；确认订单和找玩家加筹码时可以选赠送多少 %，按数量自动算成 NN，赠送的部分不算进盈亏；更新记录只有管理员看得到；大厅改版：左上方切换百家乐 / 龙虎，上方是 16:9 广告位；「重复」和「加倍」合成一个按钮（没下注时重复上局，有下注时加倍）；下注自动先用 NN；长按注码可以整堆拖到另一边；百家乐可选抽佣 / 免佣；百家乐 7、8 桌改成 5–500；免佣时龙宝换成大小老虎；新增收件箱；管理页可选日期看报表、设定每日本钱上限、发消息、设代理；代理可以邀请玩家成为下线（玩家同意后）并查看下线的盈亏、充值、退款</span></li><li><b>v1.4.8</b><span>VIP 大厅分成百家乐和龙虎两个页面，在大厅上方切换</span></li><li><b>v1.4.7</b><span>管理页写明是每日上限</span></li><li><b>v1.4.6</b><span>管理页的盈利数字改成绿色</span></li><li><b>v1.4.5</b><span>VIP 今日合计和累计输赢把 NN 也算进去，和报表一致</span></li><li><b>v1.4.4</b><span>商城商品可以一次放多张照片和视频，买了以后左右切换</span></li><li><b>v1.4.3</b><span>开牌后在荷官画面左下角播报这一局的赢家</span></li><li><b>v1.4.2</b><span>取消顶栏「＋」免费领 1,000 CC，「＋」改回打开增加筹码</span></li><li><b>v1.4.1</b><span>VIP 牌桌改由服务器统一开牌，开牌前 3.5 秒停止下注</span></li><li><b>v1.4.0</b><span>顶栏「＋」可以免费领 1,000 CC</span></li><li><b>v1.3.5</b><span>开牌更顺畅</span></li><li><b>v1.3.4</b><span>下注默认使用 NN，可以在牌桌下方切换成 CC</span></li><li><b>v1.3.3</b><span>小幅改进</span></li><li><b>v1.3.2</b><span>小幅改进</span></li><li><b>v1.3.1</b><span>小幅改进</span></li><li><b>v1.3.0</b> <i class="vmaj">大改版</i><span>新增蓝色 NN 筹码和 MP 积分：牌桌下方可以切换用 CC 或 NN 下注，NN 赢的钱会变成 CC；每累积下注 50 得 10 MP；商场可以用 MP 购买</span></li><li><b>v1.2.0</b> <i class="vmaj">大改版</i><span>百家乐增加到 8 桌、龙虎 4 桌，桌号改用数字；iPad 横屏、竖屏版面</span></li><li><b>v1.1.2</b><span>小幅改进</span></li><li><b>v1.1.1</b><span>小幅改进</span></li><li><b>v1.1.0</b> <i class="vmaj">大改版</i><span>修复了安全漏洞</span></li><li><b>v1.0.4</b><span>「增加筹码」可以一键保存二维码到相册，同一台手机也能付款</span></li><li><b>v1.0.3</b><span>管理页「找玩家」一定列出全部账号，不会漏人；换新的付款二维码</span></li><li><b>v1.0.2</b><span>提交订单后可以一键用 WhatsApp 通知管理员；右上角的「登录」文字也能点</span></li><li><b>v1.0.1</b><span>管理页一打开就列出全部玩家（两列、可筛选）；加 / 扣筹码用按钮切换，支持小数</span></li><li><b>v1.0.0</b> <i class="vmaj">首版</i><span>Imperial Club：VIP 百家乐 4 桌、龙虎 2 桌（荷官 8–13 号），只用筹码游玩，可多桌同时下注；账号、扫码充值与订单、商场、管理员面板</span></li></ol>
+    <ol class="vlist" id="vipVlist" hidden><li><b>v1.5.0</b> <i class="vmaj">新游戏</i><span>新增 21点（Blackjack）：3 张桌子，每桌最多 5 位玩家同桌，牌桌是倾斜的立体桌面；服务器统一发牌和结算，Blackjack 赔 3 比 2，庄家 17 点停牌，可加倍、分牌；下注同样先用 NN</span></li><li><b>v1.4.9</b><span>大厅广告可以选「中英都播 / 只播中文 / 只播英文」；英文版改成直接内建（English 是单独打包好的页面，不再边显示边翻译，句子更通顺、切换更快）；打开更快：删掉用不到的旧游戏，页面小了一半，加载时显示 IMPERIAL CLUB 画面；抽佣 / 免佣改成按钮列左边的小开关（5% / ❌，点一下切换），筹码移到正中间；可以在菜单切换中文 / English；确认订单和找玩家加筹码时可以选赠送多少 %，按数量自动算成 NN，赠送的部分不算进盈亏；更新记录只有管理员看得到；大厅改版：左上方切换百家乐 / 龙虎，上方是 16:9 广告位；「重复」和「加倍」合成一个按钮（没下注时重复上局，有下注时加倍）；下注自动先用 NN；长按注码可以整堆拖到另一边；百家乐可选抽佣 / 免佣；百家乐 7、8 桌改成 5–500；免佣时龙宝换成大小老虎；新增收件箱；管理页可选日期看报表、设定每日本钱上限、发消息、设代理；代理可以邀请玩家成为下线（玩家同意后）并查看下线的盈亏、充值、退款</span></li><li><b>v1.4.8</b><span>VIP 大厅分成百家乐和龙虎两个页面，在大厅上方切换</span></li><li><b>v1.4.7</b><span>管理页写明是每日上限</span></li><li><b>v1.4.6</b><span>管理页的盈利数字改成绿色</span></li><li><b>v1.4.5</b><span>VIP 今日合计和累计输赢把 NN 也算进去，和报表一致</span></li><li><b>v1.4.4</b><span>商城商品可以一次放多张照片和视频，买了以后左右切换</span></li><li><b>v1.4.3</b><span>开牌后在荷官画面左下角播报这一局的赢家</span></li><li><b>v1.4.2</b><span>取消顶栏「＋」免费领 1,000 CC，「＋」改回打开增加筹码</span></li><li><b>v1.4.1</b><span>VIP 牌桌改由服务器统一开牌，开牌前 3.5 秒停止下注</span></li><li><b>v1.4.0</b><span>顶栏「＋」可以免费领 1,000 CC</span></li><li><b>v1.3.5</b><span>开牌更顺畅</span></li><li><b>v1.3.4</b><span>下注默认使用 NN，可以在牌桌下方切换成 CC</span></li><li><b>v1.3.3</b><span>小幅改进</span></li><li><b>v1.3.2</b><span>小幅改进</span></li><li><b>v1.3.1</b><span>小幅改进</span></li><li><b>v1.3.0</b> <i class="vmaj">大改版</i><span>新增蓝色 NN 筹码和 MP 积分：牌桌下方可以切换用 CC 或 NN 下注，NN 赢的钱会变成 CC；每累积下注 50 得 10 MP；商场可以用 MP 购买</span></li><li><b>v1.2.0</b> <i class="vmaj">大改版</i><span>百家乐增加到 8 桌、龙虎 4 桌，桌号改用数字；iPad 横屏、竖屏版面</span></li><li><b>v1.1.2</b><span>小幅改进</span></li><li><b>v1.1.1</b><span>小幅改进</span></li><li><b>v1.1.0</b> <i class="vmaj">大改版</i><span>修复了安全漏洞</span></li><li><b>v1.0.4</b><span>「增加筹码」可以一键保存二维码到相册，同一台手机也能付款</span></li><li><b>v1.0.3</b><span>管理页「找玩家」一定列出全部账号，不会漏人；换新的付款二维码</span></li><li><b>v1.0.2</b><span>提交订单后可以一键用 WhatsApp 通知管理员；右上角的「登录」文字也能点</span></li><li><b>v1.0.1</b><span>管理页一打开就列出全部玩家（两列、可筛选）；加 / 扣筹码用按钮切换，支持小数</span></li><li><b>v1.0.0</b> <i class="vmaj">首版</i><span>Imperial Club：VIP 百家乐 4 桌、龙虎 2 桌（荷官 8–13 号），只用筹码游玩，可多桌同时下注；账号、扫码充值与订单、商场、管理员面板</span></li></ol>
     <ol class="vlist" id="clubVlist"><li><b>v0.29.0</b> <i class="vmaj">大改版</i><span>VIP、账号、充值和商场搬到新 App「Imperial Club」；本 App 改回「俱乐部」，菜单里可以请我喝杯咖啡；筹码各面额不同颜色</span></li><li><b>v0.28.5</b><span>商场支持短视频；预览图模糊调整</span></li><li><b>v0.28.4</b><span>新增商场：用筹码购买图片，买了才能看大图</span></li><li><b>v0.28.3</b><span>付款后可在 App 里提交订单，确认后筹码自动到账；顶栏一直显示筹码；菜单按钮移到大厅左边</span></li><li><b>v0.28.2</b><span>改名 Imperial Club，换上新图标；新增 ☰ 菜单（公告、音乐、更新记录都在里面）；玩家账号：登录 / 注册、改昵称，筹码存在账号里</span></li><li><b>v0.28.1</b><span>咪牌时右上角显示咪牌倒计时</span></li><li><b>v0.28.0</b> <i class="vmaj">大改版</i><span>圣诞版：雪夜主题与圣诞装饰；百家乐新增 E、F 圣诞咪牌桌（雪儿、铃铃发牌），牌盖着发、自己咪牌；两则新公告；大厅百家乐 B、C 桌换新荷官，牌桌加收牌盒，名牌只显示名字，整个画面滑动换桌；联机页整合德州练习桌、开房按钮统一大小；限额牌新样式</span></li><li><b>v0.27.8</b><span>顶栏改成「公告」按钮，随时查看最新公告</span></li><li><b>v0.27.7</b><span>联机百家乐：荷官有了艺名，换班时从画面一侧走进走出；财神爷暂时下架</span></li><li><b>v0.27.6</b><span>修正部分画面一屏放不下</span></li><li><b>v0.27.5</b><span>更多老虎机可购买免费旋转；限额牌放大</span></li><li><b>v0.27.4</b><span>老虎机调整：更常中奖，起伏更小</span></li><li><b>v0.27.3</b><span>雷神之锤免费旋转更平稳</span></li><li><b>v0.27.2</b><span>洗牌时也能换桌</span></li><li><b>v0.27.1</b><span>联机换班恢复旧样式；各桌错开洗牌；路单稍后才记结果</span></li><li><b>v0.27.0</b> <i class="vmaj">大改版</i><span>牌桌限红</span></li><li><b>v0.26.8</b><span>十三张开局倒数、可取消准备</span></li><li><b>v0.26.7</b><span>修正荷官画面问题</span></li><li><b>v0.26.6</b><span>财神爷换新动画</span></li><li><b>v0.26.5</b><span>联机百家乐提示换位置</span></li><li><b>v0.26.4</b><span>换荷官不再遮挡画面</span></li><li><b>v0.26.3</b><span>修正荷官动画显示</span></li><li><b>v0.26.2</b><span>新荷官「财神爷」</span></li><li><b>v0.26.1</b><span>换荷官改在下一局</span></li><li><b>v0.26.0</b> <i class="vmaj">大改版</i><span>联机百家乐可选、换荷官</span></li><li><b>v0.25.0</b> <i class="vmaj">大改版</i><span>百家乐、龙虎全球同步牌桌</span></li><li><b>v0.24.3</b><span>荷官新发牌动作</span></li><li><b>v0.24.2</b><span>最后一局切牌卡</span></li><li><b>v0.24.1</b><span>荷官与桌面贴合</span></li><li><b>v0.24.0</b> <i class="vmaj">大改版</i><span>高清真人荷官回归</span></li><li><b>v0.23.0</b> <i class="vmaj">大改版</i><span>麻将新玩法「三人快打」；碰吃杠胡动画</span></li><li><b>v0.22.11</b><span>滚动公告</span></li><li><b>v0.22.10</b><span>荷官暂时下桌，直接显示牌局</span></li><li><b>v0.22.9</b><span>荷官动画优化</span></li><li><b>v0.22.8</b><span>修正荷官画面</span></li><li><b>v0.22.7</b><span>荷官新动画；龙虎新布局</span></li><li><b>v0.22.6</b><span>修正荷官闪烁</span></li><li><b>v0.22.5</b><span>百家乐牌面透视调整</span></li><li><b>v0.22.4</b><span>百家乐画面更大</span></li><li><b>v0.22.3</b><span>百家乐新牌桌造型</span></li><li><b>v0.22.2</b><span>牌桌对齐荷官；一屏放得下</span></li><li><b>v0.22.1</b><span>修正结算显示</span></li><li><b>v0.22.0</b> <i class="vmaj">大改版</i><span>新游戏「麻将」；十三张立体牌桌</span></li><li><b>v0.21.2</b><span>新增五位荷官</span></li><li><b>v0.21.1</b><span>荷官发牌动画；老虎机重绘</span></li><li><b>v0.21.0</b> <i class="vmaj">大改版</i><span>新游戏「十三张」</span></li><li><b>v0.20.2</b><span>收牌动画</span></li><li><b>v0.20.1</b><span>联机百家乐完整路单</span></li><li><b>v0.20.0</b><span>老虎机动画升级</span></li><li><b>v0.19.1</b><span>大奖动画优化</span></li><li><b>v0.19.0</b><span>老虎机中奖特效</span></li><li><b>v0.18.9</b><span>老虎机标题重做</span></li><li><b>v0.18.8</b><span>老虎机布局调整</span></li><li><b>v0.18.7</b><span>性能优化；德州摊牌显示牌型</span></li><li><b>v0.18.6</b><span>雷球动画</span></li><li><b>v0.18.5</b><span>金龙、雷神新动画</span></li><li><b>v0.18.4</b><span>金龙、雷神待机动画</span></li><li><b>v0.18.3</b><span>金龙、雷神奖励动画</span></li><li><b>v0.18.2</b><span>金龙、雷神动画</span></li><li><b>v0.18.1</b><span>龙腾财宝、雷神之锤重绘</span></li><li><b>v0.18.0</b> <i class="vmaj">大改版</i><span>新老虎机「雷神之锤」</span></li><li><b>v0.17.2</b><span>最后一局提醒</span></li><li><b>v0.17.1</b><span>爵士背景音乐；可加自己的歌</span></li><li><b>v0.17.0</b> <i class="vmaj">大改版</i><span>德州联机准备、发牌动画</span></li><li><b>v0.16.4</b><span>免费旋转按开始；修正转盘</span></li><li><b>v0.16.3</b><span>特殊玩法更易触发</span></li><li><b>v0.16.2</b><span>修正 iPhone 音量</span></li><li><b>v0.16.1</b><span>房间开始 / 暂停</span></li><li><b>v0.16.0</b> <i class="vmaj">大改版</i><span>背景音乐与新音效</span></li><li><b>v0.15.1</b><span>牛牛对子规则</span></li><li><b>v0.15.0</b> <i class="vmaj">大改版</i><span>真实录音音效</span></li><li><b>v0.14.9</b><span>音效重做</span></li><li><b>v0.14.8</b><span>洗牌显示调整</span></li><li><b>v0.14.7</b><span>修正联机百家乐</span></li><li><b>v0.14.6</b><span>清理旧代码</span></li><li><b>v0.14.5</b><span>龙虎路单配色</span></li><li><b>v0.14.4</b><span>修正结果公布时机</span></li><li><b>v0.14.3</b><span>龙虎新配色</span></li><li><b>v0.14.2</b><span>龙虎问路</span></li><li><b>v0.14.1</b><span>联机聊天</span></li><li><b>v0.14.0</b> <i class="vmaj">大改版</i><span>德州练习桌；联机合并入口</span></li><li><b>v0.13.0</b> <i class="vmaj">大改版</i><span>德州扑克联机房</span></li><li><b>v0.12.0</b> <i class="vmaj">大改版</i><span>联机房间</span></li><li><b>v0.11.1</b><span>牛牛对子；大厅排版</span></li><li><b>v0.11.0</b> <i class="vmaj">大改版</i><span>新老虎机「深海寻宝」</span></li><li><b>v0.10.0</b> <i class="vmaj">大改版</i><span>新游戏：龙虎、牛牛、水果转轮</span></li><li><b>v0.9.3</b><span>大厅显示洗牌过程</span></li><li><b>v0.9.2</b><span>发牌中可换桌</span></li><li><b>v0.9.1</b><span>滑动换桌更顺</span></li><li><b>v0.9.0</b> <i class="vmaj">大改版</i><span>新老虎机「宝石瀑布」</span></li><li><b>v0.8.10</b><span>加上版本号与更新记录</span></li><li><b>v0.8.9</b><span>金币锁定重转更易出金币，转动更久</span></li><li><b>v0.8.8</b><span>金币锁定更常出现，金币金额调低</span></li><li><b>v0.8.7</b><span>GRAND、MAJOR 数字滚动；大厅选机弹窗</span></li><li><b>v0.8.6</b><span>龙腾财宝中奖率提高；选机弹窗</span></li><li><b>v0.8.5</b><span>金币锁定由玩家旋转，空格有转轮效果</span></li><li><b>v0.8.4</b><span>老虎机直接选每局金额</span></li><li><b>v0.8.3</b><span>老虎机合并为系列；大奖动画 20 秒</span></li><li><b>v0.8.2</b><span>老虎机符号重绘为写实风格</span></li><li><b>v0.8.1</b><span>老虎机加速；大奖动画</span></li><li><b>v0.8.0</b> <i class="vmaj">大改版</i><span>新老虎机「龙腾财宝」：243 路、金币锁定、四级头奖</span></li><li><b>v0.7.2</b><span>老虎机自动旋转</span></li><li><b>v0.7.1</b><span>去掉重置 10,000 按钮</span></li><li><b>v0.7.0</b> <i class="vmaj">大改版</i><span>新游戏：德州扑克、老虎机；滑动换桌；大厅图标</span></li><li><b>v0.6.2</b><span>离开牌桌也照常开局并提示结果</span></li><li><b>v0.6.1</b><span>改名「俱乐部」；换牌靴动画与烧牌</span></li><li><b>v0.6.0</b> <i class="vmaj">大改版</i><span>黑金配色与新图标</span></li><li><b>v0.5.2</b><span>每个游戏加「重复」下注</span></li><li><b>v0.5.1</b><span>+100 万余额按钮；10k、100k 筹码</span></li><li><b>v0.5.0</b> <i class="vmaj">大改版</i><span>所有游戏统一界面；百家乐 4 桌；新游戏三张牌</span></li><li><b>v0.4.4</b><span>修 iPhone 主屏幕底部被裁</span></li><li><b>v0.4.3</b><span>修 iPhone 主屏幕顶部被挡</span></li><li><b>v0.4.2</b><span>21点也从牌靴发牌；修主屏幕位置</span></li><li><b>v0.4.1</b><span>音效；发牌从牌靴飞出并翻牌；筹码居中</span></li><li><b>v0.4.0</b> <i class="vmaj">大改版</i><span>百家乐改成真人桌布局：下三路、问路、龙宝、完美对子</span></li><li><b>v0.3.1</b><span>百家乐改为 15 秒自动开局</span></li><li><b>v0.3.0</b> <i class="vmaj">大改版</i><span>做成可加到主屏幕的 App（离线可用）</span></li><li><b>v0.2.1</b><span>大厅显示路单、路单保存、洗牌按钮</span></li><li><b>v0.2.0</b> <i class="vmaj">大改版</i><span>重新布局：整个画面一屏不用滑动</span></li><li><b>v0.1.4</b><span>21点投降；路单移到上方；筹码栏固定底部</span></li><li><b>v0.1.3</b><span>下注处显示筹码叠；百家乐 30 秒自动开局</span></li><li><b>v0.1.2</b><span>轮盘加分注、街注、角注、线注；修竖屏比例</span></li><li><b>v0.1.1</b><span>百家乐不下注也可发牌，改为大路</span></li><li><b>v0.1.0</b> <i class="vmaj">大改版</i><span>首版：百家乐、21点、轮盘，虚拟筹码</span></li></ol>
     <p class="note" style="margin-top:10px">音乐与音效的作者和授权：点右上角 ♪ 查看。</p>
   </div></div>
@@ -2007,6 +2099,31 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 
   <!-- Three Card Poker -->
   <!-- Niu Niu (Bull Bull) -->
+  <!-- v1.5.0: blackjack — one table for up to 5 players, run by the server (bjAct); the felt is tilted like a real table seen from a seat -->
+  <section id="v-bj" class="bjv" hidden>
+    <div class="bj-bar"><b id="bjName">21点</b><span id="bjLim"></span><span class="bj-clock" id="bjClock"></span></div>
+    <div class="bj-scene" id="bjScene">
+      <img class="bj-dealer" src="art/dealers-v3/a-body.webp" alt="" aria-hidden="true">
+      <div class="bj-persp"><div class="bj-felt" id="bjFelt">
+        <div class="bj-shoe" aria-hidden="true"></div><div class="bj-tray" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="bj-print"><b>BLACKJACK PAYS 3 TO 2</b><small>DEALER MUST STAND ON ALL 17s</small></p>
+        <div class="bj-dhand" id="bjDealer"></div>
+        <div id="bjSeats"></div>
+      </div></div>
+      <p class="bj-msg" id="bjMsg" aria-live="polite"></p>
+    </div>
+    <div class="bj-ctl" id="bjCtl">
+      <div class="bj-acts" id="bjActs" hidden>
+        <button type="button" class="bj-act hit" data-a="hit">要牌</button><button type="button" class="bj-act stand" data-a="stand">停牌</button><button type="button" class="bj-act dbl" data-a="double">加倍</button><button type="button" class="bj-act split" data-a="split">分牌</button>
+      </div>
+      <div class="bj-betrow" id="bjBetRow" hidden>
+        <button type="button" class="bj-small" id="bjClear">清除</button>
+        <div class="bj-chips" id="bjChips"></div>
+        <button type="button" class="bj-small" id="bjRebet">重复</button>
+      </div>
+      <div class="bj-info"><span id="bjNote"></span><span class="bj-bal" id="bjBal"></span><button type="button" class="bj-small ghost" id="bjStand" hidden>离座</button></div>
+    </div>
+  </section>
 </main>
 
 <script>
@@ -2578,7 +2695,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   }
 
   /* ---------- Navigation and sheets ---------- */
-  const VIEWS = ["lobby", "vip", "baccarat", "dt"];
+  const VIEWS = ["lobby", "vip", "baccarat", "dt", "bj"];
   const MACHINES = [], MACHINE_NAME = {};
 
   /* ---------- scrolling announcement (shown until closed; a new text shows again) ---------- */
@@ -2621,11 +2738,11 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   addEventListener("resize", noticeFit);
   // the VIP lobby shows one game at a time (remembered); leaving a table comes back to its game
   let vipTabNow = "bac";
-  try { if (localStorage.getItem("ic-vip-tab") === "dt") vipTabNow = "dt"; } catch (e) {}
+  try { const k = localStorage.getItem("ic-vip-tab"); if (k === "dt" || k === "bj") vipTabNow = k; } catch (e) {}
   function vipTab(k) {
-    vipTabNow = k === "dt" ? "dt" : "bac";
-    const a = $("#vipSecBac"), b = $("#vipSecDt"); if (!a || !b) return;
-    a.hidden = vipTabNow !== "bac"; b.hidden = vipTabNow !== "dt";
+    vipTabNow = k === "dt" || k === "bj" ? k : "bac";
+    const a = $("#vipSecBac"), b = $("#vipSecDt"), c = $("#vipSecBj"); if (!a || !b) return;
+    a.hidden = vipTabNow !== "bac"; b.hidden = vipTabNow !== "dt"; if (c) c.hidden = vipTabNow !== "bj";
     $$(".vip-tabs [data-vt]").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.vt === vipTabNow)));
     try { localStorage.setItem("ic-vip-tab", vipTabNow); } catch (e) {}
   }
@@ -2634,8 +2751,11 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   function show(v) {
     if (v === "vip" && S.view === "dt") vipTab("dt");
     if (v === "vip" && S.view === "baccarat") vipTab("bac");
+    if (v === "vip" && S.view === "bj") vipTab("bj");
     if (!VIEWS.includes(v)) v = "lobby";
-    if (APP_VIP && !["vip", "baccarat", "dt"].includes(v)) v = "vip";
+    if (APP_VIP && !["vip", "baccarat", "dt", "bj"].includes(v)) v = "vip";
+    if (v === "bj" && !APP_VIP) v = "lobby";
+    if (S.view === "bj" && v !== "bj" && typeof bjExit === "function") bjExit();
     if (S.view === "baccarat" && v !== "baccarat") bacScene.stop();
     if (S.view === "dt" && v !== "dt") dtScene.stop();
     S.view = v;
@@ -2657,6 +2777,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       renderRoad(); bacRender();
     }
     if (v === "dt") { dtShowScene(); dtRoad(); dtRender(); }
+    if (v === "bj" && typeof bjEnter === "function") bjEnter();
     if (v === "lobby" || v === "vip") renderLobby();
     // small chips at the VIP tables, the usual ones everywhere else
     chipRack((v === "baccarat" && bac.vip) || (v === "dt" && dt.vip) ? "vip" : "bank");
@@ -6079,6 +6200,350 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     renderAuto();
   }
   let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (S.view === "baccarat") renderRoad(); if (S.view === "dt") dtRoad(); if (S.view === "lobby") renderLobby(); }, 150); });
+
+  /* ======================================================
+     BLACKJACK (v1.5.0) — three shared tables, five seats each. The server (Cloud Function bjAct) owns the shoe, the
+     seats and the chips; every phone watches bjTables/{t} and draws what it says. The dealer's second card stays on
+     the server until the players are done.
+     ====================================================== */
+  const BJ_TABLES = { 1: { min: 10, max: 500 }, 2: { min: 10, max: 500 }, 3: { min: 50, max: 1000 } };
+  const BJ_CHIPS = [10, 25, 50, 100, 500];
+  const BJ_ANGLE = (i) => (150 - i * 30) * Math.PI / 180;   // seat 0 on the players' left, seat 4 on their right
+  const bjS = { cur: "1", docs: {}, unsubs: [], drawn: null, ticked: 0, pend: 0, pendTimer: 0, busy: false, timers: [], showRes: -1, fn: null };
+  try { const t = localStorage.getItem("ic-bj-table"); if (BJ_TABLES[t]) bjS.cur = t; } catch (e) {}
+  async function bjCall(data) {
+    if (!bjS.fn) {
+      await fb();
+      const m = await import(FB_SDK + "firebase-functions.js"), fns = m.getFunctions(FB.auth.app, "asia-southeast1");
+      if (/[?&]emu\b/.test(location.search)) m.connectFunctionsEmulator(fns, "127.0.0.1", 5001);
+      bjS.fn = m.httpsCallable(fns, "bjAct", { timeout: 25000 });
+    }
+    return (await bjS.fn({ table: bjS.cur, ...data })).data;
+  }
+  const bjLim = (t) => BJ_TABLES[t || bjS.cur];
+  function bjErr(e) {
+    const m = String((e && e.message) || e), L = bjLim();
+    const say = {
+      taken: (EN ? `That seat is taken` : "这个座位有人了"), "not your turn": (EN ? `It is not your turn` : "还没轮到你"),
+      min: (EN ? `Minimum bet ${L.min}` : "最低下注 " + L.min), max: (EN ? `Maximum bet ${L.max}` : "最高下注 " + L.max),
+      closed: (EN ? `Betting has closed` : "下注已截止"), chips: (EN ? `Not enough chips` : "筹码不够"),
+      "vip closed": (EN ? `The VIP tables are closed for today` : "VIP 牌桌今日已关闭，明天再来"), "no seat": (EN ? `Take a seat first` : "请先坐下"),
+      "can't double": (EN ? `This hand can't double` : "这手不能加倍"), "can't split": (EN ? `This hand can't split` : "这手不能分牌"),
+    }[m];
+    toast(say || (EN ? `Something went wrong, please try again` : "出了点问题，请再试一次"));
+    if (!say) console.warn("bjAct", e);
+  }
+  const bjVal = (c) => (c.r === "A" ? 11 : ["10", "J", "Q", "K"].includes(c.r) ? 10 : +c.r);
+  function bjTotal(cards) {
+    let t = 0, a = 0;
+    for (const c of cards) { if (c.r === "?") continue; t += bjVal(c); if (c.r === "A") a++; }
+    while (t > 21 && a) { t -= 10; a--; }
+    return { t, soft: a > 0 && t < 21 };
+  }
+  // a soft hand still being played shows both counts (7/17); a finished one only its best
+  const bjTotText = (cards, bj, open) => { if (!cards.length) return ""; if (bj) return "BJ"; const x = bjTotal(cards); return x.soft && open ? x.t - 10 + "/" + x.t : String(x.t); };
+  const bjMine = (T) => (T && acUser ? T.seats.findIndex((st) => st && st.uid === acUser.uid) : -1);
+  // the server's clock is the website's clock (syncNow); seconds left until the table moves on
+  const bjLeft = (T) => (T && T.deadline ? Math.max(0, Math.ceil((T.deadline - syncNow()) / 1000)) : 0);
+
+  // watch the three tables while signed in (the lobby shows who sits where)
+  function bjWatch() {
+    bjS.unsubs.forEach((f) => f()); bjS.unsubs = []; bjS.docs = {};
+    if (!acUser || !FB) return;
+    const F = FB.F;
+    for (const t of Object.keys(BJ_TABLES)) bjS.unsubs.push(F.onSnapshot(F.doc(FB.db, "bjTables", t), (s) => {
+      bjS.docs[t] = s.exists() ? s.data() : null;
+      bjLobby();
+      if (t === bjS.cur && S.view === "bj") bjRender();
+    }, (e) => console.warn("bjTables", e)));
+  }
+  if (typeof acHooks !== "undefined") acHooks.push(() => bjWatch());
+
+  // lobby tiles
+  Object.keys(BJ_TABLES).forEach((t) => {
+    const L = BJ_TABLES[t], b = document.createElement("button");
+    b.type = "button"; b.className = "btile vip bjtile"; b.dataset.t = t;
+    b.innerHTML = '<span class="bt-head"><span class="bt-ico"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="10" width="20" height="28" rx="3" transform="rotate(-10 16 24)"/><rect x="21" y="9" width="21" height="30" rx="3" fill="currentColor" fill-opacity=".14"/><text x="31.5" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">' + t + "</text></svg></span><b>" + (EN ? `Blackjack ${t}` : "21点 " + t) + '</b><span class="bt-cd">' + L.min + "–" + L.max + "</span></span>" +
+      '<span class="bjt-felt">BLACKJACK</span><span class="bjt-seats">' + "<i></i>".repeat(5) + '</span><span class="bjt-st"></span>';
+    b.addEventListener("click", () => { if (!vipReady()) return; bjS.cur = t; try { localStorage.setItem("ic-bj-table", t); } catch (e) {} go("bj"); });
+    const box = $("#vipBj"); if (box) box.appendChild(b);
+  });
+  bjLobby();
+  function bjLobby() {
+    $$(".bjtile").forEach((b) => {
+      const T = bjS.docs[b.dataset.t], seats = (T && T.seats) || [];
+      b.querySelectorAll(".bjt-seats i").forEach((x, i) => x.classList.toggle("on", !!seats[4 - i]));
+      const n = seats.filter(Boolean).length;
+      b.querySelector(".bjt-st").textContent = !n ? (EN ? `Empty table · sit down` : "空桌 · 欢迎入座") : n >= 5 ? (EN ? `Full` : "已满") : (EN ? `${n} of 5 seats taken` : n + " / 5 人");
+    });
+  }
+
+  // the table: build the five seats once, then fill them from the table document
+  const bjFelt = $("#bjFelt");
+  for (let i = 0; i < 5; i++) {
+    const a = BJ_ANGLE(i), x = 50 + Math.cos(a) * 40, y = 4 + Math.sin(a) * 74;
+    const d = document.createElement("div");
+    d.className = "bj-seat"; d.dataset.s = i; d.style.left = x + "%"; d.style.top = y + "%";
+    d.innerHTML = '<div class="bj-hands"></div><div class="bj-spotbox"></div><span class="bj-name"></span><span class="bj-res"></span>';
+    $("#bjSeats").appendChild(d);
+  }
+  $("#bjSeats").addEventListener("click", (e) => {
+    const b = e.target.closest("button.bj-spot"); if (!b) return;
+    if (!vipReady()) return;
+    bjDo({ action: "sit", seat: +b.closest(".bj-seat").dataset.s });
+  });
+  async function bjDo(data) {
+    if (bjS.busy && data.action !== "tick") return;
+    if (data.action !== "tick") bjS.busy = true;
+    bjCtl();
+    try { await bjCall(data); }
+    catch (e) { if (data.action !== "tick") bjErr(e); else console.warn("bj tick", e); }
+    finally { if (data.action !== "tick") { bjS.busy = false; bjCtl(); } }
+  }
+  function bjCard(c, down) { const d = flipCard(c.r === "?" ? { r: "", s: "" } : c, down || c.r === "?"); d.dataset.k = c.r + c.s; return d; }
+  // a card slides in from the shoe (in the felt's own flat plane, so it follows the tilt)
+  function bjFly(el, delay) {
+    if (reduced || !el.animate) { return; }
+    const fr = bjFelt.getBoundingClientRect(), r = el.getBoundingClientRect();
+    if (!fr.width || !r.width) return;
+    // undo the tilt's squash on the vertical move: offsets are measured flat (offsetLeft / offsetTop chain)
+    const pos = (n) => { let x = 0, y = 0; while (n && n !== bjFelt) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return [x, y]; };
+    const [ex, ey] = pos(el), shoe = $(".bj-shoe"), sx = shoe.offsetLeft, sy = shoe.offsetTop;
+    el.style.opacity = "0";
+    el.animate([{ transform: `translate(${sx - ex}px, ${sy - ey}px) rotate(-30deg)`, opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: "none", opacity: 1 }],
+      { duration: 360, delay, easing: "cubic-bezier(.2,.7,.3,1)", fill: "backwards" }).finished.then(() => { el.style.opacity = ""; }, () => { el.style.opacity = ""; });
+  }
+  function bjLater(fn, ms) { const id = setTimeout(fn, ms); bjS.timers.push(id); }
+  function bjClearTimers() { bjS.timers.forEach(clearTimeout); bjS.timers = []; }
+
+  // draw the table document; new cards are dealt one after another, the dealer's draws 0.9 s apart
+  function bjRender() {
+    const T = bjS.docs[bjS.cur];
+    const L = bjLim();
+    $("#bjName").textContent = (EN ? `Blackjack ${bjS.cur}` : "21点 " + bjS.cur);
+    $("#bjLim").textContent = (EN ? `Bets ${L.min}–${L.max}` : "下注 " + L.min + "–" + L.max);
+    const seats = (T && T.seats) || [null, null, null, null, null], me = bjMine(T);
+    const prev = bjS.drawn && bjS.drawn.round === (T && T.round) ? bjS.drawn : null;
+    if (!prev) { bjClearTimers(); $$("#bjSeats .bj-hands, #bjDealer").forEach((x) => { x.innerHTML = ""; }); $$("#bjSeats .bj-res").forEach((x) => { x.className = "bj-res"; x.textContent = ""; }); bjS.showRes = -1; }
+    let delay = 0;
+    const step = () => { const d = delay; delay += reduced ? 0 : 230; return d; };
+    // what is new, in the order a dealer deals: card by card round the seats (from seat 4), the dealer's up card after each pass
+    const order = [];
+    for (let k = 0; k < 12; k++) {
+      for (let s = 4; s >= 0; s--) { const st = seats[s]; if (!st || !st.hands) continue; st.hands.forEach((h, hi) => { if (h.c[k]) order.push({ s, hi, k, c: h.c[k] }); }); }
+      const dc = T && T.dealer && T.dealer.c; if (k < 2 && dc && dc[k]) order.push({ d: true, k, c: dc[k] });
+    }
+    // seats: names, chips, sit buttons
+    seats.forEach((st, s) => {
+      const el = $('#bjSeats .bj-seat[data-s="' + s + '"]');
+      el.classList.toggle("me", s === me); el.classList.toggle("turn", !!(T && T.phase === "play" && T.turn && T.turn.s === s));
+      const box = el.querySelector(".bj-spotbox"), nm = el.querySelector(".bj-name");
+      if (!st) {
+        box.innerHTML = me < 0 ? '<button type="button" class="bj-spot">' + (EN ? `Sit` : "坐下") + "</button>" : '<span class="bj-spot"></span>';
+        nm.textContent = ""; nm.hidden = true;
+        el.querySelector(".bj-hands").innerHTML = "";
+        return;
+      }
+      nm.hidden = false; nm.textContent = (st.n || (EN ? `Player` : "玩家")) + (st.leaving ? " ↩" : "");
+      const bet = (st.hands ? st.hands.reduce((a, h) => a + h.b, 0) : st.bet) + (s === me ? bjS.pend : 0);
+      const want = "spot" + bet;
+      if (box.dataset.k !== want) {
+        box.dataset.k = want;
+        const top = [...BJ_CHIPS].reverse().find((v) => v <= bet) || 10;
+        box.innerHTML = '<span class="bj-spot">' + (bet > 0 ? '<span class="bj-stack"><span class="chip" data-v="' + top + '"></span><span class="bj-amt">' + fmt(bet) + "</span></span>" : "") + "</span>";
+      }
+      // hands
+      const hs = el.querySelector(".bj-hands"), hands = st.hands || [];
+      hs.classList.toggle("two", hands.length > 1);
+      if (hs.children.length !== hands.length) {
+        // a split: the two cards move into two hands; draw them again without the flight
+        hs.innerHTML = "";
+        hands.forEach(() => { const h = document.createElement("div"); h.className = "bj-hand"; h.innerHTML = '<div class="bj-cards"></div><span class="bj-tot"></span>'; hs.appendChild(h); });
+        if (hands.length > 1) hands.forEach((h, hi) => { const cs = hs.children[hi].querySelector(".bj-cards"); cs.appendChild(bjCard(h.c[0])); });
+      }
+      hands.forEach((h, hi) => {
+        const he = hs.children[hi];
+        he.classList.toggle("cur", !!(T.phase === "play" && T.turn && T.turn.s === s && T.turn.h === hi && hands.length > 1));
+      });
+    });
+    // new cards
+    for (const o of order) {
+      const host = o.d ? $("#bjDealer") : $('#bjSeats .bj-seat[data-s="' + o.s + '"] .bj-hands').children[o.hi];
+      if (!host) continue;
+      if (o.d && !host.children.length) host.innerHTML = '<div class="bj-cards"></div><span class="bj-tot"></span>';
+      const cs = host.querySelector(".bj-cards");
+      const have = cs.children[o.k];
+      if (have) {
+        // the dealer's hole card turned over
+        if (o.d && o.k === 1 && have.dataset.k === "??" && o.c.r !== "?") {
+          const nc = bjCard(o.c), at = step();
+          bjLater(() => { have.replaceWith(nc); const inner = nc.querySelector(".inner"); if (!reduced && inner.animate) inner.animate([{ transform: "rotateY(180deg)" }, { transform: "none" }], { duration: 380 }); SND.flip(); bjTotals(); }, at);
+        }
+        continue;
+      }
+      const c = bjCard(o.c);
+      cs.appendChild(c);
+      const at = step();
+      bjFly(c, at);
+      bjLater(SND.deal, at + 60); bjLater(bjTotals, at + 400);
+    }
+    // the dealer's own draws come after the hole card, one by one
+    const dc = (T && T.dealer && T.dealer.c) || [];
+    if (dc.length > 2) {
+      if (!$("#bjDealer").children.length) $("#bjDealer").innerHTML = '<div class="bj-cards"></div><span class="bj-tot"></span>';
+      const cs = $("#bjDealer .bj-cards");
+      for (let k = cs.children.length; k < dc.length; k++) {
+        delay += reduced ? 0 : 670;
+        const c = bjCard(dc[k]); cs.appendChild(c); const at = step(); bjFly(c, at);
+        bjLater(SND.deal, at + 60); bjLater(bjTotals, at + 400);
+      }
+    }
+    if (!dc.length) $("#bjDealer").innerHTML = "";
+    // results once the last card is down
+    if (T && T.phase === "done" && bjS.showRes !== T.round) {
+      bjS.showRes = T.round;
+      bjLater(() => bjResults(T), delay + 450);
+    }
+    bjS.drawn = { round: T && T.round };
+    bjLater(bjTotals, delay + 420);
+    bjTotals();
+    bjCtl();
+  }
+  // totals under each hand: only the cards already on the table count
+  function bjTotals() {
+    const T = bjS.docs[bjS.cur]; if (!T) return;
+    const show = (host, cards, bj, open) => {
+      const tot = host && host.querySelector(".bj-tot"); if (!tot) return;
+      const n = host.querySelectorAll(".bj-cards .card").length, on = cards.slice(0, n).filter((c) => c.r !== "?");
+      const els = host.querySelectorAll(".bj-cards .card"), shown = on.filter((c, i) => els[i] && !els[i].style.opacity);
+      const t = bjTotal(shown).t;
+      tot.textContent = shown.length ? (bj && shown.length === cards.length ? "BJ" : bjTotText(shown, false, open)) : "";
+      tot.className = "bj-tot" + (t > 21 ? " bust" : bj && shown.length === cards.length ? " bj" : "");
+    };
+    T.seats.forEach((st, s) => { if (!st || !st.hands) return; const hs = $('#bjSeats .bj-seat[data-s="' + s + '"] .bj-hands'); st.hands.forEach((h, hi) => show(hs.children[hi], h.c, h.st === "bj", h.st === "play")); });
+    const dc = (T.dealer && T.dealer.c) || []; show($("#bjDealer"), dc, !!T.dealer.bj, false);
+  }
+  function bjResults(T) {
+    if ((bjS.docs[bjS.cur] || {}).round !== T.round) return;
+    const me = bjMine(T);
+    T.seats.forEach((st, s) => {
+      if (!st || !st.hands || typeof st.res !== "number") return;
+      const r = $('#bjSeats .bj-seat[data-s="' + s + '"] .bj-res');
+      r.textContent = st.res > 0 ? "+" + fmt(st.res) : st.res < 0 ? fmt(st.res) : (EN ? `Push` : "平");
+      r.className = "bj-res show " + (st.res > 0 ? "w" : st.res < 0 ? "l" : "p");
+      if (s === me && st.res > 0) SND.win();
+    });
+    const d = T.dealer || {};
+    const txt = d.bj ? (EN ? `Dealer blackjack` : "庄家 Blackjack") : d.t > 21 ? (EN ? `Dealer busts with ${d.t}` : "庄家爆牌 " + d.t) : (EN ? `Dealer has ${d.t}` : "庄家 " + d.t + " 点");
+    bjS.resMsg = { round: T.round, txt };
+    bjCtl();
+  }
+
+  // the buttons under the table and the line on top of it
+  function bjCtl() {
+    const T = bjS.docs[bjS.cur], me = bjMine(T), st = me >= 0 ? T.seats[me] : null, L = bjLim();
+    const myTurn = !!(T && T.phase === "play" && T.turn && T.turn.s === me);
+    const betting = !!(st && T.phase === "bet") || !!(st && T.phase === "idle");
+    $("#bjActs").hidden = !myTurn;
+    $("#bjBetRow").hidden = !betting || myTurn;
+    $("#bjStand").hidden = !st;
+    if (myTurn) {
+      const h = st.hands[T.turn.h], pair = h.c.length === 2 && bjVal(h.c[0]) === bjVal(h.c[1]);
+      $$("#bjActs .bj-act").forEach((b) => { b.disabled = bjS.busy; });
+      $('#bjActs [data-a="double"]').disabled = bjS.busy || h.c.length !== 2 || !!h.ace;
+      $('#bjActs [data-a="split"]').disabled = bjS.busy || !pair || st.hands.length > 1;
+    }
+    if (betting) {
+      $("#bjClear").disabled = bjS.busy || !(st.bet > 0 || bjS.pend);
+      $("#bjRebet").disabled = bjS.busy || !!(st.bet > 0 || bjS.pend) || !(st.last > 0);
+      $$("#bjChips .chip").forEach((c) => { c.disabled = bjS.busy && false; });
+    }
+    // balance (NN first, then CC, the same as the other VIP tables)
+    const cc = acDoc && typeof acDoc.chips === "number" ? acDoc.chips : 0, nn = acDoc && +acDoc.nn > 0 ? +acDoc.nn : 0;
+    $("#bjBal").innerHTML = (nn ? "<i>NN " + fmt(nn) + "</i> · " : "") + "CC " + fmt(cc);
+    // the line across the top of the table
+    let m = "";
+    const n = T ? T.seats.filter(Boolean).length : 0;
+    if (!T || T.phase === "idle") m = me < 0 ? (EN ? `Tap an empty seat to sit down` : "点空位坐下") : (EN ? `Place a bet to start` : "下注开始新的一局");
+    else if (T.phase === "bet") m = !T.seats.some((x) => x && x.bet > 0) ? (EN ? `Place your bets` : "请下注") : (EN ? `Bets close soon` : "请下注，倒数结束发牌");
+    else if (T.phase === "play" && T.turn) { const ts = T.seats[T.turn.s]; m = T.turn.s === me ? (EN ? `Your turn` : "轮到你了") + (st.hands.length > 1 ? (EN ? ` · hand ${T.turn.h + 1}` : " · 第 " + (T.turn.h + 1) + " 手") : "") : (EN ? `${ts ? ts.n : ""} is playing` : "等待 " + (ts ? ts.n : "") + " 决定"); }
+    else if (T.phase === "done") m = bjS.resMsg && bjS.resMsg.round === T.round ? bjS.resMsg.txt : (EN ? `Dealer's turn` : "庄家补牌");
+    $("#bjMsg").textContent = m;
+    $("#bjNote").textContent = me < 0 ? (n >= 5 ? (EN ? `Table full, watching` : "桌子满了，旁观中") : (EN ? `Watching` : "旁观中")) : "";
+    bjClock();
+  }
+  function bjClock() {
+    const T = bjS.docs[bjS.cur], c = $("#bjClock");
+    const left = T && ((T.phase === "bet" && T.seats.some((st) => st && st.bet > 0)) || T.phase === "play") ? bjLeft(T) : 0;
+    c.textContent = left ? left + "s" : "";
+    c.classList.toggle("soon", left > 0 && left <= 5);
+  }
+  // time moves the table on: once a deadline has passed, one phone asks the server to go on (each phone at most once)
+  setInterval(() => {
+    if (S.view !== "bj") return;
+    bjClock();
+    const T = bjS.docs[bjS.cur];
+    if (!T || !T.deadline || syncNow() < T.deadline + 300) return;
+    const key = bjS.cur + ":" + T.deadline;
+    if (bjS.ticked === key) return;
+    bjS.ticked = key;
+    setTimeout(() => bjDo({ action: "tick" }), Math.random() * 500);
+  }, 250);
+
+  // chips: taps add up and go to the server together
+  BJ_CHIPS.forEach((v) => {
+    const c = document.createElement("button");
+    c.type = "button"; c.className = "chip"; c.dataset.v = v; c.textContent = v; c.setAttribute("aria-label", (EN ? `Bet ${v}` : "下注 " + v));
+    c.addEventListener("click", () => {
+      const T = bjS.docs[bjS.cur], me = bjMine(T); if (me < 0) return;
+      const st = T.seats[me], L = bjLim();
+      if (st.bet + bjS.pend + v > L.max) { toast((EN ? `Maximum bet ${L.max}` : "最高下注 " + L.max)); return; }
+      bjS.pend += v; SND.chip(); bjRender();
+      clearTimeout(bjS.pendTimer);
+      bjS.pendTimer = setTimeout(bjSend, 450);
+    });
+    $("#bjChips").appendChild(c);
+  });
+  async function bjSend() {
+    const T = bjS.docs[bjS.cur], me = bjMine(T), amt = bjS.pend;
+    if (!amt || me < 0) { bjS.pend = 0; return; }
+    const L = bjLim();
+    if (T.seats[me].bet + amt < L.min) { toast((EN ? `Minimum bet ${L.min}` : "最低下注 " + L.min)); return; }   // keep the chips: one more tap reaches the minimum
+    bjS.pend = 0;
+    try { bjS.busy = true; bjCtl(); await bjCall({ action: "bet", amount: amt }); }
+    catch (e) { bjErr(e); }
+    finally { bjS.busy = false; bjRender(); }
+  }
+  $("#bjClear").addEventListener("click", () => { clearTimeout(bjS.pendTimer); const had = bjS.pend; bjS.pend = 0; bjRender(); const T = bjS.docs[bjS.cur], me = bjMine(T); if (me >= 0 && T.seats[me].bet > 0) bjDo({ action: "clear" }); else if (had) bjCtl(); });
+  $("#bjRebet").addEventListener("click", () => { const T = bjS.docs[bjS.cur], me = bjMine(T); if (me < 0) return; const last = T.seats[me].last; if (last > 0) { SND.chip(); bjDo({ action: "bet", amount: last }); } });
+  $$("#bjActs .bj-act").forEach((b) => b.addEventListener("click", () => bjDo({ action: b.dataset.a })));
+  $("#bjStand").addEventListener("click", () => { clearTimeout(bjS.pendTimer); bjS.pend = 0; bjDo({ action: "leave" }); });
+
+  // the dealer stands behind the far edge, her hands on the felt
+  function bjFit() {
+    const sc = $("#bjScene"), felt = bjFelt; if (!sc || sc.offsetParent === null) return;
+    const s = sc.getBoundingClientRect(), f = felt.getBoundingClientRect();
+    const farEdge = f.top - s.top;                 // the felt's far edge, after the tilt
+    const h = Math.max(120, Math.min(farEdge * 1.25, s.width * 0.62));
+    $(".bj-dealer").style.setProperty("--bj-dh", h + "px");
+    sc.style.setProperty("--bj-dh", h + "px");
+    sc.style.setProperty("--bj-dtop", farEdge - h * 0.8 + "px");   // her hands (80 % down the picture) rest on the edge
+  }
+  addEventListener("resize", () => { if (S.view === "bj") bjFit(); });
+  function bjEnter() {
+    if (!acUser) { bjS.drawn = null; }
+    bjS.drawn = null; bjS.pend = 0; bjS.resMsg = null;
+    requestAnimationFrame(() => { bjFit(); bjRender(); });
+    if (!bjS.unsubs.length) bjWatch();
+    // the table may have stopped while nobody watched: ask it to catch up
+    bjDo({ action: "tick" });
+  }
+  if (/[?&]emu\b/.test(location.search)) window.__bj = { bjS, bjMine, bjTotal, bjVal };   // tests on the emulator only
+  function bjExit() {
+    clearTimeout(bjS.pendTimer); bjS.pend = 0; bjClearTimers();
+    const T = bjS.docs[bjS.cur];
+    if (bjMine(T) >= 0) bjDo({ action: "leave" });   // a seat with chips in play is kept until the round ends
+  }
 
   /* ======================================================
      DRAGON TIGER — two tables, one card each side, K high, A low
