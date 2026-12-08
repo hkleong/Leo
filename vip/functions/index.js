@@ -14,6 +14,7 @@
 const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https");
 const { initializeApp } = require("firebase-admin/app");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
+const { getAuth } = require("firebase-admin/auth");
 const crypto = require("crypto");
 
 initializeApp();
@@ -95,8 +96,9 @@ function drawHand(game, remaining, want) {
 }
 const handCards = (game, h) => (game === "bac" ? h.P.concat(h.B) : [h.D, h.T]);
 // one player's result on the main bets of a hand (a = 闲/龙, b = 庄/虎, t = 和), for the winners' list
-function netOf(game, won, a, b, t) {
-  if (game === "bac") return won === "a" ? a - b - t : won === "b" ? 0.95 * b - a - t : 8 * t;
+// nc: the player chose 免佣 (banker 1:1, half when the banker wins with 6); b6: the banker won with 6
+function netOf(game, won, a, b, t, nc, b6) {
+  if (game === "bac") return won === "a" ? a - b - t : won === "b" ? (nc ? (b6 ? 0.5 : 1) : 0.95) * b - a - t : 8 * t;
   return won === "a" ? a - b - t : won === "b" ? b - a - t : 8 * t - 0.5 * a - 0.5 * b;
 }
 
@@ -142,7 +144,8 @@ exports.vipHands = onCall({ region: "asia-southeast1", memory: "256MiB", timeout
       out.push(h);
       const won = winner(game, h);
       log.push({ k, a, b, rig, won });
-      winsHave.push(players.map((x) => ({ n: String(x.n || "玩家").slice(0, 20), w: Math.round(netOf(game, won, +x.a || 0, +x.b || 0, +x.t || 0) * 100) / 100 }))
+      const b6 = game === "bac" && bt(h.B) === 6;
+      winsHave.push(players.map((x) => ({ n: String(x.n || "玩家").slice(0, 20), p: String(x.p || "").slice(0, 8), w: Math.round(netOf(game, won, +x.a || 0, +x.b || 0, +x.t || 0, !!x.nc, b6) * 100) / 100 }))
         .filter((x) => x.w > 0).sort((p, q) => q.w - p.w).slice(0, 8));
     }
     tx.set(shoeRef, { hands: out.map((x) => JSON.stringify(x)), wins: winsHave.map((x) => JSON.stringify(x)), log, updated: FieldValue.serverTimestamp() });
@@ -231,6 +234,30 @@ exports.shopUpload = onRequest({ region: "asia-southeast1", memory: "1GiB", time
     const dref = db.doc("vipday/" + day), dwas = (await dref.get()).data() || {};
     await dref.set({ net: today });
     return res.json({ day, vipday: { was: dwas.net || 0, now: today }, players: out });
+  }
+  // { action: "purgeTest", go?: true }: test accounts made by mistake on 2026-12-08 (…@example.com, signed up 12:30–13:30 UTC).
+  // Without go it only lists them; with go it deletes those logins and their users/{uid} documents (only if they have 0 chips
+  // and no NN). Nothing else is touched.
+  if (b.action === "purgeTest") {
+    const from = Date.UTC(2026, 11, 8, 12, 30), to = Date.UTC(2026, 11, 8, 13, 30), found = [];
+    let next;
+    do {
+      const page = await getAuth().listUsers(1000, next);
+      page.users.forEach((x) => { const t = Date.parse(x.metadata.creationTime); if (/@example\.com$/i.test(x.email || "") && t >= from && t < to) found.push(x); });
+      next = page.pageToken;
+    } while (next);
+    const out = [];
+    for (const x of found) {
+      const ref = db.doc("users/" + x.uid), d = (await ref.get()).data() || null;
+      const safe = !d || (!(d.chips > 0) && !(d.nn > 0));
+      out.push({ uid: x.uid, email: x.email, name: d ? d.name || "" : "", chips: d ? d.chips || 0 : null, deleted: !!(b.go && safe), skipped: b.go && !safe ? "has chips" : undefined });
+      if (b.go && safe) {
+        for (const sub of ["plays", "ledger", "inbox", "meta", "owned"]) { const s = await ref.collection(sub).get(); for (const doc of s.docs) await doc.ref.delete(); }
+        if (d) await ref.delete();
+        await getAuth().deleteUser(x.uid);
+      }
+    }
+    return res.json({ count: found.length, accounts: out });
   }
   if (b.action !== "add") return res.status(400).json({ error: "unknown action" });
   const title = String(b.title || "").trim().slice(0, 40), desc = String(b.desc || "").trim().slice(0, 200);

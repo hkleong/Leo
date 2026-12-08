@@ -147,3 +147,14 @@ npx firebase emulators:exec --only firestore,auth --project imperialclub-53433 "
 - **商城多文件（v1.4.4）**：一件商品最多 10 个文件。商品文档多了 `media`（每个文件的类型列表），文件 0 在 `full/main`，其余在 `full/1`、`full/2`…；只有一个文件的旧商品没有 `media`，照旧。上传时先以 `active: false` 建商品，所有文件写完才改成 `true`。删除商品会删掉全部文件。
 - **服务器上传接口 `shopUpload`**（HTTP，`https://shopupload-lavwrmfx4a-as.a.run.app`）：POST JSON，请求头 `x-shop-key` 必须等于 GitHub Secret `SHOP_UPLOAD_KEY`（部署时写进 `functions/.env`）。`{ action: "list" }` 列商品；`{ action: "add", title, desc, price, mp, thumb, kind, data }` 或 `media: [{ kind, data }, …]` 上架。用户会把照片 / 视频发进对话，由 Claude 压缩（视频 < 700 KB）、做模糊预览（缩到 32 px 再放大模糊，360 px 宽）后上架。密钥不要写进仓库。
 - 推送时如果**不想**马上部署服务器（`vip/functions/**` 有改动），提交说明里加 `[skip ci]`；之后用 `gh api -X POST repos/hkleong/Leo/actions/workflows/imperial-functions.yml/dispatches -f ref=claude/trusting-johnson-mb093l` 手动部署。
+
+## v1.4.9 (2026-12-08)
+- config/vip.dayCap: the admin sets the daily cap (本钱) in 管理; rules read it (default 20,000; wins allowed up to cap + 5,000).
+- Stakes up to 1,000 per write and wins up to 5,000 (baccarat tables 7 and 8 are 5–500; LIMIT_TIERS.vip5, VIP_HI).
+- vipBets may carry p (player ID) and nc (免佣). vipHands winners carry p; netOf pays 免佣 banker 1:1, or half on a banker 6.
+- NN is used first automatically (VIP.cur is a getter); the CC/NN switch is gone. Hold a stack 0.4 s and drag it to another spot.
+- Inbox: notices/{id} (to everyone), users/{uid}/inbox/{id} (to one player), users/{uid}/meta/inbox.seen.
+- Agents: users.agent (set by the admin). invites/{id} {from, fromName, fromPid, toPid, status}; a player joins by setting
+  upline + invite in the same write that flips the invite to accepted (only with no upline yet). Agents read their downlines'
+  users doc, plays, ledger and orders. Admin can clear upline (移出下线).
+- shopUpload action purgeTest: one-off cleanup of test logins made by mistake on 2026-12-08 (…@example.com, 12:30–13:30 UTC).
