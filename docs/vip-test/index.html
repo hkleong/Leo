@@ -16,6 +16,24 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,700&family=IBM+Plex+Mono:wght@500&display=swap">
+<!-- v1.4.9: a plain splash while the (large) page downloads and starts, so half-built markup never shows -->
+<style>
+html.booting { background: #0b0b0c; }
+html.booting body { visibility: hidden; }
+html.booting::after { content: "\265B  IMPERIAL CLUB"; position: fixed; inset: 0; z-index: 2147483647; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at 50% 45%, #2a1f08 0%, #0b0b0c 65%); color: #e2b245; font: 700 clamp(18px, 5.5vw, 30px)/1 Georgia, "Times New Roman", serif; letter-spacing: .2em;
+  animation: bootPulse 1.6s ease-in-out infinite; }
+@keyframes bootPulse { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { html.booting::after { animation: none; } }
+</style>
+<script>
+  (function (h) {
+    h.classList.add("booting");
+    var done = function () { h.classList.remove("booting"); };
+    document.addEventListener("DOMContentLoaded", done);
+    setTimeout(done, 20000);   // never leave someone on the splash
+  })(document.documentElement);
+</script>
 <style>
 /* Layout: one-screen app shell. Rail header; every game is the same stack:
    felt table area, betting layout, action buttons, chip bar (undo · chip · ×2 · menu), footer with stake and balance. */
