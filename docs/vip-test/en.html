@@ -2013,6 +2013,10 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   "use strict";
   // v1.4.9: the English page (en.html) is built from this one; every message here has both languages
   const EN = document.documentElement.lang === "en";
+  // account notes are saved in Chinese and shown in the language being used (the admin's own words stay as typed);
+  // notes saved in English by the first v1.4.9 test build are turned back for the Chinese page
+  const NOTE_WORDS = [["赠送 · 订单 ", "Gift · Order "], ["订单 ", "Order "], ["赠送 · ", "Gift · "], ["赠送", "Gift"]];
+  const noteText = (n) => { for (const [zh, en] of NOTE_WORDS) { const [a, b] = EN ? [zh, en] : [en, zh]; if (n.startsWith(a)) return b + n.slice(a.length); } return n; };
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => Array.from(document.querySelectorAll(s));
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -3601,9 +3605,9 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
             const up = { chips: (us.data().chips || 0) + chips };
             if (gv) up.nn = Math.round(((us.data().nn || 0) + gv) * 100) / 100;
             tx.update(uref, up);
-            tx.set(F.doc(F.collection(uref, "ledger")), { amount: chips, note: (EN ? `Order ${rm(od.rm)}${od.ref ? " · " + od.ref : ""}` : "订单 " + rm(od.rm) + (od.ref ? " · " + od.ref : "")), at: F.serverTimestamp(), by: me, order: d.id });
+            tx.set(F.doc(F.collection(uref, "ledger")), { amount: chips, note: "订单 " + rm(od.rm) + (od.ref ? " · " + od.ref : ""), at: F.serverTimestamp(), by: me, order: d.id });
             // the gift: NN, and the report leaves what is lost of it out of the result
-            if (gv) tx.set(F.doc(F.collection(uref, "ledger")), { amount: gv, cur: "nn", gift: true, note: (EN ? `Gift · Order ${rm(od.rm)}` : "赠送 · 订单 " + rm(od.rm)), at: F.serverTimestamp(), by: me, order: d.id });
+            if (gv) tx.set(F.doc(F.collection(uref, "ledger")), { amount: gv, cur: "nn", gift: true, note: "赠送 · 订单 " + rm(od.rm), at: F.serverTimestamp(), by: me, order: d.id });
             tx.update(oref, { status: "done", chips, ...(gv ? { gift: gv } : {}), doneAt: F.serverTimestamp(), by: me });
           });
           adSay((EN ? `Gave ${o.name || o.pid} ${fmt(chips)} chips${gv ? (EN ? `, plus a gift of ${fmt(gv)} NN` : "，赠送 " + fmt(gv) + " NN") : ""}` : "已给 " + (o.name || o.pid) + " 加 " + fmt(chips) + " 筹码" + (gv ? (EN ? `, plus a gift of ${fmt(gv)} NN` : "，赠送 " + fmt(gv) + " NN") : "")), true);
@@ -3908,7 +3912,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       }, adFail);
       F.getDocs(F.query(F.collection(ref, "ledger"), F.orderBy("at", "desc"), F.limit(20))).then((snap) => {
         const box = $("#adLedger"); box.innerHTML = "";
-        snap.forEach((d) => { const x = d.data(), r = el("div"); r.append(el("span", null, when(x.at) + (x.note ? " · " + x.note : "")), el("span", "n" + (x.amount < 0 ? " neg" : "") + (x.cur === "nn" ? " nn" : ""), (x.amount > 0 ? "+" : "") + fmt(x.amount) + (x.cur === "nn" ? " NN" : " CC"))); box.append(r); });
+        snap.forEach((d) => { const x = d.data(), r = el("div"); r.append(el("span", null, when(x.at) + (x.note ? " · " + noteText(x.note) : "")), el("span", "n" + (x.amount < 0 ? " neg" : "") + (x.cur === "nn" ? " nn" : ""), (x.amount > 0 ? "+" : "") + fmt(x.amount) + (x.cur === "nn" ? " NN" : " CC"))); box.append(r); });
       }).catch(adFail);
     }
     const adGp = giftPicker($("#adAmt"));
@@ -3942,7 +3946,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
           const up = { [field]: next };
           if (gv) up.nn = Math.round(((field === "nn" ? next : (s.data() || {}).nn || 0) + gv) * 100) / 100;
           tx.update(ref, up);
-          if (gv) tx.set(F.doc(F.collection(ref, "ledger")), { amount: gv, cur: "nn", gift: true, note: ((EN ? `Gift${note ? " · " + note : ""}` : "赠送" + (note ? " · " + note : ""))).slice(0, 60), at: F.serverTimestamp(), by: me });
+          if (gv) tx.set(F.doc(F.collection(ref, "ledger")), { amount: gv, cur: "nn", gift: true, note: ("赠送" + (note ? " · " + note : "")).slice(0, 60), at: F.serverTimestamp(), by: me });
           tx.set(F.doc(F.collection(ref, "ledger")), { amount: amt, cur: adCur, note, at: F.serverTimestamp(), by: me });
           return up[field];
         });
