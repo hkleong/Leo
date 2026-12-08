@@ -963,7 +963,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 #v-lobby > .notice { margin-bottom: 8px; }
 @media (prefers-reduced-motion: reduce) { .notice-text { animation: none; transform: translate(0, -50%); } }
 </style>
-<link rel="stylesheet" href="cabinet-test.css?v=4ea946ca-table-racks">
+<link rel="stylesheet" href="cabinet-test.css?v=7eafb4c9-table-racks">
 
 <script>
   // Christmas look (snowy night, lights, snow on the frames): "auto" = 1 December to 1 January, "on" / "off" to force it.
@@ -1599,31 +1599,26 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     <button class="acp-back" id="adBack" type="button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
     <div class="ad-in">
       <h2 class="ad-title">Admin</h2>
-      <div class="acp-tabs" role="tablist"><button type="button" role="tab" id="adTabO" aria-selected="true">Pending orders <i id="adCount"></i></button><button type="button" role="tab" id="adTabP" aria-selected="false">Players</button><button type="button" role="tab" id="adTabR" aria-selected="false">Report</button><button type="button" role="tab" id="adTabM" aria-selected="false">Messages</button></div>
-      <div class="ad-day" id="adDay"><span>Today's VIP players total</span><b id="adDayNet">0</b><small id="adDayState"></small><button class="btn ghost" id="adDayReset" type="button" hidden>Reset, reopen</button>
-        <form class="ad-cap" id="adCap" novalidate><label for="adCapIn">Daily cap</label><input id="adCapIn" type="number" inputmode="numeric" min="1000" step="1000" value="20000"><button class="btn" type="submit">Save</button></form>
-        <form class="ad-cap" id="adGiftPct" novalidate><label for="adGiftPctIn">Default gift %</label><input id="adGiftPctIn" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="0"><button class="btn" type="submit">Save</button></form></div>
-      <div id="adOrders"><p class="ad-empty">No pending orders</p></div>
+      <div class="acp-tabs" role="tablist"><button type="button" role="tab" id="adTabR" aria-selected="true">Report</button><button type="button" role="tab" id="adTabO" aria-selected="false">Pending orders <i id="adCount"></i></button><button type="button" role="tab" id="adTabP" aria-selected="false">Players</button><button type="button" role="tab" id="adTabM" aria-selected="false">Messages</button></div>
+      <div id="adOrders" hidden><p class="ad-empty">No pending orders</p></div>
       <div id="adPlayers" hidden>
         <div class="ad-search"><input id="adQ" type="search" placeholder="Filter: Name, Player ID or email" autocomplete="off" autocapitalize="off" spellcheck="false"><span class="ad-count" id="adCountP"></span></div>
-        <div class="ad-top" id="adTop"></div>
         <div class="ad-edit" id="adEdit" hidden>
-          <div class="ad-sel"><div><b id="adSelName">—</b><small id="adSelSub"></small></div><span class="acp-bal ad-bals"><span><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#chip2Sym"/></svg><i id="adSelChips">0</i></span><span><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#chipNNSym"/></svg><i id="adSelNN">0</i></span><span><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#mpSym"/></svg><i id="adSelMP">0</i></span></span></div>
+          <div class="ad-sel"><div><b id="adSelName">—</b><small id="adSelSub"></small><label class="ad-agent"><span>Agent</span><button class="ad-switch" id="adAgent" type="button" role="switch" aria-checked="false"><i></i></button></label></div><span class="acp-bal ad-bals"><span><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#chip2Sym"/></svg><i id="adSelChips">0</i></span><span><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#chipNNSym"/></svg><i id="adSelNN">0</i></span><span><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#mpSym"/></svg><i id="adSelMP">0</i></span></span></div>
           <form class="ad-add" id="adAdd" novalidate>
-            <div class="ad-sign ad-cur" role="radiogroup" aria-label="Which chips"><button type="button" data-c="cc" aria-pressed="true">CC red chips</button><button type="button" data-c="nn" aria-pressed="false">NN blue chips</button></div><div class="ad-sign" role="radiogroup" aria-label="Add or deduct"><button type="button" data-s="1" aria-pressed="true">+ Add chips</button><button type="button" data-s="-1" aria-pressed="false">- Deduct chips</button></div>
+            <div class="ad-sign ad-cur" role="radiogroup" aria-label="Which chips"><button type="button" data-c="cc" aria-pressed="true">CC</button><button type="button" data-c="nn" aria-pressed="false">NN</button></div><div class="ad-sign" role="radiogroup" aria-label="Add or deduct"><button type="button" data-s="1" aria-pressed="true">Add</button><button type="button" data-s="-1" aria-pressed="false">Deduct</button></div>
             <input id="adAmt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Amount (decimals allowed)">
             <div class="ad-presets"><button type="button" data-a="100">100</button><button type="button" data-a="500">500</button><button type="button" data-a="1000">1,000</button><button type="button" data-a="5000">5,000</button><button type="button" data-a="10000">10,000</button></div>
             <input id="adNote" type="text" maxlength="60" placeholder="Note (e.g. payment amount)">
             <button class="btn acp-go" type="submit">Confirm add chips</button>
           </form>
-          <div class="ad-agent"><span>Agent</span><button class="ad-switch" id="adAgent" type="button" role="switch" aria-checked="false"><i></i></button><small id="adUpline"></small><button class="btn ghost" id="adUnlink" type="button" hidden>Remove downline</button></div>
+          <details class="ad-fold"><summary>Message this player</summary>
           <form class="ad-msgform" id="adPm" novalidate>
-            <b>Message this player</b>
             <input id="adPmT" type="text" maxlength="40" placeholder="Title">
             <textarea id="adPmB" maxlength="1000" rows="3" placeholder="Message"></textarea>
             <button class="btn acp-go" type="submit">Send</button>
-          </form>
-          <div class="ad-ledger" id="adLedger"></div>
+          </form></details>
+          <details class="ad-fold"><summary>Transfers</summary><div class="ad-ledger" id="adLedger"></div></details>
         </div>
         <div class="ad-plist" id="adPlist"></div>
       </div>
@@ -1643,7 +1638,10 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
         <b class="ad-rp-h">Broadcasts sent</b>
         <div class="ib-list" id="adBcList"><p class="ad-empty">Loading…</p></div>
       </div>
-      <div id="adReport" hidden>
+      <div id="adReport">
+        <div class="ad-day" id="adDay"><span>Today's VIP players total</span><b id="adDayNet">0</b><small id="adDayState"></small><button class="btn ghost" id="adDayReset" type="button" hidden>Reset, reopen</button>
+        <form class="ad-cap" id="adCap" novalidate><label for="adCapIn">Daily cap</label><input id="adCapIn" type="number" inputmode="numeric" min="1000" step="1000" value="20000"><button class="btn" type="submit">Save</button></form>
+        <form class="ad-cap" id="adGiftPct" novalidate><label for="adGiftPctIn">Default gift %</label><input id="adGiftPctIn" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="0"><button class="btn" type="submit">Save</button></form></div>
         <div class="ad-rp-per" role="radiogroup" aria-label="period"><button type="button" data-p="1" aria-pressed="true">Today</button><button type="button" data-p="7" aria-pressed="false">Last 7 days</button><button type="button" data-p="30" aria-pressed="false">Last 30 days</button><label class="ad-rp-date"><span id="adRpDateLab">Pick date</span><input type="date" id="adRpDate" aria-label="Pick a day to see results"></label></div>
         <p class="ad-rp-range" id="adRpRange"></p>
         <div class="ad-rp-sum" id="adRpSum"></div>
@@ -3753,11 +3751,6 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       try { const { db, F } = FB; await F.addDoc(F.collection(db, "users", adSel, "inbox"), { title, body, read: false, at: F.serverTimestamp(), by: acUser.email }); $("#adPmT").value = $("#adPmB").value = ""; adSay((EN ? `Sent to ${$("#adSelName").textContent}` : "已发送给 " + $("#adSelName").textContent), true); }
       catch (err) { adFail(err); }
     });
-    $("#adUnlink").addEventListener("click", async () => {
-      if (!adSel || !confirm((EN ? `Remove ${$("#adSelName").textContent} from the agent's downline?` : "把 " + $("#adSelName").textContent + " 移出代理的下线？"))) return;
-      try { const { db, F } = FB; await F.updateDoc(F.doc(db, "users", adSel), { upline: "", invite: "" }); adSay((EN ? `Removed from downline` : "已移出下线"), true); }
-      catch (err) { adFail(err); }
-    });
     $("#adAgent").addEventListener("click", async () => {
       if (!adSel) return;
       const on = $("#adAgent").getAttribute("aria-checked") !== "true", nm = $("#adSelName").textContent;
@@ -3872,19 +3865,18 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     });
     $("#adRpReload").addEventListener("click", () => { if (!adRp.busy) adRpLoad(); });
     $("#adBack").addEventListener("click", () => { $("#adPage").hidden = true; adPlayersWatch(false); });
-    $("#drAdmin").addEventListener("click", () => drClose(() => { adTab(true); $("#adPage").hidden = false; }));
+    $("#drAdmin").addEventListener("click", () => drClose(() => { adTab("r"); $("#adPage").hidden = false; }));
     // every player, kept live while the tab is open; the box above only filters what is shown
     let adUsers = [], adUsersUnsub = null;
-    function adRenderTop() {
-      const top = adUsers.filter((x) => (x.vipNet || 0) > 0).sort((a, b) => b.vipNet - a.vipNet).slice(0, 5), box = $("#adTop");
-      box.innerHTML = "";
-      box.append(el("b", null, (EN ? `VIP top total winners` : "VIP 累计赢最多")));
-      if (!top.length) { box.append(el("small", null, (EN ? `No one has won at VIP yet` : "还没有人在 VIP 赢钱"))); return; }
-      top.forEach((x, i) => { const r = el("button", "ad-toprow"); r.type = "button"; r.append(el("span", null, (i + 1) + ". " + (x.name || (EN ? `Player` : "玩家")) + " · " + (x.pid || "")), el("i", null, "+" + fmt(Math.round(x.vipNet * 100) / 100))); r.addEventListener("click", () => adPick(x.id)); box.append(r); });
+    // v1.4.9: the add-chips panel sits under the chosen player, after the end of that player's row
+    function adPlaceEdit() {
+      const ed = $("#adEdit"), tiles = $$("#adPlist .ad-p"), k = tiles.findIndex((b) => b.dataset.id === adSel);
+      if (k < 0) { ed.hidden = true; $("#adPlayers").append(ed); return; }
+      const cols = getComputedStyle($("#adPlist")).gridTemplateColumns.split(" ").length || 1;
+      tiles[Math.min(tiles.length - 1, k - (k % cols) + cols - 1)].after(ed);
     }
     function adRenderPlayers() {
-      adRenderTop();
-      const q = $("#adQ").value.trim().toLowerCase(), box = $("#adPlist"); box.innerHTML = "";
+      const q = $("#adQ").value.trim().toLowerCase(), box = $("#adPlist"); $("#adPlayers").append($("#adEdit")); box.innerHTML = "";
       const list = adUsers.filter((x) => !q || [x.name, x.pid, x.email].some((v) => String(v || "").toLowerCase().includes(q)));
       $("#adCountP").textContent = (EN ? `${list.length} / ${adUsers.length} players` : list.length + " / " + adUsers.length + " 人");
       list.forEach((x) => {
@@ -3892,6 +3884,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
         b.append(el("b", null, x.name || (EN ? `Player` : "玩家")), ...(x.agent ? [el("span", "agent-tag", (EN ? `Agent` : "代理"))] : []), ...(x.upline ? [el("span", "agent-tag dl", (EN ? `Downline` : "下线"))] : []), el("small", "ad-pid", x.pid || ""), el("small", null, x.email || ""), el("i", null, fmt(x.chips || 0) + (x.nn ? " · " + fmt(x.nn) + " NN" : "")));
         b.addEventListener("click", () => adPick(x.id)); box.append(b);
       });
+      if (adSel && !$("#adEdit").hidden) adPlaceEdit();
       if (!list.length) box.append(el("p", "ad-empty", adUsers.length ? (EN ? `No matching players` : "没有符合的玩家") : (EN ? `No players registered yet` : "还没有玩家注册")));
     }
     function adPlayersWatch(on) {
@@ -3907,8 +3900,9 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     $("#adQ").addEventListener("input", adRenderPlayers);
     function adPick(id) {
       if (adSelUnsub) adSelUnsub();
-      adSel = id; $("#adEdit").hidden = false; $("#adEdit").scrollIntoView({ behavior: "smooth", block: "start" });
+      adSel = id; $("#adEdit").hidden = false;
       $$("#adPlist .ad-p").forEach((b) => b.classList.toggle("on", b.dataset.id === id));
+      adPlaceEdit(); $("#adEdit").scrollIntoView({ behavior: "smooth", block: "nearest" });
       const { db, F } = FB, ref = F.doc(db, "users", id);
       adSelUnsub = F.onSnapshot(ref, (s) => {
         const x = s.data() || {};
@@ -3916,11 +3910,10 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
         $("#adSelNN").textContent = fmt(x.nn || 0); $("#adSelMP").textContent = fmt(mpOf(x));
         $("#adAgent").setAttribute("aria-checked", String(!!x.agent));
         const up = x.upline ? adUsers.find((y) => y.id === x.upline) : null;
-        $("#adUpline").textContent = x.upline ? (EN ? `Upline agent: ${up ? (up.name || (EN ? `Player` : "玩家")) + " · " + (up.pid || "") : x.upline.slice(0, 8)}` : "上线代理：" + (up ? (up.name || (EN ? `Player` : "玩家")) + " · " + (up.pid || "") : x.upline.slice(0, 8))) : (EN ? `No upline agent` : "没有上线代理");
-        $("#adUnlink").hidden = !x.upline;
       }, adFail);
       F.getDocs(F.query(F.collection(ref, "ledger"), F.orderBy("at", "desc"), F.limit(20))).then((snap) => {
         const box = $("#adLedger"); box.innerHTML = "";
+        if (snap.empty) box.append(el("p", "ad-empty", (EN ? `No transfers yet` : "还没有转账记录")));
         snap.forEach((d) => { const x = d.data(), r = el("div"); r.append(el("span", null, when(x.at) + (x.note ? " · " + noteText(x.note) : "")), el("span", "n" + (x.amount < 0 ? " neg" : "") + (x.cur === "nn" ? " nn" : ""), (x.amount > 0 ? "+" : "") + fmt(x.amount) + (x.cur === "nn" ? " NN" : " CC"))); box.append(r); });
       }).catch(adFail);
     }
