@@ -4094,12 +4094,13 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   $$(".bctl[data-g]").forEach((bar) => {
     const g = bar.dataset.g;
     bar.innerHTML =
-      '<button class="rbtn rep" id="' + g + 'Repeat" type="button" aria-label="重复上一局的下注" title="重复上一局的下注"><b>↻</b> <span>重复</span></button>' +
+      '<span class="ctl-sp" aria-hidden="true"></span>' +
       '<span class="clab">撤销</span>' +
       '<button class="rbtn" id="' + g + 'Undo" type="button" aria-label="撤销上一个筹码" title="撤销">↶</button>' +
       '<span class="chipwrap"><button class="chip big" type="button" data-v="100" aria-label="选择筹码" aria-expanded="false">100</button><span class="chippop" hidden></span></span>' +
       '<button class="rbtn" id="' + g + 'Double" type="button" aria-label="所有下注加倍" title="加倍" hidden>×2</button>' +
-      '<span class="bal-sp" aria-hidden="true"></span>' +
+      '<button class="rbtn combo" id="' + g + 'Repeat" type="button" aria-label="重复上一局的下注" title="重复上一局的下注"><b>↻</b></button>' +
+      '<span class="clab combo-lab" id="' + g + 'ComboLab">重复</span>' +
       '<button class="rbtn" type="button" data-rules="menu-' + g + '" aria-label="菜单" title="菜单">≡</button>';
   });
   const VIP_CHIPS = [1, 5, 10, 25, 50, 100];
@@ -4148,7 +4149,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     function sync() {
       const d = isDouble(), off = !d && !(rb() && !rb().disabled);
       const icon = d ? "×2" : "↻", word = d ? "加倍" : "重复";
-      if (rep.querySelector("b").textContent !== icon) { rep.querySelector("b").textContent = icon; rep.querySelector("span").textContent = word; }
+      if (rep.querySelector("b").textContent !== icon) { rep.querySelector("b").textContent = icon; $("#" + g + "ComboLab").textContent = word; }
+      $("#" + g + "ComboLab").classList.toggle("dbl", d);
       rep.classList.toggle("dbl", d);
       rep.setAttribute("aria-label", d ? "所有下注加倍" : "重复上一局的下注"); rep.title = rep.getAttribute("aria-label");
       if (rep.disabled !== off) rep.disabled = off;
