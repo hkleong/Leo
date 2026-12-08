@@ -157,4 +157,4 @@ npx firebase emulators:exec --only firestore,auth --project imperialclub-53433 "
 - Agents: users.agent (set by the admin). invites/{id} {from, fromName, fromPid, toPid, status}; a player joins by setting
   upline + invite in the same write that flips the invite to accepted (only with no upline yet). Agents read their downlines'
   users doc, plays, ledger and orders. Admin can clear upline (移出下线).
-- shopUpload action purgeTest: one-off cleanup of test logins made by mistake on 2026-12-08 (…@example.com, 12:30–13:30 UTC).
+- (shopUpload purgeTest was a one-off: it deleted the 10 test logins made by mistake on 2026-12-08, then was removed.)
