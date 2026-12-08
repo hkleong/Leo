@@ -1340,11 +1340,16 @@ html.theme-xmas .menubtn { border-color: #fff; color: #fff; }
 
 /* v1.4.9: 抽佣 / 免佣, 5–500 tables, the dealer's congratulations */
 .comm-tog { display: none; }
-.app-vip .comm-tog { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 6px; }
-.comm-tog button { display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 6px 4px; border-radius: 8px; border: 1px solid rgba(226,178,69,.45); background: rgba(0,0,0,.3); color: #e8d8ad; font-size: 14px; font-weight: 700; cursor: pointer; }
-.comm-tog button small { font-size: 11px; font-weight: 400; color: var(--muted); }
-.comm-tog button[aria-pressed="true"] { background: linear-gradient(180deg, #fff3c4, #e2b245 60%, #a8740c); color: #1a1205; border-color: #e2b245; }
-.comm-tog button[aria-pressed="true"] small { color: #3a2a08; }
+/* 抽佣 / 免佣: a small pill switch in the baccarat control bar */
+.app-vip .bctl .comm-tog { display: inline-grid; grid-template-columns: 1fr 1fr; position: relative; flex: none; height: 30px; padding: 2px; border-radius: 999px; border: 1px solid rgba(226,178,69,.55); background: rgba(0,0,0,.5); box-shadow: inset 0 1px 3px rgba(0,0,0,.6); }
+.comm-tog .ct-knob { position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc(50% - 2px); border-radius: 999px; background: linear-gradient(180deg, #fff3c4, #e2b245 60%, #a8740c); box-shadow: 0 1px 3px rgba(0,0,0,.5); transition: transform .22s cubic-bezier(.3,.7,.3,1); }
+.comm-tog.nc .ct-knob { transform: translateX(100%); }
+.comm-tog button { position: relative; z-index: 1; min-width: 40px; padding: 0 8px; border: 0; border-radius: 999px; background: none; color: #cdbb8a; font-size: 12px; font-weight: 700; line-height: 1; white-space: nowrap; cursor: pointer; transition: color .2s; }
+.comm-tog button[aria-pressed="true"] { color: #1a1205; }
+.bctl.has-comm .ctl-sp { width: 0; }
+html[lang="en"] .bctl.has-comm > .clab { display: none; }
+html[lang="en"] .comm-tog button { padding: 0 7px; font-size: 11.5px; }
+@media (prefers-reduced-motion: reduce) { .comm-tog .ct-knob { transition: none; } }
 .lim-tab[data-tier="5"] { --c1: #8a1f2e; --c2: #3d0a12; color: #ffe9a0; }
 
 /* v1.4.9: inbox, admin messages, agents */
@@ -1450,3 +1455,4 @@ html[lang="en"] .game .dt-tie .dt-tie-bot .lab { gap: 2px; }
 html[lang="en"] .game .dt-tie .dt-tie-bot .lab b { font-size: clamp(9px, 1.5vh, 13px); }
 html[lang="en"] .game .dt-tie .dt-tie-bot .lab small { font-size: clamp(8px, 1.3vh, 11px) !important; }
 html[lang="en"] .bstats .ball.T { font-size: 9px; letter-spacing: -.02em; }
+#bacBOdds.nc { position: relative; left: 10px; }
