@@ -3,6 +3,7 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+"奖金可能比价格多，也可能少。":"The prize may be more or less than the price.",
 "没有连线：同一种符号在 30 格里出现 8 个或以上（任意位置）就中奖；8–9、10–11、12 个以上赔率不同。":"No lines: 8 or more of the same symbol anywhere among the 30 cells wins; 8–9, 10–11 and 12+ pay differently.",
 "连环消除：中奖符号被雷电击碎，上面的往下掉，空位从上方补满，再看一次，直到没有中奖为止。次数不限。":"Tumbles: winning symbols are shattered by lightning, the ones above fall down and new ones fill the gaps from the top, then it checks again until nothing wins. No limit.",
 "雷球倍数：随机出现，×2 到 ×500。一轮消除结束时，如果这一轮有中奖，画面上所有雷球的倍数相加，再乘以这一轮的奖金。":"Thunder orbs: appear at random, ×2 to ×500. When a tumble sequence ends with a win, all orbs on screen are added up and multiply that spin's win.",
