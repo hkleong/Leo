@@ -27,6 +27,10 @@ for a, b in [
 # the stylesheet's cache-busting query follows its content, so phones never keep an old copy
 css_ver = hashlib.sha1(open(os.path.join(HERE, "cabinet-test.css"), "rb").read()).hexdigest()[:8]
 src = src.replace("cabinet-test.css?v=0.27.0", "cabinet-test.css?v=" + css_ver)
+# v2.0.0: the page carries its build's content hash; the app compares it with the website's to offer an update
+build = hashlib.sha1(src.encode("utf-8")).hexdigest()[:10] + css_ver
+assert src.count('const APP_BUILD = "dev";') == 1
+src = src.replace('const APP_BUILD = "dev";', 'const APP_BUILD = "' + build + '";')
 open(os.path.join(out, "index.html"), "w", encoding="utf-8").write('<!doctype html>\n<html lang="zh-CN">\n' + src.rstrip() + "\n</html>\n")
 # v1.4.9: the English page is built from the Chinese one (the app's messages already carry both languages)
 import subprocess

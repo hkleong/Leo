@@ -3,6 +3,8 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+  "有新版本，点这里更新": "A new version is out, tap to update",
+  "检查更新": "Check for updates",
   "全新现代玻璃风格：大厅、牌桌、加载画面统一换新；水晶筹码；毛玻璃下注区，赢的一格有金色光圈，停止下注时下注区变暗": "All-new modern glass look: lobby, tables and loading screens restyled; crystal chips; frosted-glass bet spots with a gold ring round the winner, dimmed while bets are closed",
   "每次进入老虎机都有约 1.5 秒的加载画面；大小老虎改成橘色": "A loading screen of about 1.5 s each time you enter the slot; Small and Big Tiger in orange",
   "龙虎中间的「和 / 同花和」恢复原来的样子，「同花和 50:1」不再被切掉": "The Tie / Suited Tie circle in Dragon Tiger looks as before, and \"Suited Tie 50:1\" is no longer cut off",
