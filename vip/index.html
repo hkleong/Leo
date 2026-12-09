@@ -1099,6 +1099,300 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
 .bjt-seats i.on { background: var(--brass); border-color: var(--brass); }
 .bjt-felt { height: 46px; border-radius: 0 0 50% 50% / 0 0 100% 100%; background: radial-gradient(70% 90% at 50% 10%, #1f7a4f, #0b3d26); border: 3px solid #3b2416; border-top-width: 1px; display: grid; place-items: center; font: 600 9px/1 var(--display); letter-spacing: .12em; color: rgba(242,210,122,.75); }
 .bjt-st { font-size: 11px; color: var(--muted); text-align: center; }
+/* ---- 雷神之锤 (from 俱乐部) ---- */
+.actrow{ display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; min-height: 38px; }
+#v-thor{ --tc: clamp(38px, min(14.2vw, 7vh), 88px); }
+.tn-sky{ position: absolute; inset: 0; pointer-events: none; z-index: -1; background: radial-gradient(60% 40% at 30% 0%, rgba(140,190,255,.5), transparent 70%); opacity: 0; animation: tnsky 7s infinite; }
+.btable.tn.free .tn-sky{ animation-duration: 2.6s; }
+.tn-head > b{ color: #cfe8ff !important; text-shadow: 0 0 12px rgba(90,170,255,.9) !important; }
+.tn-bar{ display: flex; justify-content: center; align-items: center; gap: 10px; min-height: 26px; }
+.tn-mult{ font: 900 20px/1 var(--mono); color: #fff; background: radial-gradient(circle at 35% 30%, #a8e0ff, #2f7fe0 60%, #0b1f63); border: 2px solid #d9f2ff; border-radius: 999px; padding: 3px 12px; box-shadow: 0 0 14px rgba(90,170,255,.9); }
+.tn-mult.pump{ animation: tnpump .45s cubic-bezier(.2,1.8,.4,1); }
+.tn-win{ font: 800 15px/1 var(--mono); color: var(--win); min-width: 0; }
+.tboard{ position: relative; width: calc(var(--tc) * 6); height: calc(var(--tc) * 5); margin: 0 auto; border-radius: 10px; overflow: hidden; border: 2px solid #7fb8ff; background: repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 calc(var(--tc) - 1px), rgba(130,180,255,.12) calc(var(--tc) - 1px) var(--tc)), linear-gradient(180deg, #121c44, #070b20); box-shadow: inset 0 0 22px rgba(0,0,0,.85), 0 0 18px rgba(80,150,255,.45); }
+.tcell{ position: absolute; top: 0; width: calc(100% / 6); height: 20%; display: grid; place-items: center; will-change: transform; }
+.tcell svg.art{ width: 84%; height: 84%; overflow: visible; }
+.tcell.win svg.art{ animation: gwin .3s ease-in-out infinite alternate; filter: drop-shadow(0 0 6px #e8f6ff) drop-shadow(0 0 12px #4aa8ff); }
+.tcell.pop{ animation: tnzap .34s ease-in forwards; }
+.tcell .mv{ position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 900 calc(var(--tc) * .3)/1 var(--mono); color: #fff; text-shadow: 0 0 6px #0b1f63, 0 0 10px #4aa8ff, 0 2px 0 #0b1f63; white-space: nowrap; }
+.tcell.orb svg.art{ animation: orbspin 2.4s linear infinite; }
+.tcell.orb.dormant svg.art{ animation: none; filter: grayscale(.75) brightness(.55); }
+.tcell.orb.dormant .mv{ opacity: 0; transform: translate(-50%, -50%) scale(.3); }
+.tcell.orb .mv{ transition: opacity .15s, transform .15s; }
+.tcell.orb.charged svg.art{ animation: orbcharge .7s ease-out; }
+.tcell.orb.charged .mv{ animation: mvpop .55s cubic-bezier(.2,1.8,.4,1); }
+.tcell.star svg.art{ animation: gstar 1.2s ease-in-out infinite alternate; }
+.tn-fx{ position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+.tn-flash{ position: absolute; inset: 0; pointer-events: none; z-index: 4; background: radial-gradient(circle at var(--fx, 50%) var(--fy, 40%), rgba(220,240,255,.75), rgba(120,180,255,.15) 45%, transparent 70%); animation: tnflash .45s ease-out forwards; }
+.tn-opts{ min-height: 0; }
+.tn-buy, .tn-ante{ padding: 7px 12px; font-size: 13px; border-radius: 999px; }
+.tn-buy{ color: #ffe08a; border-color: #ffd860; background: linear-gradient(180deg, rgba(160,20,30,.55), rgba(60,8,12,.55)); }
+.tn-buy b{ font-family: var(--mono); }
+.tn-ante small{ font-size: 10px; opacity: .8; font-weight: 500; }
+.tn-ante[aria-pressed="true"]{ color: var(--ink); background: linear-gradient(180deg, #a8e0ff, #2f7fe0); border-color: #d9f2ff; }
+.tn-buy:disabled{ opacity: .35; }
+#v-thor .btn.big{ min-width: 0; flex: 1 1 auto; max-width: 50%; }
+.buy-in{ max-width: 380px; text-align: center; }
+.buy-what{ margin: 4px 0 10px; font-size: 15px; color: var(--ivory); }
+.buy-price{ display: grid; justify-items: center; gap: 2px; margin-bottom: 8px; }
+.buy-price small{ font-size: 12px; color: var(--muted); }
+.buy-price b{ font: 800 30px/1.1 var(--mono); color: var(--win); }
+.buy-price span{ font-size: 12px; color: var(--muted); }
+.buy-in .actrow .btn{ min-width: 40%; padding: 10px 14px; border-radius: 10px; }
+.deco-storm{ --bulb: #7fc8ff; }
+.deco-storm .amb i{ bottom: auto; top: var(--y); width: 2px; height: calc(18px * var(--s)); background: linear-gradient(180deg, transparent, rgba(180,220,255,.7)); border-radius: 0; animation: rain var(--d) linear infinite; animation-delay: var(--l); }
+.btable.deco{ isolation: isolate; }
+.btable.deco > .bulbs, .btable.deco > .amb{ position: absolute; pointer-events: none; z-index: -1; }
+.btable.deco.winfx .bulbs i{ animation-duration: .7s; }
+.btable.deco.winfx{ animation: machglow .45s ease-in-out 6 alternate; }
+.mg-title{ display: flex; justify-content: center; align-items: baseline; gap: 8px; }
+.mg-title b{ font-family: var(--display); color: var(--brass); font-size: clamp(16px, 2.8vh, 24px); letter-spacing: .12em; }
+.btn.big.holdgo{ background: linear-gradient(180deg, #ffe08a, #d4a017); animation: holdgo 1s ease-in-out infinite alternate; }
+.mg-banner{ position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; align-content: center; gap: 6px; background: rgba(0,0,0,.72); text-align: center; pointer-events: none; }
+.mg-banner b{ font: 900 clamp(26px, 6vh, 48px)/1.1 var(--display); color: #ffe08a; text-shadow: 0 0 18px rgba(255,180,0,.7); letter-spacing: .06em; }
+.mg-banner span{ font-size: 15px; color: var(--ivory); }
+.mg-banner.pop b{ animation: banner .6s cubic-bezier(.2,1.6,.4,1); }
+.betbar{ display: flex; align-items: center; gap: 8px; position: relative; }
+.bb-btn{ width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--brass-lo); background: rgba(0,0,0,.35); color: var(--brass); font: 700 22px/1 var(--mono); padding: 0; }
+.bb-max{ width: auto; border-radius: 999px; padding: 0 12px; font-size: 13px; letter-spacing: .06em; }
+.bb-menu{ margin-left: auto; color: var(--ivory); font-size: 18px; }
+.bb-amt{ flex: 1 1 auto; height: 48px; border-radius: 12px; border: 1px solid var(--brass); background: linear-gradient(180deg, #2a2418, #0f0d09); color: var(--ivory); display: flex; align-items: baseline; justify-content: center; gap: 8px; box-shadow: inset 0 0 12px rgba(212,175,55,.15); }
+.bb-amt small{ font-size: 12px; color: var(--muted); }
+.bb-amt b{ font: 700 clamp(18px, 3vh, 24px)/48px var(--mono); color: var(--win); font-variant-numeric: tabular-nums; }
+.bb-pop{ position: absolute; bottom: calc(100% + 8px); left: 0; right: 0; margin: 0 auto; z-index: 40; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 10px; max-width: 420px; border-radius: 14px; background: var(--rail); border: 1px solid var(--brass-lo); box-shadow: 0 8px 22px rgba(0,0,0,.55); }
+.bb-pop button{ border: 1px solid var(--brass-lo); background: transparent; color: var(--ivory); border-radius: 8px; padding: 9px 4px; font: 600 14px/1 var(--mono); }
+.bb-pop button[aria-pressed="true"]{ background: var(--brass); color: var(--ink); border-color: var(--brass); }
+.bb-pop button:disabled{ opacity: .3; }
+.betbar button:disabled{ opacity: .35; }
+@media (max-height: 600px){#v-thor{ --tc: clamp(30px, min(14.2vw, 5.4vh), 88px); }}
+.gm-win{ position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); z-index: 4; pointer-events: none; font: 900 clamp(22px, 5vh, 40px)/1 var(--mono); color: #fff6c8; text-shadow: 0 0 12px rgba(255,200,0,.9), 0 3px 0 #8a5a00; opacity: 0; }
+.gm-win.show{ animation: gmwin 1.1s ease-out forwards; }
+.spdbtn{ border-radius: 999px; padding: 8px 12px; font: 700 15px/1 var(--mono); min-width: 3.4em; }
+.spdbtn.fast{ background: var(--brass); color: var(--ink); }
+.autobtn{ border-radius: 999px; padding: 8px 16px; font-size: 15px; min-width: 6.5em; }
+.autobtn.on{ background: #c4161c; border-color: #ff6b6b; color: #fff; }
+.autopop{ position: absolute; bottom: calc(100% + 8px); right: 0; z-index: 40; display: grid; gap: 6px; padding: 10px; min-width: 9em; border-radius: 12px; background: var(--rail); border: 1px solid var(--brass-lo); box-shadow: 0 8px 20px rgba(0,0,0,.5); }
+.autopop .note{ text-align: center; }
+.autopop button{ border: 1px solid var(--brass-lo); background: transparent; color: var(--ivory); border-radius: 8px; padding: 7px 10px; font-size: 14px; }
+.autopop button:hover{ border-color: var(--brass); color: var(--win); }
+.btable.col.cabinet{
+  --cab-metal: #ae6c36;
+  --cab-light: #ffd98d;
+  --cab-dark: #32100e;
+  --cab-glow: #ff9d5148;
+  --cab-edge: #763b27;
+  flex: 1 0 auto !important;
+  justify-content: center;
+  gap: 7px;
+  padding: 12px clamp(9px, 2vw, 17px);
+  border: 2px solid var(--cab-metal);
+  border-radius: 21px;
+  background:
+    radial-gradient(100% 85% at 50% 0%, var(--cab-glow), transparent 80%),
+    repeating-linear-gradient(120deg, #ffffff05 0 1px, transparent 1px 7px),
+    linear-gradient(145deg, var(--cab-dark), #0b0911 80%);
+  box-shadow: inset 0 0 0 3px #0b080b, inset 0 0 0 4px var(--cab-edge), 0 5px 16px #0007;
+}
+.btable.col.cabinet-thor{
+  --cab-metal: #6884af;
+  --cab-light: #d5eeff;
+  --cab-dark: #142748;
+  --cab-glow: #5290de54;
+  --cab-edge: #3a537a;
+}
+.cabinet .bulbs{ inset: 6px; }
+.cabinet .bulbs i{ width: 4px; height: 4px; margin: -2px 0 0 -2px; }
+.cabinet .mg-title{
+  align-self: center;
+  gap: 3px 9px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 3px clamp(9px, 3vw, 23px);
+  border-block: 1px solid var(--cab-edge);
+  background: linear-gradient(90deg, transparent, var(--cab-glow) 50%, transparent);
+}
+.cabinet .mg-title b{ color: var(--cab-light); font-size: clamp(18px, min(3vh, 6.4vw), 26px); text-shadow: 0 0 12px var(--cab-glow); }
+.cabinet .mg-title .note{ color: var(--ivory); text-align: center; text-wrap: balance; }
+.cabinet .tmsg{ color: var(--ivory); text-shadow: 0 1px 4px #000; }
+.cabinet-crown{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 1.5vw, 16px);
+  min-height: clamp(68px, 13vh, 126px);
+  padding: 0 4px;
+  background: radial-gradient(ellipse at 50% 64%, var(--cab-glow), transparent 70%);
+}
+.cabinet-crown .mg-title{
+  flex: 0 0 clamp(116px, 34%, 178px);
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.cabinet-crown .mg-title b{ white-space: nowrap; }
+.cabinet .mgrid, .cabinet .tboard{
+  align-self: center;
+  border-color: var(--cab-light);
+  border-radius: 8px;
+  box-shadow: inset 0 0 13px #000b, 0 0 0 2px var(--cab-edge), 0 0 14px var(--cab-glow);
+}
+.cabinet .mgrid{
+  width: min(100%, calc(var(--mc) * 5 + 26px));
+  grid-template-columns: repeat(5, minmax(0, var(--mc)));
+  background: #21080a;
+}
+.cabinet .tboard{ max-width: 100%; margin: 0; flex: none; }
+.cabinet-character{
+  --sprite-height: clamp(68px, 13vh, 126px);
+  display: grid;
+  place-items: center;
+  height: var(--sprite-height);
+  min-width: 0;
+  pointer-events: none;
+}
+.cabinet-thor-art{ flex: 0 1 230px; }
+.cabinet-character .slot-sprite{ display: none; }
+.cabinet[data-bonus] .cabinet-crown{ position: relative; z-index: 6; }
+.cabinet[data-bonus] .slot-idle{ display: none; }
+.cabinet[data-bonus] .cabinet-character .slot-sprite{
+  display: block;
+  animation: hero-reward 1.5s steps(1, end) both;
+  filter: drop-shadow(0 0 11px var(--cab-light));
+}
+.cabinet[data-bonus="jackpot"] .cabinet-character .slot-sprite{
+  filter: drop-shadow(0 0 15px #ffc857);
+}
+@media (max-height: 700px){.cabinet .tmsg{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.3em; font-size: 12px; }}
+@media (max-height: 700px){.cabinet-crown .mg-title .note{ font-size: 11px; }}
+@media (max-height: 700px){.cabinet .tn-bar{ min-height: 20px; }}
+@media (max-height: 700px){.cabinet .tn-mult{ font-size: 15px; padding: 2px 9px; }}
+@media (max-height: 700px){#v-thor .tn-opts .btn{ padding: 4px 10px; font-size: 12px; }}
+@media (max-height: 700px){#v-thor .tn-ante small{ display: none; }}
+@media (max-height: 700px){#v-thor .acts{ gap: 3px; }}
+@media (max-width: 480px){.btable.col.cabinet{ padding-inline: 8px; }}
+@media (max-width: 480px){.cabinet .mgrid{ padding-inline: 3px; gap: 2px; }}
+@media (max-width: 480px){.cabinet-crown .mg-title{ padding-inline: 4px; }}
+@media (max-width: 480px){.cabinet-crown .mg-title .note{ font-size: 11px; }}
+@media (max-width: 360px){.cabinet .mgrid{ padding-inline: 0; }}
+@media (prefers-reduced-motion: reduce){.cabinet[data-bonus] .cabinet-character .slot-sprite, .btable.cabinet.winfx, .cabinet .tn-sky{ animation-name: none; }}
+@media (prefers-reduced-motion: reduce){.cabinet[data-bonus] .slot-sprite{ background-position: 100% 60%; }}
+.tboard::after{ content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3; border-radius: inherit; background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.13) 47%, rgba(255,255,255,.22) 50%, rgba(255,255,255,.13) 53%, transparent 62%) no-repeat; background-size: 250% 100%; animation: sheen 7s ease-in-out infinite; }
+.tboard{ position: relative; }
+#v-thor .tboard::after{ animation-delay: -5s; }
+@media (prefers-reduced-motion: reduce){.tboard::after{ animation: none !important; }}
+.btable.col.cabinet{
+  isolation: isolate;
+  --frame-width: clamp(19px, 5.5vw, 41px);
+  background:
+    radial-gradient(95% 70% at 49% 9%, var(--cab-glow), transparent 77%),
+    linear-gradient(128deg, #ffffff10, transparent 38%, #ffffff09 52%, transparent 68%),
+    linear-gradient(155deg, var(--cab-dark), #0a090f 83%);
+  border: 1px solid var(--cab-edge);
+  border-radius: var(--cab-radius, 21px);
+  box-shadow: inset 0 0 36px #0009, 0 8px 23px #0009;
+}
+.btable.col.cabinet::before{
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  border: var(--frame-width) solid transparent;
+  border-image: var(--cab-model) 96 stretch;
+}
+.cabinet-thor{ --cab-model: url("art/cabinets/thor.webp"); --cab-radius: 15px; }
+.cabinet .bulbs{ inset: 9px; }
+.cabinet .bulbs i{ opacity: .2; }
+.cabinet .cabinet-crown{
+  width: min(100%, 560px);
+  align-self: center;
+  padding-inline: clamp(6px, 2.3%, 16px);
+  background:
+    radial-gradient(ellipse at 52% 63%, var(--cab-glow), transparent 70%),
+    linear-gradient(90deg, transparent 4%, #ffffff09 50%, transparent 96%);
+}
+.cabinet .cabinet-crown.solo{
+  min-height: clamp(56px, 10vh, 94px);
+}
+.cabinet .mg-title{
+  flex: 0 0 clamp(112px, 38%, 190px);
+  padding: 1px 0;
+  gap: 3px;
+  border: 0;
+  background: none;
+}
+.cabinet .cabinet-crown.solo .mg-title{ flex: 0 1 auto; }
+.cabinet .mg-title b{
+  font: 700 clamp(18px, min(4.1vh, 6.55vw), 34px)/1.14 "Cabinet Serif SC", "Noto Serif CJK SC", "Songti SC", serif;
+  letter-spacing: .03em;
+  color: var(--cab-light) !important;
+  text-shadow: 0 1px 0 #fff4, 0 2px 1px #000b, 0 0 16px var(--cab-glow) !important;
+}
+.cabinet .mg-title .note{
+  color: color-mix(in srgb, var(--cab-light) 72%, white);
+  font-size: clamp(10px, 1.4vh, 12px);
+  line-height: 1.35;
+  letter-spacing: .025em;
+  text-wrap: balance;
+}
+.cabinet .mg-title::after{
+  content: "";
+  width: 64%;
+  height: 1px;
+  margin-top: 3px;
+  background: linear-gradient(90deg, transparent, var(--cab-light), transparent);
+  opacity: .38;
+}
+.cabinet .frbox{ width: min(100%, calc(var(--mc) * 5 + 26px)); }
+.cabinet .frbox .mgrid{ width: 100%; }
+.cabinet .gboard{ max-width: 100%; }
+.cabinet .mgrid{ position: relative; }
+.cabinet :is(.gcell, .tcell):not(.win) .art{
+  filter: drop-shadow(0 2px 3px #000a);
+}
+.cabinet .lmarks i{
+  color: #ecd4bb;
+  border-color: #9d6b49;
+  background: linear-gradient(#583632, #1d1218);
+}
+.cabinet .lmarks i.on{ background: var(--win); color: var(--ink); }
+.cabinet-character.mascot{ flex: 0 1 250px; }
+.cabinet[data-bonus] .slot-sprite.mascot{
+  animation: mascot-reward 2s steps(1, end) both;
+}
+.cabinet-preview{
+  min-height: 34px;
+  flex: none;
+  padding: 4px 9px;
+  border: 1px solid var(--brass-lo);
+  border-radius: 999px;
+  color: var(--win);
+  background: #241d14;
+  font: 600 12px/1 var(--body);
+  white-space: nowrap;
+}
+.cabinet-preview:focus-visible{ outline: 2px solid var(--win); }
+@media (max-width: 360px){.cabinet-preview{ padding-inline: 6px; }}
+@media (prefers-reduced-motion: reduce){.cabinet[data-bonus] .slot-sprite.mascot{
+    animation: none;
+    background-position: 42.857143% 60%;
+  }}
+
+/* v1.5.1: VIP 雷神之锤 lobby tiles and machine number */
+.slot-idle { background: var(--idle-art) center / 100% 100% no-repeat; }
+@media (prefers-reduced-motion: reduce) { .slot-idle { background: var(--reward-art) 0 0 / 400% 600% no-repeat; } }
+.mtabs { display: flex; align-items: center; }
+.mt-pick { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--brass); background: linear-gradient(180deg, #2a2418, #0f0d09); color: var(--ivory); border-radius: 999px; padding: 4px 14px 4px 6px; font-size: 13px; }
+.mt-pick svg.art { width: 26px; height: 26px; }
+.mt-pick span { color: var(--muted); letter-spacing: .08em; }
+.mt-pick .mt-cur { color: var(--win); font-size: 15px; }
+.btiles.tntiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tntile .bt-head b { font-size: 14px; white-space: nowrap; }
+.tntile .tnt-art { display: block; height: 92px; background: url("art/thor-idle.webp") center / contain no-repeat, radial-gradient(80% 90% at 50% 30%, #2d5590, #0c1830); border: 2px solid #6884af; border-radius: 10px; }
+.tntile .tnt-st { font-size: 11px; color: var(--muted); text-align: center; }
+#v-thor .mtabs .mt-pick { cursor: default; }
+#v-thor .tn-hold { opacity: .6; }
 </style>
 <link rel="stylesheet" href="cabinet-test.css?v=0.27.0-table-racks">
 
@@ -1612,6 +1906,7 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
       <button type="button" role="tab" data-vt="bac" aria-selected="true">百家乐</button>
       <button type="button" role="tab" data-vt="dt" aria-selected="false">龙虎</button>
       <button type="button" role="tab" data-vt="bj" aria-selected="false">21点</button>
+      <button type="button" role="tab" data-vt="slot" aria-selected="false">老虎机</button>
     </div>
     <div class="vip-ad" id="vipAd" aria-label="广告"><div class="vip-ad-brand"><span class="vip-crown" aria-hidden="true">♛</span><b>IMPERIAL CLUB</b></div></div>
     <div class="lsec" id="vipSecBac">
@@ -1622,6 +1917,9 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
     </div>
     <div class="lsec" id="vipSecBj" hidden>
       <div class="btiles bjtiles" id="vipBj"></div>
+    </div>
+    <div class="lsec" id="vipSecSlot" hidden>
+      <div class="btiles tntiles" id="vipSlot"></div>
     </div>
   </section>
   <section id="v-lobby">
@@ -1880,7 +2178,7 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
   </section>
   <div class="sheet" id="verSheet" hidden><div class="sheet-in" role="dialog" aria-label="更新记录">
     <div class="sheet-head"><h3>更新记录</h3><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>
-    <ol class="vlist" id="vipVlist" hidden><li><b>v1.5.0</b> <i class="vmaj">新游戏</i><span>新增 21点（Blackjack）：1 张桌子，最多 5 位玩家同桌，牌桌是倾斜的立体桌面；服务器统一发牌和结算，Blackjack 赔 3 比 2，庄家 17 点停牌，可加倍、分牌；下注同样先用 NN</span></li><li><b>v1.4.9</b><span>大厅广告可以选「中英都播 / 只播中文 / 只播英文」；英文版改成直接内建（English 是单独打包好的页面，不再边显示边翻译，句子更通顺、切换更快）；打开更快：删掉用不到的旧游戏，页面小了一半，加载时显示 IMPERIAL CLUB 画面；抽佣 / 免佣改成按钮列左边的小开关（5% / ❌，点一下切换），筹码移到正中间；可以在菜单切换中文 / English；确认订单和找玩家加筹码时可以选赠送多少 %，按数量自动算成 NN，赠送的部分不算进盈亏；更新记录只有管理员看得到；大厅改版：左上方切换百家乐 / 龙虎，上方是 16:9 广告位；「重复」和「加倍」合成一个按钮（没下注时重复上局，有下注时加倍）；下注自动先用 NN；长按注码可以整堆拖到另一边；百家乐可选抽佣 / 免佣；百家乐 7、8 桌改成 5–500；免佣时龙宝换成大小老虎；新增收件箱；管理页可选日期看报表、设定每日本钱上限、发消息、设代理；代理可以邀请玩家成为下线（玩家同意后）并查看下线的盈亏、充值、退款</span></li><li><b>v1.4.8</b><span>VIP 大厅分成百家乐和龙虎两个页面，在大厅上方切换</span></li><li><b>v1.4.7</b><span>管理页写明是每日上限</span></li><li><b>v1.4.6</b><span>管理页的盈利数字改成绿色</span></li><li><b>v1.4.5</b><span>VIP 今日合计和累计输赢把 NN 也算进去，和报表一致</span></li><li><b>v1.4.4</b><span>商城商品可以一次放多张照片和视频，买了以后左右切换</span></li><li><b>v1.4.3</b><span>开牌后在荷官画面左下角播报这一局的赢家</span></li><li><b>v1.4.2</b><span>取消顶栏「＋」免费领 1,000 CC，「＋」改回打开增加筹码</span></li><li><b>v1.4.1</b><span>VIP 牌桌改由服务器统一开牌，开牌前 3.5 秒停止下注</span></li><li><b>v1.4.0</b><span>顶栏「＋」可以免费领 1,000 CC</span></li><li><b>v1.3.5</b><span>开牌更顺畅</span></li><li><b>v1.3.4</b><span>下注默认使用 NN，可以在牌桌下方切换成 CC</span></li><li><b>v1.3.3</b><span>小幅改进</span></li><li><b>v1.3.2</b><span>小幅改进</span></li><li><b>v1.3.1</b><span>小幅改进</span></li><li><b>v1.3.0</b> <i class="vmaj">大改版</i><span>新增蓝色 NN 筹码和 MP 积分：牌桌下方可以切换用 CC 或 NN 下注，NN 赢的钱会变成 CC；每累积下注 50 得 10 MP；商场可以用 MP 购买</span></li><li><b>v1.2.0</b> <i class="vmaj">大改版</i><span>百家乐增加到 8 桌、龙虎 4 桌，桌号改用数字；iPad 横屏、竖屏版面</span></li><li><b>v1.1.2</b><span>小幅改进</span></li><li><b>v1.1.1</b><span>小幅改进</span></li><li><b>v1.1.0</b> <i class="vmaj">大改版</i><span>修复了安全漏洞</span></li><li><b>v1.0.4</b><span>「增加筹码」可以一键保存二维码到相册，同一台手机也能付款</span></li><li><b>v1.0.3</b><span>管理页「找玩家」一定列出全部账号，不会漏人；换新的付款二维码</span></li><li><b>v1.0.2</b><span>提交订单后可以一键用 WhatsApp 通知管理员；右上角的「登录」文字也能点</span></li><li><b>v1.0.1</b><span>管理页一打开就列出全部玩家（两列、可筛选）；加 / 扣筹码用按钮切换，支持小数</span></li><li><b>v1.0.0</b> <i class="vmaj">首版</i><span>Imperial Club：VIP 百家乐 4 桌、龙虎 2 桌（荷官 8–13 号），只用筹码游玩，可多桌同时下注；账号、扫码充值与订单、商场、管理员面板</span></li></ol>
+    <ol class="vlist" id="vipVlist" hidden><li><b>v1.5.1</b> <i class="vmaj">新游戏</i><span>新增老虎机：3 台雷神之锤（6×5 连环消除、雷球倍数、免费旋转、加注、买免费旋转），每局 0.5–20，理论回报约 96%；每局由服务器开奖，下注同样先用 NN</span></li><li><b>v1.5.0</b> <i class="vmaj">新游戏</i><span>新增 21点（Blackjack）：1 张桌子，最多 5 位玩家同桌，牌桌是倾斜的立体桌面；服务器统一发牌和结算，Blackjack 赔 3 比 2，庄家 17 点停牌，可加倍、分牌；下注同样先用 NN</span></li><li><b>v1.4.9</b><span>大厅广告可以选「中英都播 / 只播中文 / 只播英文」；英文版改成直接内建（English 是单独打包好的页面，不再边显示边翻译，句子更通顺、切换更快）；打开更快：删掉用不到的旧游戏，页面小了一半，加载时显示 IMPERIAL CLUB 画面；抽佣 / 免佣改成按钮列左边的小开关（5% / ❌，点一下切换），筹码移到正中间；可以在菜单切换中文 / English；确认订单和找玩家加筹码时可以选赠送多少 %，按数量自动算成 NN，赠送的部分不算进盈亏；更新记录只有管理员看得到；大厅改版：左上方切换百家乐 / 龙虎，上方是 16:9 广告位；「重复」和「加倍」合成一个按钮（没下注时重复上局，有下注时加倍）；下注自动先用 NN；长按注码可以整堆拖到另一边；百家乐可选抽佣 / 免佣；百家乐 7、8 桌改成 5–500；免佣时龙宝换成大小老虎；新增收件箱；管理页可选日期看报表、设定每日本钱上限、发消息、设代理；代理可以邀请玩家成为下线（玩家同意后）并查看下线的盈亏、充值、退款</span></li><li><b>v1.4.8</b><span>VIP 大厅分成百家乐和龙虎两个页面，在大厅上方切换</span></li><li><b>v1.4.7</b><span>管理页写明是每日上限</span></li><li><b>v1.4.6</b><span>管理页的盈利数字改成绿色</span></li><li><b>v1.4.5</b><span>VIP 今日合计和累计输赢把 NN 也算进去，和报表一致</span></li><li><b>v1.4.4</b><span>商城商品可以一次放多张照片和视频，买了以后左右切换</span></li><li><b>v1.4.3</b><span>开牌后在荷官画面左下角播报这一局的赢家</span></li><li><b>v1.4.2</b><span>取消顶栏「＋」免费领 1,000 CC，「＋」改回打开增加筹码</span></li><li><b>v1.4.1</b><span>VIP 牌桌改由服务器统一开牌，开牌前 3.5 秒停止下注</span></li><li><b>v1.4.0</b><span>顶栏「＋」可以免费领 1,000 CC</span></li><li><b>v1.3.5</b><span>开牌更顺畅</span></li><li><b>v1.3.4</b><span>下注默认使用 NN，可以在牌桌下方切换成 CC</span></li><li><b>v1.3.3</b><span>小幅改进</span></li><li><b>v1.3.2</b><span>小幅改进</span></li><li><b>v1.3.1</b><span>小幅改进</span></li><li><b>v1.3.0</b> <i class="vmaj">大改版</i><span>新增蓝色 NN 筹码和 MP 积分：牌桌下方可以切换用 CC 或 NN 下注，NN 赢的钱会变成 CC；每累积下注 50 得 10 MP；商场可以用 MP 购买</span></li><li><b>v1.2.0</b> <i class="vmaj">大改版</i><span>百家乐增加到 8 桌、龙虎 4 桌，桌号改用数字；iPad 横屏、竖屏版面</span></li><li><b>v1.1.2</b><span>小幅改进</span></li><li><b>v1.1.1</b><span>小幅改进</span></li><li><b>v1.1.0</b> <i class="vmaj">大改版</i><span>修复了安全漏洞</span></li><li><b>v1.0.4</b><span>「增加筹码」可以一键保存二维码到相册，同一台手机也能付款</span></li><li><b>v1.0.3</b><span>管理页「找玩家」一定列出全部账号，不会漏人；换新的付款二维码</span></li><li><b>v1.0.2</b><span>提交订单后可以一键用 WhatsApp 通知管理员；右上角的「登录」文字也能点</span></li><li><b>v1.0.1</b><span>管理页一打开就列出全部玩家（两列、可筛选）；加 / 扣筹码用按钮切换，支持小数</span></li><li><b>v1.0.0</b> <i class="vmaj">首版</i><span>Imperial Club：VIP 百家乐 4 桌、龙虎 2 桌（荷官 8–13 号），只用筹码游玩，可多桌同时下注；账号、扫码充值与订单、商场、管理员面板</span></li></ol>
     <ol class="vlist" id="clubVlist"><li><b>v0.29.0</b> <i class="vmaj">大改版</i><span>VIP、账号、充值和商场搬到新 App「Imperial Club」；本 App 改回「俱乐部」，菜单里可以请我喝杯咖啡；筹码各面额不同颜色</span></li><li><b>v0.28.5</b><span>商场支持短视频；预览图模糊调整</span></li><li><b>v0.28.4</b><span>新增商场：用筹码购买图片，买了才能看大图</span></li><li><b>v0.28.3</b><span>付款后可在 App 里提交订单，确认后筹码自动到账；顶栏一直显示筹码；菜单按钮移到大厅左边</span></li><li><b>v0.28.2</b><span>改名 Imperial Club，换上新图标；新增 ☰ 菜单（公告、音乐、更新记录都在里面）；玩家账号：登录 / 注册、改昵称，筹码存在账号里</span></li><li><b>v0.28.1</b><span>咪牌时右上角显示咪牌倒计时</span></li><li><b>v0.28.0</b> <i class="vmaj">大改版</i><span>圣诞版：雪夜主题与圣诞装饰；百家乐新增 E、F 圣诞咪牌桌（雪儿、铃铃发牌），牌盖着发、自己咪牌；两则新公告；大厅百家乐 B、C 桌换新荷官，牌桌加收牌盒，名牌只显示名字，整个画面滑动换桌；联机页整合德州练习桌、开房按钮统一大小；限额牌新样式</span></li><li><b>v0.27.8</b><span>顶栏改成「公告」按钮，随时查看最新公告</span></li><li><b>v0.27.7</b><span>联机百家乐：荷官有了艺名，换班时从画面一侧走进走出；财神爷暂时下架</span></li><li><b>v0.27.6</b><span>修正部分画面一屏放不下</span></li><li><b>v0.27.5</b><span>更多老虎机可购买免费旋转；限额牌放大</span></li><li><b>v0.27.4</b><span>老虎机调整：更常中奖，起伏更小</span></li><li><b>v0.27.3</b><span>雷神之锤免费旋转更平稳</span></li><li><b>v0.27.2</b><span>洗牌时也能换桌</span></li><li><b>v0.27.1</b><span>联机换班恢复旧样式；各桌错开洗牌；路单稍后才记结果</span></li><li><b>v0.27.0</b> <i class="vmaj">大改版</i><span>牌桌限红</span></li><li><b>v0.26.8</b><span>十三张开局倒数、可取消准备</span></li><li><b>v0.26.7</b><span>修正荷官画面问题</span></li><li><b>v0.26.6</b><span>财神爷换新动画</span></li><li><b>v0.26.5</b><span>联机百家乐提示换位置</span></li><li><b>v0.26.4</b><span>换荷官不再遮挡画面</span></li><li><b>v0.26.3</b><span>修正荷官动画显示</span></li><li><b>v0.26.2</b><span>新荷官「财神爷」</span></li><li><b>v0.26.1</b><span>换荷官改在下一局</span></li><li><b>v0.26.0</b> <i class="vmaj">大改版</i><span>联机百家乐可选、换荷官</span></li><li><b>v0.25.0</b> <i class="vmaj">大改版</i><span>百家乐、龙虎全球同步牌桌</span></li><li><b>v0.24.3</b><span>荷官新发牌动作</span></li><li><b>v0.24.2</b><span>最后一局切牌卡</span></li><li><b>v0.24.1</b><span>荷官与桌面贴合</span></li><li><b>v0.24.0</b> <i class="vmaj">大改版</i><span>高清真人荷官回归</span></li><li><b>v0.23.0</b> <i class="vmaj">大改版</i><span>麻将新玩法「三人快打」；碰吃杠胡动画</span></li><li><b>v0.22.11</b><span>滚动公告</span></li><li><b>v0.22.10</b><span>荷官暂时下桌，直接显示牌局</span></li><li><b>v0.22.9</b><span>荷官动画优化</span></li><li><b>v0.22.8</b><span>修正荷官画面</span></li><li><b>v0.22.7</b><span>荷官新动画；龙虎新布局</span></li><li><b>v0.22.6</b><span>修正荷官闪烁</span></li><li><b>v0.22.5</b><span>百家乐牌面透视调整</span></li><li><b>v0.22.4</b><span>百家乐画面更大</span></li><li><b>v0.22.3</b><span>百家乐新牌桌造型</span></li><li><b>v0.22.2</b><span>牌桌对齐荷官；一屏放得下</span></li><li><b>v0.22.1</b><span>修正结算显示</span></li><li><b>v0.22.0</b> <i class="vmaj">大改版</i><span>新游戏「麻将」；十三张立体牌桌</span></li><li><b>v0.21.2</b><span>新增五位荷官</span></li><li><b>v0.21.1</b><span>荷官发牌动画；老虎机重绘</span></li><li><b>v0.21.0</b> <i class="vmaj">大改版</i><span>新游戏「十三张」</span></li><li><b>v0.20.2</b><span>收牌动画</span></li><li><b>v0.20.1</b><span>联机百家乐完整路单</span></li><li><b>v0.20.0</b><span>老虎机动画升级</span></li><li><b>v0.19.1</b><span>大奖动画优化</span></li><li><b>v0.19.0</b><span>老虎机中奖特效</span></li><li><b>v0.18.9</b><span>老虎机标题重做</span></li><li><b>v0.18.8</b><span>老虎机布局调整</span></li><li><b>v0.18.7</b><span>性能优化；德州摊牌显示牌型</span></li><li><b>v0.18.6</b><span>雷球动画</span></li><li><b>v0.18.5</b><span>金龙、雷神新动画</span></li><li><b>v0.18.4</b><span>金龙、雷神待机动画</span></li><li><b>v0.18.3</b><span>金龙、雷神奖励动画</span></li><li><b>v0.18.2</b><span>金龙、雷神动画</span></li><li><b>v0.18.1</b><span>龙腾财宝、雷神之锤重绘</span></li><li><b>v0.18.0</b> <i class="vmaj">大改版</i><span>新老虎机「雷神之锤」</span></li><li><b>v0.17.2</b><span>最后一局提醒</span></li><li><b>v0.17.1</b><span>爵士背景音乐；可加自己的歌</span></li><li><b>v0.17.0</b> <i class="vmaj">大改版</i><span>德州联机准备、发牌动画</span></li><li><b>v0.16.4</b><span>免费旋转按开始；修正转盘</span></li><li><b>v0.16.3</b><span>特殊玩法更易触发</span></li><li><b>v0.16.2</b><span>修正 iPhone 音量</span></li><li><b>v0.16.1</b><span>房间开始 / 暂停</span></li><li><b>v0.16.0</b> <i class="vmaj">大改版</i><span>背景音乐与新音效</span></li><li><b>v0.15.1</b><span>牛牛对子规则</span></li><li><b>v0.15.0</b> <i class="vmaj">大改版</i><span>真实录音音效</span></li><li><b>v0.14.9</b><span>音效重做</span></li><li><b>v0.14.8</b><span>洗牌显示调整</span></li><li><b>v0.14.7</b><span>修正联机百家乐</span></li><li><b>v0.14.6</b><span>清理旧代码</span></li><li><b>v0.14.5</b><span>龙虎路单配色</span></li><li><b>v0.14.4</b><span>修正结果公布时机</span></li><li><b>v0.14.3</b><span>龙虎新配色</span></li><li><b>v0.14.2</b><span>龙虎问路</span></li><li><b>v0.14.1</b><span>联机聊天</span></li><li><b>v0.14.0</b> <i class="vmaj">大改版</i><span>德州练习桌；联机合并入口</span></li><li><b>v0.13.0</b> <i class="vmaj">大改版</i><span>德州扑克联机房</span></li><li><b>v0.12.0</b> <i class="vmaj">大改版</i><span>联机房间</span></li><li><b>v0.11.1</b><span>牛牛对子；大厅排版</span></li><li><b>v0.11.0</b> <i class="vmaj">大改版</i><span>新老虎机「深海寻宝」</span></li><li><b>v0.10.0</b> <i class="vmaj">大改版</i><span>新游戏：龙虎、牛牛、水果转轮</span></li><li><b>v0.9.3</b><span>大厅显示洗牌过程</span></li><li><b>v0.9.2</b><span>发牌中可换桌</span></li><li><b>v0.9.1</b><span>滑动换桌更顺</span></li><li><b>v0.9.0</b> <i class="vmaj">大改版</i><span>新老虎机「宝石瀑布」</span></li><li><b>v0.8.10</b><span>加上版本号与更新记录</span></li><li><b>v0.8.9</b><span>金币锁定重转更易出金币，转动更久</span></li><li><b>v0.8.8</b><span>金币锁定更常出现，金币金额调低</span></li><li><b>v0.8.7</b><span>GRAND、MAJOR 数字滚动；大厅选机弹窗</span></li><li><b>v0.8.6</b><span>龙腾财宝中奖率提高；选机弹窗</span></li><li><b>v0.8.5</b><span>金币锁定由玩家旋转，空格有转轮效果</span></li><li><b>v0.8.4</b><span>老虎机直接选每局金额</span></li><li><b>v0.8.3</b><span>老虎机合并为系列；大奖动画 20 秒</span></li><li><b>v0.8.2</b><span>老虎机符号重绘为写实风格</span></li><li><b>v0.8.1</b><span>老虎机加速；大奖动画</span></li><li><b>v0.8.0</b> <i class="vmaj">大改版</i><span>新老虎机「龙腾财宝」：243 路、金币锁定、四级头奖</span></li><li><b>v0.7.2</b><span>老虎机自动旋转</span></li><li><b>v0.7.1</b><span>去掉重置 10,000 按钮</span></li><li><b>v0.7.0</b> <i class="vmaj">大改版</i><span>新游戏：德州扑克、老虎机；滑动换桌；大厅图标</span></li><li><b>v0.6.2</b><span>离开牌桌也照常开局并提示结果</span></li><li><b>v0.6.1</b><span>改名「俱乐部」；换牌靴动画与烧牌</span></li><li><b>v0.6.0</b> <i class="vmaj">大改版</i><span>黑金配色与新图标</span></li><li><b>v0.5.2</b><span>每个游戏加「重复」下注</span></li><li><b>v0.5.1</b><span>+100 万余额按钮；10k、100k 筹码</span></li><li><b>v0.5.0</b> <i class="vmaj">大改版</i><span>所有游戏统一界面；百家乐 4 桌；新游戏三张牌</span></li><li><b>v0.4.4</b><span>修 iPhone 主屏幕底部被裁</span></li><li><b>v0.4.3</b><span>修 iPhone 主屏幕顶部被挡</span></li><li><b>v0.4.2</b><span>21点也从牌靴发牌；修主屏幕位置</span></li><li><b>v0.4.1</b><span>音效；发牌从牌靴飞出并翻牌；筹码居中</span></li><li><b>v0.4.0</b> <i class="vmaj">大改版</i><span>百家乐改成真人桌布局：下三路、问路、龙宝、完美对子</span></li><li><b>v0.3.1</b><span>百家乐改为 15 秒自动开局</span></li><li><b>v0.3.0</b> <i class="vmaj">大改版</i><span>做成可加到主屏幕的 App（离线可用）</span></li><li><b>v0.2.1</b><span>大厅显示路单、路单保存、洗牌按钮</span></li><li><b>v0.2.0</b> <i class="vmaj">大改版</i><span>重新布局：整个画面一屏不用滑动</span></li><li><b>v0.1.4</b><span>21点投降；路单移到上方；筹码栏固定底部</span></li><li><b>v0.1.3</b><span>下注处显示筹码叠；百家乐 30 秒自动开局</span></li><li><b>v0.1.2</b><span>轮盘加分注、街注、角注、线注；修竖屏比例</span></li><li><b>v0.1.1</b><span>百家乐不下注也可发牌，改为大路</span></li><li><b>v0.1.0</b> <i class="vmaj">大改版</i><span>首版：百家乐、21点、轮盘，虚拟筹码</span></li></ol>
     <p class="note" style="margin-top:10px">音乐与音效的作者和授权：点右上角 ♪ 查看。</p>
   </div></div>
@@ -2183,6 +2481,76 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
       <div class="bj-info"><span id="bjNote"></span><span class="bj-bal" id="bjBal"></span><button type="button" class="bj-small ghost" id="bjStand" hidden><i aria-hidden="true">⇠</i><span>离座</span></button></div>
     </div>
     </div>
+  </section>
+  <!-- v1.5.1: 雷神之锤 — three identical machines; every round is played by the server (thorSpin), the phone only shows it -->
+  <section id="v-thor" class="game" hidden>
+    <div class="mtabs"><span class="mt-pick"><svg class="art" viewBox="0 0 100 100" aria-hidden="true"><use href="#t-I"/></svg><span>雷神之锤</span><b class="mt-cur" id="tnNo">1 号机</b></span></div>
+    <div class="btable col tn cabinet cabinet-thor">
+      <div class="tn-sky" aria-hidden="true"></div>
+      <div class="cabinet-crown">
+        <div class="mg-title tn-head"><b>雷神之锤</b><span class="note" id="tnMode">任意位置 8 个相同即中奖</span></div>
+        <div class="cabinet-character cabinet-thor-art" aria-hidden="true">
+          <span class="slot-idle thor"></span>
+          <span class="slot-sprite thor"></span>
+        </div>
+      </div>
+      <div class="tn-bar"><span class="tn-mult" id="tnMult" hidden>×<b>0</b></span><span class="tn-win" id="tnWinNow"></span></div>
+      <div class="tboard" id="tnBoard"></div>
+      <div class="gm-win" id="tnWin"></div>
+      <canvas class="tn-fx" id="tnFx" aria-hidden="true"></canvas>
+      <p class="tmsg" id="tnMsg">雷球倍数在一轮消除结束时相加，乘以这一轮的奖金</p>
+      <div class="mg-banner" id="tnBanner" hidden></div>
+    </div>
+    <div class="acts"><div class="actrow">
+      <button class="btn big" id="tnSpin" type="button">旋转</button>
+      <span class="autowrap">
+        <button class="btn ghost autobtn" id="tnAuto" type="button" aria-expanded="false">自动</button>
+        <span class="autopop" id="tnAutoPop" hidden>
+          <span class="note">自动旋转</span>
+          <button type="button" data-n="10">10 次</button><button type="button" data-n="25">25 次</button><button type="button" data-n="50">50 次</button><button type="button" data-n="100">100 次</button><button type="button" data-n="0">一直转</button>
+        </span>
+      </span>
+      <button class="btn ghost spdbtn" id="tnSpeed" type="button" title="旋转速度" aria-label="旋转速度">1×</button>
+    </div>
+    <div class="actrow tn-opts">
+      <button class="btn ghost tn-buy" id="tnBuy" type="button">买免费旋转 <b id="tnBuyPrice">88</b></button>
+      <button class="btn ghost tn-ante" id="tnAnte" type="button" aria-pressed="false">加注 ×1.25 <small>雷电盾徽机会提高</small></button>
+    </div></div>
+    <div class="betbar" data-bb="tn">
+      <button class="bb-btn" type="button" data-step="-1" aria-label="每局金额减少">−</button>
+      <span class="bb-wrap"><button class="bb-amt" type="button" aria-expanded="false"><small>每局</small><b>1</b></button><span class="bb-pop" hidden></span></span>
+      <button class="bb-btn" type="button" data-step="1" aria-label="每局金额增加">+</button>
+      <button class="bb-btn bb-max" type="button" data-step="max" aria-label="最高">MAX</button>
+      <button class="bb-btn bb-menu" type="button" data-rules="rules-tn" aria-label="规则与赔率">≡</button>
+    </div>
+    <div class="bfoot">
+      <div>每次旋转 <b id="tnBetTotal">0</b><br><span id="tnBalLab">筹码</span> <b id="tnBal">0</b></div>
+      <div class="r"><span>雷神之锤 · 6×5 · 连环消除</span><span>理论回报约 96%</span></div>
+    </div>
+    <div class="sheet" id="tnBuySheet" hidden><div class="sheet-in buy-in" role="dialog" aria-label="购买免费旋转">
+      <div class="sheet-head"><h3>购买免费旋转</h3><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>
+      <p class="buy-what">直接触发 15 次免费旋转（保证出现 4 个雷电盾徽）</p>
+      <div class="buy-price"><small>价格</small><b id="tnBuyBig">0</b><span id="tnBuyMul"></span></div>
+      <p class="note">平均回报和正常旋转一样，约 96%；奖金可能比价格多，也可能少。</p>
+      <div class="actrow"><button class="btn ghost" type="button" data-close>取消</button><button class="btn" id="tnBuyGo" type="button">确定购买</button></div>
+    </div></div>
+    <div class="sheet" id="rules-tn" hidden><div class="sheet-in" role="dialog" aria-label="雷神之锤规则">
+      <div class="sheet-head"><h3>雷神之锤</h3><span class="note">6 × 5 · 任意位置中奖 · 连环消除</span><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>
+      <h4>怎么赢</h4>
+      <ul>
+        <li>没有连线：同一种符号在 30 格里出现 8 个或以上（任意位置）就中奖；8–9、10–11、12 个以上赔率不同。</li>
+        <li>连环消除：中奖符号被雷电击碎，上面的往下掉，空位从上方补满，再看一次，直到没有中奖为止。次数不限。</li>
+        <li><svg class="art" viewBox="0 0 100 100" aria-hidden="true"><use href="#t-M"/></svg> 雷球倍数：随机出现，×2 到 ×500。一轮消除结束时，如果这一轮有中奖，画面上所有雷球的倍数相加，再乘以这一轮的奖金。</li>
+        <li><svg class="art" viewBox="0 0 100 100" aria-hidden="true"><use href="#t-S"/></svg> 雷电盾徽：任意位置 4 / 5 / 6 个，另赢 3 / 5 / 100 倍每局金额，并送 15 次免费旋转。</li>
+        <li>免费旋转：雷球出现得更多。每次有中奖的旋转，画面上的雷球倍数都会加进「总倍数」，之后每次中奖都乘以总倍数（只增不减）。再出现 3 个以上雷电盾徽多送 5 次。</li>
+        <li>买免费旋转：花 88 倍每局金额，直接触发 15 次免费旋转。</li>
+        <li>加注：每局多付 25%，雷电盾徽更常出现（免费旋转约每 180 次一回，平常约每 370 次）；开启加注时不能买免费旋转。</li>
+        <li>每局（连同免费旋转）最多赢 5000 倍每局金额。每局由服务器开奖，筹码在开奖时就已入账。</li>
+      </ul>
+      <h4>赔率（× 每局金额，8–9 / 10–11 / 12+ 个）</h4>
+      <table id="tnPayTable"></table>
+      <ul><li>理论回报率（数百万次旋转模拟）：一般约 96%，加注约 95%，买免费旋转约 96%。</li></ul>
+    </div></div>
   </section>
 </main>
 
@@ -2755,7 +3123,7 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
   }
 
   /* ---------- Navigation and sheets ---------- */
-  const VIEWS = ["lobby", "vip", "baccarat", "dt", "bj"];
+  const VIEWS = ["lobby", "vip", "baccarat", "dt", "bj", "thor"];
   const MACHINES = [], MACHINE_NAME = {};
 
   /* ---------- scrolling announcement (shown until closed; a new text shows again) ---------- */
@@ -2798,11 +3166,11 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
   addEventListener("resize", noticeFit);
   // the VIP lobby shows one game at a time (remembered); leaving a table comes back to its game
   let vipTabNow = "bac";
-  try { const k = localStorage.getItem("ic-vip-tab"); if (k === "dt" || k === "bj") vipTabNow = k; } catch (e) {}
+  try { const k = localStorage.getItem("ic-vip-tab"); if (k === "dt" || k === "bj" || k === "slot") vipTabNow = k; } catch (e) {}
   function vipTab(k) {
-    vipTabNow = k === "dt" || k === "bj" ? k : "bac";
-    const a = $("#vipSecBac"), b = $("#vipSecDt"), c = $("#vipSecBj"); if (!a || !b) return;
-    a.hidden = vipTabNow !== "bac"; b.hidden = vipTabNow !== "dt"; if (c) c.hidden = vipTabNow !== "bj";
+    vipTabNow = k === "dt" || k === "bj" || k === "slot" ? k : "bac";
+    const a = $("#vipSecBac"), b = $("#vipSecDt"), c = $("#vipSecBj"), d = $("#vipSecSlot"); if (!a || !b) return;
+    a.hidden = vipTabNow !== "bac"; b.hidden = vipTabNow !== "dt"; if (c) c.hidden = vipTabNow !== "bj"; if (d) d.hidden = vipTabNow !== "slot";
     $$(".vip-tabs [data-vt]").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.vt === vipTabNow)));
     try { localStorage.setItem("ic-vip-tab", vipTabNow); } catch (e) {}
   }
@@ -2812,9 +3180,11 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
     if (v === "vip" && S.view === "dt") vipTab("dt");
     if (v === "vip" && S.view === "baccarat") vipTab("bac");
     if (v === "vip" && S.view === "bj") vipTab("bj");
+    if (v === "vip" && S.view === "thor") vipTab("slot");
     if (!VIEWS.includes(v)) v = "lobby";
-    if (APP_VIP && !["vip", "baccarat", "dt", "bj"].includes(v)) v = "vip";
-    if (v === "bj" && !APP_VIP) v = "lobby";
+    if (APP_VIP && !["vip", "baccarat", "dt", "bj", "thor"].includes(v)) v = "vip";
+    if ((v === "bj" || v === "thor") && !APP_VIP) v = "lobby";
+    if (S.view === "thor" && v !== "thor" && typeof tnExit === "function") tnExit();
     if (S.view === "bj" && v !== "bj" && typeof bjExit === "function") bjExit();
     if (S.view === "baccarat" && v !== "baccarat") bacScene.stop();
     if (S.view === "dt" && v !== "dt") dtScene.stop();
@@ -2838,6 +3208,7 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
     }
     if (v === "dt") { dtShowScene(); dtRoad(); dtRender(); }
     if (v === "bj" && typeof bjEnter === "function") bjEnter();
+    if (v === "thor" && typeof tnEnter === "function") tnEnter();
     if (v === "lobby" || v === "vip") renderLobby();
     // small chips at the VIP tables, the usual ones everywhere else
     chipRack((v === "baccarat" && bac.vip) || (v === "dt" && dt.vip) ? "vip" : "bank");
@@ -3141,7 +3512,7 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
   const FB_CFG = { apiKey: "AIzaSyCgqbJq4RlwQNn47Hnr860b-_qyM6KgM8M", authDomain: "imperialclub-53433.firebaseapp.com", projectId: "imperialclub-53433", storageBucket: "imperialclub-53433.firebasestorage.app", messagingSenderId: "397163161764", appId: "1:397163161764:web:619c47a2576059259ade31" };
   const FB_SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
   const acHooks = [], acRenderHooks = [];
-  let FB = null, acUser = null, acDoc = null, acUnsub = null, acMode = "in", acAfter = "", acNewName = "";
+  let FB = null, acUser = null, acDoc = null, acShow = null, acUnsub = null, acMode = "in", acAfter = "", acNewName = "";
   // started once: callers that arrive while it is still loading wait for the same start (a second start raced the first)
   let fbStart = null;
   function fb() {
@@ -3173,7 +3544,15 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
     return [...r].map((x) => A[x % 32]).join("");
   }
   const acName = () => (acDoc && acDoc.name) || (acUser && (acUser.displayName || (acUser.email || "").split("@")[0])) || "";
+  // acShow: while a 雷神之锤 round plays, the balance shown is held back (the server has already paid it)
   function acRender() {
+    const real = acDoc;
+    if (acShow && acDoc) acDoc = { ...acDoc, ...acShow };
+    try { acRender1(); } finally { acDoc = real; }
+    acRenderHooks.forEach((f) => f());
+    balMirrors();
+  }
+  function acRender1() {
     const on = !!acUser, n = acDoc && typeof acDoc.chips === "number" ? acDoc.chips : null;
     $("#acOut").hidden = on; $("#acIn").hidden = !on;
     // the chip balance always shows; signed out it reads 登录 and its + leads to the sign-in page
@@ -3196,8 +3575,6 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
       $("#acChips").textContent = n == null ? "…" : fmt(n);
       $("#acNN").textContent = $("#drNN").textContent = fmt(nnV); $("#acMP").textContent = $("#drMP").textContent = fmt(mpV);
     }
-    acRenderHooks.forEach((f) => f());
-    balMirrors();
   }
   function acWatch(u) {
     const { db, F } = FB, ref = F.doc(db, "users", u.uid);
@@ -3217,11 +3594,11 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
       const before = acDoc && acDoc.chips, nnBefore = acDoc && (acDoc.nn || 0), mpBefore = acDoc ? mpOf(acDoc) : null;
       acDoc = s.data(); acRender();
       // NN given by the admin (stakes coming back from a hand don't count: those come with a win write)
-      if (nnBefore != null && (acDoc.nn || 0) > nnBefore && !(acDoc.lastWin && s.data().lastWin && VIP.pendNN)) {
+      if (!acShow && nnBefore != null && (acDoc.nn || 0) > nnBefore && !(acDoc.lastWin && s.data().lastWin && VIP.pendNN)) {
         const gotNN = (acDoc.nn || 0) - nnBefore; if (!VIP.queue.length && !VIP.pendNN && gotNN >= 1) toast("🔵 NN +" + fmt(gotNN));
       }
       if (mpBefore != null && Math.floor(mpOf(acDoc) / 10) > Math.floor(mpBefore / 10) && mpOf(acDoc) > mpBefore) toast("⭐ MP +" + fmt(mpOf(acDoc) - mpBefore));
-      if (typeof before === "number" && acDoc.chips > before) {
+      if (!acShow && typeof before === "number" && acDoc.chips > before) {
         toast((EN ? `🎉 Chips +${fmt(acDoc.chips - before)}` : "🎉 筹码 +" + fmt(acDoc.chips - before)));
         $("#chips2").classList.remove("bump"); void $("#chips2").offsetWidth; $("#chips2").classList.add("bump");
       }
@@ -6673,6 +7050,394 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
     const T = bjS.docs[bjS.cur];
     if (bjMine(T) >= 0) bjDo({ action: "leave" });   // a seat with chips in play is kept until the round ends
   }
+
+  /* ======================================================
+     雷神之锤 (v1.5.1) — three identical machines (1, 2, 3). The server (Cloud Function thorSpin) takes the stake,
+     plays the whole round (spin, tumbles, free spins) and pays it in one go; it sends back every symbol in the order
+     it lands and this page only replays them. The first version's maths (before 俱乐部 v0.27.3), ≈96 %.
+     The chips are already paid when the round starts showing, so the balance on screen is held back while it plays
+     and goes up as the wins land.
+     ====================================================== */
+  const THC = {
+    PAY: { I: [15.3, 38.25, 76.5], C: [3.83, 15.3, 38.25], J: [3.06, 7.65, 22.95], L: [2.3, 3.06, 18.36], R: [1.53, 2.3, 15.3], P: [1.22, 1.84, 12.24], Y: [0.77, 1.53, 7.65], E: [0.61, 1.38, 6.12], B: [0.38, 1.15, 3.06] },
+    SCAT_PAY: { 4: 3, 5: 5, 6: 100 }, FS: 15, FS_RE: 5, BUY: 88, ANTE: 1.25,
+  };
+  const TN_STAKES = [0.5, 1, 2, 5, 10, 20], TN_MACHINES = ["1", "2", "3"];
+  const TN_ART = { I: "t-I", C: "t-C", J: "t-J", L: "t-L", R: "g-R", P: "g-P", Y: "g-Y", E: "g-E", B: "g-B", S: "t-S", M: "t-M" };
+  const TN_NAME = EN ? { I: "Hammer", C: "Helmet", J: "Horn", L: "Rune", R: "Ruby", P: "Amethyst", Y: "Topaz", E: "Emerald", B: "Sapphire" } : { I: "雷神之锤", C: "雷神头盔", J: "号角", L: "符文石", R: "红宝石", P: "紫水晶", Y: "黄玉", E: "祖母绿", B: "蓝宝石" };
+  const tn = { bet: 1, speed: 1, auto: 0, spinning: false, ante: false, cols: null, free: false, machine: "1", q: [], spins: [], fn: null, nnIn: 0 };
+  try { tn.ante = localStorage.getItem("ic-tn-ante") === "on"; } catch (e) {}
+  try { const v = +localStorage.getItem("ic-tn-bet"); if (TN_STAKES.includes(v)) tn.bet = v; } catch (e) {}
+  try { const v = +localStorage.getItem("ic-tn-speed"); if ([1, 2, 3].includes(v)) tn.speed = v; } catch (e) {}
+  const tnT = (ms) => (reduced ? Math.min(ms, 60) : ms / tn.speed);
+  const r2 = (x) => Math.round(x * 100) / 100;
+  const tnCost = () => r2(tn.bet * (tn.ante ? THC.ANTE : 1));
+  const tnPrice = () => r2(tn.bet * THC.BUY);
+  const tnPay = (k, n) => { const p = THC.PAY[k]; if (!p || n < 8) return 0; return n >= 12 ? p[2] : n >= 10 ? p[1] : p[0]; };
+  // what the account has (CC + NN), as shown: held back while a round plays
+  const tnHave = () => { const d = acShow || acDoc; return d ? Math.max(0, +d.chips || 0) + Math.max(0, +d.nn || 0) : 0; };
+  // the symbols of the spin being shown, in the order they land; a cosmetic random one when nothing is queued
+  const TN_IDLE = ["I", "C", "J", "L", "R", "P", "Y", "E", "B", "R", "P", "Y", "E", "B", "E", "B"];
+  function tnDraw() {
+    const c = tn.q.length ? tn.q.shift() : TN_IDLE[rand(TN_IDLE.length)];
+    return c[0] === "M" ? { k: "M", v: +c.slice(1) } : { k: c };
+  }
+  const tnBoard = $("#tnBoard");
+  function tnCell(c, col, row) {
+    const el = document.createElement("div");
+    el.className = "tcell" + (c.k === "S" ? " star" : c.k === "M" ? " orb dormant" : "");
+    el.innerHTML = '<svg class="art" viewBox="0 0 100 100" aria-hidden="true"><use href="#' + TN_ART[c.k] + '"/></svg>' + (c.k === "M" ? '<b class="mv">×' + c.v + "</b>" : "");
+    tnPos(el, col, row); tnBoard.appendChild(el);
+    return { ...c, el };
+  }
+  function tnPos(el, c, r) { const v = "translate(" + c * 100 + "%," + r * 100 + "%)"; el.style.setProperty("--pos", v); el.style.transform = v; }
+  function tnMove(el, c, r, ms, delay) { el.style.transition = "transform " + ms + "ms cubic-bezier(.35,1.35,.55,1) " + (delay || 0) + "ms"; tnPos(el, c, r); }
+  /* ---------- lightning ---------- */
+  const fx = $("#tnFx"), fxg = fx.getContext("2d");
+  let fxBolts = [], fxRaf = 0;
+  function fxSize() { const r = fx.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (fx.width !== Math.round(r.width * d) || fx.height !== Math.round(r.height * d)) { fx.width = Math.round(r.width * d); fx.height = Math.round(r.height * d); } return d; }
+  function boltPath(x1, y1, x2, y2, rough) {
+    let pts = [[x1, y1], [x2, y2]];
+    for (let it = 0; it < 6; it++) {
+      const n = [pts[0]];
+      for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], len = Math.hypot(bx - ax, by - ay); n.push([(ax + bx) / 2 + (Math.random() - 0.5) * len * rough, (ay + by) / 2 + (Math.random() - 0.5) * len * rough * 0.5], [bx, by]); }
+      pts = n;
+    }
+    return pts;
+  }
+  function bolt(x1, y1, x2, y2, opt) {
+    if (reduced) return;
+    const d = fxSize(), o = opt || {};
+    const main = boltPath(x1 * d, y1 * d, x2 * d, y2 * d, o.rough || 0.45), forks = [];
+    for (let f = 0; f < (o.forks == null ? 2 : o.forks); f++) { const i = 8 + rand(Math.max(1, main.length - 16)), [fx0, fy0] = main[i]; forks.push(boltPath(fx0, fy0, fx0 + (Math.random() - 0.5) * 120 * d, fy0 + (40 + rand(60)) * d, 0.6)); }
+    fxBolts.push({ paths: [main, ...forks], t0: performance.now(), life: o.life || 380, w: (o.w || 3) * d, color: o.color || "120,190,255" });
+    if (!fxRaf) fxRaf = requestAnimationFrame(fxFrame);
+  }
+  function fxFrame(now) {
+    fxg.clearRect(0, 0, fx.width, fx.height);
+    fxBolts = fxBolts.filter((b) => now - b.t0 < b.life);
+    for (const b of fxBolts) {
+      const k = 1 - (now - b.t0) / b.life, flick = Math.random() < 0.25 ? 0.4 : 1;
+      b.paths.forEach((pts, pi) => {
+        const w = pi ? b.w * 0.45 : b.w;
+        for (const [lw, col, blur] of [[w * 4, "rgba(" + b.color + "," + 0.25 * k * flick + ")", 18], [w * 1.6, "rgba(" + b.color + "," + 0.8 * k * flick + ")", 8], [w * 0.6, "rgba(255,255,255," + k * flick + ")", 0]]) {
+          fxg.beginPath(); pts.forEach(([x, y], i) => (i ? fxg.lineTo(x, y) : fxg.moveTo(x, y)));
+          fxg.lineWidth = lw; fxg.strokeStyle = col; fxg.shadowColor = "rgba(" + b.color + ",1)"; fxg.shadowBlur = blur; fxg.lineJoin = "round"; fxg.stroke();
+        }
+      });
+    }
+    fxg.shadowBlur = 0;
+    fxRaf = fxBolts.length ? requestAnimationFrame(fxFrame) : 0;
+  }
+  const tnTable = $("#v-thor .btable");
+  const tnXY = (el) => { const t = tnTable.getBoundingClientRect(), r = el.getBoundingClientRect(); return [r.left + r.width / 2 - t.left, r.top + r.height / 2 - t.top]; };
+  function flash(x, y) {
+    if (reduced) return;
+    const t = tnTable.getBoundingClientRect(), f = document.createElement("div"); f.className = "tn-flash";
+    f.style.setProperty("--fx", (x / t.width * 100) + "%"); f.style.setProperty("--fy", (y / t.height * 100) + "%");
+    tnTable.appendChild(f); setTimeout(() => f.remove(), 500);
+  }
+  function strike(el, big) {
+    const [x, y] = tnXY(el); bolt(x + (Math.random() - 0.5) * 80, -10, x, y, { w: big ? 4 : 2.6, forks: big ? 3 : 1, life: big ? 520 : 360 });
+    flash(x, y); SND.thunder(big ? 1 : 0.45);
+    if (el.classList.contains("dormant")) { el.classList.remove("dormant"); el.classList.add("charged"); setTimeout(() => el.classList.remove("charged"), 700); }
+  }
+  function tnBonus(kind) {
+    const sprite = tnTable.querySelector(".slot-sprite"); if (!sprite) return;
+    delete tnTable.dataset.bonus; void tnTable.offsetWidth; tnTable.dataset.bonus = kind;
+    clearTimeout(tnTable._characterBonus); tnTable._characterBonus = setTimeout(() => { delete tnTable.dataset.bonus; }, 1500);
+  }
+  function tnFx(won, bet) {
+    if (!(won > 0)) return;
+    SND.coins(won >= bet * 10 ? 3 : won >= bet * 2 ? 2 : 1);
+    tnBonus(won >= bet * 20 ? "jackpot" : "win");
+    tnTable.classList.remove("winfx"); void tnTable.offsetWidth; tnTable.classList.add("winfx");
+    clearTimeout(tnTable._fx); tnTable._fx = setTimeout(() => tnTable.classList.remove("winfx"), 2700);
+    if (reduced || won < bet * 3) return;
+    const box = tnTable.getBoundingClientRect(), n = Math.min(34, 10 + Math.round(Math.log2(won / bet) * 4));
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement("i"); c.className = "fxcoin";
+      c.style.left = (40 + rand(20)) + "%"; c.style.top = "55%";
+      c.style.setProperty("--dx", (rand(Math.round(box.width)) - box.width / 2) + "px");
+      c.style.setProperty("--dy", -(box.height * (0.25 + rand(40) / 100)) + "px");
+      c.style.animationDelay = rand(350) + "ms";
+      tnTable.appendChild(c); setTimeout(() => c.remove(), 1800);
+    }
+  }
+  /* ---------- board ---------- */
+  async function tnFill() {
+    if (tn.cols) tn.cols.flat().forEach(({ el }) => { el.style.transition = "transform " + tnT(260) + "ms ease-in, opacity " + tnT(260) + "ms"; el.style.transform = el.style.getPropertyValue("--pos") + " translateY(600%)"; el.style.opacity = "0"; setTimeout(() => el.remove(), tnT(300)); });
+    await sleep(tnT(tn.cols ? 180 : 0));
+    const grid = Array.from({ length: 6 }, () => Array.from({ length: 5 }, tnDraw));
+    tn.cols = grid.map((col, c) => col.map((x, r) => tnCell(x, c, r - 6)));
+    void tnBoard.offsetWidth;
+    tn.cols.forEach((col, c) => col.forEach((cell, r) => tnMove(cell.el, c, r, tnT(430), tnT(c * 75 + (5 - r) * 18))));
+    SND.deal();
+    await sleep(tnT(430 + 6 * 75 + 120));
+    for (const cell of tn.cols.flat().filter((x) => x.k === "M")) { strike(cell.el, cell.v >= 50); await sleep(tnT(160)); }
+  }
+  function tnEval() {
+    const cnt = {}; tn.cols.forEach((col) => col.forEach(({ k }) => { cnt[k] = (cnt[k] || 0) + 1; }));
+    let win = 0; const syms = [];
+    for (const k in cnt) { const w = tnPay(k, cnt[k]); if (w) { win += w; syms.push([k, cnt[k], w]); } }
+    return { win, syms };
+  }
+  async function tnTumble(win) {
+    const keys = win.map((x) => x[0]);
+    const hit = tn.cols.flat().filter(({ k }) => keys.includes(k));
+    hit.forEach(({ el }) => el.classList.add("win"));
+    await sleep(tnT(600));
+    for (let i = 1; i < hit.length; i += 2) { const [x1, y1] = tnXY(hit[i - 1].el), [x2, y2] = tnXY(hit[i].el); bolt(x1, y1, x2, y2, { w: 1.8, forks: 0, life: 300, rough: 0.35 }); }
+    SND.thunder(0.3); SND.shatter();
+    hit.forEach(({ el }) => { el.classList.remove("win"); el.classList.add("pop"); });
+    await sleep(tnT(340));
+    tn.cols = tn.cols.map((col, c) => {
+      col.filter(({ k }) => keys.includes(k)).forEach(({ el }) => el.remove());
+      const keep = col.filter(({ k }) => !keys.includes(k)), n = 5 - keep.length, fresh = [];
+      for (let i = 0; i < n; i++) fresh.push(tnCell(tnDraw(), c, i - n - 1));
+      return fresh.concat(keep);
+    });
+    void tnBoard.offsetWidth;
+    tn.cols.forEach((col, c) => col.forEach((cell, r) => tnMove(cell.el, c, r, tnT(380), tnT(c * 40))));
+    SND.deal(); await sleep(tnT(380 + 6 * 40 + 80));
+    for (const cell of tn.cols.flat().filter((x) => x.k === "M" && !x.seen)) { cell.seen = true; strike(cell.el, cell.v >= 50); await sleep(tnT(140)); }
+  }
+  function tnShowWin(text) { const w = $("#tnWin"); w.textContent = text; w.classList.remove("show"); void w.offsetWidth; w.classList.add("show"); }
+  function tnMultShow(v) { const m = $("#tnMult"); m.hidden = !v; m.querySelector("b").textContent = v; m.classList.remove("pump"); void m.offsetWidth; m.classList.add("pump"); }
+  // a win lands on screen: the held balance goes up (the stake's NN comes back first, as on the server)
+  function tnAdd(a) {
+    if (!acShow || !(a > 0)) return;
+    const nnBack = Math.min(tn.nnIn, a); tn.nnIn = r2(tn.nnIn - nnBack);
+    acShow.nn = r2((+acShow.nn || 0) + nnBack); acShow.chips = r2((+acShow.chips || 0) + a - nnBack);
+    tn.paid = r2(tn.paid + a);
+    acRender();
+    $("#chips2").classList.remove("bump"); void $("#chips2").offsetWidth; $("#chips2").classList.add("bump");
+  }
+  // one spin of the server's round; acc is the running free-spin multiplier (null in the base game)
+  async function tnOne(acc) {
+    tn.q = (tn.spins.shift() || []).slice();
+    tn.cols && tn.cols.flat().forEach((c) => { c.seen = false; });
+    await tnFill();
+    tn.cols.flat().forEach((c) => { c.seen = true; });
+    let raw = 0; const notes = [];
+    $("#tnWinNow").textContent = "";
+    for (;;) {
+      const e = tnEval(); if (!e.win) break;
+      raw += e.win;
+      $("#tnWinNow").textContent = "+" + fmt(r2(raw * tn.bet));
+      notes.push(e.syms.map(([k, n]) => TN_NAME[k] + "×" + n).join(" "));
+      msg($("#tnMsg"), notes[notes.length - 1]);
+      SND.chip();
+      await tnTumble(e.syms);
+    }
+    const orbs = tn.cols.flat().filter((c) => c.k === "M"), msum = orbs.reduce((a, c) => a + c.v, 0);
+    let m = 1;
+    if (raw && msum) {
+      const target = $("#tnWinNow"), [tx, ty] = tnXY(target);
+      for (const o of orbs) { const [x, y] = tnXY(o.el); bolt(x, y, tx, ty, { w: 3, forks: 1, life: 420 }); flash(x, y); SND.thunder(0.6); await sleep(tnT(260)); }
+      if (acc != null) { acc += msum; m = acc; } else m = msum;
+      tnMultShow(m);
+    } else if (acc != null && acc) m = acc;
+    const win = r2(raw * m * tn.bet);
+    if (win) { tnAdd(win); tnShowWin("+" + fmt(win) + (m > 1 ? "  ×" + m : "")); $("#tnWinNow").textContent = "+" + fmt(win); await sleep(tnT(raw && msum ? 1100 : 600)); }
+    const stars = tn.cols.flat().filter((c) => c.k === "S").length;
+    return { win, stars, acc, steps: notes.length };
+  }
+  const tnModeText = () => (EN ? `8 of a kind anywhere wins` : "任意位置 8 个相同即中奖");
+  async function tnFree() {
+    let left = THC.FS, done = 0, total = 0, acc = 0;
+    tn.free = true; tnTable.classList.add("free");
+    tnBonus("free-spins");
+    tnBanner(EN ? `${left} free spins` : "免费旋转 " + left + " 次", EN ? `Thunder orb multipliers keep adding up` : "雷球倍数会一直累积");
+    SND.thunder(1); SND.win(); await sleep(tnT(600));
+    await tnTapToStart(EN ? `▶ Start free spins · ${left}` : "▶ 开始免费旋转 · " + left + " 次"); $("#tnBanner").hidden = true;
+    tnMultShow(0);
+    const mode = () => { $("#tnMode").innerHTML = (EN ? `Free spin ${done} / ${done + left}<br>Total +${fmt(total)}` : "免费旋转 " + done + " / " + (done + left) + "<br>累计 +" + fmt(total)); };
+    // the server already played them: as many as it sent
+    while (left > 0 && tn.spins.length) {
+      left--; done++; mode();
+      const r = await tnOne(acc);
+      total += r.win; acc = r.acc;
+      if (r.stars >= 3) { left += THC.FS_RE; tnBonus("retrigger"); tnShowWin(EN ? `+${THC.FS_RE} more` : "再得 " + THC.FS_RE + " 次"); strike(tnBoard, true); await sleep(tnT(1200)); }
+      mode();
+      await sleep(tnT(400));
+    }
+    tnBanner(EN ? `Free spins over` : "免费旋转结束", (EN ? `Won +${fmt(total)}` : "共赢 +" + fmt(total)) + (acc ? (EN ? ` · total ×${acc}` : " · 总倍数 ×" + acc) : "")); await sleep(tnT(2000)); $("#tnBanner").hidden = true;
+    tn.free = false; tnTable.classList.remove("free"); $("#tnMult").hidden = true;
+    $("#tnMode").textContent = tnModeText();
+    return r2(total);
+  }
+  const tnBanner = (big, small) => { const b = $("#tnBanner"); b.innerHTML = "<b>" + big + "</b>" + (small ? "<span>" + small + "</span>" : ""); b.hidden = false; b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); };
+  $("#tnBanner").addEventListener("click", () => { if (tn.waitGo) tn.waitGo(); });
+  // a special feature waits for the player: the spin button becomes a glowing start button (auto spin starts it after 2 s)
+  function tnTapToStart(text) {
+    return new Promise((res) => {
+      const done = () => { if (tn.waitGo !== done) return; tn.waitGo = null; tn.waitText = ""; tnRender(); res(); };
+      tn.waitText = text; tn.waitGo = done; tnRender(); SND.chip();
+      if (tn.auto > 0) setTimeout(done, 2000);
+    });
+  }
+  function tnBalRender() {
+    const d = acShow || acDoc, cc = d ? +d.chips || 0 : 0, nn = d ? +d.nn || 0 : 0;
+    $("#tnBalLab").textContent = nn > 0 ? "CC / NN" : "CC";
+    $("#tnBal").textContent = nn > 0 ? fmt(cc) + " / " + fmt(nn) : fmt(cc);
+  }
+  function tnRender() {
+    const cost = tnCost(), busy = tn.spinning || tn.auto > 0, i = TN_STAKES.indexOf(tn.bet);
+    const bb = $('.betbar[data-bb="tn"]');
+    bb.querySelector(".bb-amt b").textContent = fmt(tn.bet);
+    bb.querySelector('[data-step="-1"]').disabled = busy || i <= 0;
+    bb.querySelector('[data-step="1"]').disabled = bb.querySelector('[data-step="max"]').disabled = busy || i >= TN_STAKES.length - 1;
+    bb.querySelector(".bb-amt").disabled = busy;
+    bb.querySelectorAll(".bb-pop button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.v === tn.bet)));
+    $("#tnSpin").disabled = busy;
+    $("#tnSpin").textContent = (EN ? `Spin · ` : "旋转 · ") + fmt(cost);
+    const ab = $("#tnAuto");
+    ab.classList.toggle("on", tn.auto > 0);
+    ab.textContent = tn.auto > 0 ? (EN ? `Stop` : "停止") + (tn.auto === Infinity ? "" : (EN ? ` · ${tn.auto} left` : " · 剩 " + tn.auto)) : (EN ? `Auto` : "自动");
+    ab.disabled = !tn.auto && tn.spinning;
+    $("#tnSpeed").textContent = tn.speed + "×"; $("#tnSpeed").classList.toggle("fast", tn.speed > 1);
+    $("#tnBetTotal").textContent = fmt(cost);
+    $("#tnAnte").setAttribute("aria-pressed", String(tn.ante)); $("#tnAnte").disabled = busy;
+    $("#tnBuy").disabled = busy || tn.ante; $("#tnBuyPrice").textContent = fmt(tnPrice());
+    $("#tnNo").textContent = EN ? `Machine ${tn.machine}` : tn.machine + " 号机";
+    $("#tnSpin").classList.toggle("holdgo", !!tn.waitGo); if (tn.waitGo) { $("#tnSpin").disabled = false; $("#tnSpin").textContent = tn.waitText; }
+    tnBalRender();
+  }
+  if (typeof acRenderHooks !== "undefined") acRenderHooks.push(() => { if (S.view === "thor") tnBalRender(); });
+  // bet: − / + / MAX and a list of all stakes
+  (() => {
+    const bb = $('.betbar[data-bb="tn"]'), pop = bb.querySelector(".bb-pop"), amt = bb.querySelector(".bb-amt");
+    const busy = () => tn.spinning || tn.auto > 0;
+    const pick = (v) => { if (busy()) return; tn.bet = v; SND.chip(); try { localStorage.setItem("ic-tn-bet", v); } catch (e) {} tnRender(); };
+    TN_STAKES.forEach((v) => {
+      const b = document.createElement("button"); b.type = "button"; b.dataset.v = v; b.textContent = fmt(v);
+      b.addEventListener("click", (e) => { e.stopPropagation(); pick(v); pop.hidden = true; amt.setAttribute("aria-expanded", "false"); });
+      pop.appendChild(b);
+    });
+    bb.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => {
+      const i = TN_STAKES.indexOf(tn.bet);
+      pick(TN_STAKES[b.dataset.step === "max" ? TN_STAKES.length - 1 : Math.max(0, Math.min(TN_STAKES.length - 1, i + +b.dataset.step))]);
+    }));
+    amt.addEventListener("click", (e) => { e.stopPropagation(); if (busy()) return; pop.hidden = !pop.hidden; amt.setAttribute("aria-expanded", String(!pop.hidden)); });
+    document.addEventListener("click", (e) => { if (!e.target.closest("#v-thor .bb-wrap")) pop.hidden = true; });
+  })();
+  async function tnCall(data) {
+    if (!tn.fn) {
+      await fb();
+      const m = await import(FB_SDK + "firebase-functions.js"), fns = m.getFunctions(FB.auth.app, "asia-southeast1");
+      if (/[?&]emu\b/.test(location.search)) m.connectFunctionsEmulator(fns, "127.0.0.1", 5001);
+      tn.fn = m.httpsCallable(fns, "thorSpin", { timeout: 25000 });
+    }
+    return (await tn.fn(data)).data;
+  }
+  function tnErr(e) {
+    const m = String((e && e.message) || e);
+    const say = { chips: (EN ? `Not enough chips` : "筹码不够"), "vip closed": (EN ? `The VIP tables are closed for today` : "VIP 牌桌今日已关闭，明天再来"), unauthenticated: (EN ? `Please sign in` : "请先登录"), "sign in": (EN ? `Please sign in` : "请先登录") }[m];
+    msg($("#tnMsg"), '<span class="l">' + (say || (EN ? `Something went wrong, the spin didn't happen. Please try again` : "出了点问题，这次没有旋转，请再试一次")) + "</span>");
+    if (!say) console.warn("thorSpin", e);
+  }
+  // a whole round: ask the server, then show what it played
+  async function tnRound(bought) {
+    if (!acUser || !acDoc) { msg($("#tnMsg"), '<span class="l">' + (EN ? `Please sign in` : "请先登录") + "</span>"); return false; }
+    const cost = bought ? tnPrice() : tnCost();
+    if (VIP.closed) { tnErr({ message: "vip closed" }); return false; }
+    if (tnHave() < cost - 1e-9) { tnErr({ message: "chips" }); return false; }
+    tn.spinning = true; tnRender(); $("#tnMult").hidden = true;
+    msg($("#tnMsg"), bought ? (EN ? `Free spins bought · the shields are coming…` : "已购买免费旋转 · 雷电盾徽降临…") : (EN ? `Spinning…` : "旋转中…"));
+    // hold the balance on screen: the stake comes off (NN first), the wins go back on as they land
+    const nnHave = Math.max(0, +acDoc.nn || 0), ccHave = Math.max(0, +acDoc.chips || 0);
+    tn.nnIn = Math.min(nnHave, cost); tn.paid = 0;
+    acShow = { nn: r2(nnHave - tn.nnIn), chips: r2(ccHave - (cost - tn.nnIn)) }; acRender(); SND.chip();
+    let R;
+    try { R = await tnCall({ machine: tn.machine, bet: tn.bet, mode: bought ? "buy" : tn.ante ? "ante" : "spin" }); }
+    catch (e) { acShow = null; acRender(); tn.spinning = false; tnRender(); tnErr(e); return false; }
+    tn.spins = (R.spins || []).slice();
+    const r = await tnOne(null);
+    let total = r.win; const notes = [];
+    if (r.steps) notes.push(EN ? `${r.steps} tumbles +${fmt(r.win)}` : r.steps + " 轮消除 +" + fmt(r.win));
+    if (r.stars >= 4) {
+      const sp = r2(THC.SCAT_PAY[Math.min(r.stars, 6)] * tn.bet);
+      tn.cols.flat().filter((c) => c.k === "S").forEach((c) => { c.el.classList.add("win"); strike(c.el, true); });
+      tnAdd(sp); total += sp; notes.push(EN ? `${r.stars} shields +${fmt(sp)}` : r.stars + " 个雷电盾徽 +" + fmt(sp));
+      await sleep(tnT(900));
+      const f = await tnFree(); total += f; notes.push((EN ? `Free spins +` : "免费旋转 +") + fmt(f));
+    }
+    // the server's sum is what was paid (it stops at 5000× the bet)
+    total = r2(R.total);
+    if (R.capped) notes.push(EN ? `Top prize: 5000× the bet` : "最高奖金：每局金额 5000 倍");
+    tn.spinning = false;
+    acShow = null; acRender();
+    msg($("#tnMsg"), (notes.length ? notes.join(" · ") + " · " : (EN ? `No win · ` : "没有中奖 · ")) + net(r2(total - R.cost)));
+    tnFx(total, tn.bet);
+    if (total > 0 && total < tn.bet * 20) SND.win();
+    if (total >= tn.bet * 20) await bigWin(total, tn.bet, tn.speed, "thor");
+    tnRender();
+    return true;
+  }
+  $("#tnSpin").addEventListener("click", () => { if (tn.waitGo) return tn.waitGo(); if (!tn.auto && !tn.spinning) tnRound(false); });
+  $("#tnAnte").addEventListener("click", () => { if (tn.spinning || tn.auto) return; tn.ante = !tn.ante; try { localStorage.setItem("ic-tn-ante", tn.ante ? "on" : "off"); } catch (e) {} SND.chip(); tnRender(); });
+  $("#tnSpeed").addEventListener("click", () => { tn.speed = tn.speed >= 3 ? 1 : tn.speed + 1; try { localStorage.setItem("ic-tn-speed", tn.speed); } catch (e) {} tnRender(); });
+  $("#tnBuy").addEventListener("click", () => {
+    if (tn.spinning || tn.auto || tn.ante) return;
+    $("#tnBuyBig").textContent = fmt(tnPrice()); $("#tnBuyMul").textContent = (EN ? `Bet ${fmt(tn.bet)} × ` : "每局金额 " + fmt(tn.bet) + " × ") + THC.BUY;
+    $("#tnBuyGo").disabled = tnHave() < tnPrice(); $("#tnBuySheet").hidden = false;
+  });
+  $("#tnBuyGo").addEventListener("click", () => { $("#tnBuySheet").hidden = true; if (!tn.spinning && !tn.auto) tnRound(true); });
+  $("#tnBuySheet").addEventListener("click", (e) => { if (e.target === $("#tnBuySheet") || e.target.closest("[data-close]")) $("#tnBuySheet").hidden = true; });
+  // auto spin: a set number of spins (or until stopped); it stops when the chips run out, a spin fails, or you leave
+  (() => {
+    const btn = $("#tnAuto"), pop = $("#tnAutoPop");
+    async function run(n) {
+      tn.auto = n || Infinity; tnRender();
+      while (tn.auto > 0) {
+        if (S.view !== "thor") break;
+        if (tnHave() < tnCost()) { msg($("#tnMsg"), '<span class="l">' + (EN ? `Not enough chips, auto spin stopped` : "筹码不够，自动旋转已停止") + "</span>"); break; }
+        if (!(await tnRound(false))) break;
+        if (tn.auto !== Infinity && tn.auto > 0) tn.auto--;
+        tnRender();
+        if (tn.auto > 0) await sleep(tnT(450));
+      }
+      tn.auto = 0; tnRender();
+    }
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (tn.auto > 0) { tn.auto = 0; tnRender(); msg($("#tnMsg"), EN ? `Auto spin stopped` : "自动旋转已停止"); return; }
+      pop.hidden = !pop.hidden; btn.setAttribute("aria-expanded", String(!pop.hidden));
+    });
+    pop.querySelectorAll("button").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); pop.hidden = true; btn.setAttribute("aria-expanded", "false"); run(+b.dataset.n); }));
+    document.addEventListener("click", (e) => { if (!e.target.closest("#v-thor .autowrap")) pop.hidden = true; });
+  })();
+  $("#tnPayTable").innerHTML = Object.keys(THC.PAY).map((k) => '<tr><td><svg class="art" viewBox="0 0 100 100"><use href="#' + TN_ART[k] + '"/></svg> ' + TN_NAME[k] + "</td><td>" + THC.PAY[k].join(" / ") + "</td></tr>").join("");
+  tn.cols = Array.from({ length: 6 }, (_, c) => Array.from({ length: 5 }, (_, r) => tnCell(tnDraw(), c, r)));
+  $$("#tnBoard .tcell.dormant").forEach((e) => e.classList.remove("dormant"));
+  // the storm behind the reels and the marquee bulbs
+  (() => {
+    tnTable.classList.add("deco", "deco-storm");
+    const NX = 16, NY = 10, pts = [];
+    for (let i = 0; i < NX; i++) pts.push([(i + 0.5) / NX * 100, 0]);
+    for (let i = 0; i < NY; i++) pts.push([100, (i + 0.5) / NY * 100]);
+    for (let i = NX - 1; i >= 0; i--) pts.push([(i + 0.5) / NX * 100, 100]);
+    for (let i = NY - 1; i >= 0; i--) pts.push([0, (i + 0.5) / NY * 100]);
+    const bulbs = document.createElement("div"); bulbs.className = "bulbs"; bulbs.setAttribute("aria-hidden", "true");
+    bulbs.innerHTML = pts.map(([x, y], k) => '<i style="left:' + x + "%;top:" + y + "%;--k:" + (pts.length - k) + '"></i>').join("");
+    const amb = document.createElement("div"); amb.className = "amb"; amb.setAttribute("aria-hidden", "true");
+    amb.innerHTML = Array.from({ length: 12 }, () => '<i style="--x:' + rand(96) + "%;--y:" + (4 + rand(88)) + "%;--d:" + (5 + rand(70) / 10) + "s;--l:-" + rand(90) / 10 + "s;--s:" + (0.6 + rand(90) / 100) + ";--h:" + rand(360) + '"></i>').join("");
+    tnTable.prepend(bulbs); tnTable.prepend(amb);
+  })();
+  tnRender();
+  // lobby: three machines
+  TN_MACHINES.forEach((m) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btile vip tntile"; b.dataset.m = m;
+    b.innerHTML = '<span class="bt-head"><b>' + (EN ? `Thor ${m}` : "雷神之锤 " + m) + '</b></span><span class="tnt-art"></span><span class="tnt-st">' + fmt(TN_STAKES[0]) + "–" + fmt(TN_STAKES[TN_STAKES.length - 1]) + (EN ? ` · ≈96%` : " · 约 96%") + "</span>";
+    b.addEventListener("click", () => { if (!vipReady()) return; tn.machine = m; try { localStorage.setItem("ic-tn-machine", m); } catch (e) {} go("thor"); });
+    const box = $("#vipSlot"); if (box) box.appendChild(b);
+  });
+  try { const m = localStorage.getItem("ic-tn-machine"); if (TN_MACHINES.includes(m)) tn.machine = m; } catch (e) {}
+  function tnEnter() { requestAnimationFrame(() => { fxSize(); tnRender(); }); }
+  function tnExit() { if (tn.auto > 0) tn.auto = 0; }
+  if (/[?&]emu\b/.test(location.search)) window.__tn = { tn };   // tests on the emulator only
 
   /* ======================================================
      DRAGON TIGER — two tables, one card each side, K high, A low
