@@ -1297,3 +1297,30 @@ html:not(.on-thor) .toast { border-radius: 16px !important; border: 1px solid rg
 :is(.chip[data-v="1"], .chip[data-v="5"], .chip[data-v="10"], .chip[data-v="25"], .chip[data-v="50"], .chip[data-v="100"]).big { box-shadow: 0 0 0 2px rgba(247,226,160,.95), 0 0 14px rgba(247,226,160,.45), 0 4px 10px rgba(0,0,0,.5) !important; }
 :is(.chip[data-v="1"], .chip[data-v="5"], .chip[data-v="10"], .chip[data-v="25"], .chip[data-v="50"], .chip[data-v="100"])[aria-pressed="true"] { box-shadow: 0 0 0 2px rgba(247,226,160,.95), 0 0 12px rgba(247,226,160,.5) !important; }
 :is(.mchip[data-v="1"], .mchip[data-v="5"], .mchip[data-v="10"], .mchip[data-v="25"], .mchip[data-v="50"], .mchip[data-v="100"]) { box-shadow: 0 1px 2px rgba(0,0,0,.7) !important; }
+
+/* v1.7.5: the loading screens (app and 雷神之锤) and the game screens in the same glass look */
+#boot { background: radial-gradient(60% 40% at 85% 0%, rgba(212,175,55,.18), transparent 70%), radial-gradient(55% 38% at 0% 75%, rgba(212,175,55,.1), transparent 70%), #07070a !important; }
+#boot::before { display: none !important; }
+#boot .bt-in { gap: 12px !important; }
+#boot .bt-bar, .tn-load .tnl-bar { height: 8px !important; background: rgba(255,255,255,.07) !important; box-shadow: inset 0 1px 2px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.1) !important; }
+#boot .bt-bar i, .tn-load .tnl-bar i { background: linear-gradient(90deg, #c8993a, #f7e2a0) !important; box-shadow: 0 0 12px rgba(247,226,160,.55) !important; }
+#boot .bt-row, .tn-load .tnl-row { color: #b9ae92 !important; font-size: 13px !important; letter-spacing: .02em !important; }
+#boot .bt-row b, .tn-load .tnl-row b { font: 700 15px/1 "IBM Plex Mono", ui-monospace, monospace !important; color: #f7e2a0 !important; text-shadow: 0 0 10px rgba(247,226,160,.4) !important; }
+#boot .bt-err { padding: 14px !important; border-radius: 18px !important; background: linear-gradient(160deg, rgba(255,255,255,.07), rgba(255,255,255,.02)) !important; box-shadow: 0 14px 36px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.09), inset 0 1px 0 rgba(255,255,255,.08) !important; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+#boot .bt-btns button { border: 0 !important; border-radius: 14px !important; padding: 11px 12px !important; color: #17110a !important; background: linear-gradient(135deg, #f7e2a0, #c8993a) !important; box-shadow: 0 6px 18px rgba(212,175,55,.3) !important; }
+.tn-load { background: radial-gradient(60% 40% at 85% 0%, rgba(212,175,55,.16), transparent 70%), radial-gradient(70% 45% at 50% 38%, rgba(70,120,220,.2), transparent 70%), #07070a !important; }
+.tn-load .tnl-art { border: 1px solid rgba(255,255,255,.14) !important; border-radius: 22px !important; box-shadow: 0 18px 44px rgba(0,0,0,.7), 0 0 30px rgba(110,170,255,.25), inset 0 1px 0 rgba(255,255,255,.1) !important; animation: tnlGlass 2s ease-in-out infinite alternate !important; }
+@keyframes tnlGlass { to { box-shadow: 0 18px 44px rgba(0,0,0,.7), 0 0 40px rgba(110,170,255,.42), inset 0 1px 0 rgba(255,255,255,.1); } }
+@media (prefers-reduced-motion: reduce) { .tn-load .tnl-art { animation: none !important; } }
+
+/* game screens: the road, the bet panel and the 21点 seat panel as glass */
+.roads { border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 10px 26px rgba(0,0,0,.5); }
+.bctl { padding: 3px 6px !important; border-radius: 20px !important; background: linear-gradient(160deg, rgba(255,255,255,.06), rgba(255,255,255,.02)) !important; border: 1px solid var(--glass-line) !important; box-shadow: 0 10px 26px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.07) !important; }
+.bj-me { background: radial-gradient(80% 55% at 50% 30%, rgba(26,106,69,.55), transparent 75%), linear-gradient(160deg, rgba(255,255,255,.06), rgba(255,255,255,.015)) !important; }
+.curtog button { border-radius: 10px !important; }
+
+/* bets closed (停止下注 / 开牌 / 洗牌): the bet spots go dark; the chips on them and the winning spot stay bright */
+.game .spot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgba(4,4,8,.58); opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 1; }
+.game .spot:disabled:not(.win)::after { opacity: 1; }
+.game .spot .lab { transition: opacity .3s; }
+.game .spot:disabled:not(.win) .lab { opacity: .6; }
