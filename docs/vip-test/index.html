@@ -1423,8 +1423,8 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
 .tntile .tnt-art { display: block; height: 92px; background: url("art/thor-idle.webp") center / contain no-repeat, radial-gradient(80% 90% at 50% 30%, #2d5590, #0c1830); border: 2px solid #6884af; border-radius: 10px; }
 .tntile .tnt-st { font-size: 11px; color: var(--muted); text-align: center; }
 /* the whole machine fits one screen: the cells shrink with the height left over */
-#v-thor { --tc: clamp(30px, calc((87.5dvh - 342px) / 5), 88px); }
-@media (min-height: 700px) { #v-thor { --tc: clamp(30px, calc((87.5dvh - 362px) / 5), 120px); } }
+#v-thor { --tc: clamp(30px, calc((87.5dvh - 322px) / 5), 88px); }
+@media (min-height: 700px) { #v-thor { --tc: clamp(30px, calc((87.5dvh - 338px) / 5), 120px); } }
 /* the reels reach the inside edge of the cabinet frame; the cells keep the height left on screen (a little wider than tall on short phones) */
 #v-thor .cabinet .tboard { width: calc(100% - 2 * (var(--frame-width) - 9px)); max-width: none; align-self: center; }
 #v-thor .tn-no { font: 600 .42em/1 var(--sans, inherit); color: #bfe0ff; letter-spacing: .04em; vertical-align: middle; white-space: nowrap; }
@@ -1460,7 +1460,10 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
 #v-thor .tn-spin:active:not(:disabled) { transform: translateY(2px) scale(.97); }
 #v-thor .tn-spin:disabled { filter: grayscale(.6) brightness(.65); }
 #v-thor .tn-spin.holdgo { animation: holdgo 1s ease-in-out infinite alternate; }
-#v-thor .tn-menu { position: absolute; top: 6px; right: 6px; z-index: 6; width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1px solid #6884af; background: #0b1630cc; color: #dbeeff; font-size: 16px; line-height: 1; }
+/* v1.5.4: no message line; the rules button sits inside the frame, a plain glyph over the art */
+#v-thor .cabinet .tmsg { display: none; }
+#v-thor .tn-menu { position: absolute; top: calc(var(--frame-width) - 6px); right: calc(var(--frame-width) - 4px); z-index: 6; width: 30px; height: 30px; padding: 0; border: 0; background: none; color: #cfe8ffcc; font-size: 20px; line-height: 1; text-shadow: 0 0 8px rgba(90,170,255,.9), 0 1px 2px #000; }
+#v-thor .tn-menu:active { color: #fff; }
 #v-thor .tn-ante small { display: block; }
 #v-thor .tn-deck, #v-thor .tn-menu { z-index: 7; }
 #v-thor #tnBal .nn { display: block; font: 600 10px/1.1 var(--mono); color: #9fd0ff; }
@@ -7402,15 +7405,17 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
     }
     return (await tn.fn(data)).data;
   }
+  // the message line is hidden on the machine (v1.5.3): problems show as a toast
+  function tnWarn(t) { msg($("#tnMsg"), '<span class="l">' + t + "</span>"); toast(t); }
   function tnErr(e) {
     const m = String((e && e.message) || e);
     const say = { chips: (EN ? `Not enough chips` : "筹码不够"), "vip closed": (EN ? `The VIP tables are closed for today` : "VIP 牌桌今日已关闭，明天再来"), unauthenticated: (EN ? `Please sign in` : "请先登录"), "sign in": (EN ? `Please sign in` : "请先登录") }[m];
-    msg($("#tnMsg"), '<span class="l">' + (say || (EN ? `Something went wrong, the spin didn't happen. Please try again` : "出了点问题，这次没有旋转，请再试一次")) + "</span>");
+    tnWarn(say || (EN ? `Something went wrong, the spin didn't happen. Please try again` : "出了点问题，这次没有旋转，请再试一次"));
     if (!say) console.warn("thorSpin", e);
   }
   // a whole round: ask the server, then show what it played
   async function tnRound(bought) {
-    if (!acUser || !acDoc) { msg($("#tnMsg"), '<span class="l">' + (EN ? `Please sign in` : "请先登录") + "</span>"); return false; }
+    if (!acUser || !acDoc) { tnWarn(EN ? `Please sign in` : "请先登录"); return false; }
     const cost = bought ? tnPrice() : tnCost();
     if (VIP.closed) { tnErr({ message: "vip closed" }); return false; }
     if (tnHave() < cost - 1e-9) { tnErr({ message: "chips" }); return false; }
@@ -7463,7 +7468,7 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
       tn.auto = n || Infinity; tnRender();
       while (tn.auto > 0) {
         if (S.view !== "thor") break;
-        if (tnHave() < tnCost()) { msg($("#tnMsg"), '<span class="l">' + (EN ? `Not enough chips, auto spin stopped` : "筹码不够，自动旋转已停止") + "</span>"); break; }
+        if (tnHave() < tnCost()) { tnWarn(EN ? `Not enough chips, auto spin stopped` : "筹码不够，自动旋转已停止"); break; }
         if (!(await tnRound(false))) break;
         if (tn.auto !== Infinity && tn.auto > 0) tn.auto--;
         tnRender();
