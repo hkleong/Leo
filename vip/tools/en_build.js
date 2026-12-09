@@ -3,6 +3,7 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+"雷神之锤画面改进":"Thor's Hammer visual improvements",
 "雷神之锤新画面":"New look for Thor's Hammer",
 "设置":"Settings",
 "雷神之锤改成金银边框新风格：大标题、雷暴背景、格子转轮、金色旋转大圆钮；换上新的宝石和闪电图案；「买免费旋转」移到标题下方":"Thunder God gets a new gold-and-silver look: a big title, a stormy header, tiled reels and a gold spin coin; new gem and lightning pictures; Buy free spins moved under the title",
