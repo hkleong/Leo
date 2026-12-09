@@ -50,4 +50,11 @@ if os.path.isdir(os.path.join(HERE, "art")):
 os.makedirs(os.path.join(out, "music"), exist_ok=True)
 for f in os.listdir(os.path.join(CASINO, "music")):
     shutil.copy(os.path.join(CASINO, "music", f), os.path.join(out, "music", f))
+# 2026-12-09: the app moved to https://imperial-club.web.app; the old GitHub Pages address shows a notice and goes there
+moved = open(os.path.join(HERE, "tools", "moved.html"), encoding="utf-8").read()
+for f in ("index.html", "en.html", "admin.html"):
+    fp = os.path.join(out, f); t = open(fp, encoding="utf-8").read()
+    import re
+    m = re.search(r"<html[^>]*>\n?", t); assert m, f   # right after <html>, before anything else runs
+    open(fp, "w", encoding="utf-8").write(t[:m.end()] + moved + t[m.end():])
 print("built Imperial Club", out, "cache", ver)
