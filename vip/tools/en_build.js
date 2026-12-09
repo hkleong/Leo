@@ -3,6 +3,11 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+"新增加载画面":"New loading screen",
+"正在加载":"Loading",
+"正在启动…":"Starting…",
+"重试":"Retry",
+"直接进入":"Enter now",
 "雷神之锤画面改进":"Thor's Hammer visual improvements",
 "雷神之锤新画面":"New look for Thor's Hammer",
 "设置":"Settings",

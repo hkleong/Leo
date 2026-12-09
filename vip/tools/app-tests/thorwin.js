@@ -16,7 +16,7 @@ const errs = [];
       h.on('pageerror', (e) => errs.push(tag + ': ' + e.message));
       await h.route(/^https:/, (r) => r.abort());
       await h.goto('http://127.0.0.1:8766/' + pg + '.html?emu'); await h.waitForTimeout(1500);
-      await h.evaluate(() => { document.querySelectorAll('.sheet:not([hidden]), .promo:not([hidden])').forEach((s) => { s.hidden = true; }); location.hash = 'thor'; });
+      await h.evaluate(() => { if (window.__boot) window.__boot.enter(); document.querySelectorAll('.sheet:not([hidden]), .promo:not([hidden])').forEach((s) => { s.hidden = true; }); location.hash = 'thor'; });
       await h.waitForTimeout(1200);
       // the multiplier: plain gem, then ×64 with the spin's win beside it
       const plain = await h.evaluate(() => { const g = document.querySelector('#tnGem').getBoundingClientRect(); return [Math.round(g.width), Math.round(g.height)]; });
