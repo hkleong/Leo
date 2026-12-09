@@ -3,6 +3,7 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+  "加载画面和牌桌也换成玻璃风格；停止下注时下注区会暗下去": "Loading screens and tables in the glass look too; the bet spots dim when bets are closed",
   "全新水晶筹码": "New crystal chips",
   "限额标签和新的圆角边框对齐": "The limit tags line up with the new rounded frames",
   "加载出错时只留「重试」按钮": "Only a Retry button when loading fails",
