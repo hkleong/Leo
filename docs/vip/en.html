@@ -46,26 +46,121 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,700&family=IBM+Plex+Mono:wght@500&display=swap">
-<!-- v1.4.9: a plain splash while the (large) page downloads and starts, so half-built markup never shows -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,700&family=IBM+Plex+Mono:wght@500&family=Noto+Sans+SC:wght@500;700;900&family=Noto+Serif+SC:wght@900&display=swap">
+<!-- v1.4.9: the page stays hidden until it is built, so half-built markup never shows.
+     v1.6.5: a loading screen on top until the account is known and the lobby's and each game's first-screen pictures and fonts are in;
+     music and the big-win video carry on loading in the background afterwards. -->
 <style>
-html.booting { background: #0b0b0c; }
+html.booting { background: #0b0b0c; }   /* v1.6.7: black and gold, like the rest of Imperial Club (Thor's Hammer keeps its own navy) */
 html.booting body { visibility: hidden; }
-html.booting::after { content: "\265B  IMPERIAL CLUB"; position: fixed; inset: 0; z-index: 2147483647; display: flex; align-items: center; justify-content: center;
-  background: radial-gradient(ellipse at 50% 45%, #2a1f08 0%, #0b0b0c 65%); color: #e2b245; font: 700 clamp(18px, 5.5vw, 30px)/1 Georgia, "Times New Roman", serif; letter-spacing: .2em;
-  animation: bootPulse 1.6s ease-in-out infinite; }
-@keyframes bootPulse { 50% { opacity: .55; } }
-@media (prefers-reduced-motion: reduce) { html.booting::after { animation: none; } }
+#boot { visibility: visible; position: fixed; inset: 0; z-index: 2147483646; display: grid; place-items: center; padding: 24px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  background: radial-gradient(120% 70% at 50% 40%, #2a1f08 0%, #141109 38%, #0b0b0c 70%); color: #f4ecd6; font: 500 14px/1.4 "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  transition: opacity .35s ease .15s; }
+#boot::before { content: ""; position: absolute; inset: 10px; border: 1px solid #d4af3788; box-shadow: inset 0 0 0 4px #0b0b0c66, inset 0 0 0 5px #d4af3733; pointer-events: none; }
+#boot.out { opacity: 0; pointer-events: none; }
+#boot .bt-in { width: min(84vw, 340px); display: grid; justify-items: center; gap: 14px; text-align: center; }
+#boot .bt-logo { margin-bottom: 10px; width: min(58vw, 230px); height: auto; aspect-ratio: 492 / 500; filter: drop-shadow(0 6px 18px #000a); animation: btGlow 2.4s ease-in-out infinite alternate; }
+@keyframes btGlow { from { filter: drop-shadow(0 6px 18px #000a) brightness(.92); } to { filter: drop-shadow(0 6px 18px #000a) drop-shadow(0 0 14px #d4af3755) brightness(1.06); } }
+#boot .bt-bar { position: relative; width: 100%; height: 12px; border-radius: 999px; overflow: hidden; background: linear-gradient(180deg, #060606, #1a1712); box-shadow: inset 0 1px 3px #000c, 0 0 0 1px #d4af37, 0 0 0 3px #0b0b0c, 0 0 0 4px #8a712866; }
+#boot .bt-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: inherit; transition: width .25s ease-out;
+  background: linear-gradient(180deg, #f6e7b0, #d4af37 45%, #8a7128 58%, #e2c56a); box-shadow: 0 0 10px #d4af3799; }
+#boot .bt-bar i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, #ffffffaa, transparent) -60% 0 / 40% 100% no-repeat; animation: btSheen 1.4s linear infinite; }
+@keyframes btSheen { to { background-position: 160% 0; } }
+#boot .bt-row { width: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; color: #b3a77f; font-size: 13px; }
+#boot .bt-row b { font: 700 18px/1 "IBM Plex Mono", ui-monospace, monospace; color: #e2c56a; text-shadow: 0 0 8px #d4af3766; }
+#boot .bt-row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#boot .bt-err { width: 100%; display: grid; gap: 10px; padding: 12px; border-radius: 12px; background: #131210e6; box-shadow: inset 0 0 0 1px #d4af3777; }
+#boot .bt-err[hidden] { display: none; }
+#boot .bt-err p { margin: 0; color: #f0c9a0; font-size: 13px; }
+#boot .bt-btns { display: flex; gap: 10px; justify-content: center; }
+#boot .bt-btns button { flex: 1; max-width: 140px; padding: 9px 12px; border-radius: 999px; font-family: inherit; font-weight: 700; font-size: 14px; line-height: 1; cursor: pointer; border: 1px solid #f2d98a; color: #1a1406; background: linear-gradient(180deg, #f2d98a, #d4af37 55%, #a88a2c); box-shadow: 0 2px 8px #000a; }
+#boot .bt-btns button + button { color: #f4ecd6; border-color: #d4af37; background: linear-gradient(180deg, #232328, #131315); }
+@media (prefers-reduced-motion: reduce) { #boot .bt-logo, #boot .bt-bar i::after { animation: none; } }
 </style>
 <script>
   (function (h) {
     try { var want = localStorage.getItem("ic-lang"), en = h.lang === "en"; if (want && (want === "en") !== en) { location.replace((en ? "index.html" : "en.html") + location.search + location.hash); return; } } catch (e) {}
     h.classList.add("booting");
-    var done = function () { h.classList.remove("booting"); };
-    document.addEventListener("DOMContentLoaded", done);
-    setTimeout(done, 20000);   // never leave someone on the splash
+    var unhide = function () { h.classList.remove("booting"); };
+    document.addEventListener("DOMContentLoaded", unhide);
+    setTimeout(unhide, 20000);   // never leave someone on a blank page
+    // ---- v1.6.5 loading screen: parts with weights; the bar shows the weighted share that is done ----
+    var EN = h.lang === "en", T0 = Date.now();
+    var P = { page: [12, 0], sdk: [10, 0], auth: [8, 0], user: [10, 0], fonts: [10, 0], art: [50, 0] };
+    var MSG = { page: EN ? "Starting…" : "正在启动…", sdk: EN ? "Connecting to the server…" : "正在连接服务器…", auth: EN ? "Checking your sign-in…" : "正在确认登录…",
+      user: EN ? "Loading your account…" : "正在读取账号…", fonts: EN ? "Loading fonts…" : "正在加载字体…", art: EN ? "Loading pictures…" : "正在加载图片…" };
+    var shown = 0, ended = false, slow = 0, el = function (id) { return document.getElementById(id); };
+    function pct() { var a = 0, w = 0; for (var k in P) { a += P[k][0] * Math.min(1, P[k][1]); w += P[k][0]; } return a / w; }
+    function render() {
+      if (!el("boot")) return;
+      var p = Math.max(shown, pct()); shown = p;
+      var n = Math.floor(p * 100); el("btFill").style.width = (p * 100).toFixed(1) + "%"; el("btPct").textContent = n + "%"; el("boot").setAttribute("aria-valuenow", n);
+      var now = null; for (var k in P) if (P[k][1] < 1) { now = k; break; }
+      if (now) el("btMsg").textContent = now === "art" ? MSG.art + " " + artDone + " / " + ART.length : MSG[now];
+      if (p >= 1) finish();
+    }
+    function finish() {
+      if (ended) return; ended = true; clearTimeout(slow);
+      var b = el("boot"); if (b) { el("btMsg").textContent = EN ? "Ready" : "完成"; el("btPct").textContent = "100%"; el("btFill").style.width = "100%"; var gone = function () { if (b.parentNode) b.remove(); }; b.addEventListener("transitionend", gone); b.classList.add("out"); setTimeout(gone, 700); }
+      unhide(); B.done = true; B.at = Date.now() - T0;
+      try { window.dispatchEvent(new Event("boot-done")); } catch (e) {}
+    }
+    function problem(why) {
+      if (ended || !el("boot")) return;
+      el("btWhy").textContent = why; el("btErr").hidden = false;
+    }
+    var B = window.__boot = {
+      set: function (k, f) { if (P[k] && f > P[k][1]) { P[k][1] = f; render(); } },
+      fail: function (k, why) {   // something went wrong: say why, offer 重试 / 直接进入 (the rest keeps loading)
+        var off = navigator.onLine === false;
+        problem(off ? (EN ? "No internet connection. Check your network and try again." : "没有网络连接，请检查网络后重试。") : (why || (EN ? "Something went wrong while loading." : "加载时出错了。")));
+      },
+      enter: finish, done: false, at: 0,
+    };
+    // the page itself: no progress events for it, so creep up until it has been read
+    var creep = setInterval(function () { if (P.page[1] >= 1) return clearInterval(creep); B.set("page", Math.min(0.9, (Date.now() - T0) / 5000)); }, 200);
+    document.addEventListener("DOMContentLoaded", function () {
+      B.set("page", 1);
+      el("btRetry").onclick = function () { location.reload(); };
+      el("btGo").onclick = finish;
+      // fonts: the Chinese UI face in the weights the lobby and the games use (Google serves only the glyphs asked for)
+      var S = "雷神之锤下注赢取旋转自动加注大厅百家乐龙虎点庄闲和登录余额筹码免费买规则设置菜单商城充值 0123456789.,+-×";
+      var F = ["500 16px 'Noto Sans SC'", "700 16px 'Noto Sans SC'", "900 16px 'Noto Sans SC'", "900 16px 'Noto Serif SC'", "500 16px 'IBM Plex Mono'"];
+      if (document.fonts && document.fonts.load) {
+        var nf = 0; F.forEach(function (f) { document.fonts.load(f, S).then(null, function () {}).then(function () { nf++; B.set("fonts", nf / F.length); }); });
+        setTimeout(function () { B.set("fonts", 1); }, 8000);   // a font that never comes only means the fallback face
+      } else B.set("fonts", 1);
+    });
+    // first-screen pictures of the lobby and every game (KB, for a fair bar); the rest of the art comes when it is opened
+    var ART = ("logo-full.webp:44,logo-crest.webp:30,thor/amethyst.webp:10,thor/citrine.webp:11,thor/emerald.webp:8,thor/gauntlet.webp:16,thor/halo.webp:13,thor/hammer.webp:13,thor/lightning.webp:13,thor/orb-off.webp:10,thor/orb.webp:19,thor/ruby.webp:11,thor/sapphire.webp:6,thor/token.webp:18,"
+      + "dealers-v3/a-body.webp:45,dealers-v3/a-blink.webp:66,dealers-v3/a-deal-0.webp:196,dealers-v3/a-deal-1.webp:191,dealers-v3/a-deal-2.webp:153,dealers-v3/a-collect-0.webp:189,dealers-v3/a-collect-1.webp:202,dealers-v3/a-collect-2.webp:154,baccarat-discard-rack.webp:39,baccarat-shoe.webp:25,"
+      + "dealers-v3/dragon-body.webp:37,dealers-v3/dragon-blink.webp:15,dealers-v3/dragon-deal-0.webp:171,dealers-v3/dragon-deal-1.webp:167,dealers-v3/dragon-deal-2.webp:132,dealers-v3/dragon-collect-0.webp:152,dealers-v3/dragon-collect-1.webp:174,dealers-v3/dragon-collect-2.webp:130,"
+      + "thor-banner.webp:102,thor-banner-char.webp:119,thor-ui/bet-box.webp:9,thor-ui/btn-gold-pill.webp:10,thor-ui/btn-navy.webp:9,thor-ui/frame-9slice.webp:38,thor-ui/gem-core.webp:12,thor-ui/gem-mid.webp:22,thor-ui/gem-small.webp:15,thor-ui/gem-top.webp:32,thor-ui/icon-gear.webp:9,thor-ui/icon-home.webp:5,thor-ui/icon-info.webp:3,thor-ui/icon-menu.webp:4,thor-ui/spin-coin.webp:24,thor-ui/spin-laurel.webp:27,"
+      + (EN ? "thor-ui/title-en.webp:63," : "thor-ui/title-zh.webp:74,") + "thor-ui/title-rule.webp:10,thor-ui/win-box.webp:5,fonts/cinzel-digits.woff2:1,cabinets/NotoSerifSC-cabinet.otf:15").split(",").map(function (x) { x = x.split(":"); return ["art/" + x[0], +x[1]]; });
+    var artKB = 0, artGot = 0, artDone = 0, artBad = 0;
+    ART.forEach(function (a) { artKB += a[1]; });
+    function got(a, ok) { artDone++; artGot += a[1]; if (!ok) artBad++; B.set("art", artGot / artKB); if (artDone === ART.length && artBad === ART.length) B.fail("art", EN ? "Couldn't load the pictures." : "图片加载不了。"); }
+    // six at a time so the page and the server connection are not starved
+    var qi = 0;
+    function next() {
+      if (qi >= ART.length) return; var a = ART[qi++], u = a[0];
+      if (/\.(webp|png|jpg)$/.test(u)) { var im = new Image(); im.onload = function () { got(a, true); next(); }; im.onerror = function () { got(a, false); next(); }; im.src = u; }
+      else fetch(u).then(function (r) { return r.ok && r.blob(); }).then(function (b) { got(a, !!b); next(); }, function () { got(a, false); next(); });
+    }
+    for (var i = 0; i < 6; i++) next();
+    // nothing for 20 s: say so and offer the way out (loading carries on, and the lobby opens by itself when it is done)
+    slow = setTimeout(function () { if (el("btErr") && !el("btErr").hidden) return; problem(navigator.onLine === false ? (EN ? "No internet connection. Check your network and try again." : "没有网络连接，请检查网络后重试。") : (EN ? "This is taking longer than usual. The connection may be slow." : "加载时间比平时长，网络可能较慢。")); }, 20000);
+    addEventListener("offline", function () { B.fail("net"); });
   })(document.documentElement);
 </script>
+<div id="boot" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <div class="bt-in">
+    <img class="bt-logo" src="art/logo-full.webp" alt="The Imperial Club" width="492" height="500">
+    <div class="bt-bar"><i id="btFill"></i></div>
+    <div class="bt-row"><span id="btMsg">Starting…</span><b id="btPct">0%</b></div>
+    <div class="bt-err" id="btErr" hidden><p id="btWhy"></p><div class="bt-btns"><button type="button" id="btRetry">Retry</button><button type="button" id="btGo">Enter now</button></div></div>
+  </div>
+</div>
 <style>
 /* Layout: one-screen app shell. Rail header; every game is the same stack:
    felt table area, betting layout, action buttons, chip bar (undo · chip · ×2 · menu), footer with stake and balance. */
@@ -872,6 +967,32 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 .bigwin[data-theme="fruit"]  { background: radial-gradient(70% 55% at 50% 50%, rgba(30,110,40,.6), rgba(0,0,0,.88)); }
 .bigwin[data-theme="diver"]  { background: radial-gradient(70% 55% at 50% 50%, rgba(0,90,140,.6), rgba(0,0,0,.88)); }
 .bigwin[data-theme="slots"]  { background: radial-gradient(70% 55% at 50% 50%, rgba(130,20,110,.55), rgba(0,0,0,.88)); }
+/* v1.6.3 雷神之锤: Thor flies in and strikes; the title, the count and the money stay in the bottom third.
+   v1.6.4: Thor fills the whole screen behind them (screen height, cropped at the sides), a dark fade keeps the words readable */
+.bigwin canvas.bw-coins { z-index: 1; }
+.bw-hero, .bw-flash { display: none; }
+.bigwin[data-theme="thor"] { background: radial-gradient(95% 60% at 50% 45%, rgba(22,58,132,.86), rgba(3,8,26,.95) 80%); }
+.bigwin[data-theme="thor"] .bw-hero { display: flex; position: absolute; inset: 0; overflow: hidden; justify-content: center; align-items: stretch; pointer-events: none; }
+.bigwin[data-theme="thor"] .bw-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 46%; background: linear-gradient(180deg, transparent, rgba(3,8,26,.42) 38%, rgba(3,8,26,.72)); }
+.bw-hero canvas { position: relative; flex: none; height: 100%; width: auto; max-width: none; aspect-ratio: 2 / 3;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(180deg, transparent, #000 10%, #000 90%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(180deg, transparent, #000 10%, #000 90%, transparent); mask-composite: intersect; }
+.bw-hero video { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.bigwin[data-theme="thor"] .bw-in { z-index: 2; top: 64%; gap: 2px; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.bigwin[data-theme="thor"] .bw-t { font-size: clamp(32px, min(11vw, 7.2vh), 84px); }
+.bigwin[data-theme="thor"] .bw-e { font-size: clamp(12px, min(3.8vw, 2.5vh), 26px); }
+.bigwin[data-theme="thor"] .bw-amt { margin-top: 6px; font-size: clamp(30px, min(10vw, 6.8vh), 76px); }
+.bigwin[data-theme="thor"] .bw-skip { margin-top: 10px; color: rgba(255,255,255,.8); text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+.bigwin[data-theme="thor"] .bw-t:not(.up) { filter: drop-shadow(0 0 2px #000) drop-shadow(0 3px 6px #000d); }
+.bigwin[data-theme="thor"][data-tier="3"] .bw-t:not(.up) { filter: drop-shadow(0 3px 0 #5a2a00) drop-shadow(0 0 2px #000) drop-shadow(0 0 22px rgba(255,120,220,.8)); }
+.bigwin[data-theme="thor"] .bw-e { text-shadow: 0 0 3px #000, 0 2px 5px #000; }
+.bigwin[data-theme="thor"] .bw-amt { -webkit-text-stroke: 1px #2a1800; paint-order: stroke fill; filter: drop-shadow(0 0 2px #000) drop-shadow(0 3px 6px #000c); }
+.bigwin[data-theme="thor"] canvas.bw-coins { -webkit-mask-image: linear-gradient(180deg, transparent 57%, #000 69%); mask-image: linear-gradient(180deg, transparent 57%, #000 69%); }
+.bigwin[data-theme="thor"] .bw-flash { display: block; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; background: radial-gradient(70% 48% at 50% 32%, #fff, #cde9ff 30%, rgba(90,170,255,.45) 62%, transparent 88%); }
+.bigwin.zap .bw-flash { animation: bwzap .6s ease-out; }
+.bigwin.zap .bw-hero, .bigwin.zap canvas.bw-coins { animation: bwshake .45s linear; }
+@keyframes bwzap { 0% { opacity: 0; } 10% { opacity: .95; } 22% { opacity: .35; } 32% { opacity: .8; } 100% { opacity: 0; } }
+@keyframes bwshake { 0%, 100% { transform: none; } 12% { transform: translate(-7px, 3px); } 25% { transform: translate(6px, -4px); } 38% { transform: translate(-5px, -2px); } 52% { transform: translate(4px, 3px); } 68% { transform: translate(-2px, 1px); } 84% { transform: translate(1px, -1px); } }
+@media (prefers-reduced-motion: reduce) { .bigwin.zap .bw-hero, .bigwin.zap canvas.bw-coins { animation: none; } .bigwin.zap .bw-flash { animation-duration: .3s; } }
 /* idle: a sheen sweeps the reel window */
 
 @keyframes sheen { 0%, 62% { background-position: 130% 0; } 92%, 100% { background-position: -30% 0; } }
@@ -988,8 +1109,682 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 .notice-x { flex: none; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.08); color: #d8c38f; font-size: 14px; line-height: 1; }
 #v-lobby > .notice { margin-bottom: 8px; }
 @media (prefers-reduced-motion: reduce) { .notice-text { animation: none; transform: translate(0, -50%); } }
+/* v1.5.0 blackjack: the felt is a half-moon lying flat, seen from a player's chair (tilted back like a real table);
+   the dealer stands behind the straight far edge, five seats round the curved near edge */
+.bjv { gap: 6px !important; padding-top: 6px !important; padding-bottom: 6px !important; }
+@media (min-width: 700px) { .bjv { max-width: 760px !important; } }
+.bjv > * { flex: none; }
+.bj-bar { display: flex; align-items: baseline; gap: 10px; font-size: 13px; color: var(--muted); }
+.bj-bar b { font-family: var(--display); font-size: 18px; color: var(--ivory); }
+.bj-clock { margin-left: auto; font: 600 15px/1 var(--mono); color: var(--win); min-width: 2.5em; text-align: right; }
+.bj-clock.soon { color: #ff8a80; }
+.bj-scene { --cw: 20px; flex: none !important; position: relative; padding: 10px 0 6px; display: flex; flex-direction: column; justify-content: center; overflow: hidden; border-radius: 12px;
+  background: radial-gradient(80% 70% at 50% 18%, #2a2530, #121014 70%); }
+.bj-persp { position: relative; z-index: 1; perspective: 900px; perspective-origin: 50% -20%; width: var(--bj-fw, 96%); margin: calc(-1 * var(--bj-lift, 0px)) auto 0; }
+.bj-felt {
+  position: relative; width: 100%; aspect-ratio: 1.75; transform: rotateX(40deg); transform-origin: 50% 100%;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  background: radial-gradient(70% 90% at 50% 10%, #1f7a4f, #135c3a 55%, #0b3d26);
+  border: clamp(10px, 2.6vw, 18px) solid #3b2416; border-top-width: 4px;
+  box-shadow: inset 0 0 0 2px #c9a54a, inset 0 10px 40px rgba(0,0,0,.35), 0 18px 30px rgba(0,0,0,.6);
+  outline: 2px solid #1c0f08; outline-offset: -1px;
+  background-clip: padding-box;
+}
+.bj-felt::before { /* the padded leather rail round the curve */
+  content: ""; position: absolute; inset: calc(-1 * clamp(10px, 2.6vw, 18px)); top: -4px; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(120% 120% at 50% 0%, transparent 60%, rgba(255,255,255,.07) 75%, transparent 90%);
+}
+.bj-print { position: absolute; left: 50%; top: 40%; transform: translateX(-50%); margin: 0; width: 60%; text-align: center; color: rgba(242,210,122,.75); pointer-events: none; display: grid; gap: 2px; }
+.bj-print b { font-family: var(--display); font-size: calc(var(--cw) * .42); letter-spacing: .14em; }
+.bj-print small { font-size: calc(var(--cw) * .28); letter-spacing: .08em; opacity: .8; }
+.bj-shoe { position: absolute; right: 3%; top: 3%; width: 7%; aspect-ratio: .8; border-radius: 4px 12px 4px 4px; background: linear-gradient(160deg, #2c2c31, #0c0c0d); border: 1px solid #6e5a2a; box-shadow: 0 4px 6px rgba(0,0,0,.5); }
+.bj-shoe::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: 10%; height: 30%; border-radius: 2px; background: repeating-linear-gradient(45deg, #7a1f25 0 3px, #94303a 3px 6px); }
+.bj-dhand { position: absolute; left: 50%; top: 6%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.bj-cards { display: flex; align-items: center; min-height: calc(var(--cw) * 1.4); }
+.bj-cards .card + .card { margin-left: calc(var(--cw) * -.45); }
+.bj-tot { font: 600 max(9px, calc(var(--cw) * .36))/1.5 var(--mono); background: rgba(0,0,0,.55); color: var(--ivory); padding: 0 7px; border-radius: 999px; min-height: 1.5em; }
+.bj-tot:empty { visibility: hidden; }
+.bj-tot.bust { background: #8e1d24; } .bj-tot.bj { background: var(--brass); color: var(--ink); }
+.bj-seat { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 3px; width: 19%; }
+.bj-spot { position: relative; width: calc(var(--cw) * 1.5); aspect-ratio: 1; border-radius: 50%; border: 2px dashed rgba(242,210,122,.7); display: grid; place-items: center; background: rgba(0,0,0,.08); padding: 0; color: var(--win); font: 600 max(9px, calc(var(--cw) * .36))/1.1 var(--mono); }
+button.bj-spot { cursor: pointer; border-style: dashed; font-family: inherit; white-space: nowrap; overflow: hidden; font-size: max(9px, calc(var(--cw) * .42)); }
+button.bj-spot:hover { background: rgba(242,210,122,.12); }
+.bj-seat.me .bj-spot { border-style: dashed; border-color: var(--win); box-shadow: 0 0 0 2px rgba(242,210,122,.35), 0 0 14px rgba(242,210,122,.45); }
+.bj-seat.turn .bj-spot { animation: bjPulse 1s ease-in-out infinite; }
+@keyframes bjPulse { 50% { box-shadow: 0 0 0 4px rgba(255,255,255,.55), 0 0 18px rgba(255,255,255,.5); } }
+.bj-stack { position: relative; width: calc(var(--cw) * 1.05); aspect-ratio: 1; }
+.bj-stack .chip { position: absolute; inset: 0; width: 100%; height: 100%; font-size: 9px; display: grid; place-items: center; pointer-events: none; }
+.bj-amt { position: absolute; left: 50%; bottom: -4px; transform: translate(-50%, 100%); font: 600 max(8px, calc(var(--cw) * .34))/1.4 var(--mono); color: var(--ivory); background: rgba(0,0,0,.6); border-radius: 999px; padding: 0 5px; white-space: nowrap; }
+.bj-hands { position: absolute; left: 50%; bottom: calc(100% - var(--cw) * .2); transform: translateX(-50%); display: flex; gap: 6px; align-items: flex-end; }
+.bj-hand { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.bj-hand.cur .bj-cards { filter: drop-shadow(0 0 6px rgba(255,255,255,.8)); }
+.bj-scene .bj-hands.two { --cw: calc(var(--fcw) * .8); }
+.bj-name { margin-top: calc(var(--cw) * .5 + 5px); font-size: max(8px, calc(var(--cw) * .4)); color: var(--ivory); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: rgba(0,0,0,.45); padding: 0 6px; border-radius: 999px; }
+.bj-seat.me .bj-name { color: var(--ink); background: var(--win); }
+.bj-res { position: absolute; top: -6px; right: -18px; font: 700 max(9px, calc(var(--cw) * .42))/1.4 var(--mono); padding: 0 6px; border-radius: 999px; z-index: 3; opacity: 0; transform: scale(.6); transition: opacity .25s, transform .25s; white-space: nowrap; }
+.bj-res.show { opacity: 1; transform: none; }
+.bj-res.w { background: var(--win); color: var(--ink); } .bj-res.l { background: #8e1d24; color: #fff; } .bj-res.p { background: #555; color: #fff; }
+.bj-msg { align-self: center; margin: 0; padding: 4px 14px; min-height: 1.6em; border-radius: 999px; background: rgba(0,0,0,.65); color: var(--ivory); font-size: 13px; white-space: nowrap; max-width: 94%; overflow: hidden; text-overflow: ellipsis; }
+.bj-msg:empty { visibility: hidden; }
+.bj-msg .w { color: var(--win); font-weight: 600; }
+.bj-ctl { display: grid; gap: 6px; }
+/* the player's own view: the dealer's hand and mine, big */
+.bj-me { flex: 2 1 0 !important; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 12px;
+  background: radial-gradient(90% 70% at 50% 35%, #1a6a45, #0f4a30 60%, #0a3322); box-shadow: inset 0 0 0 1px rgba(242,210,122,.35), inset 0 0 30px rgba(0,0,0,.4); }
+.bjm-dealer { --cw: clamp(26px, 4.6vh, 46px); display: flex; align-items: center; justify-content: center; gap: 10px; min-height: calc(var(--cw) * 1.4 + 4px); }
+.bjm-lab { font-size: 12px; letter-spacing: .1em; color: rgba(242,210,122,.85); }
+.bjm-dh { display: flex; align-items: center; gap: 8px; }
+.bjm-dh .bj-tot, .bjm-hands .bj-tot { font-size: 14px; padding: 1px 9px; }
+.bjm-main { --cw: clamp(34px, 7vh, 66px); flex: 1 1 auto; min-height: 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.bjm-hands { display: flex; gap: calc(var(--cw) * .4); align-items: flex-end; }
+.bjm-hands.two { --cw: clamp(28px, 5.6vh, 52px); }
+.bjm-hands .bj-hand { gap: 4px; }
+.bjm-hands .bj-hand.cur .bj-cards { filter: drop-shadow(0 0 8px rgba(255,255,255,.85)); }
+.bjm-bet { position: relative; width: clamp(70px, 10.5vh, 108px); aspect-ratio: 1; border-radius: 50%; border: 2px dashed rgba(242,210,122,.75); display: grid; place-items: center; flex: none;
+  background: radial-gradient(circle, rgba(242,210,122,.10), rgba(0,0,0,.12) 70%); box-shadow: inset 0 0 18px rgba(0,0,0,.35); margin-bottom: 8px; }
+.bjm-bet::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; border: 1px solid rgba(242,210,122,.25); pointer-events: none; }
+.bjm-bet.open { animation: bjRing 2.4s ease-in-out infinite; }
+@keyframes bjRing { 50% { border-color: #ffe9a8; box-shadow: inset 0 0 18px rgba(0,0,0,.35), 0 0 16px rgba(242,210,122,.45); } }
+.bjm-bet .bjm-empty { font-size: 12px; letter-spacing: .12em; color: rgba(244,236,214,.6); text-align: center; line-height: 1.4; }
+.bjm-stack { position: relative; width: 52%; aspect-ratio: 1; }
+.bjm-stack .chip { position: absolute; left: 0; width: 100%; height: 100%; font-size: 11px; display: grid; place-items: center; pointer-events: none; box-shadow: 0 2px 0 rgba(0,0,0,.5), 0 4px 6px rgba(0,0,0,.35), inset 0 0 0 2px rgba(0,0,0,.25); }
+.bjm-stack .chip.drop { animation: bjDrop .32s cubic-bezier(.3,1.4,.5,1) both; }
+@keyframes bjDrop { from { transform: translateY(-40px) scale(1.15); opacity: 0; } }
+.bjm-amt { position: absolute; left: 50%; bottom: -4px; transform: translate(-50%, 50%); font: 700 14px/1.5 var(--mono); color: var(--ink); background: linear-gradient(180deg, #ffe39a, #d4af37); padding: 0 10px; border-radius: 999px; box-shadow: 0 2px 6px rgba(0,0,0,.45); white-space: nowrap; }
+.bjm-res { position: absolute; top: 4px; right: 4px; font: 700 20px/1.3 var(--mono); padding: 2px 12px; border-radius: 999px; opacity: 0; transform: scale(.6); transition: opacity .25s, transform .25s; }
+.bjm-res.show { opacity: 1; transform: none; }
+.bjm-res.w { background: var(--win); color: var(--ink); } .bjm-res.l { background: #8e1d24; color: #fff; } .bjm-res.p { background: #555; color: #fff; }
+.bjm-sit { padding: 10px 28px; font-size: 16px; border-radius: 999px; }
+/* the four decisions: glossy buttons with an icon, a light sweep while it is my turn, a press that gives */
+.bj-acts { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.bj-act { --a: #2f9a4a; --b: #1d6b31; position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,.28); border-radius: 14px; padding: 8px 4px 9px; color: #fff;
+  display: grid; justify-items: center; gap: 2px; font-size: 15px; font-weight: 700; letter-spacing: .06em; text-shadow: 0 1px 2px rgba(0,0,0,.45);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--a) 70%, #fff) 0%, var(--a) 38%, var(--b) 100%);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--b) 70%, #000), 0 8px 14px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.45);
+  transition: transform .08s ease, box-shadow .08s ease, filter .2s; animation: bjIn .35s cubic-bezier(.2,1.3,.4,1) both; }
+.bj-act:nth-child(2) { animation-delay: .05s; } .bj-act:nth-child(3) { animation-delay: .1s; } .bj-act:nth-child(4) { animation-delay: .15s; }
+@keyframes bjIn { from { transform: translateY(18px) scale(.9); opacity: 0; } }
+.bj-act::before { content: ""; position: absolute; left: 6%; right: 6%; top: 2px; height: 42%; border-radius: 12px 12px 40% 40%; background: linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0)); pointer-events: none; }
+.bj-act::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent); transform: skewX(-18deg); animation: bjSweep 2.6s ease-in-out infinite; pointer-events: none; }
+.bj-act:nth-child(2)::after { animation-delay: .25s; } .bj-act:nth-child(3)::after { animation-delay: .5s; } .bj-act:nth-child(4)::after { animation-delay: .75s; }
+@keyframes bjSweep { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+.bj-act .ico { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 800 15px/1 var(--mono); background: rgba(0,0,0,.22); box-shadow: inset 0 1px 2px rgba(0,0,0,.4), 0 1px 0 rgba(255,255,255,.25); }
+.bj-act .ico svg { width: 16px; height: 16px; }
+.bj-act:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--b) 70%, #000), 0 3px 6px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.35); filter: brightness(1.1); }
+.bj-act:disabled { filter: grayscale(.85) brightness(.6); box-shadow: 0 2px 0 rgba(0,0,0,.5); }
+.bj-act:disabled::after { display: none; }
+.bj-act.hit { --a: #34b356; --b: #17692c; } .bj-act.stand { --a: #d8353e; --b: #7c141b; } .bj-act.dbl { --a: #3b6ee0; --b: #172f7a; } .bj-act.split { --a: #9258d6; --b: #4a2382; } .bj-act.sur { --a: #8a8f99; --b: #3d424c; }
+.bj-act:nth-child(5) { animation-delay: .2s; } .bj-act:nth-child(5)::after { animation-delay: 1s; }
+.bj-tot.sur { background: #5b606b; color: #e6e8ec; white-space: nowrap; }
+.sur .bj-cards { opacity: .45; filter: grayscale(.6); }
+/* the time left for a decision or for betting: a bar that runs down */
+.bj-time { height: 4px; border-radius: 999px; background: rgba(0,0,0,.35); overflow: hidden; }
+.bj-time i { display: block; height: 100%; width: var(--p, 0%); border-radius: inherit; background: linear-gradient(90deg, #f2d27a, #ffe9a8); box-shadow: 0 0 8px rgba(242,210,122,.7); transition: width .25s linear, background .3s; }
+.bj-time.soon i { background: linear-gradient(90deg, #ff5d5d, #ff9a8a); box-shadow: 0 0 8px rgba(255,93,93,.8); }
+.bj-betrow { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.bj-chips { display: flex; gap: 5px; }
+.bj-chips .chip { width: 40px; height: 40px; font-weight: 700; box-shadow: 0 3px 0 rgba(0,0,0,.55), 0 6px 10px rgba(0,0,0,.4), inset 0 0 0 2px rgba(0,0,0,.25), inset 0 0 0 5px rgba(255,255,255,.18);
+  transition: transform .15s cubic-bezier(.3,1.6,.5,1), box-shadow .15s; animation: bjIn .35s cubic-bezier(.2,1.3,.4,1) both; }
+.bj-chips .chip:nth-child(2) { animation-delay: .04s; } .bj-chips .chip:nth-child(3) { animation-delay: .08s; } .bj-chips .chip:nth-child(4) { animation-delay: .12s; } .bj-chips .chip:nth-child(5) { animation-delay: .16s; }
+.bj-chips .chip:hover { transform: translateY(-4px); }
+.bj-chips .chip:active, .bj-chips .chip.tap { transform: translateY(-6px) scale(1.08); box-shadow: 0 0 0 3px rgba(242,210,122,.8), 0 0 18px rgba(242,210,122,.7), 0 8px 12px rgba(0,0,0,.45); }
+.bj-small { position: relative; display: inline-flex; align-items: center; gap: 5px; border: 1px solid rgba(242,210,122,.7); color: #ffe7a6; border-radius: 999px; padding: 6px 13px; font-size: 13px; font-weight: 600; white-space: nowrap;
+  background: linear-gradient(180deg, rgba(255,231,166,.16), rgba(0,0,0,.25)); box-shadow: 0 2px 0 rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.18); transition: transform .08s, box-shadow .08s; }
+.bj-small:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 0 0 rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.18); }
+.bj-small i { font-style: normal; font-size: 14px; line-height: 1; }
+.bj-small:disabled { opacity: .4; }
+.bj-betrow .bj-small { flex-direction: column; gap: 1px; width: 44px; padding: 4px 0; border-radius: 12px; font-size: 10px; }
+.bj-betrow .bj-small i { font-size: 16px; }
+.bjm-sit { position: relative; overflow: hidden; padding: 11px 34px !important; font-size: 17px !important; letter-spacing: .2em; border-radius: 999px; border: 1px solid #fff3c4 !important;
+  background: linear-gradient(180deg, #ffe9a8, #d4af37 55%, #a8841f) !important; box-shadow: 0 4px 0 #6e5413, 0 10px 20px rgba(0,0,0,.45), 0 0 24px rgba(242,210,122,.35); animation: bjBreath 2s ease-in-out infinite; }
+.bjm-sit::after { content: ""; position: absolute; top: 0; bottom: 0; width: 35%; left: -50%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.7), transparent); transform: skewX(-18deg); animation: bjSweep 2.4s ease-in-out infinite; }
+@keyframes bjBreath { 50% { box-shadow: 0 4px 0 #6e5413, 0 10px 20px rgba(0,0,0,.45), 0 0 36px rgba(242,210,122,.65); } }
+@media (prefers-reduced-motion: reduce) { .bj-act, .bj-chips .chip, .bjm-bet.open, .bjm-sit { animation: none; } .bj-act::after, .bjm-sit::after { display: none; } }
+.bj-info { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); min-height: 26px; }
+.bj-info .bj-bal { margin-left: auto; font-family: var(--mono); color: var(--ivory); }
+.bj-info .bj-bal i { font-style: normal; color: #7fb4ff; }
+.bj-info .bj-bal b { font-weight: 500; color: #ff8a80; }
+@media (prefers-reduced-motion: reduce) { .bj-seat.turn .bj-spot { animation: none; outline: 2px solid #fff; } }
+/* lobby tiles */
+.bjt-seats { display: flex; gap: 4px; justify-content: center; padding: 6px 0 2px; }
+.bjt-seats i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--brass-lo); }
+.bjt-seats i.on { background: var(--brass); border-color: var(--brass); }
+.bjt-felt { height: 46px; border-radius: 0 0 50% 50% / 0 0 100% 100%; background: radial-gradient(70% 90% at 50% 10%, #1f7a4f, #0b3d26); border: 3px solid #3b2416; border-top-width: 1px; display: grid; place-items: center; font: 600 9px/1 var(--display); letter-spacing: .12em; color: rgba(242,210,122,.75); }
+.bjt-st { font-size: 11px; color: var(--muted); text-align: center; }
+/* ---- 雷神之锤 (from 俱乐部) ---- */
+.actrow{ display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; min-height: 38px; }
+#v-thor{ --tc: clamp(38px, min(14.2vw, 7vh), 88px); }
+.tn-sky{ position: absolute; inset: 0; pointer-events: none; z-index: -1; background: radial-gradient(60% 40% at 30% 0%, rgba(140,190,255,.5), transparent 70%); opacity: 0; animation: tnsky 7s infinite; }
+.btable.tn.free .tn-sky{ animation-duration: 2.6s; }
+.tn-head > b{ color: #cfe8ff !important; text-shadow: 0 0 12px rgba(90,170,255,.9) !important; }
+.tn-bar{ display: flex; justify-content: center; align-items: center; gap: 10px; min-height: 26px; }
+.tn-mult{ font: 900 20px/1 var(--mono); color: #fff; background: radial-gradient(circle at 35% 30%, #a8e0ff, #2f7fe0 60%, #0b1f63); border: 2px solid #d9f2ff; border-radius: 999px; padding: 3px 12px; box-shadow: 0 0 14px rgba(90,170,255,.9); }
+.tn-mult.pump{ animation: tnpump .45s cubic-bezier(.2,1.8,.4,1); }
+.tn-win{ font: 800 15px/1 var(--mono); color: var(--win); min-width: 0; }
+.tboard{ position: relative; width: calc(var(--tc) * 6); height: calc(var(--tc) * 5); margin: 0 auto; border-radius: 10px; overflow: hidden; border: 2px solid #7fb8ff; background: repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 calc(var(--tc) - 1px), rgba(130,180,255,.12) calc(var(--tc) - 1px) var(--tc)), linear-gradient(180deg, #121c44, #070b20); box-shadow: inset 0 0 22px rgba(0,0,0,.85), 0 0 18px rgba(80,150,255,.45); }
+.tcell{ position: absolute; top: 0; width: calc(100% / 6); height: 20%; display: grid; place-items: center; will-change: transform; }
+.tcell .art{ width: 84%; height: 84%; overflow: visible; }
+.tcell.win .art{ animation: gwin .3s ease-in-out infinite alternate; filter: drop-shadow(0 0 6px #e8f6ff) drop-shadow(0 0 12px #4aa8ff); }
+.tcell.pop{ animation: tnzap .34s ease-in forwards; }
+.tcell .mv{ position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 900 calc(var(--tc) * .3)/1 var(--mono); color: #fff; text-shadow: 0 0 6px #0b1f63, 0 0 10px #4aa8ff, 0 2px 0 #0b1f63; white-space: nowrap; }
+.tcell.orb .art{ animation: orbspin 2.4s linear infinite; }
+.tcell.orb.dormant .art{ animation: none; filter: none; }
+.tcell.orb.dormant .mv{ opacity: 0; transform: translate(-50%, -50%) scale(.3); }
+.tcell.orb .mv{ transition: opacity .15s, transform .15s; }
+.tcell.orb.charged .art{ animation: orbcharge .7s ease-out; }
+.tcell.orb.charged .mv{ animation: mvpop .55s cubic-bezier(.2,1.8,.4,1); }
+.tcell.star .art{ animation: gstar 1.2s ease-in-out infinite alternate; }
+.tn-fx{ position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+.tn-flash{ position: absolute; inset: 0; pointer-events: none; z-index: 4; background: radial-gradient(circle at var(--fx, 50%) var(--fy, 40%), rgba(220,240,255,.75), rgba(120,180,255,.15) 45%, transparent 70%); animation: tnflash .45s ease-out forwards; }
+.tn-opts{ min-height: 0; }
+.tn-buy, .tn-ante{ padding: 7px 12px; font-size: 13px; border-radius: 999px; }
+.tn-buy{ color: #ffe08a; border-color: #ffd860; background: linear-gradient(180deg, rgba(160,20,30,.55), rgba(60,8,12,.55)); }
+.tn-buy b{ font-family: var(--mono); }
+.tn-ante small{ font-size: 10px; opacity: .8; font-weight: 500; }
+.tn-ante[aria-pressed="true"]{ color: var(--ink); background: linear-gradient(180deg, #a8e0ff, #2f7fe0); border-color: #d9f2ff; }
+.tn-buy:disabled{ opacity: .35; }
+#v-thor .btn.big{ min-width: 0; flex: 1 1 auto; max-width: 50%; }
+.buy-in{ max-width: 380px; text-align: center; }
+.buy-what{ margin: 4px 0 10px; font-size: 15px; color: var(--ivory); }
+.buy-price{ display: grid; justify-items: center; gap: 2px; margin-bottom: 8px; }
+.buy-price small{ font-size: 12px; color: var(--muted); }
+.buy-price b{ font: 800 30px/1.1 var(--mono); color: var(--win); }
+.buy-price span{ font-size: 12px; color: var(--muted); }
+.buy-in .actrow .btn{ min-width: 40%; padding: 10px 14px; border-radius: 10px; }
+.deco-storm{ --bulb: #7fc8ff; }
+.deco-storm .amb i{ bottom: auto; top: var(--y); width: 2px; height: calc(18px * var(--s)); background: linear-gradient(180deg, transparent, rgba(180,220,255,.7)); border-radius: 0; animation: rain var(--d) linear infinite; animation-delay: var(--l); }
+.btable.deco{ isolation: isolate; }
+.btable.deco > .bulbs, .btable.deco > .amb{ position: absolute; pointer-events: none; z-index: -1; }
+.btable.deco.winfx .bulbs i{ animation-duration: .7s; }
+.btable.deco.winfx{ animation: machglow .45s ease-in-out 6 alternate; }
+.mg-title{ display: flex; justify-content: center; align-items: baseline; gap: 8px; }
+.mg-title b{ font-family: var(--display); color: var(--brass); font-size: clamp(16px, 2.8vh, 24px); letter-spacing: .12em; }
+.btn.big.holdgo{ background: linear-gradient(180deg, #ffe08a, #d4a017); animation: holdgo 1s ease-in-out infinite alternate; }
+.mg-banner{ position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; align-content: center; gap: 6px; background: rgba(0,0,0,.72); text-align: center; pointer-events: none; }
+.mg-banner b{ font: 900 clamp(26px, 6vh, 48px)/1.1 var(--display); color: #ffe08a; text-shadow: 0 0 18px rgba(255,180,0,.7); letter-spacing: .06em; }
+.mg-banner span{ font-size: 15px; color: var(--ivory); }
+.mg-banner.pop b{ animation: banner .6s cubic-bezier(.2,1.6,.4,1); }
+.betbar{ display: flex; align-items: center; gap: 8px; position: relative; }
+.bb-btn{ width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--brass-lo); background: rgba(0,0,0,.35); color: var(--brass); font: 700 22px/1 var(--mono); padding: 0; }
+.bb-max{ width: auto; border-radius: 999px; padding: 0 12px; font-size: 13px; letter-spacing: .06em; }
+.bb-menu{ margin-left: auto; color: var(--ivory); font-size: 18px; }
+.bb-amt{ flex: 1 1 auto; height: 48px; border-radius: 12px; border: 1px solid var(--brass); background: linear-gradient(180deg, #2a2418, #0f0d09); color: var(--ivory); display: flex; align-items: baseline; justify-content: center; gap: 8px; box-shadow: inset 0 0 12px rgba(212,175,55,.15); }
+.bb-amt small{ font-size: 12px; color: var(--muted); }
+.bb-amt b{ font: 700 clamp(18px, 3vh, 24px)/48px var(--mono); color: var(--win); font-variant-numeric: tabular-nums; }
+.bb-pop{ position: absolute; bottom: calc(100% + 8px); left: 0; right: 0; margin: 0 auto; z-index: 40; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 10px; max-width: 420px; border-radius: 14px; background: var(--rail); border: 1px solid var(--brass-lo); box-shadow: 0 8px 22px rgba(0,0,0,.55); }
+.bb-pop button{ border: 1px solid var(--brass-lo); background: transparent; color: var(--ivory); border-radius: 8px; padding: 9px 4px; font: 600 14px/1 var(--mono); }
+.bb-pop button[aria-pressed="true"]{ background: var(--brass); color: var(--ink); border-color: var(--brass); }
+.bb-pop button:disabled{ opacity: .3; }
+.betbar button:disabled{ opacity: .35; }
+@media (max-height: 600px){#v-thor{ --tc: clamp(30px, min(14.2vw, 5.4vh), 88px); }}
+.gm-win{ position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); z-index: 4; pointer-events: none; font: 900 clamp(22px, 5vh, 40px)/1 var(--mono); color: #fff6c8; text-shadow: 0 0 12px rgba(255,200,0,.9), 0 3px 0 #8a5a00; opacity: 0; }
+.gm-win.show{ animation: gmwin 1.1s ease-out forwards; }
+.spdbtn{ border-radius: 999px; padding: 8px 12px; font: 700 15px/1 var(--mono); min-width: 3.4em; }
+.spdbtn.fast{ background: var(--brass); color: var(--ink); }
+.autobtn{ border-radius: 999px; padding: 8px 16px; font-size: 15px; min-width: 6.5em; }
+.autobtn.on{ background: #c4161c; border-color: #ff6b6b; color: #fff; }
+.autopop{ position: absolute; bottom: calc(100% + 8px); right: 0; z-index: 40; display: grid; gap: 6px; padding: 10px; min-width: 9em; border-radius: 12px; background: var(--rail); border: 1px solid var(--brass-lo); box-shadow: 0 8px 20px rgba(0,0,0,.5); }
+.autopop .note{ text-align: center; }
+.autopop button{ border: 1px solid var(--brass-lo); background: transparent; color: var(--ivory); border-radius: 8px; padding: 7px 10px; font-size: 14px; }
+.autopop button:hover{ border-color: var(--brass); color: var(--win); }
+.btable.col.cabinet{
+  --cab-metal: #ae6c36;
+  --cab-light: #ffd98d;
+  --cab-dark: #32100e;
+  --cab-glow: #ff9d5148;
+  --cab-edge: #763b27;
+  flex: 1 0 auto !important;
+  justify-content: center;
+  gap: 7px;
+  padding: 12px clamp(9px, 2vw, 17px);
+  border: 2px solid var(--cab-metal);
+  border-radius: 21px;
+  background:
+    radial-gradient(100% 85% at 50% 0%, var(--cab-glow), transparent 80%),
+    repeating-linear-gradient(120deg, #ffffff05 0 1px, transparent 1px 7px),
+    linear-gradient(145deg, var(--cab-dark), #0b0911 80%);
+  box-shadow: inset 0 0 0 3px #0b080b, inset 0 0 0 4px var(--cab-edge), 0 5px 16px #0007;
+}
+.btable.col.cabinet-thor{
+  --cab-metal: #6884af;
+  --cab-light: #d5eeff;
+  --cab-dark: #142748;
+  --cab-glow: #5290de54;
+  --cab-edge: #3a537a;
+}
+.cabinet .bulbs{ inset: 6px; }
+.cabinet .bulbs i{ width: 4px; height: 4px; margin: -2px 0 0 -2px; }
+.cabinet .mg-title{
+  align-self: center;
+  gap: 3px 9px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 3px clamp(9px, 3vw, 23px);
+  border-block: 1px solid var(--cab-edge);
+  background: linear-gradient(90deg, transparent, var(--cab-glow) 50%, transparent);
+}
+.cabinet .mg-title b{ color: var(--cab-light); font-size: clamp(18px, min(3vh, 6.4vw), 26px); text-shadow: 0 0 12px var(--cab-glow); }
+.cabinet .mg-title .note{ color: var(--ivory); text-align: center; text-wrap: balance; }
+.cabinet .tmsg{ color: var(--ivory); text-shadow: 0 1px 4px #000; }
+.cabinet-crown{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 1.5vw, 16px);
+  min-height: clamp(68px, 13vh, 126px);
+  padding: 0 4px;
+  background: radial-gradient(ellipse at 50% 64%, var(--cab-glow), transparent 70%);
+}
+.cabinet-crown .mg-title{
+  flex: 0 0 clamp(116px, 34%, 178px);
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.cabinet-crown .mg-title b{ white-space: nowrap; }
+.cabinet .mgrid, .cabinet .tboard{
+  align-self: center;
+  border-color: var(--cab-light);
+  border-radius: 8px;
+  box-shadow: inset 0 0 13px #000b, 0 0 0 2px var(--cab-edge), 0 0 14px var(--cab-glow);
+}
+.cabinet .mgrid{
+  width: min(100%, calc(var(--mc) * 5 + 26px));
+  grid-template-columns: repeat(5, minmax(0, var(--mc)));
+  background: #21080a;
+}
+.cabinet .tboard{ max-width: 100%; margin: 0; flex: none; }
+.cabinet-character{
+  --sprite-height: clamp(68px, 13vh, 126px);
+  display: grid;
+  place-items: center;
+  height: var(--sprite-height);
+  min-width: 0;
+  pointer-events: none;
+}
+.cabinet-thor-art{ flex: 0 1 230px; }
+.cabinet-character .slot-sprite{ display: none; }
+.cabinet[data-bonus] .cabinet-crown{ position: relative; z-index: 6; }
+.cabinet[data-bonus] .slot-idle{ display: none; }
+.cabinet[data-bonus] .cabinet-character .slot-sprite{
+  display: block;
+  animation: hero-reward 1.5s steps(1, end) both;
+  filter: drop-shadow(0 0 11px var(--cab-light));
+}
+.cabinet[data-bonus="jackpot"] .cabinet-character .slot-sprite{
+  filter: drop-shadow(0 0 15px #ffc857);
+}
+@media (max-height: 700px){.cabinet .tmsg{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.3em; font-size: 12px; }}
+@media (max-height: 700px){.cabinet-crown .mg-title .note{ font-size: 11px; }}
+@media (max-height: 700px){.cabinet .tn-bar{ min-height: 20px; }}
+@media (max-height: 700px){.cabinet .tn-mult{ font-size: 15px; padding: 2px 9px; }}
+@media (max-height: 700px){#v-thor .tn-opts .btn{ padding: 4px 10px; font-size: 12px; }}
+@media (max-height: 700px){#v-thor .tn-ante small{ display: none; }}
+@media (max-height: 700px){#v-thor .acts{ gap: 3px; }}
+@media (max-width: 480px){.btable.col.cabinet{ padding-inline: 8px; }}
+@media (max-width: 480px){.cabinet .mgrid{ padding-inline: 3px; gap: 2px; }}
+@media (max-width: 480px){.cabinet-crown .mg-title{ padding-inline: 4px; }}
+@media (max-width: 480px){.cabinet-crown .mg-title .note{ font-size: 11px; }}
+@media (max-width: 360px){.cabinet .mgrid{ padding-inline: 0; }}
+@media (prefers-reduced-motion: reduce){.cabinet[data-bonus] .cabinet-character .slot-sprite, .btable.cabinet.winfx, .cabinet .tn-sky{ animation-name: none; }}
+@media (prefers-reduced-motion: reduce){.cabinet[data-bonus] .slot-sprite{ background-position: 100% 60%; }}
+.tboard::after{ content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3; border-radius: inherit; background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.13) 47%, rgba(255,255,255,.22) 50%, rgba(255,255,255,.13) 53%, transparent 62%) no-repeat; background-size: 250% 100%; animation: sheen 7s ease-in-out infinite; }
+.tboard{ position: relative; }
+#v-thor .tboard::after{ animation-delay: -5s; }
+@media (prefers-reduced-motion: reduce){.tboard::after{ animation: none !important; }}
+.btable.col.cabinet{
+  isolation: isolate;
+  --frame-width: clamp(19px, 5.5vw, 41px);
+  background:
+    radial-gradient(95% 70% at 49% 9%, var(--cab-glow), transparent 77%),
+    linear-gradient(128deg, #ffffff10, transparent 38%, #ffffff09 52%, transparent 68%),
+    linear-gradient(155deg, var(--cab-dark), #0a090f 83%);
+  border: 1px solid var(--cab-edge);
+  border-radius: var(--cab-radius, 21px);
+  box-shadow: inset 0 0 36px #0009, 0 8px 23px #0009;
+}
+.btable.col.cabinet::before{
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  border: var(--frame-width) solid transparent;
+  border-image: var(--cab-model) 96 stretch;
+}
+.cabinet-thor{ --cab-model: url("art/cabinets/thor.webp"); --cab-radius: 15px; }
+.cabinet .bulbs{ inset: 9px; }
+.cabinet .bulbs i{ opacity: .2; }
+.cabinet .cabinet-crown{
+  width: min(100%, 560px);
+  align-self: center;
+  padding-inline: clamp(6px, 2.3%, 16px);
+  background:
+    radial-gradient(ellipse at 52% 63%, var(--cab-glow), transparent 70%),
+    linear-gradient(90deg, transparent 4%, #ffffff09 50%, transparent 96%);
+}
+.cabinet .cabinet-crown.solo{
+  min-height: clamp(56px, 10vh, 94px);
+}
+.cabinet .mg-title{
+  flex: 0 0 clamp(112px, 38%, 190px);
+  padding: 1px 0;
+  gap: 3px;
+  border: 0;
+  background: none;
+}
+.cabinet .cabinet-crown.solo .mg-title{ flex: 0 1 auto; }
+.cabinet .mg-title b{
+  font: 700 clamp(18px, min(4.1vh, 6.55vw), 34px)/1.14 "Cabinet Serif SC", "Noto Serif CJK SC", "Songti SC", serif;
+  letter-spacing: .03em;
+  color: var(--cab-light) !important;
+  text-shadow: 0 1px 0 #fff4, 0 2px 1px #000b, 0 0 16px var(--cab-glow) !important;
+}
+.cabinet .mg-title .note{
+  color: color-mix(in srgb, var(--cab-light) 72%, white);
+  font-size: clamp(10px, 1.4vh, 12px);
+  line-height: 1.35;
+  letter-spacing: .025em;
+  text-wrap: balance;
+}
+.cabinet .mg-title::after{
+  content: "";
+  width: 64%;
+  height: 1px;
+  margin-top: 3px;
+  background: linear-gradient(90deg, transparent, var(--cab-light), transparent);
+  opacity: .38;
+}
+.cabinet .frbox{ width: min(100%, calc(var(--mc) * 5 + 26px)); }
+.cabinet .frbox .mgrid{ width: 100%; }
+.cabinet .gboard{ max-width: 100%; }
+.cabinet .mgrid{ position: relative; }
+.cabinet :is(.gcell, .tcell):not(.win) .art{
+  filter: drop-shadow(0 2px 3px #000a);
+}
+.cabinet .lmarks i{
+  color: #ecd4bb;
+  border-color: #9d6b49;
+  background: linear-gradient(#583632, #1d1218);
+}
+.cabinet .lmarks i.on{ background: var(--win); color: var(--ink); }
+.cabinet-character.mascot{ flex: 0 1 250px; }
+.cabinet[data-bonus] .slot-sprite.mascot{
+  animation: mascot-reward 2s steps(1, end) both;
+}
+.cabinet-preview{
+  min-height: 34px;
+  flex: none;
+  padding: 4px 9px;
+  border: 1px solid var(--brass-lo);
+  border-radius: 999px;
+  color: var(--win);
+  background: #241d14;
+  font: 600 12px/1 var(--body);
+  white-space: nowrap;
+}
+.cabinet-preview:focus-visible{ outline: 2px solid var(--win); }
+@media (max-width: 360px){.cabinet-preview{ padding-inline: 6px; }}
+@media (prefers-reduced-motion: reduce){.cabinet[data-bonus] .slot-sprite.mascot{
+    animation: none;
+    background-position: 42.857143% 60%;
+  }}
+
+/* v1.5.1: VIP 雷神之锤 lobby tiles and machine number */
+.slot-idle { background: var(--idle-art) center / 100% 100% no-repeat; }
+@media (prefers-reduced-motion: reduce) { .slot-idle { background: var(--reward-art) 0 0 / 400% 600% no-repeat; } }
+.mtabs { display: flex; align-items: center; }
+.mt-pick { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--brass); background: linear-gradient(180deg, #2a2418, #0f0d09); color: var(--ivory); border-radius: 999px; padding: 4px 14px 4px 6px; font-size: 13px; }
+.mt-pick svg.art { width: 26px; height: 26px; }
+.mt-pick span { color: var(--muted); letter-spacing: .08em; }
+.mt-pick .mt-cur { color: var(--win); font-size: 15px; }
+.btiles.tntiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tntile .bt-head b { font-size: 14px; white-space: nowrap; }
+.tntile .tnt-art { display: block; height: 92px; background: url("art/thor-banner.webp") 74% 20% / cover no-repeat, #0c1830; border: 2px solid #6884af; border-radius: 10px; }
+.tntile .tnt-st { font-size: 11px; color: var(--muted); text-align: center; }
+/* the whole machine fits one screen: the cells shrink with the height left over */
+#v-thor { --tc: clamp(30px, calc((87.5dvh - 322px) / 5), 88px); }
+@media (min-height: 700px) { #v-thor { --tc: clamp(30px, calc((87.5dvh - 338px) / 5), 120px); } }
+/* the reels reach the inside edge of the cabinet frame; the cells keep the height left on screen (a little wider than tall on short phones) */
+#v-thor .cabinet .tboard { width: calc(100% - 2 * (var(--frame-width) - 9px)); max-width: none; align-self: center; }
+#v-thor .tn-no { font: 600 .42em/1 var(--sans, inherit); color: #bfe0ff; letter-spacing: .04em; vertical-align: middle; white-space: nowrap; }
+#v-thor .tn-hold { opacity: .6; }
+/* v1.5.5: painted symbols (art/thor/*.webp); a thunder orb shows its unlit picture until it charges */
+.tcell img.art { width: 80%; height: 80%; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.tcell.orb .art.off, .tcell.orb.dormant .art.on { display: none; }
+.tcell.orb.dormant .art.off { display: block; }
+.sheet img.art { width: 24px; height: 24px; object-fit: contain; vertical-align: -7px; }
+/* v1.5.3: the controls are part of the machine (one panel inside the frame); a bigger Thor up top */
+#v-thor .cabinet-character { --sprite-height: clamp(84px, 17.5vh, 230px); }
+#v-thor .cabinet-thor-art { flex: 0 1 300px; }
+#v-thor .cabinet-crown { min-height: 0; }
+#v-thor .tn-deck { position: relative; align-self: center; width: calc(100% - 2 * (var(--frame-width) - 9px)); display: grid; gap: 6px; padding: 6px; border-radius: 10px; border: 1px solid #6884af; background: linear-gradient(180deg, #1c3058, #0a1428); box-shadow: inset 0 1px 0 #ffffff1f, inset 0 0 14px #000a, 0 0 0 2px #3a537a; }
+#v-thor .tn-lcd { display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 5px; }
+#v-thor .lcd { display: grid; justify-items: center; align-content: center; gap: 1px; min-width: 0; padding: 3px 4px; border-radius: 6px; background: #040914; border: 1px solid #2c4470; box-shadow: inset 0 0 8px #000; }
+#v-thor .lcd small { font-size: 10px; line-height: 1.1; color: #8fb0d8; letter-spacing: .08em; }
+#v-thor .lcd > b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 14px/1.2 var(--mono); color: var(--win); font-variant-numeric: tabular-nums; }
+#v-thor .lcd .bb-line { display: flex; align-items: center; justify-content: center; gap: 5px; }
+#v-thor .lcd .bb-wrap { position: static; flex: 0 1 auto; }
+#v-thor .lcd .bb-btn { width: 22px; height: 22px; font-size: 15px; line-height: 1; border-color: #6884af; color: #cfe8ff; background: #12203e; }
+#v-thor .lcd .bb-btn:disabled, #v-thor .lcd .bb-amt:disabled { opacity: .35; }
+#v-thor .lcd .bb-amt { height: 20px; min-width: 3em; padding: 0 6px; border-radius: 5px; border: 1px solid #6884af; background: #0b1630; box-shadow: none; }
+#v-thor .lcd .bb-amt b { font-size: 14px; line-height: 18px; }
+#v-thor .tn-deck .bb-pop { bottom: calc(100% + 8px); }
+#v-thor .tn-ctl { display: grid; grid-template-columns: 1fr 1fr auto 1fr 1fr; align-items: center; gap: 6px; }
+#v-thor .tn-key { width: 100%; min-width: 0; height: 42px; padding: 0 2px; border-radius: 10px; border: 1px solid #6884af; background: linear-gradient(180deg, #2b4677, #12213f); color: #dbeeff; font: 600 13px/1.15 var(--sans, inherit); display: grid; place-content: center; justify-items: center; box-shadow: inset 0 1px 0 #ffffff26, 0 2px 0 #050b18; }
+#v-thor .tn-key small { font-size: 10px; font-weight: 500; opacity: .85; white-space: nowrap; }
+#v-thor .tn-key b { font: 700 13px/1.15 var(--mono); }
+#v-thor .tn-key:disabled { opacity: .4; }
+#v-thor .tn-key.on, #v-thor .spdbtn.fast { color: var(--ink); background: linear-gradient(180deg, #ffe08a, #d4a017); border-color: #ffe9a8; }
+#v-thor .tn-buy { color: #ffe08a; border-color: #d9a640; background: linear-gradient(180deg, #8a1a24, #3c080c); }
+#v-thor .tn-ante[aria-pressed="true"] { color: var(--ink); background: linear-gradient(180deg, #a8e0ff, #2f7fe0); border-color: #d9f2ff; }
+#v-thor .tn-ctl .autowrap { display: block; }
+#v-thor .tn-ctl .autopop { right: auto; left: 0; }
+#v-thor .tn-spin { --d: clamp(60px, 9vh, 78px); width: var(--d); height: var(--d); margin-top: -12px; padding: 0; border-radius: 50%; border: 3px solid #fff0b8; background: radial-gradient(circle at 36% 30%, #fff6c8, #f3bd36 42%, #a86c00 92%); color: #3a2300; display: grid; place-content: center; justify-items: center; gap: 1px; font: 800 16px/1 var(--sans, inherit); letter-spacing: .06em; box-shadow: 0 0 0 3px #3a537a, 0 0 18px rgba(255,200,60,.55), inset 0 -5px 10px rgba(0,0,0,.3); }
+#v-thor .tn-spin small { font: 700 11px/1 var(--mono); letter-spacing: 0; opacity: .85; }
+#v-thor .tn-spin:active:not(:disabled) { transform: translateY(2px) scale(.97); }
+#v-thor .tn-spin:disabled { filter: grayscale(.6) brightness(.65); }
+#v-thor .tn-spin.holdgo { animation: holdgo 1s ease-in-out infinite alternate; }
+/* v1.5.4: no message line; the rules button sits inside the frame, a plain glyph over the art */
+#v-thor .cabinet .tmsg { display: none; }
+#v-thor .tn-menu { position: absolute; top: calc(var(--frame-width) - 6px); right: calc(var(--frame-width) - 4px); z-index: 6; width: 30px; height: 30px; padding: 0; border: 0; background: none; color: #cfe8ffcc; font-size: 20px; line-height: 1; text-shadow: 0 0 8px rgba(90,170,255,.9), 0 1px 2px #000; }
+#v-thor .tn-menu:active { color: #fff; }
+#v-thor .tn-ante small { display: block; }
+#v-thor .tn-deck, #v-thor .tn-menu { z-index: 7; }
+#v-thor #tnBal .nn { display: block; font: 600 10px/1.1 var(--mono); color: #9fd0ff; }
+#v-thor .tn-lcd .lcd:has(.nn) small { display: none; }
+#v-thor .cabinet .tmsg { align-self: center; width: calc(100% - 2 * (var(--frame-width) - 9px)); }
+@media (max-width: 360px) { #v-thor .tn-key { font-size: 12px; } #v-thor .tn-key small { font-size: 9px; } }
+/* v1.6.0: the machine in gold and silver (navy panels, a stormy header, tiled reels, a gold coin spin button) */
+#v-thor .btable.col.cabinet { --frame-width: 12px; --gold: linear-gradient(135deg, #fff2bf, #d9a93e 30%, #fff0b0 50%, #b88421 72%, #f6dd8c); padding: 10px 8px 12px; gap: 6px; border: 3px solid #d7ad4c; border-radius: 18px;
+  background: radial-gradient(120% 60% at 50% 0%, #1d3f86, transparent 70%), linear-gradient(180deg, #0f2352, #081430 60%, #0a1838);
+  box-shadow: inset 0 0 0 1px #fff0b8, inset 0 0 0 4px #0a1838, inset 0 0 0 5px #b9c7dd, inset 0 0 0 6px #5c6f92, 0 0 0 1px #6b4c10, 0 10px 26px #000b; }
+#v-thor .btable.col.cabinet::before { border: 0; border-image: none; inset: -9px auto auto 50%; width: 22px; height: 22px; transform: translateX(-50%) rotate(45deg); z-index: 8; background: linear-gradient(135deg, #d6f0ff, #3d86ff 45%, #0b2a7a); border: 3px solid #f0cf72; box-shadow: 0 0 12px #4aa8ff, 0 0 0 1px #6b4c10; }
+#v-thor .btable.deco > .bulbs { display: none; }
+.tn-orn { position: absolute; left: 50%; width: 18px; height: 18px; transform: translate(-50%, -50%) rotate(45deg); z-index: 8; background: linear-gradient(135deg, #d6f0ff, #3d86ff 45%, #0b2a7a); border: 2px solid #f0cf72; box-shadow: 0 0 10px #4aa8ff; pointer-events: none; }
+#v-thor .cabinet .cabinet-crown { position: relative; width: 100%; border-radius: 12px 12px 4px 4px; padding: 6px 10px 8px; border-bottom: 2px solid #e2bb5c;
+  background: radial-gradient(40% 60% at 72% 30%, #7fb6ff66, transparent 70%), radial-gradient(60% 50% at 20% 20%, #2c5cb055, transparent 70%), radial-gradient(70% 60% at 50% 110%, #050b1c, transparent 70%), linear-gradient(180deg, #1c3f86, #0c1d48);
+  box-shadow: inset 0 0 0 1px #9fb4d644, inset 0 0 24px #0008; }
+#v-thor .cabinet .cabinet-crown::after { content: ""; position: absolute; left: 50%; bottom: -10px; width: 16px; height: 16px; transform: translateX(-50%) rotate(45deg); z-index: 7; background: linear-gradient(135deg, #d6f0ff, #3d86ff 45%, #0b2a7a); border: 2px solid #f0cf72; box-shadow: 0 0 10px #4aa8ff; }
+#v-thor .cabinet .mg-title { flex: 1 1 52%; align-items: flex-start; text-align: left; gap: 4px; }
+#v-thor .cabinet .mg-title > b { font-size: clamp(26px, min(5vh, 9vw), 46px); letter-spacing: .04em; background: linear-gradient(180deg, #fff8dc 0%, #ffe28a 38%, #d99a2b 58%, #ffeaa6 82%, #c88a26 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent !important; text-shadow: none !important; filter: drop-shadow(0 2px 0 #5a3a06) drop-shadow(0 0 10px #000a); }
+#v-thor .cabinet .mg-title > b .tn-no { display: block; margin-top: 4px; -webkit-text-fill-color: #cfe6ff; font-family: system-ui, sans-serif; font-size: clamp(11px, 1.7vh, 14px); font-weight: 600; line-height: 1.1; letter-spacing: .1em; }
+#v-thor .cabinet .mg-title .note { text-align: left; color: #dbe8ff; font-size: 12px; }
+#v-thor .cabinet .mg-title::after { content: ""; display: block; width: 86%; height: 2px; margin-top: 2px; background: linear-gradient(90deg, transparent, #e9c460 20%, #fff1b8 50%, #e9c460 80%, transparent); }
+#v-thor .cabinet-character { --sprite-height: clamp(90px, 19vh, 240px); }
+#v-thor .cabinet-thor-art { flex: 0 1 48%; }
+#v-thor .tn-bar { min-height: 14px; margin: 2px 0 -2px; }
+#v-thor .cabinet .tboard { border: 2px solid #e0b955; border-radius: 10px; box-shadow: 0 0 0 1px #fff0b8, 0 0 0 4px #0a1838, 0 0 0 5px #b9c7dd, 0 0 16px #4aa8ff55;
+  background: linear-gradient(90deg, #050b1c 0 3px, transparent 3px) 0 0 / calc(100% / 6) 100%, linear-gradient(180deg, #050b1c 0 3px, transparent 3px) 0 0 / 100% 20%, radial-gradient(ellipse at 50% 35%, #1d3364, #0d1a3a 75%) 0 0 / calc(100% / 6) 20%, #050b1c; }
+#v-thor .tcell img.art { width: 78%; height: 78%; }
+#v-thor .tn-deck { display: grid; grid-template-columns: 1fr auto 1fr; grid-template-rows: auto auto; align-items: center; gap: 8px 6px; padding: 10px 8px; margin-top: 6px; border-radius: 12px; border: 2px solid #d7ad4c;
+  background: linear-gradient(180deg, #13295c, #0a1838); box-shadow: inset 0 0 0 1px #fff0b8, inset 0 0 0 4px #0a1838, inset 0 0 0 5px #8fa3c6, 0 0 0 1px #6b4c10; }
+#v-thor .tn-deck::before { content: ""; position: absolute; left: 50%; top: -11px; width: 16px; height: 16px; transform: translateX(-50%) rotate(45deg); z-index: 7; background: linear-gradient(135deg, #d6f0ff, #3d86ff 45%, #0b2a7a); border: 2px solid #f0cf72; box-shadow: 0 0 10px #4aa8ff; }
+#v-thor .tn-betbox, #v-thor .tn-winbox { display: grid; justify-items: center; gap: 4px; min-width: 0; }
+#v-thor .tn-betbox > small, #v-thor .tn-winbox > small { font-size: 12px; color: #dbe8ff; letter-spacing: .2em; }
+#v-thor .tn-betbox .bb-line { display: flex; align-items: center; width: 100%; max-width: 150px; height: 32px; border-radius: 999px; border: 1.5px solid #b9c7dd; background: #081430; box-shadow: inset 0 0 8px #000; overflow: hidden; }
+#v-thor .tn-betbox .bb-btn { width: 34px; height: 100%; border: 0; border-radius: 0; background: linear-gradient(180deg, #2b4c8c, #132a5e); color: #fff; font-size: 18px; }
+#v-thor .tn-betbox .bb-btn:first-child { border-right: 1px solid #8fa3c6; }
+#v-thor .tn-betbox .bb-btn:last-child { border-left: 1px solid #8fa3c6; }
+#v-thor .tn-betbox .bb-wrap { position: static; flex: 1 1 auto; }
+#v-thor .tn-betbox .bb-amt { width: 100%; height: 100%; border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0; }
+#v-thor .tn-betbox .bb-amt b { font: 700 16px/30px var(--mono); color: #fff; }
+#v-thor .tn-betbox .bb-btn:disabled, #v-thor .tn-betbox .bb-amt:disabled { opacity: .4; }
+#v-thor .tn-winbox > b#tnLast { width: 100%; max-width: 150px; height: 32px; border-radius: 999px; border: 1.5px solid #b9c7dd; background: #050b1c; box-shadow: inset 0 0 8px #000; font: 700 16px/29px var(--mono); color: #ffe08a; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#v-thor .tn-spinwrap { grid-column: 2; grid-row: 1 / 3; position: relative; display: grid; place-items: center; padding: 0 16px; }
+#v-thor .tn-laurel { position: absolute; left: 50%; top: 50%; width: 132%; transform: translate(-50%, -46%); pointer-events: none; filter: drop-shadow(0 1px 1px #000); }
+#v-thor .tn-spin { --d: clamp(76px, 11.5vh, 104px); position: relative; width: var(--d); height: var(--d); margin: 0; padding: 0; border-radius: 50%; border: 3px solid #fff0b0; display: grid; place-content: center; justify-items: center; gap: 2px;
+  background: radial-gradient(circle at 50% 30%, #fff6cf, #f6cf5c 35%, #d69a22 65%, #8a5a0a 100%); color: #5a3300; font: 900 clamp(20px, 3vh, 27px)/1 "Cabinet Serif SC", "Noto Serif CJK SC", serif; letter-spacing: .04em; text-shadow: 0 1px 0 #fff3c4;
+  box-shadow: inset 0 0 0 4px #c8901c, inset 0 0 0 6px #fff0b8, inset 0 -8px 14px #7a4c0688, 0 0 0 3px #8a6414, 0 0 0 5px #f1d27a, 0 0 24px #ffc85a99; }
+#v-thor .tn-spin small { font: 700 11px/1 var(--mono); color: #5a3300; opacity: .8; letter-spacing: 0; }
+#v-thor .tn-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; min-width: 0; }
+#v-thor .tn-keys .autowrap { display: block; }
+#v-thor .tn-key { height: 40px; border-radius: 12px; border: 1.5px solid #b9c7dd; background: linear-gradient(180deg, #2b4c8c, #12285a); color: #fff; box-shadow: inset 0 1px 0 #ffffff40, 0 0 0 1px #0a1838, 0 2px 0 #050b1c; font-size: 14px; }
+#v-thor .tn-keys.one { grid-template-columns: 1fr; }
+#v-thor .tn-buy { display: inline-flex; align-items: baseline; gap: 6px; margin-top: 4px; padding: 5px 12px; border-radius: 999px; border: 1.5px solid #e0b955; background: linear-gradient(180deg, #a01c28, #4a0a10); color: #ffe08a; font-size: 12px; box-shadow: inset 0 1px 0 #ffffff30, 0 0 0 1px #4a2a04; }
+#v-thor .tn-buy b { font: 700 13px/1 var(--mono); }
+#v-thor .tn-buy:disabled { opacity: .4; }
+#v-thor .tn-menu { top: 18px; right: 18px; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #e0b955; background: #0a1838cc; color: #f3d98a; font: 700 17px/1 Georgia, serif; text-shadow: none; box-shadow: 0 0 0 1px #6b4c10; }
+@media (max-width: 380px) { #v-thor .tn-spinwrap { padding: 0 8px; } #v-thor .tn-spin { --d: clamp(68px, 10.5vh, 84px); } #v-thor .tn-laurel { width: 128%; } #v-thor .tn-deck { padding: 8px 6px; gap: 6px 4px; } #v-thor .tn-betbox .bb-btn { width: 24px; font-size: 15px; } #v-thor .tn-betbox .bb-amt b { font-size: 14px; } #v-thor .tn-key { font-size: 12px; } #v-thor .tn-key small { font-size: 9px; } #v-thor .tn-key b { font-size: 11px; } #v-thor .tn-keys { gap: 4px; } #v-thor .tn-winbox > b#tnLast { font-size: 14px; } }
+@media (max-height: 640px) { #v-thor .tn-key { height: 34px; } #v-thor .tn-betbox .bb-line, #v-thor .tn-winbox > b#tnLast { height: 28px; } #v-thor .tn-winbox > b#tnLast { line-height: 25px; } #v-thor .tn-betbox .bb-amt b { line-height: 26px; } #v-thor .tn-deck { gap: 5px 6px; padding: 7px 6px; } }
+/* v1.6.1: the machine as painted (a header bar with ≡ 大厅 … i ⚙, one big title painting with the title on the left,
+   gold-and-silver frame with sapphires, the hero lights up on a win). Sizes: --bh is the painting's height; the
+   reels get what is left of the screen. */
+.hdr-tn { display: none; }
+html.on-thor .hdr-tn { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; border: 1.5px solid #d9b25a; background: linear-gradient(180deg, #1d3a78, #0a1a44); color: #f3d98a; font: 700 19px/1 Georgia, "Times New Roman", serif; box-shadow: inset 0 1px 0 #ffffff33, 0 0 0 1px #4a3406, 0 2px 6px #0008; }
+html.on-thor .hdr-tn svg { width: 20px; height: 20px; }
+html.on-thor .top { background: linear-gradient(180deg, #0c1c46, #081536); border-bottom: 2px solid #d7ad4c; box-shadow: 0 1px 0 #fff0b866, 0 2px 0 #0a1838; }
+html.on-thor .menubtn { border-radius: 9px; border: 1.5px solid #d9b25a; background: linear-gradient(180deg, #1d3a78, #0a1a44); color: #f3d98a; box-shadow: inset 0 1px 0 #ffffff33, 0 0 0 1px #4a3406, 0 2px 6px #0008; }
+html.on-thor .homebtn { padding-inline: 14px 18px; border: 1.5px solid #fff1b8; background: linear-gradient(180deg, #fff0b0, #e8c25e 40%, #c3902a 75%, #e9c86a); box-shadow: 0 0 0 1px #6b4c10, 0 3px 8px #0008, inset 0 1px 0 #fff8; }
+html.on-thor .bank { gap: 5px; }
+html.on-thor #mp2Box, html.on-thor .musbtn { display: none !important; }
+@media (max-width: 400px) { html.on-thor #addChips2 { display: none; } html.on-thor .hdr-tn { width: 30px; height: 30px; font-size: 17px; } html.on-thor .chips2 { padding-left: 4px; margin-left: 0; } html.on-thor .top-in { gap: 6px; } }
+@media (max-width: 340px) { html.on-thor .homebtn span { display: none; } html.on-thor .homebtn { padding: 6px 9px; } }
+#v-thor { --bh: clamp(92px, min(24dvh, 46vw), 290px); --tc: clamp(30px, calc((100dvh - var(--bh) - 252px) / 5), 120px); }
+@media (display-mode: standalone) { #v-thor { --tc: clamp(30px, calc((100dvh - var(--bh) - 286px) / 5), 120px); } }
+html.ios-app #v-thor { --tc: clamp(30px, calc((100dvh - var(--bh) - 286px) / 5), 120px); }
+#v-thor .btable.col.cabinet { gap: 5px; padding: 9px 8px 13px; }
+#v-thor .cabinet .tn-banner { position: relative; display: block; width: 100%; height: var(--bh); min-height: 0; padding: 0; border-radius: 10px 10px 3px 3px; border: 0; border-bottom: 2px solid #e2bb5c;
+  background: linear-gradient(90deg, #020a22e6 0%, #020a22a8 26%, #020a2200 54%), linear-gradient(0deg, #020a2299, transparent 30%), url("art/thor-banner.webp") 72% 28% / cover no-repeat, #0c1d48;
+  box-shadow: inset 0 0 0 1px #c9d6ee55, inset 0 0 16px #0009, 0 0 0 1px #0a1838; }
+#v-thor .tn-hero { position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; opacity: 0; background: url("art/thor-banner-char.webp") 72% 28% / cover no-repeat; transform-origin: 66% 100%; }
+#v-thor .cabinet[data-bonus] .tn-hero { animation: tnhero 1.5s ease-out both; }
+#v-thor .cabinet[data-bonus="jackpot"] .tn-hero { animation-name: tnherobig; }
+@keyframes tnhero { 0% { opacity: 0; } 14% { opacity: 1; filter: brightness(1.55) drop-shadow(0 0 6px #d8f0ff) drop-shadow(0 0 16px #4aa8ff); transform: scale(1.02); } 55% { opacity: 1; filter: brightness(1.2) drop-shadow(0 0 6px #9fd4ff); transform: scale(1.012); } 100% { opacity: 0; filter: none; transform: none; } }
+@keyframes tnherobig { 0% { opacity: 0; } 8% { opacity: 1; filter: brightness(2.1) drop-shadow(0 0 8px #fff) drop-shadow(0 0 22px #4aa8ff); transform: translateX(-2px) scale(1.03); } 14% { filter: brightness(1.2) drop-shadow(0 0 6px #9fd4ff); transform: translateX(2px) scale(1.03); } 20% { filter: brightness(2) drop-shadow(0 0 10px #fff) drop-shadow(0 0 26px #4aa8ff); transform: translateX(-2px) scale(1.035); } 28% { transform: translateX(1px) scale(1.03); } 40% { filter: brightness(1.7) drop-shadow(0 0 8px #d8f0ff) drop-shadow(0 0 18px #4aa8ff); transform: scale(1.03); } 75% { opacity: 1; filter: brightness(1.25) drop-shadow(0 0 6px #9fd4ff); } 100% { opacity: 0; filter: none; transform: none; } }
+#v-thor .cabinet .tn-banner .mg-title { position: absolute; z-index: 2; left: 0; top: 0; bottom: 0; width: 52%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 4px 6px 8px; text-align: center; }
+#v-thor .cabinet .tn-banner .mg-title::after { content: none; }
+#v-thor .cabinet .tn-banner .mg-title > b { display: block; white-space: nowrap; font: 900 clamp(24px, min(10vw, calc(var(--bh) * .27)), 64px)/1.05 "Cabinet Serif SC", "Noto Serif CJK SC", "Songti SC", "STSong", serif; letter-spacing: .02em;
+  background: linear-gradient(180deg, #fffbe6 0%, #ffe9a6 30%, #e9b54a 52%, #a8701c 62%, #f7d98a 80%, #fff2c4 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent !important; text-shadow: none !important;
+  filter: drop-shadow(0 1px 0 #fff4c8) drop-shadow(0 2px 0 #5a3a06) drop-shadow(0 3px 6px #000c); }
+html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { font-size: clamp(18px, min(6.6vw, calc(var(--bh) * .19)), 44px); letter-spacing: 0; }
+#v-thor .tn-rule { position: relative; display: block; width: 88%; height: 10px; flex: none; margin: 1px 0; background: linear-gradient(90deg, transparent, #c8962e 18%, #fff1b8 50%, #c8962e 82%, transparent) center / 100% 2px no-repeat; }
+#v-thor .tn-rule::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; transform: translate(-50%, -50%) rotate(45deg); background: linear-gradient(135deg, #d6f0ff, #3d86ff 45%, #0b2a7a); border: 1.5px solid #f0cf72; box-shadow: 0 0 6px #4aa8ff; }
+#v-thor .cabinet .tn-banner .tn-no { display: block; margin: 0; font: 600 clamp(10px, 1.5vh, 13px)/1.1 system-ui, sans-serif; color: #cfe6ff; letter-spacing: .12em; text-shadow: 0 1px 2px #000; }
+#v-thor .cabinet .tn-banner .mg-title .note { text-align: center; color: #e4eeff; font-size: clamp(10px, 1.45vh, 12px); line-height: 1.2; text-shadow: 0 1px 3px #000; }
+#v-thor .cabinet .tn-banner .tn-buy { margin-top: 3px; padding: 4px 11px; font-size: 11px; box-shadow: inset 0 1px 0 #ffffff30, 0 0 0 1px #4a2a04, 0 2px 6px #000a; }
+#v-thor .cabinet .tn-banner .tn-buy b { font-size: 12px; }
+/* sapphires: top of the frame, under the painting, between the reels and the panel, bottom of the frame */
+#v-thor .btable.col.cabinet::before { width: 24px; height: 24px; top: -11px; }
+#v-thor .cabinet .tn-banner::after { bottom: -11px; width: 18px; height: 18px; }
+#v-thor .tn-orn-b { top: 100%; width: 20px; height: 20px; }
+#v-thor .tn-deck::before { top: -12px; width: 18px; height: 18px; }
+/* the frame: gold outside, a silver line inside, little gold corners */
+#v-thor .btable.col.cabinet { border: 3px solid #e0b955; border-radius: 18px;
+  background: linear-gradient(#e0b955, #e0b955) 0 0 / 22px 3px no-repeat, linear-gradient(#e0b955, #e0b955) 0 0 / 3px 22px no-repeat, linear-gradient(#e0b955, #e0b955) 100% 0 / 22px 3px no-repeat, linear-gradient(#e0b955, #e0b955) 100% 0 / 3px 22px no-repeat,
+    radial-gradient(120% 50% at 50% 0%, #1d3f86, transparent 70%), linear-gradient(180deg, #0f2352, #081430 60%, #0a1838);
+  box-shadow: inset 0 0 0 1px #fff0b8, inset 0 0 0 4px #0a1838, inset 0 0 0 5px #c9d4e6, inset 0 0 0 6px #5c6f92, 0 0 0 1px #6b4c10, 0 0 0 3px #b9c7dd55, 0 10px 26px #000b; }
+/* the reels: navy tiles with a fine light edge */
+#v-thor .cabinet .tboard { border: 2px solid #e8c464; border-radius: 10px; box-shadow: 0 0 0 1px #fff0b8, 0 0 0 4px #0a1838, 0 0 0 5px #c9d4e6, 0 0 0 6px #6b4c10, 0 0 16px #4aa8ff44;
+  background: linear-gradient(90deg, #3a5a9a66 0 1px, #040a1a 1px 3px, transparent 3px) 0 0 / calc(100% / 6) 100%, linear-gradient(180deg, #3a5a9a66 0 1px, #040a1a 1px 3px, transparent 3px) 0 0 / 100% 20%, radial-gradient(ellipse at 50% 30%, #1b3266, #0b1736 78%) 0 0 / calc(100% / 6) 20%, #050b1c; }
+/* the panel: label, pill, wide buttons, the coin in the middle */
+#v-thor .tn-deck { margin-top: 8px; padding: 9px 8px 10px; border-radius: 14px; }
+#v-thor .tn-betbox > small, #v-thor .tn-winbox > small { font: 600 13px/1 system-ui, sans-serif; color: #e8eefc; letter-spacing: .18em; }
+#v-thor .tn-betbox .bb-line { border: 1.5px solid #c9d4e6; background: #071230; box-shadow: inset 0 0 8px #000, 0 0 0 1px #0a1838; }
+#v-thor .tn-betbox .bb-btn { background: linear-gradient(180deg, #2d5196, #132a5e); }
+#v-thor .tn-winbox > b#tnLast { border: 1.5px solid #c9d4e6; background: #030817; }
+#v-thor .tn-key { border: 1.5px solid #c9d4e6; border-radius: 12px; background: linear-gradient(180deg, #2f5498, #142c62 60%, #0f2250); font: 600 15px/1.1 system-ui, sans-serif; letter-spacing: .06em; box-shadow: inset 0 1px 0 #ffffff4d, 0 0 0 1px #0a1838, 0 2px 0 #050b1c; }
+#v-thor .tn-ante b { display: none; }
+#v-thor .tn-ante small { font-size: inherit; opacity: 1; font-weight: inherit; }
+#v-thor .tn-spin { font-size: clamp(22px, 3.3vh, 30px); }
+@media (max-width: 380px) { #v-thor .tn-key { font-size: 13px; } }
+@media (max-height: 640px) { #v-thor .tn-deck { margin-top: 6px; } }
+/* v1.6.1: the painted parts (art/thor-ui): carved gold-and-silver frames (9-slice), winged sapphires, painted buttons,
+   the gold coin and laurel, the title lettering; button text in Noto Sans SC */
+#v-thor { --ui: "art/thor-ui/"; --frame: url("art/thor-ui/frame-9slice.webp"); --btn-navy: url("art/thor-ui/btn-navy.webp"); }
+html.on-thor .menubtn, html.on-thor .hdr-tn { position: relative; border: 1px solid transparent; background: none; box-shadow: 0 2px 6px #0008; border-image: url("art/thor-ui/btn-navy.webp") 50 65 fill / 12px 14px; border-radius: 0; }
+html.on-thor .menubtn svg, html.on-thor .hdr-tn svg { visibility: hidden; }
+html.on-thor .hdr-tn#hdrTnRules { color: transparent; }
+html.on-thor .menubtn::after, html.on-thor .hdr-tn::after { content: ""; position: absolute; inset: 22%; background: center / contain no-repeat; }
+html.on-thor .menubtn::after { background-image: url("art/thor-ui/icon-menu.webp"); inset: 26%; }
+html.on-thor #hdrTnRules::after { background-image: url("art/thor-ui/icon-info.webp"); }
+html.on-thor #hdrTnSet::after { background-image: url("art/thor-ui/icon-gear.webp"); }
+html.on-thor .homebtn { border: 1px solid transparent; background: none; border-image: url("art/thor-ui/btn-gold-pill.webp") 62 70 fill / 16px 18px; box-shadow: 0 3px 8px #0008; color: #2a1a04; font: 900 16px/1 "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; padding: 8px 20px 8px 16px; }
+html.on-thor .homebtn[aria-current] { box-shadow: 0 3px 8px #0008; }
+/* frames: the carved 9-slice laid over the edge of the cabinet, the reels and the panel */
+#v-thor .btable.col.cabinet { border: 4px solid transparent; border-radius: 0; box-shadow: 0 10px 26px #000b;
+  border-image: url("art/thor-ui/frame-9slice.webp") 90 110 / 26px 30px / 7px 5px stretch;
+  background: radial-gradient(120% 50% at 50% 0%, #1d3f86, transparent 70%), linear-gradient(180deg, #0f2352, #081430 60%, #0a1838) padding-box; }
+#v-thor .cabinet .tboard { border: 3px solid transparent; border-radius: 0; box-shadow: 0 0 16px #4aa8ff33;
+  border-image: url("art/thor-ui/frame-9slice.webp") 90 110 / 20px 24px / 3px 2px stretch; background-clip: padding-box; background-origin: padding-box; }
+#v-thor .tn-deck { border: 3px solid transparent; border-radius: 0; box-shadow: none; background: linear-gradient(180deg, #13295c, #0a1838) padding-box;
+  border-image: url("art/thor-ui/frame-9slice.webp") 90 110 / 20px 24px / 3px 2px stretch; }
+#v-thor .cabinet .tn-banner { border-bottom: 0; box-shadow: inset 0 0 16px #0009; }
+/* winged sapphires */
+#v-thor .btable.col.cabinet::before, #v-thor .cabinet .tn-banner::after, #v-thor .tn-deck::before, #v-thor .tn-orn-b { border: 0; border-radius: 0; box-shadow: none; transform: translate(-50%, -50%); background: center / contain no-repeat; height: auto; }
+#v-thor .btable.col.cabinet::before { content: ""; position: absolute; inset: auto; left: 50%; top: 3px; width: min(44%, 230px); aspect-ratio: 510 / 180; height: auto; background-image: url("art/thor-ui/gem-top.webp"); z-index: 8; }
+#v-thor .cabinet .tn-banner::after { top: 100%; bottom: auto; width: min(40%, 230px); aspect-ratio: 600 / 112; height: auto; background-image: url("art/thor-ui/gem-mid.webp"); z-index: 7; }
+#v-thor .tn-deck::before { top: -3px; width: min(26%, 140px); aspect-ratio: 320 / 127; height: auto; background-image: url("art/thor-ui/gem-small.webp"); }
+#v-thor .tn-orn-b { top: calc(100% + 2px); width: min(26%, 140px); aspect-ratio: 320 / 127; height: auto; background-image: url("art/thor-ui/gem-small.webp"); }
+/* title lettering */
+#v-thor .cabinet .tn-banner .mg-title > b { width: 100%; max-width: 330px; aspect-ratio: 800 / 210; max-height: calc(var(--bh) * .36); overflow: hidden; text-indent: -999em; filter: drop-shadow(0 3px 5px #000c); background: url("art/thor-ui/title-zh.webp") center / contain no-repeat; -webkit-background-clip: border-box; background-clip: border-box; }
+html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 / 110; background-image: url("art/thor-ui/title-en.webp"); max-width: 360px; }
+#v-thor .tn-rule { width: 96%; height: auto; aspect-ratio: 600 / 47; max-height: 14px; background: url("art/thor-ui/title-rule.webp") center / contain no-repeat; }
+#v-thor .tn-rule::after { content: none; }
+/* panel: painted bet / win boxes, navy keys, the coin and the laurel */
+#v-thor .tn-deck, #v-thor .tn-deck button, #v-thor .tn-deck small { font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+#v-thor .tn-betbox .bb-line { max-width: 160px; border: 0; border-radius: 0; box-shadow: none; background: url("art/thor-ui/bet-box.webp") center / 100% 100% no-repeat; }
+#v-thor .tn-betbox .bb-btn { background: none; border: 0 !important; font-weight: 700; font-size: 20px; width: 23%; }
+#v-thor .tn-betbox .bb-amt b { font: 700 17px/30px "Noto Sans SC", system-ui, sans-serif; }
+#v-thor .tn-winbox > b#tnLast { max-width: 160px; border: 0; border-radius: 0; box-shadow: none; background: url("art/thor-ui/win-box.webp") center / 100% 100% no-repeat; line-height: 32px; font-family: "Noto Sans SC", system-ui, sans-serif; }
+#v-thor .tn-key { border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none; border-image: url("art/thor-ui/btn-navy.webp") 50 65 fill / 14px 17px; font-weight: 500; font-size: 17px; text-shadow: 0 1px 2px #000; }
+#v-thor .tn-key.on, #v-thor .spdbtn.fast { background: none; color: #2a1a04; text-shadow: none; border-image-source: url("art/thor-ui/btn-gold-pill.webp"); border-image-slice: 62 70 fill; }
+#v-thor .tn-ante[aria-pressed="true"] { color: #fff; filter: drop-shadow(0 0 6px #7fd0ff) brightness(1.25); }
+#v-thor .tn-laurel { display: none; }
+/* v1.6.2: laurel hugs the coin ring only (1.3x), clear of the neighbouring buttons */
+#v-thor .tn-spinwrap::before { content: ""; position: absolute; left: 50%; bottom: -6%; width: calc(var(--d, 90px) * 1.3); aspect-ratio: 440 / 186; transform: translateX(-50%); background: url("art/thor-ui/spin-laurel.webp") center / contain no-repeat; pointer-events: none; filter: drop-shadow(0 1px 2px #000); }
+#v-thor .tn-spinwrap { --d: clamp(76px, 11.5vh, 104px); }
+#v-thor .tn-spin { border: 0; background: url("art/thor-ui/spin-coin.webp") center / 100% 100% no-repeat; box-shadow: 0 0 22px #ffc85a88; color: #5a3300; font-family: "Noto Serif SC", "Noto Sans SC", serif; font-weight: 900; text-shadow: 0 1px 0 #fff3c4, 0 -1px 0 #8a5a0a66; }
+@media (max-width: 380px) { #v-thor .tn-spinwrap { --d: clamp(68px, 10.5vh, 84px); } #v-thor .tn-key { font-size: 14px; } html.on-thor .homebtn { padding: 7px 14px 7px 11px; font-size: 15px; } }
+/* v1.6.3: the multiplier is set into the sapphire under the painting (a bigger cut of the same gem over the small one); the spin's win sits beside it */
+#v-thor .cabinet .tn-banner { --gw: clamp(40px, 6.6vh, 60px); }
+#v-thor .cabinet .tn-banner::after { width: min(50%, 270px); }
+#v-thor .tn-gem { position: absolute; left: 50%; top: 100%; z-index: 9; width: var(--gw); height: calc(var(--gw) * 1.12); transform: translate(-50%, -50%); display: grid; place-items: center; pointer-events: none;
+  background: url("art/thor-ui/gem-core.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 2px 3px #000b) drop-shadow(0 0 5px #4aa8ff88); }
+#v-thor .tn-gem::before { content: ""; position: absolute; inset: 24% 20%; border-radius: 50%; background: radial-gradient(closest-side, #030c30e0, #030c3099 55%, transparent); opacity: 0; transition: opacity .25s; }
+#v-thor .tn-gem::after { content: ""; position: absolute; inset: -30%; border-radius: 50%; background: radial-gradient(closest-side, #fffbe0, #ffd45acc 30%, #4aa8ff66 60%, transparent); opacity: 0; transform: scale(.4); }
+#v-thor .tn-gem.on { filter: drop-shadow(0 2px 3px #000b) drop-shadow(0 0 7px #ffd45acc) drop-shadow(0 0 14px #4aa8ffaa); }
+#v-thor .tn-gem.on::before { opacity: 1; }
+#v-thor .tn-gem .tn-mult { position: relative; z-index: 1; margin-top: 4%; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; white-space: nowrap; letter-spacing: -.02em;
+  font: 900 calc(var(--gw) * .38)/1 var(--mono); color: #fffbe8; -webkit-text-stroke: .6px #f6c94f; paint-order: stroke fill;
+  text-shadow: 0 1px 0 #6b4300, 0 0 2px #3a2400, 0 0 6px #ffc93c, 0 0 12px #ffae00cc; }
+#v-thor .tn-gem .tn-mult i { font-style: normal; font-size: .72em; }
+#v-thor .tn-gem .tn-mult[data-len="3"] { font-size: calc(var(--gw) * .32); }
+#v-thor .tn-gem .tn-mult[data-len="4"], #v-thor .tn-gem .tn-mult[data-len="5"] { font-size: calc(var(--gw) * .26); }
+#v-thor .tn-gem.flash { animation: tngem .65s cubic-bezier(.2,1.6,.4,1); }
+#v-thor .tn-gem.flash::after { animation: tngemring .65s ease-out; }
+@keyframes tngem { 0% { transform: translate(-50%, -50%) scale(1.5); filter: brightness(2.6) drop-shadow(0 0 10px #fff) drop-shadow(0 0 22px #ffd45a); } 100% { transform: translate(-50%, -50%) scale(1); } }
+@keyframes tngemring { 0% { opacity: 1; transform: scale(.4); } 100% { opacity: 0; transform: scale(1.5); } }
+#v-thor .cabinet .tn-banner > .tn-win { position: absolute; z-index: 9; top: 100%; left: calc(50% + var(--gw) * .5 + 3px); transform: translateY(-50%); pointer-events: none; white-space: nowrap;
+  padding: 3px 8px 3px 7px; border-radius: 999px; font: 800 clamp(12px, 2.1vh, 16px)/1 var(--mono); color: #ffe7a0; text-shadow: 0 1px 2px #000;
+  background: linear-gradient(180deg, #10275ef0, #06112ef0); box-shadow: inset 0 0 0 1px #e2bb5caa, 0 2px 6px #000a; }
+#v-thor .cabinet .tn-banner > .tn-win:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { #v-thor .tn-gem.flash, #v-thor .tn-gem.flash::after { animation: none; } }
+@media (max-width: 340px) { html.on-thor .homebtn { padding: 7px 10px; } }
+@media (max-height: 640px) { #v-thor .tn-key { font-size: 14px; } }
 </style>
-<link rel="stylesheet" href="cabinet-test.css?v=7eafb4c9-table-racks">
+<link rel="stylesheet" href="cabinet-test.css?v=bfb8f596-table-racks">
 
 <script>
   // Christmas look (snowy night, lights, snow on the frames): "auto" = 1 December to 1 January, "on" / "off" to force it.
@@ -1020,6 +1815,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       <button class="acbtn" id="acBtn" type="button" hidden aria-label="Sign in / Sign up"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Sign in</span></button>
       <span class="chips2" id="chips2Box" hidden><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><symbol id="chip2Sym" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#c8202a"/><circle cx="12" cy="12" r="10.5" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3.3 4.95"/><circle cx="12" cy="12" r="6.4" fill="#e23a40" stroke="#fff" stroke-width="1"/><circle cx="12" cy="12" r="3" fill="#fff" opacity=".9"/></symbol><symbol id="chipNNSym" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#1f5fd1"/><circle cx="12" cy="12" r="10.5" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3.3 4.95"/><circle cx="12" cy="12" r="6.4" fill="#3b82f6" stroke="#fff" stroke-width="1"/><circle cx="12" cy="12" r="3" fill="#fff" opacity=".9"/></symbol><symbol id="mpSym" viewBox="0 0 24 24"><defs><linearGradient id="mpG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a3"/><stop offset=".55" stop-color="#e2b245"/><stop offset="1" stop-color="#a87412"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#mpG)" stroke="#7a5208" stroke-width="1"/><circle cx="12" cy="12" r="8.2" fill="none" stroke="#fff3c9" stroke-width=".8" opacity=".8"/><text x="12" y="15.6" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="9.5" fill="#5a3a00">MP</text></symbol><use href="#chip2Sym"/></svg><span id="chips2">0</span><span class="cur2" id="nn2Box" hidden><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#chipNNSym"/></svg><span id="nn2">0</span></span><span class="cur2" id="mp2Box" hidden><svg class="chip2-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#mpSym"/></svg><span id="mp2">0</span></span><button class="iconbtn addbtn" id="addChips2" type="button" title="My account · Add chips" aria-label="My account, Add chips">+</button></span>
       <button class="iconbtn musbtn" id="musicBtn" type="button" title="Music" aria-label="Music" data-rules="musicSheet">♪</button>
+      <button class="iconbtn hdr-tn" id="hdrTnRules" type="button" data-rules="rules-tn" aria-label="Rules and pays">i</button>
+      <button class="iconbtn hdr-tn" id="hdrTnSet" type="button" data-rules="musicSheet" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10.3 2h3.4l.5 2.6a7.8 7.8 0 0 1 1.9 1.1l2.5-.9 1.7 2.9-2 1.7a7.9 7.9 0 0 1 0 2.2l2 1.7-1.7 2.9-2.5-.9a7.8 7.8 0 0 1-1.9 1.1l-.5 2.6h-3.4l-.5-2.6a7.8 7.8 0 0 1-1.9-1.1l-2.5.9-1.7-2.9 2-1.7a7.9 7.9 0 0 1 0-2.2l-2-1.7 1.7-2.9 2.5.9a7.8 7.8 0 0 1 1.9-1.1zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></svg></button>
     </div>
   </div>
 </header>
@@ -1491,7 +2288,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   </symbol>
 </svg>
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<div class="bigwin" id="bigwin" hidden role="dialog" aria-label="Jackpot"><canvas></canvas><div class="bw-in"><div class="bw-character" aria-hidden="true"><span class="slot-sprite"></span></div><p class="bw-t">Jackpot</p><p class="bw-e">BIG WIN</p><b class="bw-amt">0</b><span class="bw-skip">Tap anywhere to skip</span></div></div>
+<div class="bigwin" id="bigwin" hidden role="dialog" aria-label="Jackpot"><div class="bw-hero" aria-hidden="true"><canvas width="360" height="540"></canvas></div><canvas class="bw-coins"></canvas><div class="bw-flash" aria-hidden="true"></div><div class="bw-in"><div class="bw-character" aria-hidden="true"><span class="slot-sprite"></span></div><p class="bw-t">Jackpot</p><p class="bw-e">BIG WIN</p><b class="bw-amt">0</b><span class="bw-skip">Tap anywhere to skip</span></div></div>
 <main>
   <!-- Lobby -->
   <div class="vip-maint" id="vipMaint" hidden role="alert"><div><b>🛠 Under maintenance</b><p>VIP The tables are under maintenance, Please come back later.<br>Results already dealt are still paid as usual.</p></div></div>
@@ -1500,6 +2297,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     <div class="vip-tabs" role="tablist" aria-label="Choose a game">
       <button type="button" role="tab" data-vt="bac" aria-selected="true">Baccarat</button>
       <button type="button" role="tab" data-vt="dt" aria-selected="false">Dragon Tiger</button>
+      <button type="button" role="tab" data-vt="bj" aria-selected="false">Blackjack</button>
+      <button type="button" role="tab" data-vt="slot" aria-selected="false">Slots</button>
     </div>
     <div class="vip-ad" id="vipAd" aria-label="Ad"><div class="vip-ad-brand"><span class="vip-crown" aria-hidden="true">♛</span><b>IMPERIAL CLUB</b></div></div>
     <div class="lsec" id="vipSecBac">
@@ -1507,6 +2306,12 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     </div>
     <div class="lsec" id="vipSecDt" hidden>
       <div class="btiles dtiles" id="vipDt"></div>
+    </div>
+    <div class="lsec" id="vipSecBj" hidden>
+      <div class="btiles bjtiles" id="vipBj"></div>
+    </div>
+    <div class="lsec" id="vipSecSlot" hidden>
+      <div class="btiles tntiles" id="vipSlot"></div>
     </div>
   </section>
   <section id="v-lobby">
@@ -1765,7 +2570,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   </section>
   <div class="sheet" id="verSheet" hidden><div class="sheet-in" role="dialog" aria-label="Change log">
     <div class="sheet-head"><h3>Change log</h3><button class="iconbtn" type="button" data-close aria-label="Close">×</button></div>
-    <ol class="vlist" id="vipVlist" hidden><li><b>v1.4.9</b><span>大厅广告可以选「中英都播 / 只播中文 / 只播英文」；英文版改成直接内建（English 是单独打包好的页面，不再边显示边翻译，句子更通顺、切换更快）；打开更快：删掉用不到的旧游戏，页面小了一半，加载时显示 IMPERIAL CLUB 画面；抽佣 / 免佣改成按钮列左边的小开关（5% / ❌，点一下切换），筹码移到正中间；可以在菜单切换中文 / English；确认订单和找玩家加筹码时可以选赠送多少 %，按数量自动算成 NN，赠送的部分不算进盈亏；更新记录只有管理员看得到；大厅改版：左上方切换百家乐 / 龙虎，上方是 16:9 广告位；「重复」和「加倍」合成一个按钮（没下注时重复上局，有下注时加倍）；下注自动先用 NN；长按注码可以整堆拖到另一边；百家乐可选抽佣 / 免佣；百家乐 7、8 桌改成 5–500；免佣时龙宝换成大小老虎；新增收件箱；管理页可选日期看报表、设定每日本钱上限、发消息、设代理；代理可以邀请玩家成为下线（玩家同意后）并查看下线的盈亏、充值、退款</span></li><li><b>v1.4.8</b><span>VIP 大厅分成百家乐和龙虎两个页面，在大厅上方切换</span></li><li><b>v1.4.7</b><span>管理页写明是每日上限</span></li><li><b>v1.4.6</b><span>管理页的盈利数字改成绿色</span></li><li><b>v1.4.5</b><span>VIP 今日合计和累计输赢把 NN 也算进去，和报表一致</span></li><li><b>v1.4.4</b><span>商城商品可以一次放多张照片和视频，买了以后左右切换</span></li><li><b>v1.4.3</b><span>开牌后在荷官画面左下角播报这一局的赢家</span></li><li><b>v1.4.2</b><span>取消顶栏「＋」免费领 1,000 CC，「＋」改回打开增加筹码</span></li><li><b>v1.4.1</b><span>VIP 牌桌改由服务器统一开牌，开牌前 3.5 秒停止下注</span></li><li><b>v1.4.0</b><span>顶栏「＋」可以免费领 1,000 CC</span></li><li><b>v1.3.5</b><span>开牌更顺畅</span></li><li><b>v1.3.4</b><span>下注默认使用 NN，可以在牌桌下方切换成 CC</span></li><li><b>v1.3.3</b><span>小幅改进</span></li><li><b>v1.3.2</b><span>小幅改进</span></li><li><b>v1.3.1</b><span>小幅改进</span></li><li><b>v1.3.0</b> <i class="vmaj">大改版</i><span>新增蓝色 NN 筹码和 MP 积分：牌桌下方可以切换用 CC 或 NN 下注，NN 赢的钱会变成 CC；每累积下注 50 得 10 MP；商场可以用 MP 购买</span></li><li><b>v1.2.0</b> <i class="vmaj">大改版</i><span>百家乐增加到 8 桌、龙虎 4 桌，桌号改用数字；iPad 横屏、竖屏版面</span></li><li><b>v1.1.2</b><span>小幅改进</span></li><li><b>v1.1.1</b><span>小幅改进</span></li><li><b>v1.1.0</b> <i class="vmaj">大改版</i><span>修复了安全漏洞</span></li><li><b>v1.0.4</b><span>「增加筹码」可以一键保存二维码到相册，同一台手机也能付款</span></li><li><b>v1.0.3</b><span>管理页「找玩家」一定列出全部账号，不会漏人；换新的付款二维码</span></li><li><b>v1.0.2</b><span>提交订单后可以一键用 WhatsApp 通知管理员；右上角的「登录」文字也能点</span></li><li><b>v1.0.1</b><span>管理页一打开就列出全部玩家（两列、可筛选）；加 / 扣筹码用按钮切换，支持小数</span></li><li><b>v1.0.0</b> <i class="vmaj">首版</i><span>Imperial Club：VIP 百家乐 4 桌、龙虎 2 桌（荷官 8–13 号），只用筹码游玩，可多桌同时下注；账号、扫码充值与订单、商场、管理员面板</span></li></ol>
+    <ol class="vlist" id="vipVlist" hidden><li><b>v1.6.7</b><span>小幅改进</span></li><li><b>v1.6.6</b><span>小幅改进</span></li><li><b>v1.6.5</b><span>新增加载画面</span></li><li><b>v1.6.4</b><span>雷神之锤画面改进</span></li><li><b>v1.6.3</b><span>雷神之锤画面改进</span></li><li><b>v1.6.2</b><span>小幅改进</span></li><li><b>v1.6.1</b><span>雷神之锤新画面</span></li><li><b>v1.6.0</b><span>雷神之锤改成金银边框新风格：大标题、雷暴背景、格子转轮、金色旋转大圆钮；换上新的宝石和闪电图案；「买免费旋转」移到标题下方</span></li><li><b>v1.5.4</b><span>雷神之锤换上全新的符号图案（雷神之锤、护手、雷神之冠、闪电、五种宝石、雷电盾徽、雷球）；拿掉转轮下方的说明行，规则按钮融进画面右上角</span></li><li><b>v1.5.3</b><span>老虎机按钮移进机身里：上排显示余额、每局、赢，下排按钮，旋转大圆钮放在最下面正中间；每局的 − / + 改小；雷神画面放大</span></li><li><b>v1.5.2</b><span>21点加入投降：庄家确认没有 Blackjack 后，前两张牌时可以投降，退回一半下注（分牌后不能投降）</span></li><li><b>v1.5.1</b> <i class="vmaj">新游戏</i><span>新增老虎机：3 台雷神之锤（6×5 连环消除、雷球倍数、免费旋转、加注、买免费旋转），每局 0.5–20；每局由服务器开奖，下注同样先用 NN</span></li><li><b>v1.5.0</b> <i class="vmaj">新游戏</i><span>新增 21点（Blackjack）：1 张桌子，最多 5 位玩家同桌，牌桌是倾斜的立体桌面；服务器统一发牌和结算，Blackjack 赔 3 比 2，庄家 17 点停牌，可加倍、分牌；下注同样先用 NN</span></li><li><b>v1.4.9</b><span>大厅广告可以选「中英都播 / 只播中文 / 只播英文」；英文版改成直接内建（English 是单独打包好的页面，不再边显示边翻译，句子更通顺、切换更快）；打开更快：删掉用不到的旧游戏，页面小了一半，加载时显示 IMPERIAL CLUB 画面；抽佣 / 免佣改成按钮列左边的小开关（5% / ❌，点一下切换），筹码移到正中间；可以在菜单切换中文 / English；确认订单和找玩家加筹码时可以选赠送多少 %，按数量自动算成 NN，赠送的部分不算进盈亏；更新记录只有管理员看得到；大厅改版：左上方切换百家乐 / 龙虎，上方是 16:9 广告位；「重复」和「加倍」合成一个按钮（没下注时重复上局，有下注时加倍）；下注自动先用 NN；长按注码可以整堆拖到另一边；百家乐可选抽佣 / 免佣；百家乐 7、8 桌改成 5–500；免佣时龙宝换成大小老虎；新增收件箱；管理页可选日期看报表、设定每日本钱上限、发消息、设代理；代理可以邀请玩家成为下线（玩家同意后）并查看下线的盈亏、充值、退款</span></li><li><b>v1.4.8</b><span>VIP 大厅分成百家乐和龙虎两个页面，在大厅上方切换</span></li><li><b>v1.4.7</b><span>管理页写明是每日上限</span></li><li><b>v1.4.6</b><span>管理页的盈利数字改成绿色</span></li><li><b>v1.4.5</b><span>VIP 今日合计和累计输赢把 NN 也算进去，和报表一致</span></li><li><b>v1.4.4</b><span>商城商品可以一次放多张照片和视频，买了以后左右切换</span></li><li><b>v1.4.3</b><span>开牌后在荷官画面左下角播报这一局的赢家</span></li><li><b>v1.4.2</b><span>取消顶栏「＋」免费领 1,000 CC，「＋」改回打开增加筹码</span></li><li><b>v1.4.1</b><span>VIP 牌桌改由服务器统一开牌，开牌前 3.5 秒停止下注</span></li><li><b>v1.4.0</b><span>顶栏「＋」可以免费领 1,000 CC</span></li><li><b>v1.3.5</b><span>开牌更顺畅</span></li><li><b>v1.3.4</b><span>下注默认使用 NN，可以在牌桌下方切换成 CC</span></li><li><b>v1.3.3</b><span>小幅改进</span></li><li><b>v1.3.2</b><span>小幅改进</span></li><li><b>v1.3.1</b><span>小幅改进</span></li><li><b>v1.3.0</b> <i class="vmaj">大改版</i><span>新增蓝色 NN 筹码和 MP 积分：牌桌下方可以切换用 CC 或 NN 下注，NN 赢的钱会变成 CC；每累积下注 50 得 10 MP；商场可以用 MP 购买</span></li><li><b>v1.2.0</b> <i class="vmaj">大改版</i><span>百家乐增加到 8 桌、龙虎 4 桌，桌号改用数字；iPad 横屏、竖屏版面</span></li><li><b>v1.1.2</b><span>小幅改进</span></li><li><b>v1.1.1</b><span>小幅改进</span></li><li><b>v1.1.0</b> <i class="vmaj">大改版</i><span>修复了安全漏洞</span></li><li><b>v1.0.4</b><span>「增加筹码」可以一键保存二维码到相册，同一台手机也能付款</span></li><li><b>v1.0.3</b><span>管理页「找玩家」一定列出全部账号，不会漏人；换新的付款二维码</span></li><li><b>v1.0.2</b><span>提交订单后可以一键用 WhatsApp 通知管理员；右上角的「登录」文字也能点</span></li><li><b>v1.0.1</b><span>管理页一打开就列出全部玩家（两列、可筛选）；加 / 扣筹码用按钮切换，支持小数</span></li><li><b>v1.0.0</b> <i class="vmaj">首版</i><span>Imperial Club：VIP 百家乐 4 桌、龙虎 2 桌（荷官 8–13 号），只用筹码游玩，可多桌同时下注；账号、扫码充值与订单、商场、管理员面板</span></li></ol>
     <ol class="vlist" id="clubVlist"><li><b>v0.29.0</b> <i class="vmaj">大改版</i><span>VIP、账号、充值和商场搬到新 App「Imperial Club」；本 App 改回「俱乐部」，菜单里可以请我喝杯咖啡；筹码各面额不同颜色</span></li><li><b>v0.28.5</b><span>商场支持短视频；预览图模糊调整</span></li><li><b>v0.28.4</b><span>新增商场：用筹码购买图片，买了才能看大图</span></li><li><b>v0.28.3</b><span>付款后可在 App 里提交订单，确认后筹码自动到账；顶栏一直显示筹码；菜单按钮移到大厅左边</span></li><li><b>v0.28.2</b><span>改名 Imperial Club，换上新图标；新增 ☰ 菜单（公告、音乐、更新记录都在里面）；玩家账号：登录 / 注册、改昵称，筹码存在账号里</span></li><li><b>v0.28.1</b><span>咪牌时右上角显示咪牌倒计时</span></li><li><b>v0.28.0</b> <i class="vmaj">大改版</i><span>圣诞版：雪夜主题与圣诞装饰；百家乐新增 E、F 圣诞咪牌桌（雪儿、铃铃发牌），牌盖着发、自己咪牌；两则新公告；大厅百家乐 B、C 桌换新荷官，牌桌加收牌盒，名牌只显示名字，整个画面滑动换桌；联机页整合德州练习桌、开房按钮统一大小；限额牌新样式</span></li><li><b>v0.27.8</b><span>顶栏改成「公告」按钮，随时查看最新公告</span></li><li><b>v0.27.7</b><span>联机百家乐：荷官有了艺名，换班时从画面一侧走进走出；财神爷暂时下架</span></li><li><b>v0.27.6</b><span>修正部分画面一屏放不下</span></li><li><b>v0.27.5</b><span>更多老虎机可购买免费旋转；限额牌放大</span></li><li><b>v0.27.4</b><span>老虎机调整：更常中奖，起伏更小</span></li><li><b>v0.27.3</b><span>雷神之锤免费旋转更平稳</span></li><li><b>v0.27.2</b><span>洗牌时也能换桌</span></li><li><b>v0.27.1</b><span>联机换班恢复旧样式；各桌错开洗牌；路单稍后才记结果</span></li><li><b>v0.27.0</b> <i class="vmaj">大改版</i><span>牌桌限红</span></li><li><b>v0.26.8</b><span>十三张开局倒数、可取消准备</span></li><li><b>v0.26.7</b><span>修正荷官画面问题</span></li><li><b>v0.26.6</b><span>财神爷换新动画</span></li><li><b>v0.26.5</b><span>联机百家乐提示换位置</span></li><li><b>v0.26.4</b><span>换荷官不再遮挡画面</span></li><li><b>v0.26.3</b><span>修正荷官动画显示</span></li><li><b>v0.26.2</b><span>新荷官「财神爷」</span></li><li><b>v0.26.1</b><span>换荷官改在下一局</span></li><li><b>v0.26.0</b> <i class="vmaj">大改版</i><span>联机百家乐可选、换荷官</span></li><li><b>v0.25.0</b> <i class="vmaj">大改版</i><span>百家乐、龙虎全球同步牌桌</span></li><li><b>v0.24.3</b><span>荷官新发牌动作</span></li><li><b>v0.24.2</b><span>最后一局切牌卡</span></li><li><b>v0.24.1</b><span>荷官与桌面贴合</span></li><li><b>v0.24.0</b> <i class="vmaj">大改版</i><span>高清真人荷官回归</span></li><li><b>v0.23.0</b> <i class="vmaj">大改版</i><span>麻将新玩法「三人快打」；碰吃杠胡动画</span></li><li><b>v0.22.11</b><span>滚动公告</span></li><li><b>v0.22.10</b><span>荷官暂时下桌，直接显示牌局</span></li><li><b>v0.22.9</b><span>荷官动画优化</span></li><li><b>v0.22.8</b><span>修正荷官画面</span></li><li><b>v0.22.7</b><span>荷官新动画；龙虎新布局</span></li><li><b>v0.22.6</b><span>修正荷官闪烁</span></li><li><b>v0.22.5</b><span>百家乐牌面透视调整</span></li><li><b>v0.22.4</b><span>百家乐画面更大</span></li><li><b>v0.22.3</b><span>百家乐新牌桌造型</span></li><li><b>v0.22.2</b><span>牌桌对齐荷官；一屏放得下</span></li><li><b>v0.22.1</b><span>修正结算显示</span></li><li><b>v0.22.0</b> <i class="vmaj">大改版</i><span>新游戏「麻将」；十三张立体牌桌</span></li><li><b>v0.21.2</b><span>新增五位荷官</span></li><li><b>v0.21.1</b><span>荷官发牌动画；老虎机重绘</span></li><li><b>v0.21.0</b> <i class="vmaj">大改版</i><span>新游戏「十三张」</span></li><li><b>v0.20.2</b><span>收牌动画</span></li><li><b>v0.20.1</b><span>联机百家乐完整路单</span></li><li><b>v0.20.0</b><span>老虎机动画升级</span></li><li><b>v0.19.1</b><span>大奖动画优化</span></li><li><b>v0.19.0</b><span>老虎机中奖特效</span></li><li><b>v0.18.9</b><span>老虎机标题重做</span></li><li><b>v0.18.8</b><span>老虎机布局调整</span></li><li><b>v0.18.7</b><span>性能优化；德州摊牌显示牌型</span></li><li><b>v0.18.6</b><span>雷球动画</span></li><li><b>v0.18.5</b><span>金龙、雷神新动画</span></li><li><b>v0.18.4</b><span>金龙、雷神待机动画</span></li><li><b>v0.18.3</b><span>金龙、雷神奖励动画</span></li><li><b>v0.18.2</b><span>金龙、雷神动画</span></li><li><b>v0.18.1</b><span>龙腾财宝、雷神之锤重绘</span></li><li><b>v0.18.0</b> <i class="vmaj">大改版</i><span>新老虎机「雷神之锤」</span></li><li><b>v0.17.2</b><span>最后一局提醒</span></li><li><b>v0.17.1</b><span>爵士背景音乐；可加自己的歌</span></li><li><b>v0.17.0</b> <i class="vmaj">大改版</i><span>德州联机准备、发牌动画</span></li><li><b>v0.16.4</b><span>免费旋转按开始；修正转盘</span></li><li><b>v0.16.3</b><span>特殊玩法更易触发</span></li><li><b>v0.16.2</b><span>修正 iPhone 音量</span></li><li><b>v0.16.1</b><span>房间开始 / 暂停</span></li><li><b>v0.16.0</b> <i class="vmaj">大改版</i><span>背景音乐与新音效</span></li><li><b>v0.15.1</b><span>牛牛对子规则</span></li><li><b>v0.15.0</b> <i class="vmaj">大改版</i><span>真实录音音效</span></li><li><b>v0.14.9</b><span>音效重做</span></li><li><b>v0.14.8</b><span>洗牌显示调整</span></li><li><b>v0.14.7</b><span>修正联机百家乐</span></li><li><b>v0.14.6</b><span>清理旧代码</span></li><li><b>v0.14.5</b><span>龙虎路单配色</span></li><li><b>v0.14.4</b><span>修正结果公布时机</span></li><li><b>v0.14.3</b><span>龙虎新配色</span></li><li><b>v0.14.2</b><span>龙虎问路</span></li><li><b>v0.14.1</b><span>联机聊天</span></li><li><b>v0.14.0</b> <i class="vmaj">大改版</i><span>德州练习桌；联机合并入口</span></li><li><b>v0.13.0</b> <i class="vmaj">大改版</i><span>德州扑克联机房</span></li><li><b>v0.12.0</b> <i class="vmaj">大改版</i><span>联机房间</span></li><li><b>v0.11.1</b><span>牛牛对子；大厅排版</span></li><li><b>v0.11.0</b> <i class="vmaj">大改版</i><span>新老虎机「深海寻宝」</span></li><li><b>v0.10.0</b> <i class="vmaj">大改版</i><span>新游戏：龙虎、牛牛、水果转轮</span></li><li><b>v0.9.3</b><span>大厅显示洗牌过程</span></li><li><b>v0.9.2</b><span>发牌中可换桌</span></li><li><b>v0.9.1</b><span>滑动换桌更顺</span></li><li><b>v0.9.0</b> <i class="vmaj">大改版</i><span>新老虎机「宝石瀑布」</span></li><li><b>v0.8.10</b><span>加上版本号与更新记录</span></li><li><b>v0.8.9</b><span>金币锁定重转更易出金币，转动更久</span></li><li><b>v0.8.8</b><span>金币锁定更常出现，金币金额调低</span></li><li><b>v0.8.7</b><span>GRAND、MAJOR 数字滚动；大厅选机弹窗</span></li><li><b>v0.8.6</b><span>龙腾财宝中奖率提高；选机弹窗</span></li><li><b>v0.8.5</b><span>金币锁定由玩家旋转，空格有转轮效果</span></li><li><b>v0.8.4</b><span>老虎机直接选每局金额</span></li><li><b>v0.8.3</b><span>老虎机合并为系列；大奖动画 20 秒</span></li><li><b>v0.8.2</b><span>老虎机符号重绘为写实风格</span></li><li><b>v0.8.1</b><span>老虎机加速；大奖动画</span></li><li><b>v0.8.0</b> <i class="vmaj">大改版</i><span>新老虎机「龙腾财宝」：243 路、金币锁定、四级头奖</span></li><li><b>v0.7.2</b><span>老虎机自动旋转</span></li><li><b>v0.7.1</b><span>去掉重置 10,000 按钮</span></li><li><b>v0.7.0</b> <i class="vmaj">大改版</i><span>新游戏：德州扑克、老虎机；滑动换桌；大厅图标</span></li><li><b>v0.6.2</b><span>离开牌桌也照常开局并提示结果</span></li><li><b>v0.6.1</b><span>改名「俱乐部」；换牌靴动画与烧牌</span></li><li><b>v0.6.0</b> <i class="vmaj">大改版</i><span>黑金配色与新图标</span></li><li><b>v0.5.2</b><span>每个游戏加「重复」下注</span></li><li><b>v0.5.1</b><span>+100 万余额按钮；10k、100k 筹码</span></li><li><b>v0.5.0</b> <i class="vmaj">大改版</i><span>所有游戏统一界面；百家乐 4 桌；新游戏三张牌</span></li><li><b>v0.4.4</b><span>修 iPhone 主屏幕底部被裁</span></li><li><b>v0.4.3</b><span>修 iPhone 主屏幕顶部被挡</span></li><li><b>v0.4.2</b><span>21点也从牌靴发牌；修主屏幕位置</span></li><li><b>v0.4.1</b><span>音效；发牌从牌靴飞出并翻牌；筹码居中</span></li><li><b>v0.4.0</b> <i class="vmaj">大改版</i><span>百家乐改成真人桌布局：下三路、问路、龙宝、完美对子</span></li><li><b>v0.3.1</b><span>百家乐改为 15 秒自动开局</span></li><li><b>v0.3.0</b> <i class="vmaj">大改版</i><span>做成可加到主屏幕的 App（离线可用）</span></li><li><b>v0.2.1</b><span>大厅显示路单、路单保存、洗牌按钮</span></li><li><b>v0.2.0</b> <i class="vmaj">大改版</i><span>重新布局：整个画面一屏不用滑动</span></li><li><b>v0.1.4</b><span>21点投降；路单移到上方；筹码栏固定底部</span></li><li><b>v0.1.3</b><span>下注处显示筹码叠；百家乐 30 秒自动开局</span></li><li><b>v0.1.2</b><span>轮盘加分注、街注、角注、线注；修竖屏比例</span></li><li><b>v0.1.1</b><span>百家乐不下注也可发牌，改为大路</span></li><li><b>v0.1.0</b> <i class="vmaj">大改版</i><span>首版：百家乐、21点、轮盘，虚拟筹码</span></li></ol>
     <p class="note" style="margin-top:10px">Music and sound credits and licences: tap the top right ♪ View.</p>
   </div></div>
@@ -2031,6 +2836,106 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 
   <!-- Three Card Poker -->
   <!-- Niu Niu (Bull Bull) -->
+  <!-- v1.5.0: blackjack — one table for up to 5 players, run by the server (bjAct); the felt is tilted like a real table seen from a seat -->
+  <section id="v-bj" class="bjv" hidden>
+    <div class="bj-bar"><b id="bjName">Blackjack</b><span id="bjLim"></span><span class="bj-clock" id="bjClock"></span></div>
+    <div class="bj-scene" id="bjScene">
+      <div class="bj-persp"><div class="bj-felt" id="bjFelt">
+        <div class="bj-shoe" aria-hidden="true"></div>
+        <p class="bj-print"><b>BLACKJACK PAYS 3 TO 2</b><small>DEALER MUST STAND ON ALL 17s</small></p>
+        <div class="bj-dhand" id="bjDealer"></div>
+        <div id="bjSeats"></div>
+      </div></div>
+    </div>
+    <div class="bj-me" id="bjMe">
+      <p class="bj-msg" id="bjMsg" aria-live="polite"></p>
+      <div class="bjm-dealer"><span class="bjm-lab">Banker</span><div class="bjm-dh" id="bjmDealer"></div></div>
+      <div class="bjm-main">
+        <div class="bjm-hands" id="bjmHands"></div>
+        <div class="bjm-bet" id="bjmBet"></div>
+        <span class="bjm-res" id="bjmRes"></span>
+        <button type="button" class="btn bjm-sit" id="bjmSit" hidden>Sit down</button>
+      </div>
+    <div class="bj-ctl" id="bjCtl">
+      <div class="bj-time" id="bjTime" aria-hidden="true"><i></i></div>
+      <div class="bj-acts" id="bjActs" hidden>
+        <button type="button" class="bj-act hit" data-a="hit"><span class="ico" aria-hidden="true">+</span><span>Hit</span></button><button type="button" class="bj-act stand" data-a="stand"><span class="ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 8h10"/></svg></span><span>Stand</span></button><button type="button" class="bj-act dbl" data-a="double"><span class="ico" aria-hidden="true">×2</span><span>Double</span></button><button type="button" class="bj-act split" data-a="split"><span class="ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14V8M8 8 3 3M8 8l5-5M3 3v3M3 3h3M13 3v3M13 3h-3"/></svg></span><span>Split</span></button><button type="button" class="bj-act sur" data-a="surrender"><span class="ico" aria-hidden="true">½</span><span>Surrender</span></button>
+      </div>
+      <div class="bj-betrow" id="bjBetRow" hidden>
+        <button type="button" class="bj-small" id="bjClear"><i aria-hidden="true">✕</i><span>Clear</span></button>
+        <div class="bj-chips" id="bjChips"></div>
+        <button type="button" class="bj-small" id="bjRebet"><i aria-hidden="true">↻</i><span>Repeat</span></button>
+      </div>
+      <div class="bj-info"><span id="bjNote"></span><span class="bj-bal" id="bjBal"></span><button type="button" class="bj-small ghost" id="bjStand" hidden><i aria-hidden="true">⇠</i><span>Leave seat</span></button></div>
+    </div>
+    </div>
+  </section>
+  <!-- v1.5.1: 雷神之锤 — three identical machines; every round is played by the server (thorSpin), the phone only shows it -->
+  <section id="v-thor" class="game" hidden>
+    <div class="btable col tn cabinet cabinet-thor">
+      <div class="tn-sky" aria-hidden="true"></div>
+      <div class="cabinet-crown tn-banner">
+        <span class="tn-hero" aria-hidden="true"></span>
+        <div class="mg-title tn-head"><b>Thor's Hammer</b><span class="tn-rule" aria-hidden="true"></span><small class="tn-no" id="tnNo">Machine 1</small><span class="note" id="tnMode">8 of a kind anywhere wins</span><button class="tn-buy" id="tnBuy" type="button"><small>Buy free spins</small><b id="tnBuyPrice">88</b></button></div>
+        <!-- v1.6.3: the running multiplier sits in the sapphire under the painting, the spin's win beside it -->
+        <span class="tn-gem" id="tnGem" aria-hidden="true"><span class="tn-mult" id="tnMult" hidden><i>×</i><b>0</b></span></span><span class="tn-win" id="tnWinNow" aria-live="polite"></span>
+      </div>
+      <div class="tn-bar" aria-hidden="true"></div>
+      <div class="tboard" id="tnBoard"></div>
+      <div class="gm-win" id="tnWin"></div>
+      <canvas class="tn-fx" id="tnFx" aria-hidden="true"></canvas>
+      <p class="tmsg" id="tnMsg">Thunder orbs add up when the tumbles end and multiply that spin's win</p>
+      <!-- v1.5.3: the controls are part of the machine: a display (balance · bet · win), then the buttons with the spin button in the middle -->
+      <div class="tn-deck">
+        <div class="tn-betbox" data-bb="tn"><small>Bet</small>
+          <span class="bb-line"><button class="bb-btn" type="button" data-step="-1" aria-label="Lower bet">−</button><span class="bb-wrap"><button class="bb-amt" type="button" aria-expanded="false"><b>1</b></button><span class="bb-pop" hidden></span></span><button class="bb-btn" type="button" data-step="1" aria-label="Raise bet">+</button></span>
+        </div>
+        <span class="tn-spinwrap">
+          <svg class="tn-laurel" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="tnLeaf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".5" stop-color="#e2b247"/><stop offset="1" stop-color="#8a5d12"/></linearGradient><path id="tnL" d="M0 0 C6 -7 17 -7 22 0 C17 7 6 7 0 0Z"/></defs><g fill="url(#tnLeaf)" stroke="#6b4508" stroke-width=".8"><use href="#tnL" transform="translate(34 98) rotate(-150)"/><use href="#tnL" transform="translate(24 80) rotate(-125)"/><use href="#tnL" transform="translate(19 60) rotate(-100)"/><use href="#tnL" transform="translate(21 40) rotate(-75)"/><use href="#tnL" transform="translate(30 22) rotate(-52)"/><use href="#tnL" transform="translate(166 98) rotate(-30)"/><use href="#tnL" transform="translate(176 80) rotate(-55)"/><use href="#tnL" transform="translate(181 60) rotate(-80)"/><use href="#tnL" transform="translate(179 40) rotate(-105)"/><use href="#tnL" transform="translate(170 22) rotate(-128)"/></g></svg>
+          <button class="tn-spin" id="tnSpin" type="button" aria-label="Spin">Spin</button>
+        </span>
+        <div class="tn-winbox"><small>Win</small><b id="tnLast">0</b><span class="tn-balhid" hidden><b id="tnBal">0</b></span></div>
+        <div class="tn-keys l one">
+          <span class="autowrap">
+            <button class="tn-key autobtn" id="tnAuto" type="button" aria-expanded="false">Auto</button>
+            <span class="autopop" id="tnAutoPop" hidden>
+              <span class="note">Auto spin</span>
+              <button type="button" data-n="10">10 times</button><button type="button" data-n="25">25 times</button><button type="button" data-n="50">50 times</button><button type="button" data-n="100">100 times</button><button type="button" data-n="0">Until stopped</button>
+            </span>
+          </span>
+        </div>
+        <div class="tn-keys r">
+          <button class="tn-key spdbtn" id="tnSpeed" type="button" title="Spin speed" aria-label="Spin speed">1×</button>
+          <button class="tn-key tn-ante" id="tnAnte" type="button" aria-pressed="false"><small>Ante</small><b>×1.25</b></button>
+        </div>
+      </div>
+      <i class="tn-orn tn-orn-b" aria-hidden="true"></i>
+      <div class="mg-banner" id="tnBanner" hidden></div>
+    </div>
+    <div class="sheet" id="tnBuySheet" hidden><div class="sheet-in buy-in" role="dialog" aria-label="Buy free spins">
+      <div class="sheet-head"><h3>Buy free spins</h3><button class="iconbtn" type="button" data-close aria-label="Close">×</button></div>
+      <p class="buy-what">Go straight to 15 free spins (4 thunder shields guaranteed)</p>
+      <div class="buy-price"><small>Price</small><b id="tnBuyBig">0</b><span id="tnBuyMul"></span></div>
+      <p class="note">The prize may be more or less than the price.</p>
+      <div class="actrow"><button class="btn ghost" type="button" data-close>Cancel</button><button class="btn" id="tnBuyGo" type="button">Buy</button></div>
+    </div></div>
+    <div class="sheet" id="rules-tn" hidden><div class="sheet-in" role="dialog" aria-label="Thor's Hammer rules">
+      <div class="sheet-head"><h3>Thor's Hammer</h3><span class="note">6 × 5 · pays anywhere · tumbles</span><button class="iconbtn" type="button" data-close aria-label="Close">×</button></div>
+      <h4>How to win</h4>
+      <ul>
+        <li>No lines: 8 or more of the same symbol anywhere among the 30 cells wins; 8–9, 10–11 and 12+ pay differently.</li>
+        <li>Tumbles: winning symbols are shattered by lightning, the ones above fall down and new ones fill the gaps from the top, then it checks again until nothing wins. No limit.</li>
+        <li><img class="art" src="art/thor/orb.webp" alt=""> Thunder orbs: appear at random, ×2 to ×500. When a tumble sequence ends with a win, all orbs on screen are added up and multiply that spin's win.</li>
+        <li><img class="art" src="art/thor/token.webp" alt=""> Thunder shields: 4 / 5 / 6 anywhere pay 3 / 5 / 100 × the bet and give 15 free spins.</li>
+        <li>Free spins: more thunder orbs. Every winning spin adds the orbs on screen to a total multiplier that multiplies every later win (it only goes up). 3 or more shields give 5 more spins.</li>
+        <li>Buy free spins: pay 88 × the bet to go straight to 15 free spins.</li>
+        <li>Ante: pay 25% more per spin and shields land more often (free spins about every 180 spins instead of every 370); free spins can't be bought with ante on.</li>
+        <li>One round (with its free spins) wins at most 5000 × the bet. Every round is drawn by the server and the chips are settled at once.</li>
+      </ul>
+      <h4>Pays (× the bet, 8–9 / 10–11 / 12+)</h4>
+      <table id="tnPayTable"></table>
+    </div></div>
+  </section>
 </main>
 
 <script>
@@ -2059,6 +2964,74 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     return Math.floor(Math.random() * n);
   }
   function msg(el, html) { el.innerHTML = html; }
+  // v1.6.3: 雷神之锤 big win — Thor flies in, spreads his arms and strikes (then idles); v1.6.4: full screen, behind the count.
+  // Each clip is packed 360×1080: the colour picture on top, a grey alpha mask underneath; a canvas joins them.
+  // Muted + playsinline so iPhones play it inline; if a phone refuses (low power mode) a still of the strike shows.
+  var bwh = null;
+  function bwHero() {
+    if (bwh) return bwh;
+    const W = 360, H = 540, ZAP = [3.3, 3.85];           // the ring of light, then the lightning
+    const box = $("#bigwin .bw-hero"), cv = box.querySelector("canvas"), g = cv.getContext("2d");
+    const work = document.createElement("canvas"); work.width = W; work.height = H * 2;
+    const wg = work.getContext("2d", { willReadFrequently: true });
+    // some decoders hand back video levels (black 16, white 235) instead of 0–255: the mask's corner is always pure
+    // black, so when it reads 16 the colour and the mask are stretched back; otherwise only the faint noise floor is cut
+    const LUT = new Uint8ClampedArray(256), LIM = new Uint8ClampedArray(256);
+    for (let i = 0; i < 256; i++) { LUT[i] = (i - 8) * 255 / 247; LIM[i] = (i - 16) * 255 / 219; }
+    let vids = null, cur = null, on = false, raf = 0, lastT = -1, zi = 0, onZap = null, still = null, lim = null, votes = [];
+    const mk = (src, loop, pre) => {
+      const v = document.createElement("video");
+      v.muted = true; v.defaultMuted = true; v.playsInline = true; v.loop = loop; v.preload = pre;
+      v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
+      v.src = src; box.appendChild(v); return v;
+    };
+    function load() {
+      if (vids) return;
+      vids = { a: mk("art/thor-win/fly-in-attack.mp4", false, "auto"), i: mk("art/thor-win/idle.mp4", true, "none") };
+      vids.a.addEventListener("ended", () => { if (on && cur === vids.a) { cur = vids.i; try { cur.currentTime = 0; } catch (e) {} cur.play().catch(() => {}); } });
+    }
+    function draw() {
+      if (!cur || cur.readyState < 2) return;
+      const t = cur.currentTime; if (t === lastT) return; lastT = t;
+      wg.clearRect(0, 0, W, H * 2); wg.drawImage(cur, 0, 0, W, H * 2);
+      const c = wg.getImageData(0, 0, W, H), m = wg.getImageData(0, H, W, H).data, d = c.data;
+      // v1.6.6: a decoder can hand over an empty picture at first (WebKit does): skip it and try the next frame
+      if (d[3] === 0 && d[d.length - 1] === 0) { lastT = -1; return; }
+      // video levels or full range: the mask's four corners are always background; each frame whose corners agree
+      // casts a vote, and after three votes the majority is kept for good (one odd frame can't decide it)
+      let here = null;
+      if (lim === null) {
+        const k = [0, (W - 1) * 4, (H - 1) * W * 4, (H * W - 1) * 4].map((i) => m[i]);
+        if (k.every((x) => x < 10)) here = false; else if (k.every((x) => x >= 10 && x <= 40)) here = true;
+        if (here !== null) { votes.push(here); if (votes.length >= 3) lim = votes.filter(Boolean).length >= 2; }
+      }
+      if (lim === null ? here === true : lim) { for (let i = 0; i < d.length; i += 4) { d[i] = LIM[d[i]]; d[i + 1] = LIM[d[i + 1]]; d[i + 2] = LIM[d[i + 2]]; d[i + 3] = LIM[m[i]]; } }
+      else for (let i = 3; i < d.length; i += 4) d[i] = LUT[m[i - 3]];
+      g.putImageData(c, 0, 0);
+      if (cur === vids.a) while (zi < ZAP.length && t >= ZAP[zi]) { zi++; if (onZap) onZap(zi); }
+    }
+    function tick() { if (!on) return; draw(); raf = requestAnimationFrame(tick); }
+    function showStill() {
+      if (!on) return; cur = null;
+      if (!still) { still = new Image(); still.src = "art/thor-win/still.webp"; }
+      const put = () => { if (on) { g.clearRect(0, 0, W, H); g.drawImage(still, 0, 0, W, H); } };
+      if (still.complete && still.naturalWidth) put(); else still.onload = put;
+    }
+    function start(zap) {
+      load(); stop(); on = true; zi = 0; lastT = -1; onZap = zap || null;
+      if (vids.i.preload === "none") { vids.i.preload = "auto"; vids.i.load(); }   // the idle loop comes down while he strikes
+      cur = vids.a; try { cur.currentTime = 0; } catch (e) {}
+      const p = cur.play(); if (p && p.catch) p.catch(() => showStill());
+      raf = requestAnimationFrame(tick);
+    }
+    function stop() {
+      on = false; cancelAnimationFrame(raf); onZap = null;
+      if (vids) { vids.a.pause(); vids.i.pause(); }
+      g.clearRect(0, 0, W, H);
+    }
+    bwh = { load, start, stop, state: () => ({ on, lim, votes: votes.length, cur: cur === null ? null : cur === (vids && vids.a) ? "attack" : "idle", t: cur ? cur.currentTime : -1, zaps: zi, ready: cur ? cur.readyState : -1 }) };
+    return bwh;
+  }
   // Big win celebration (about 20 s, tap to skip):
   //  0–70 %  money bursts up from the bottom while the amount counts up from 0
   //  70 %    the count lands: chime, the number pops and a ring of coins bursts out of it
@@ -2067,8 +3040,9 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   const BW_TIERS = [[250, (EN ? `Epic jackpot` : "史诗大奖"), "EPIC WIN"], [100, (EN ? `Super jackpot` : "超级巨奖"), "SUPER WIN"], [50, (EN ? `Mega jackpot` : "巨奖"), "MEGA WIN"], [0, (EN ? `Jackpot` : "大奖"), "BIG WIN"]];
   function bigWin(amount, bet, speed, character, theme) {
     return new Promise((resolve) => {
-      const ov = $("#bigwin"), cv = ov.querySelector("canvas"), g = cv.getContext("2d"), amtEl = ov.querySelector(".bw-amt");
+      const ov = $("#bigwin"), cv = ov.querySelector("canvas.bw-coins"), g = cv.getContext("2d"), amtEl = ov.querySelector(".bw-amt");
       ov.dataset.character = character || ""; ov.dataset.theme = theme || character || "";
+      const hero = ov.dataset.theme === "thor";   // v1.6.4: Thor fills the screen behind; the words and the money stay in the bottom third
       const sprite = ov.querySelector(".bw-character .slot-sprite");
       sprite.className = character ? "slot-sprite " + character : "slot-sprite";
       sprite.classList.toggle("mascot", !!character && character !== "dragon" && character !== "thor");
@@ -2088,18 +3062,20 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       const parts = [];
       let raf = 0, lastTick = 0, landed = false, closing = false, last = performance.now();
       let t0 = performance.now();
-      ov.style.opacity = "1"; ov.classList.remove("landed");
+      ov.style.opacity = "1"; ov.classList.remove("landed", "zap");
+      const Y0 = hero ? H * 0.64 : 0, ZH = H - Y0;   // where the money flies
       ov.hidden = false; ov.classList.remove("show"); void ov.offsetWidth; ov.classList.add("show");
       amtEl.textContent = "0"; SND.win(); setTier(0, false);
       const R = (a, b) => a + Math.random() * (b - a);
       function coin(x, y, vx, vy, bill) {
         if (parts.length < 320) parts.push({ x, y, vx, vy, r: R(9, 19) * dpr, ph: R(0, 6.28), sp: R(0.08, 0.28), bill, rot: R(0, 6.28), vr: R(-0.12, 0.12), drag: 1 });
       }
-      const fountain = (n) => { for (let i = 0; i < n; i++) coin(W * R(0.05, 0.95), H + 30 * dpr, R(-3.5, 3.5) * dpr, -H * R(0.016, 0.03), Math.random() < 0.22); };
-      const rain = (n) => { for (let i = 0; i < n; i++) { const p = coin(W * R(0, 1), -30 * dpr, R(-1, 1) * dpr, H * R(0.002, 0.006), Math.random() < 0.3); } };
+      const lift = () => (hero ? -Math.sqrt(2 * H * 0.00042 * ZH * R(0.4, 1.05)) : -H * R(0.016, 0.03));   // peaks inside the money zone
+      const fountain = (n) => { for (let i = 0; i < n; i++) coin(W * R(0.05, 0.95), H + 30 * dpr, R(-3.5, 3.5) * dpr, lift(), Math.random() < 0.22); };
+      const rain = (n) => { for (let i = 0; i < n; i++) { const p = coin(W * R(0, 1), Y0 - 30 * dpr, R(-1, 1) * dpr, H * R(0.002, 0.006), Math.random() < 0.3); } };
       function burst(k) {
         const r = amtEl.getBoundingClientRect(), cx = (r.left + r.width / 2) * dpr, cy = (r.top + r.height / 2) * dpr;
-        for (let i = 0; i < 70 * (k || 1); i++) { const a = R(0, 6.28), v = R(0.006, 0.02) * H; coin(cx, cy, Math.cos(a) * v, Math.sin(a) * v - H * 0.006, Math.random() < 0.25); }
+        for (let i = 0; i < 70 * (k || 1); i++) { const a = R(0, 6.28), v = R(0.006, 0.02) * H * (hero ? 0.6 : 1); coin(cx, cy, Math.cos(a) * v, Math.sin(a) * v - H * 0.006, Math.random() < 0.25); }
       }
       function land() {
         if (landed) return; landed = true;
@@ -2143,9 +3119,16 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
           if (p.y > H + 60 * dpr && p.vy > 0) { parts.splice(i, 1); continue; }
           draw(p);
         }
-        if (t >= 1) { ov.hidden = true; ov.onclick = null; ov.style.opacity = "1"; ov.classList.remove("landed"); g.clearRect(0, 0, W, H); resolve(); return; }
+        if (t >= 1) { if (hero) bwHero().stop(); ov.classList.remove("zap"); ov.hidden = true; ov.onclick = null; ov.style.opacity = "1"; ov.classList.remove("landed"); g.clearRect(0, 0, W, H); resolve(); return; }
         raf = requestAnimationFrame(frame);
       }
+      // Thor's strike: a flash of lightning and a shake (and a buzz where the phone can)
+      if (hero) bwHero().start((k) => {
+        if (closing) return;
+        ov.classList.remove("zap"); void ov.offsetWidth; ov.classList.add("zap");
+        SND.thunder(k > 1 ? 1 : 0.6);
+        try { if (!reduced && navigator.vibrate) navigator.vibrate(k > 1 ? [70, 50, 110] : 40); } catch (e) {}
+      });
       // tap: land the amount at once, then a short fade instead of a hard cut
       ov.onclick = () => {
         if (closing) return; closing = true;
@@ -2602,7 +3585,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   }
 
   /* ---------- Navigation and sheets ---------- */
-  const VIEWS = ["lobby", "vip", "baccarat", "dt"];
+  const VIEWS = ["lobby", "vip", "baccarat", "dt", "bj", "thor"];
   const MACHINES = [], MACHINE_NAME = {};
 
   /* ---------- scrolling announcement (shown until closed; a new text shows again) ---------- */
@@ -2645,11 +3628,11 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   addEventListener("resize", noticeFit);
   // the VIP lobby shows one game at a time (remembered); leaving a table comes back to its game
   let vipTabNow = "bac";
-  try { if (localStorage.getItem("ic-vip-tab") === "dt") vipTabNow = "dt"; } catch (e) {}
+  try { const k = localStorage.getItem("ic-vip-tab"); if (k === "dt" || k === "bj" || k === "slot") vipTabNow = k; } catch (e) {}
   function vipTab(k) {
-    vipTabNow = k === "dt" ? "dt" : "bac";
-    const a = $("#vipSecBac"), b = $("#vipSecDt"); if (!a || !b) return;
-    a.hidden = vipTabNow !== "bac"; b.hidden = vipTabNow !== "dt";
+    vipTabNow = k === "dt" || k === "bj" || k === "slot" ? k : "bac";
+    const a = $("#vipSecBac"), b = $("#vipSecDt"), c = $("#vipSecBj"), d = $("#vipSecSlot"); if (!a || !b) return;
+    a.hidden = vipTabNow !== "bac"; b.hidden = vipTabNow !== "dt"; if (c) c.hidden = vipTabNow !== "bj"; if (d) d.hidden = vipTabNow !== "slot";
     $$(".vip-tabs [data-vt]").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.vt === vipTabNow)));
     try { localStorage.setItem("ic-vip-tab", vipTabNow); } catch (e) {}
   }
@@ -2658,11 +3641,18 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   function show(v) {
     if (v === "vip" && S.view === "dt") vipTab("dt");
     if (v === "vip" && S.view === "baccarat") vipTab("bac");
+    if (v === "vip" && S.view === "bj") vipTab("bj");
+    if (v === "vip" && S.view === "thor") vipTab("slot");
     if (!VIEWS.includes(v)) v = "lobby";
-    if (APP_VIP && !["vip", "baccarat", "dt"].includes(v)) v = "vip";
+    if (APP_VIP && !["vip", "baccarat", "dt", "bj", "thor"].includes(v)) v = "vip";
+    if ((v === "bj" || v === "thor") && !APP_VIP) v = "lobby";
+    if (S.view === "thor" && v !== "thor" && typeof tnExit === "function") tnExit();
+    if (S.view === "bj" && v !== "bj" && typeof bjExit === "function") bjExit();
     if (S.view === "baccarat" && v !== "baccarat") bacScene.stop();
     if (S.view === "dt" && v !== "dt") dtScene.stop();
     S.view = v;
+    document.documentElement.classList.toggle("on-thor", v === "thor");
+    if (v === "thor" && APP_VIP) bwHero().load();   // fetch the big-win clips while the player is at the machine
     VIEWS.forEach((x) => { $("#v-" + x).hidden = x !== v; });
     const navKey = MACHINES.includes(v) ? "slotseries" : ["room", "proom"].includes(v) ? "online" : v;
     $$(".nav button").forEach((b) => b.setAttribute("aria-current", b.dataset.go === navKey ? "true" : "false"));
@@ -2681,6 +3671,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       renderRoad(); bacRender();
     }
     if (v === "dt") { dtShowScene(); dtRoad(); dtRender(); }
+    if (v === "bj" && typeof bjEnter === "function") bjEnter();
+    if (v === "thor" && typeof tnEnter === "function") tnEnter();
     if (v === "lobby" || v === "vip") renderLobby();
     // small chips at the VIP tables, the usual ones everywhere else
     chipRack((v === "baccarat" && bac.vip) || (v === "dt" && dt.vip) ? "vip" : "bank");
@@ -2984,7 +3976,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   const FB_CFG = { apiKey: "AIzaSyCgqbJq4RlwQNn47Hnr860b-_qyM6KgM8M", authDomain: "imperialclub-53433.firebaseapp.com", projectId: "imperialclub-53433", storageBucket: "imperialclub-53433.firebasestorage.app", messagingSenderId: "397163161764", appId: "1:397163161764:web:619c47a2576059259ade31" };
   const FB_SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
   const acHooks = [], acRenderHooks = [];
-  let FB = null, acUser = null, acDoc = null, acUnsub = null, acMode = "in", acAfter = "", acNewName = "";
+  let FB = null, acUser = null, acDoc = null, acShow = null, acUnsub = null, acMode = "in", acAfter = "", acNewName = "";
   // started once: callers that arrive while it is still loading wait for the same start (a second start raced the first)
   let fbStart = null;
   function fb() {
@@ -3016,7 +4008,15 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     return [...r].map((x) => A[x % 32]).join("");
   }
   const acName = () => (acDoc && acDoc.name) || (acUser && (acUser.displayName || (acUser.email || "").split("@")[0])) || "";
+  // acShow: while a 雷神之锤 round plays, the balance shown is held back (the server has already paid it)
   function acRender() {
+    const real = acDoc;
+    if (acShow && acDoc) acDoc = { ...acDoc, ...acShow };
+    try { acRender1(); } finally { acDoc = real; }
+    acRenderHooks.forEach((f) => f());
+    balMirrors();
+  }
+  function acRender1() {
     const on = !!acUser, n = acDoc && typeof acDoc.chips === "number" ? acDoc.chips : null;
     $("#acOut").hidden = on; $("#acIn").hidden = !on;
     // the chip balance always shows; signed out it reads 登录 and its + leads to the sign-in page
@@ -3039,8 +4039,6 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       $("#acChips").textContent = n == null ? "…" : fmt(n);
       $("#acNN").textContent = $("#drNN").textContent = fmt(nnV); $("#acMP").textContent = $("#drMP").textContent = fmt(mpV);
     }
-    acRenderHooks.forEach((f) => f());
-    balMirrors();
   }
   function acWatch(u) {
     const { db, F } = FB, ref = F.doc(db, "users", u.uid);
@@ -3058,21 +4056,26 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
       // wait for the server to confirm a new account before showing it
       if (s.metadata.hasPendingWrites) return;
       const before = acDoc && acDoc.chips, nnBefore = acDoc && (acDoc.nn || 0), mpBefore = acDoc ? mpOf(acDoc) : null;
-      acDoc = s.data(); acRender();
+      acDoc = s.data(); acRender(); boot("user", 1);
       // NN given by the admin (stakes coming back from a hand don't count: those come with a win write)
-      if (nnBefore != null && (acDoc.nn || 0) > nnBefore && !(acDoc.lastWin && s.data().lastWin && VIP.pendNN)) {
+      if (!acShow && nnBefore != null && (acDoc.nn || 0) > nnBefore && !(acDoc.lastWin && s.data().lastWin && VIP.pendNN)) {
         const gotNN = (acDoc.nn || 0) - nnBefore; if (!VIP.queue.length && !VIP.pendNN && gotNN >= 1) toast("🔵 NN +" + fmt(gotNN));
       }
       if (mpBefore != null && Math.floor(mpOf(acDoc) / 10) > Math.floor(mpBefore / 10) && mpOf(acDoc) > mpBefore) toast("⭐ MP +" + fmt(mpOf(acDoc) - mpBefore));
-      if (typeof before === "number" && acDoc.chips > before) {
+      if (!acShow && typeof before === "number" && acDoc.chips > before) {
         toast((EN ? `🎉 Chips +${fmt(acDoc.chips - before)}` : "🎉 筹码 +" + fmt(acDoc.chips - before)));
         $("#chips2").classList.remove("bump"); void $("#chips2").offsetWidth; $("#chips2").classList.add("bump");
       }
-    }, acFail);
+    }, (e) => { acFail(e); if (window.__boot) window.__boot.fail("user", AC_ERR[e && e.code] || (EN ? `Couldn't read your account.` : "读取不了账号。")); });
   }
+  // v1.6.5: the loading screen waits for these (window.__boot is set up at the top of the page)
+  const boot = (k, f) => { if (window.__boot) window.__boot.set(k, f); };
   async function acStart() {
-    try { await fb(); } catch (e) { return; }
+    boot("sdk", 0.2);
+    try { await fb(); } catch (e) { if (window.__boot) window.__boot.fail("sdk", EN ? `Can't reach the server. Check your network and try again.` : "连不上服务器，请检查网络后重试。"); return; }
+    boot("sdk", 1);
     FB.A.onAuthStateChanged(FB.auth, (u) => {
+      boot("auth", 1); if (!u) boot("user", 1);   // signed out: nothing more to read
       if (acUnsub) { acUnsub(); acUnsub = null; }
       acUser = u; acDoc = null; acRender();
       if (u) acWatch(u);
@@ -6105,6 +7108,831 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (S.view === "baccarat") renderRoad(); if (S.view === "dt") dtRoad(); if (S.view === "lobby") renderLobby(); }, 150); });
 
   /* ======================================================
+     BLACKJACK (v1.5.0) — three shared tables, five seats each. The server (Cloud Function bjAct) owns the shoe, the
+     seats and the chips; every phone watches bjTables/{t} and draws what it says. The dealer's second card stays on
+     the server until the players are done.
+     ====================================================== */
+  const BJ_TABLES = { 1: { min: 1, max: 50 } };   // one table for now
+  const BJ_CHIPS = [1, 5, 10, 25, 50];
+  const BJ_ANGLE = (i) => (150 - i * 30) * Math.PI / 180;   // seat 0 on the players' left, seat 4 on their right
+  const bjS = { cur: "1", docs: {}, unsubs: [], drawn: null, ticked: 0, pend: 0, pendTimer: 0, busy: false, timers: [], showRes: -1, fn: null };
+  try { const t = localStorage.getItem("ic-bj-table"); if (BJ_TABLES[t]) bjS.cur = t; } catch (e) {}
+  async function bjCall(data) {
+    if (!bjS.fn) {
+      await fb();
+      const m = await import(FB_SDK + "firebase-functions.js"), fns = m.getFunctions(FB.auth.app, "asia-southeast1");
+      if (/[?&]emu\b/.test(location.search)) m.connectFunctionsEmulator(fns, "127.0.0.1", 5001);
+      bjS.fn = m.httpsCallable(fns, "bjAct", { timeout: 25000 });
+    }
+    return (await bjS.fn({ table: bjS.cur, ...data })).data;
+  }
+  const bjLim = (t) => BJ_TABLES[t || bjS.cur];
+  // with a single table it is just "21点"
+  const bjTitle = (t) => (Object.keys(BJ_TABLES).length > 1 ? (EN ? `Blackjack ${t}` : "21点 " + t) : (EN ? `Blackjack` : "21点"));
+  function bjErr(e) {
+    const m = String((e && e.message) || e), L = bjLim();
+    const say = {
+      taken: (EN ? `That seat is taken` : "这个座位有人了"), "not your turn": (EN ? `It is not your turn` : "还没轮到你"),
+      min: (EN ? `Minimum bet ${L.min}` : "最低下注 " + L.min), max: (EN ? `Maximum bet ${L.max}` : "最高下注 " + L.max),
+      closed: (EN ? `Betting has closed` : "下注已截止"), chips: (EN ? `Not enough chips` : "筹码不够"),
+      "vip closed": (EN ? `The VIP tables are closed for today` : "VIP 牌桌今日已关闭，明天再来"), "no seat": (EN ? `Take a seat first` : "请先坐下"),
+      "can't double": (EN ? `This hand can't double` : "这手不能加倍"), "can't split": (EN ? `This hand can't split` : "这手不能分牌"), "can't surrender": (EN ? `This hand can't surrender` : "这手不能投降"),
+    }[m];
+    toast(say || (EN ? `Something went wrong, please try again` : "出了点问题，请再试一次"));
+    if (!say) console.warn("bjAct", e);
+  }
+  const bjVal = (c) => (c.r === "A" ? 11 : ["10", "J", "Q", "K"].includes(c.r) ? 10 : +c.r);
+  function bjTotal(cards) {
+    let t = 0, a = 0;
+    for (const c of cards) { if (c.r === "?") continue; t += bjVal(c); if (c.r === "A") a++; }
+    while (t > 21 && a) { t -= 10; a--; }
+    return { t, soft: a > 0 && t < 21 };
+  }
+  // a soft hand still being played shows both counts (7/17); a finished one only its best
+  const bjTotText = (cards, bj, open) => { if (!cards.length) return ""; if (bj) return "BJ"; const x = bjTotal(cards); return x.soft && open ? x.t - 10 + "/" + x.t : String(x.t); };
+  const bjMine = (T) => (T && acUser ? T.seats.findIndex((st) => st && st.uid === acUser.uid) : -1);
+  // the server's clock is the website's clock (syncNow); seconds left until the table moves on
+  const bjLeft = (T) => (T && T.deadline ? Math.max(0, Math.ceil((T.deadline - syncNow()) / 1000)) : 0);
+
+  // watch the three tables while signed in (the lobby shows who sits where)
+  function bjWatch() {
+    bjS.unsubs.forEach((f) => f()); bjS.unsubs = []; bjS.docs = {};
+    if (!acUser || !FB) return;
+    const F = FB.F;
+    for (const t of Object.keys(BJ_TABLES)) bjS.unsubs.push(F.onSnapshot(F.doc(FB.db, "bjTables", t), (s) => {
+      bjS.docs[t] = s.exists() ? s.data() : null;
+      bjLobby();
+      if (t === bjS.cur && S.view === "bj") bjRender();
+    }, (e) => console.warn("bjTables", e)));
+  }
+  if (typeof acHooks !== "undefined") acHooks.push(() => bjWatch());
+
+  // lobby tiles
+  Object.keys(BJ_TABLES).forEach((t) => {
+    const L = BJ_TABLES[t], b = document.createElement("button");
+    b.type = "button"; b.className = "btile vip bjtile"; b.dataset.t = t;
+    b.innerHTML = '<span class="bt-head"><span class="bt-ico"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="10" width="20" height="28" rx="3" transform="rotate(-10 16 24)"/><rect x="21" y="9" width="21" height="30" rx="3" fill="currentColor" fill-opacity=".14"/><text x="31.5" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">' + t + "</text></svg></span><b>" + bjTitle(t) + '</b><span class="bt-cd">' + L.min + "–" + L.max + "</span></span>" +
+      '<span class="bjt-felt">BLACKJACK</span><span class="bjt-seats">' + "<i></i>".repeat(5) + '</span><span class="bjt-st"></span>';
+    b.addEventListener("click", () => { if (!vipReady()) return; bjS.cur = t; try { localStorage.setItem("ic-bj-table", t); } catch (e) {} go("bj"); });
+    const box = $("#vipBj"); if (box) box.appendChild(b);
+  });
+  bjLobby();
+  function bjLobby() {
+    $$(".bjtile").forEach((b) => {
+      const T = bjS.docs[b.dataset.t], seats = (T && T.seats) || [];
+      b.querySelectorAll(".bjt-seats i").forEach((x, i) => x.classList.toggle("on", !!seats[4 - i]));
+      const n = seats.filter(Boolean).length;
+      b.querySelector(".bjt-st").textContent = !n ? (EN ? `Empty table · sit down` : "空桌 · 欢迎入座") : n >= 5 ? (EN ? `Full` : "已满") : (EN ? `${n} of 5 seats taken` : n + " / 5 人");
+    });
+  }
+
+  // the table: build the five seats once, then fill them from the table document
+  const bjFelt = $("#bjFelt");
+  for (let i = 0; i < 5; i++) {
+    const a = BJ_ANGLE(i), x = 50 + Math.cos(a) * 37, y = 6 + Math.sin(a) * 72;
+    const d = document.createElement("div");
+    d.className = "bj-seat"; d.dataset.s = i; d.style.left = x + "%"; d.style.top = y + "%";
+    d.innerHTML = '<div class="bj-hands"></div><div class="bj-spotbox"></div><span class="bj-name"></span><span class="bj-res"></span>';
+    $("#bjSeats").appendChild(d);
+  }
+  $("#bjSeats").addEventListener("click", (e) => {
+    const b = e.target.closest("button.bj-spot"); if (!b) return;
+    if (!vipReady()) return;
+    bjDo({ action: "sit", seat: +b.closest(".bj-seat").dataset.s });
+  });
+  async function bjDo(data) {
+    if (bjS.busy && data.action !== "tick") return;
+    if (data.action !== "tick") bjS.busy = true;
+    bjCtl();
+    try { await bjCall(data); }
+    catch (e) { if (data.action !== "tick") bjErr(e); else console.warn("bj tick", e); }
+    finally { if (data.action !== "tick") { bjS.busy = false; bjCtl(); } }
+  }
+  function bjCard(c, down) { const d = flipCard(c.r === "?" ? { r: "", s: "" } : c, down || c.r === "?"); d.dataset.k = c.r + c.s; return d; }
+  // a card slides in from the shoe (in the felt's own flat plane, so it follows the tilt)
+  function bjFly(el, delay) {
+    if (reduced || !el.animate) { return; }
+    const fr = bjFelt.getBoundingClientRect(), r = el.getBoundingClientRect();
+    if (!fr.width || !r.width) return;
+    // undo the tilt's squash on the vertical move: offsets are measured flat (offsetLeft / offsetTop chain)
+    const pos = (n) => { let x = 0, y = 0; while (n && n !== bjFelt) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return [x, y]; };
+    const [ex, ey] = pos(el), shoe = $(".bj-shoe"), sx = shoe.offsetLeft, sy = shoe.offsetTop;
+    el.style.opacity = "0";
+    el.animate([{ transform: `translate(${sx - ex}px, ${sy - ey}px) rotate(-30deg)`, opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: "none", opacity: 1 }],
+      { duration: 360, delay, easing: "cubic-bezier(.2,.7,.3,1)", fill: "backwards" }).finished.then(() => { el.style.opacity = ""; }, () => { el.style.opacity = ""; });
+  }
+  // in the player's own view a card drops in from above instead
+  function bjPop(el, delay) {
+    if (reduced || !el.animate) return;
+    el.style.opacity = "0";
+    el.animate([{ transform: "translateY(-30px) scale(.85)", opacity: 0 }, { transform: "none", opacity: 1 }],
+      { duration: 300, delay, easing: "cubic-bezier(.2,.7,.3,1)", fill: "backwards" }).finished.then(() => { el.style.opacity = ""; }, () => { el.style.opacity = ""; });
+  }
+  const bjHandBox = () => { const h = document.createElement("div"); h.className = "bj-hand"; h.innerHTML = '<div class="bj-cards"></div><span class="bj-tot"></span>'; return h; };
+  function bjLater(fn, ms) { const id = setTimeout(fn, ms); bjS.timers.push(id); }
+  function bjClearTimers() { bjS.timers.forEach(clearTimeout); bjS.timers = []; }
+
+  // draw the table document; new cards are dealt one after another, the dealer's draws 0.9 s apart
+  function bjRender() {
+    const T = bjS.docs[bjS.cur];
+    const L = bjLim();
+    $("#bjName").textContent = bjTitle(bjS.cur);
+    $("#bjLim").textContent = (EN ? `Bets ${L.min}–${L.max}` : "下注 " + L.min + "–" + L.max);
+    const seats = (T && T.seats) || [null, null, null, null, null], me = bjMine(T);
+    const prev = bjS.drawn && bjS.drawn.round === (T && T.round) ? bjS.drawn : null;
+    if (!prev || (bjS.drawn && bjS.drawn.me !== me)) { bjClearTimers(); $$("#bjSeats .bj-hands, #bjDealer, #bjmDealer, #bjmHands").forEach((x) => { x.innerHTML = ""; }); $("#bjmRes").className = "bjm-res"; $("#bjmRes").textContent = ""; $$("#bjSeats .bj-res").forEach((x) => { x.className = "bj-res"; x.textContent = ""; }); bjS.showRes = -1; }
+    let delay = 0;
+    const step = () => { const d = delay; delay += reduced ? 0 : 230; return d; };
+    // what is new, in the order a dealer deals: card by card round the seats (from seat 4), the dealer's up card after each pass
+    const order = [];
+    for (let k = 0; k < 12; k++) {
+      for (let s = 4; s >= 0; s--) { const st = seats[s]; if (!st || !st.hands) continue; st.hands.forEach((h, hi) => { if (h.c[k]) order.push({ s, hi, k, c: h.c[k] }); }); }
+      const dc = T && T.dealer && T.dealer.c; if (k < 2 && dc && dc[k]) order.push({ d: true, k, c: dc[k] });
+    }
+    // seats: names, chips, sit buttons
+    seats.forEach((st, s) => {
+      const el = $('#bjSeats .bj-seat[data-s="' + s + '"]');
+      el.classList.toggle("me", s === me); el.classList.toggle("turn", !!(T && T.phase === "play" && T.turn && T.turn.s === s));
+      const box = el.querySelector(".bj-spotbox"), nm = el.querySelector(".bj-name");
+      if (!st) {
+        box.innerHTML = me < 0 ? '<button type="button" class="bj-spot">' + (EN ? `Sit` : "坐下") + "</button>" : '<span class="bj-spot"></span>';
+        nm.textContent = ""; nm.hidden = true;
+        el.querySelector(".bj-hands").innerHTML = "";
+        return;
+      }
+      nm.hidden = false; nm.textContent = (st.n || (EN ? `Player` : "玩家")) + (st.leaving ? " ↩" : "");
+      const bet = (st.hands ? st.hands.reduce((a, h) => a + h.b, 0) : st.bet) + (s === me ? bjS.pend : 0);
+      const want = "spot" + bet;
+      if (box.dataset.k !== want) {
+        box.dataset.k = want;
+        const top = [...BJ_CHIPS].reverse().find((v) => v <= bet) || 10;
+        box.innerHTML = '<span class="bj-spot">' + (bet > 0 ? '<span class="bj-stack"><span class="chip" data-v="' + top + '"></span><span class="bj-amt">' + fmt(bet) + "</span></span>" : "") + "</span>";
+      }
+      // hands
+      const hs = el.querySelector(".bj-hands"), hands = st.hands || [];
+      hs.classList.toggle("two", hands.length > 1);
+      if (hs.children.length !== hands.length) {
+        // a split: the two cards move into two hands; draw them again without the flight
+        hs.innerHTML = "";
+        hands.forEach(() => { const h = document.createElement("div"); h.className = "bj-hand"; h.innerHTML = '<div class="bj-cards"></div><span class="bj-tot"></span>'; hs.appendChild(h); });
+        if (hands.length > 1) hands.forEach((h, hi) => { const cs = hs.children[hi].querySelector(".bj-cards"); cs.appendChild(bjCard(h.c[0])); });
+      }
+      if (s === me) {
+        const bh = $("#bjmHands");
+        bh.classList.toggle("two", hands.length > 1);
+        if (bh.children.length !== hands.length) {
+          bh.innerHTML = "";
+          hands.forEach(() => bh.appendChild(bjHandBox()));
+          if (hands.length > 1) hands.forEach((h, hi) => bh.children[hi].querySelector(".bj-cards").appendChild(bjCard(h.c[0])));
+        }
+        hands.forEach((h, hi) => bh.children[hi].classList.toggle("cur", !!(T.phase === "play" && T.turn && T.turn.s === s && T.turn.h === hi && hands.length > 1)));
+      }
+      hands.forEach((h, hi) => {
+        const he = hs.children[hi];
+        he.classList.toggle("cur", !!(T.phase === "play" && T.turn && T.turn.s === s && T.turn.h === hi && hands.length > 1));
+      });
+    });
+    if (me < 0) $("#bjmHands").innerHTML = "";
+    // the same card, big, in the player's own view (the dealer's cards and mine)
+    const big = (o, at) => {
+      const host = o.d ? $("#bjmDealer") : o.s === me ? $("#bjmHands").children[o.hi] : null;
+      if (!host) return;
+      if (o.d && !host.children.length) host.innerHTML = '<div class="bj-cards"></div><span class="bj-tot"></span>';
+      const cs = host.querySelector(".bj-cards"), have = cs.children[o.k];
+      if (have) {
+        if (o.d && o.k === 1 && have.dataset.k === "??" && o.c.r !== "?") {
+          const nc = bjCard(o.c);
+          bjLater(() => { have.replaceWith(nc); const inner = nc.querySelector(".inner"); if (!reduced && inner.animate) inner.animate([{ transform: "rotateY(180deg)" }, { transform: "none" }], { duration: 380 }); }, at);
+        }
+        return;
+      }
+      const c = bjCard(o.c); cs.appendChild(c); bjPop(c, at);
+    };
+    // new cards
+    for (const o of order) {
+      const host = o.d ? $("#bjDealer") : $('#bjSeats .bj-seat[data-s="' + o.s + '"] .bj-hands').children[o.hi];
+      if (!host) continue;
+      if (o.d && !host.children.length) host.innerHTML = '<div class="bj-cards"></div><span class="bj-tot"></span>';
+      const cs = host.querySelector(".bj-cards");
+      const have = cs.children[o.k];
+      if (have) {
+        // the dealer's hole card turned over
+        if (o.d && o.k === 1 && have.dataset.k === "??" && o.c.r !== "?") {
+          const nc = bjCard(o.c), at = step();
+          big(o, at);
+          bjLater(() => { have.replaceWith(nc); const inner = nc.querySelector(".inner"); if (!reduced && inner.animate) inner.animate([{ transform: "rotateY(180deg)" }, { transform: "none" }], { duration: 380 }); SND.flip(); bjTotals(); }, at);
+        }
+        continue;
+      }
+      const c = bjCard(o.c);
+      cs.appendChild(c);
+      const at = step();
+      bjFly(c, at); big(o, at);
+      bjLater(SND.deal, at + 60); bjLater(bjTotals, at + 400);
+    }
+    // the dealer's own draws come after the hole card, one by one
+    const dc = (T && T.dealer && T.dealer.c) || [];
+    if (dc.length > 2) {
+      if (!$("#bjDealer").children.length) $("#bjDealer").innerHTML = '<div class="bj-cards"></div><span class="bj-tot"></span>';
+      const cs = $("#bjDealer .bj-cards");
+      for (let k = cs.children.length; k < dc.length; k++) {
+        delay += reduced ? 0 : 670;
+        const c = bjCard(dc[k]); cs.appendChild(c); const at = step(); bjFly(c, at); big({ d: true, k, c: dc[k] }, at);
+        bjLater(SND.deal, at + 60); bjLater(bjTotals, at + 400);
+      }
+    }
+    if (!dc.length) { $("#bjDealer").innerHTML = ""; $("#bjmDealer").innerHTML = ""; }
+    // my bet, big
+    const myBet = me >= 0 ? (seats[me].hands ? seats[me].hands.reduce((a, h) => a + h.b, 0) : seats[me].bet) + bjS.pend : 0;
+    const bb = $("#bjmBet"), bk = me + ":" + myBet;
+    bb.hidden = me < 0;
+    bb.classList.toggle("open", me >= 0 && !!T && (T.phase === "bet" || T.phase === "idle"));
+    if (bb.dataset.k !== bk) {
+      const before = +(bb.dataset.n || 0);
+      bb.dataset.k = bk; bb.dataset.n = myBet;
+      // the chips that make up the bet, biggest at the bottom, at most six high
+      const parts = []; let left = myBet;
+      for (const v of [...BJ_CHIPS].reverse()) while (left >= v && parts.length < 6) { parts.push(v); left -= v; }
+      if (left > 0 && parts.length < 6) parts.push(BJ_CHIPS[0]);
+      bb.innerHTML = myBet > 0
+        ? '<span class="bjm-stack">' + parts.map((v, i) => '<span class="chip' + (myBet > before && i === parts.length - 1 ? " drop" : "") + '" data-v="' + v + '" style="top:' + -i * 4 + 'px">' + (i === parts.length - 1 ? v : "") + "</span>").join("") + '</span><b class="bjm-amt">' + fmt(myBet) + "</b>"
+        : '<span class="bjm-empty">' + (EN ? `BET<br>tap a chip` : "下注区<br>点下方筹码") + "</span>";
+    }
+    // results once the last card is down
+    if (T && T.phase === "done" && bjS.showRes !== T.round) {
+      bjS.showRes = T.round;
+      bjLater(() => bjResults(T), delay + 450);
+    }
+    bjS.drawn = { round: T && T.round, me };
+    bjLater(bjTotals, delay + 420);
+    bjTotals();
+    bjCtl();
+  }
+  // totals under each hand: only the cards already on the table count
+  function bjTotals() {
+    const T = bjS.docs[bjS.cur]; if (!T) return;
+    const show = (host, cards, bj, open, sur) => {
+      const tot = host && host.querySelector(".bj-tot"); if (!tot) return;
+      host.classList.toggle("sur", !!sur);
+      if (sur) { tot.textContent = EN ? `Surrender` : "投降"; tot.className = "bj-tot sur"; return; }
+      const n = host.querySelectorAll(".bj-cards .card").length, on = cards.slice(0, n).filter((c) => c.r !== "?");
+      const els = host.querySelectorAll(".bj-cards .card"), shown = on.filter((c, i) => els[i] && !els[i].style.opacity);
+      const t = bjTotal(shown).t;
+      tot.textContent = shown.length ? (bj && shown.length === cards.length ? "BJ" : bjTotText(shown, false, open)) : "";
+      tot.className = "bj-tot" + (t > 21 ? " bust" : bj && shown.length === cards.length ? " bj" : "");
+    };
+    const me = bjMine(T);
+    T.seats.forEach((st, s) => { if (!st || !st.hands) return; const hs = $('#bjSeats .bj-seat[data-s="' + s + '"] .bj-hands'); st.hands.forEach((h, hi) => { show(hs.children[hi], h.c, h.st === "bj", h.st === "play", h.st === "sur"); if (s === me) show($("#bjmHands").children[hi], h.c, h.st === "bj", h.st === "play", h.st === "sur"); }); });
+    const dc = (T.dealer && T.dealer.c) || []; show($("#bjDealer"), dc, !!T.dealer.bj, false); show($("#bjmDealer"), dc, !!T.dealer.bj, false);
+  }
+  function bjResults(T) {
+    if ((bjS.docs[bjS.cur] || {}).round !== T.round) return;
+    const me = bjMine(T);
+    T.seats.forEach((st, s) => {
+      if (!st || !st.hands || typeof st.res !== "number") return;
+      const r = $('#bjSeats .bj-seat[data-s="' + s + '"] .bj-res');
+      r.textContent = st.res > 0 ? "+" + fmt(st.res) : st.res < 0 ? fmt(st.res) : (EN ? `Push` : "平");
+      r.className = "bj-res show " + (st.res > 0 ? "w" : st.res < 0 ? "l" : "p");
+      if (s === me) { const b = $("#bjmRes"); b.textContent = r.textContent; b.className = "bjm-res show " + (st.res > 0 ? "w" : st.res < 0 ? "l" : "p"); if (st.res > 0) SND.win(); }
+    });
+    const d = T.dealer || {};
+    const txt = d.bj ? (EN ? `Dealer blackjack` : "庄家 Blackjack") : d.t > 21 ? (EN ? `Dealer busts with ${d.t}` : "庄家爆牌 " + d.t) : (EN ? `Dealer has ${d.t}` : "庄家 " + d.t + " 点");
+    bjS.resMsg = { round: T.round, txt };
+    bjCtl();
+  }
+
+  // the buttons under the table and the line on top of it
+  function bjCtl() {
+    const T = bjS.docs[bjS.cur], me = bjMine(T), st = me >= 0 ? T.seats[me] : null, L = bjLim();
+    const myTurn = !!(T && T.phase === "play" && T.turn && T.turn.s === me);
+    const betting = !!(st && T.phase === "bet") || !!(st && T.phase === "idle");
+    $("#bjActs").hidden = !myTurn;
+    $("#bjBetRow").hidden = !betting || myTurn;
+    $("#bjStand").hidden = !st;
+    const free = T ? [2, 1, 3, 0, 4].filter((i) => !T.seats[i]) : [2];
+    $("#bjmSit").hidden = !!st || !free.length;
+    if (myTurn) {
+      const h = st.hands[T.turn.h], pair = h.c.length === 2 && bjVal(h.c[0]) === bjVal(h.c[1]);
+      $$("#bjActs .bj-act").forEach((b) => { b.disabled = bjS.busy; });
+      $('#bjActs [data-a="double"]').disabled = bjS.busy || h.c.length !== 2 || !!h.ace;
+      $('#bjActs [data-a="split"]').disabled = bjS.busy || !pair || st.hands.length > 1;
+      $('#bjActs [data-a="surrender"]').disabled = bjS.busy || h.c.length !== 2 || st.hands.length > 1;
+    }
+    if (betting) {
+      $("#bjClear").disabled = bjS.busy || !(st.bet > 0 || bjS.pend);
+      $("#bjRebet").disabled = bjS.busy || !!(st.bet > 0 || bjS.pend) || !(st.last > 0);
+      $$("#bjChips .chip").forEach((c) => { c.disabled = bjS.busy && false; });
+    }
+    // balance (NN first, then CC, the same as the other VIP tables)
+    const cc = acDoc && typeof acDoc.chips === "number" ? acDoc.chips : 0, nn = acDoc && +acDoc.nn > 0 ? +acDoc.nn : 0;
+    $("#bjBal").innerHTML = (nn ? "<i>NN " + fmt(nn) + "</i> · " : "") + "CC " + fmt(cc);
+    // the line across the top of the table
+    let m = "";
+    const n = T ? T.seats.filter(Boolean).length : 0;
+    if (!T || T.phase === "idle") m = me < 0 ? (EN ? `Tap an empty seat to sit down` : "点空位坐下") : (EN ? `Place a bet to start` : "下注开始新的一局");
+    else if (T.phase === "bet") m = !T.seats.some((x) => x && x.bet > 0) ? (EN ? `Place your bets` : "请下注") : (EN ? `Bets close soon` : "请下注，倒数结束发牌");
+    else if (T.phase === "play" && T.turn) { const ts = T.seats[T.turn.s]; m = T.turn.s === me ? (EN ? `Your turn` : "轮到你了") + (st.hands.length > 1 ? (EN ? ` · hand ${T.turn.h + 1}` : " · 第 " + (T.turn.h + 1) + " 手") : "") : (EN ? `${ts ? ts.n : ""} is playing` : "等待 " + (ts ? ts.n : "") + " 决定"); }
+    else if (T.phase === "done") m = bjS.resMsg && bjS.resMsg.round === T.round ? bjS.resMsg.txt : (EN ? `Dealer's turn` : "庄家补牌");
+    $("#bjMsg").textContent = m;
+    $("#bjNote").textContent = me < 0 ? (n >= 5 ? (EN ? `Table full, watching` : "桌子满了，旁观中") : (EN ? `Watching` : "旁观中")) : "";
+    bjClock();
+  }
+  function bjClock() {
+    const T = bjS.docs[bjS.cur], c = $("#bjClock");
+    const left = T && ((T.phase === "bet" && T.seats.some((st) => st && st.bet > 0)) || T.phase === "play") ? bjLeft(T) : 0;
+    c.textContent = left ? left + "s" : "";
+    c.classList.toggle("soon", left > 0 && left <= 5);
+    // the bar: the whole width is the 15 s a turn or the betting gets
+    const bar = $("#bjTime"), ms = left ? Math.max(0, T.deadline - syncNow()) : 0;
+    bar.style.visibility = left ? "visible" : "hidden";
+    bar.firstElementChild.style.setProperty("--p", Math.min(100, ms / 150) + "%");
+    bar.classList.toggle("soon", left > 0 && left <= 5);
+  }
+  // time moves the table on: once a deadline has passed, one phone asks the server to go on (each phone at most once)
+  setInterval(() => {
+    if (S.view !== "bj") return;
+    bjClock();
+    const T = bjS.docs[bjS.cur];
+    if (!T || !T.deadline || syncNow() < T.deadline + 300) return;
+    const key = bjS.cur + ":" + T.deadline;
+    if (bjS.ticked === key) return;
+    bjS.ticked = key;
+    setTimeout(() => bjDo({ action: "tick" }), Math.random() * 500);
+  }, 250);
+
+  // chips: taps add up and go to the server together
+  BJ_CHIPS.forEach((v) => {
+    const c = document.createElement("button");
+    c.type = "button"; c.className = "chip"; c.dataset.v = v; c.textContent = v; c.setAttribute("aria-label", (EN ? `Bet ${v}` : "下注 " + v));
+    c.addEventListener("click", () => {
+      const T = bjS.docs[bjS.cur], me = bjMine(T); if (me < 0) return;
+      const st = T.seats[me], L = bjLim();
+      if (st.bet + bjS.pend + v > L.max) { toast((EN ? `Maximum bet ${L.max}` : "最高下注 " + L.max)); return; }
+      bjS.pend += v; SND.chip(); bjRender();
+      c.classList.remove("tap"); void c.offsetWidth; c.classList.add("tap"); setTimeout(() => c.classList.remove("tap"), 220);
+      clearTimeout(bjS.pendTimer);
+      bjS.pendTimer = setTimeout(bjSend, 450);
+    });
+    $("#bjChips").appendChild(c);
+  });
+  async function bjSend() {
+    const T = bjS.docs[bjS.cur], me = bjMine(T), amt = bjS.pend;
+    if (!amt || me < 0) { bjS.pend = 0; return; }
+    const L = bjLim();
+    if (T.seats[me].bet + amt < L.min) { toast((EN ? `Minimum bet ${L.min}` : "最低下注 " + L.min)); return; }   // keep the chips: one more tap reaches the minimum
+    bjS.pend = 0;
+    try { bjS.busy = true; bjCtl(); await bjCall({ action: "bet", amount: amt }); }
+    catch (e) { bjErr(e); }
+    finally { bjS.busy = false; bjRender(); }
+  }
+  $("#bjClear").addEventListener("click", () => { clearTimeout(bjS.pendTimer); const had = bjS.pend; bjS.pend = 0; bjRender(); const T = bjS.docs[bjS.cur], me = bjMine(T); if (me >= 0 && T.seats[me].bet > 0) bjDo({ action: "clear" }); else if (had) bjCtl(); });
+  $("#bjRebet").addEventListener("click", () => { const T = bjS.docs[bjS.cur], me = bjMine(T); if (me < 0) return; const last = T.seats[me].last; if (last > 0) { SND.chip(); bjDo({ action: "bet", amount: last }); } });
+  $$("#bjActs .bj-act").forEach((b) => b.addEventListener("click", () => bjDo({ action: b.dataset.a })));
+  $("#bjmSit").addEventListener("click", () => {
+    if (!vipReady()) return;
+    const T = bjS.docs[bjS.cur], free = [2, 1, 3, 0, 4].filter((i) => !T || !T.seats[i]);
+    if (free.length) bjDo({ action: "sit", seat: free[0] });
+  });
+  $("#bjStand").addEventListener("click", () => { clearTimeout(bjS.pendTimer); bjS.pend = 0; bjDo({ action: "leave" }); });
+
+  // the dealer stands behind the far edge, her hands on the felt
+  function bjFit() {
+    const sc = $("#bjScene"), felt = bjFelt; if (!sc || sc.offsetParent === null) return;
+    // the table fills the width; on a tall wide screen (iPad) it stops at a third of the height
+    const w = Math.max(220, Math.min(sc.clientWidth * 0.97, innerHeight * 0.95));
+    sc.style.setProperty("--bj-fw", w + "px");
+    sc.style.setProperty("--cw", Math.round(w * 0.045) + "px"); sc.style.setProperty("--fcw", Math.round(w * 0.045) + "px");
+    // the tilt leaves empty space where the flat felt used to be: pull the scene up to the drawn table
+    sc.style.marginBottom = "0px";
+    const f = felt.getBoundingClientRect(), p = felt.parentElement.getBoundingClientRect();
+    sc.style.setProperty("--bj-lift", Math.max(0, f.top - p.top) + "px");
+  }
+  addEventListener("resize", () => { if (S.view === "bj") bjFit(); });
+  function bjEnter() {
+    if (!acUser) { bjS.drawn = null; }
+    bjS.drawn = null; bjS.pend = 0; bjS.resMsg = null;
+    requestAnimationFrame(() => { bjFit(); bjRender(); });
+    if (!bjS.unsubs.length) bjWatch();
+    // the table may have stopped while nobody watched: ask it to catch up
+    bjDo({ action: "tick" });
+  }
+  if (/[?&]emu\b/.test(location.search)) window.__bj = { bjS, bjMine, bjTotal, bjVal };   // tests on the emulator only
+  function bjExit() {
+    clearTimeout(bjS.pendTimer); bjS.pend = 0; bjClearTimers();
+    const T = bjS.docs[bjS.cur];
+    if (bjMine(T) >= 0) bjDo({ action: "leave" });   // a seat with chips in play is kept until the round ends
+  }
+
+  /* ======================================================
+     雷神之锤 (v1.5.1) — three identical machines (1, 2, 3). The server (Cloud Function thorSpin) takes the stake,
+     plays the whole round (spin, tumbles, free spins) and pays it in one go; it sends back every symbol in the order
+     it lands and this page only replays them. The first version's maths (before 俱乐部 v0.27.3).
+     The chips are already paid when the round starts showing, so the balance on screen is held back while it plays
+     and goes up as the wins land.
+     ====================================================== */
+  const THC = {
+    PAY: { I: [15.3, 38.25, 76.5], C: [3.83, 15.3, 38.25], J: [3.06, 7.65, 22.95], L: [2.3, 3.06, 18.36], R: [1.53, 2.3, 15.3], P: [1.22, 1.84, 12.24], Y: [0.77, 1.53, 7.65], E: [0.61, 1.38, 6.12], B: [0.38, 1.15, 3.06] },
+    SCAT_PAY: { 4: 3, 5: 5, 6: 100 }, FS: 15, FS_RE: 5, BUY: 88, ANTE: 1.25,
+  };
+  const TN_STAKES = [0.5, 1, 2, 5, 10, 20], TN_MACHINES = ["1", "2", "3"];
+  const TN_NAME = EN ? { I: "Hammer", C: "Gauntlet", J: "Crown", L: "Lightning", R: "Ruby", P: "Amethyst", Y: "Citrine", E: "Emerald", B: "Sapphire" } : { I: "雷神之锤", C: "雷神护手", J: "雷神之冠", L: "闪电", R: "红宝石", P: "紫水晶", Y: "黄水晶", E: "祖母绿", B: "蓝宝石" };
+  // the symbol pictures
+  const TN_PIC = { I: "hammer", C: "gauntlet", J: "halo", L: "lightning", R: "ruby", P: "amethyst", Y: "citrine", E: "emerald", B: "sapphire", S: "token", M: "orb" };
+  const tnImg = (k, cls) => '<img class="art' + (cls ? " " + cls : "") + '" src="art/thor/' + TN_PIC[k] + '.webp" alt="" draggable="false">';
+  const tn = { bet: 1, speed: 1, auto: 0, spinning: false, ante: false, cols: null, free: false, machine: "1", q: [], spins: [], fn: null, nnIn: 0 };
+  try { tn.ante = localStorage.getItem("ic-tn-ante") === "on"; } catch (e) {}
+  try { const v = +localStorage.getItem("ic-tn-bet"); if (TN_STAKES.includes(v)) tn.bet = v; } catch (e) {}
+  try { const v = +localStorage.getItem("ic-tn-speed"); if ([1, 2, 3].includes(v)) tn.speed = v; } catch (e) {}
+  const tnT = (ms) => (reduced ? Math.min(ms, 60) : ms / tn.speed);
+  const r2 = (x) => Math.round(x * 100) / 100;
+  const tnCost = () => r2(tn.bet * (tn.ante ? THC.ANTE : 1));
+  const tnPrice = () => r2(tn.bet * THC.BUY);
+  const tnPay = (k, n) => { const p = THC.PAY[k]; if (!p || n < 8) return 0; return n >= 12 ? p[2] : n >= 10 ? p[1] : p[0]; };
+  // what the account has (CC + NN), as shown: held back while a round plays
+  const tnHave = () => { const d = acShow || acDoc; return d ? Math.max(0, +d.chips || 0) + Math.max(0, +d.nn || 0) : 0; };
+  // the symbols of the spin being shown, in the order they land; a cosmetic random one when nothing is queued
+  const TN_IDLE = ["I", "C", "J", "L", "R", "P", "Y", "E", "B", "R", "P", "Y", "E", "B", "E", "B"];
+  function tnDraw() {
+    const c = tn.q.length ? tn.q.shift() : TN_IDLE[rand(TN_IDLE.length)];
+    return c[0] === "M" ? { k: "M", v: +c.slice(1) } : { k: c };
+  }
+  const tnBoard = $("#tnBoard");
+  function tnCell(c, col, row) {
+    const el = document.createElement("div");
+    el.className = "tcell" + (c.k === "S" ? " star" : c.k === "M" ? " orb dormant" : "");
+    el.innerHTML = c.k === "M" ? tnImg("M", "on") + '<img class="art off" src="art/thor/orb-off.webp" alt="" draggable="false"><b class="mv">×' + c.v + "</b>" : tnImg(c.k);
+    tnPos(el, col, row); tnBoard.appendChild(el);
+    return { ...c, el };
+  }
+  function tnPos(el, c, r) { const v = "translate(" + c * 100 + "%," + r * 100 + "%)"; el.style.setProperty("--pos", v); el.style.transform = v; }
+  function tnMove(el, c, r, ms, delay) { el.style.transition = "transform " + ms + "ms cubic-bezier(.35,1.35,.55,1) " + (delay || 0) + "ms"; tnPos(el, c, r); }
+  /* ---------- lightning ---------- */
+  const fx = $("#tnFx"), fxg = fx.getContext("2d");
+  let fxBolts = [], fxRaf = 0;
+  function fxSize() { const r = fx.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (fx.width !== Math.round(r.width * d) || fx.height !== Math.round(r.height * d)) { fx.width = Math.round(r.width * d); fx.height = Math.round(r.height * d); } return d; }
+  function boltPath(x1, y1, x2, y2, rough) {
+    let pts = [[x1, y1], [x2, y2]];
+    for (let it = 0; it < 6; it++) {
+      const n = [pts[0]];
+      for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], len = Math.hypot(bx - ax, by - ay); n.push([(ax + bx) / 2 + (Math.random() - 0.5) * len * rough, (ay + by) / 2 + (Math.random() - 0.5) * len * rough * 0.5], [bx, by]); }
+      pts = n;
+    }
+    return pts;
+  }
+  function bolt(x1, y1, x2, y2, opt) {
+    if (reduced) return;
+    const d = fxSize(), o = opt || {};
+    const main = boltPath(x1 * d, y1 * d, x2 * d, y2 * d, o.rough || 0.45), forks = [];
+    for (let f = 0; f < (o.forks == null ? 2 : o.forks); f++) { const i = 8 + rand(Math.max(1, main.length - 16)), [fx0, fy0] = main[i]; forks.push(boltPath(fx0, fy0, fx0 + (Math.random() - 0.5) * 120 * d, fy0 + (40 + rand(60)) * d, 0.6)); }
+    fxBolts.push({ paths: [main, ...forks], t0: performance.now(), life: o.life || 380, w: (o.w || 3) * d, color: o.color || "120,190,255" });
+    if (!fxRaf) fxRaf = requestAnimationFrame(fxFrame);
+  }
+  function fxFrame(now) {
+    fxg.clearRect(0, 0, fx.width, fx.height);
+    fxBolts = fxBolts.filter((b) => now - b.t0 < b.life);
+    for (const b of fxBolts) {
+      const k = 1 - (now - b.t0) / b.life, flick = Math.random() < 0.25 ? 0.4 : 1;
+      b.paths.forEach((pts, pi) => {
+        const w = pi ? b.w * 0.45 : b.w;
+        for (const [lw, col, blur] of [[w * 4, "rgba(" + b.color + "," + 0.25 * k * flick + ")", 18], [w * 1.6, "rgba(" + b.color + "," + 0.8 * k * flick + ")", 8], [w * 0.6, "rgba(255,255,255," + k * flick + ")", 0]]) {
+          fxg.beginPath(); pts.forEach(([x, y], i) => (i ? fxg.lineTo(x, y) : fxg.moveTo(x, y)));
+          fxg.lineWidth = lw; fxg.strokeStyle = col; fxg.shadowColor = "rgba(" + b.color + ",1)"; fxg.shadowBlur = blur; fxg.lineJoin = "round"; fxg.stroke();
+        }
+      });
+    }
+    fxg.shadowBlur = 0;
+    fxRaf = fxBolts.length ? requestAnimationFrame(fxFrame) : 0;
+  }
+  const tnTable = $("#v-thor .btable");
+  const tnXY = (el) => { const t = tnTable.getBoundingClientRect(), r = el.getBoundingClientRect(); return [r.left + r.width / 2 - t.left, r.top + r.height / 2 - t.top]; };
+  function flash(x, y) {
+    if (reduced) return;
+    const t = tnTable.getBoundingClientRect(), f = document.createElement("div"); f.className = "tn-flash";
+    f.style.setProperty("--fx", (x / t.width * 100) + "%"); f.style.setProperty("--fy", (y / t.height * 100) + "%");
+    tnTable.appendChild(f); setTimeout(() => f.remove(), 500);
+  }
+  function strike(el, big) {
+    const [x, y] = tnXY(el); bolt(x + (Math.random() - 0.5) * 80, -10, x, y, { w: big ? 4 : 2.6, forks: big ? 3 : 1, life: big ? 520 : 360 });
+    flash(x, y); SND.thunder(big ? 1 : 0.45);
+    if (el.classList.contains("dormant")) { el.classList.remove("dormant"); el.classList.add("charged"); setTimeout(() => el.classList.remove("charged"), 700); }
+  }
+  // a point of the title painting (900 × 420, drawn "cover" at 72 % 28 %) in the machine's coordinates
+  function tnArt(px, py) {
+    const bn = $("#v-thor .tn-banner"), b = bn.getBoundingClientRect(), t = tnTable.getBoundingClientRect();
+    const k = Math.max(b.width / 900, b.height / 420), w = 900 * k, h = 420 * k;
+    return [b.left - t.left + (b.width - w) * 0.72 + px * w, b.top - t.top + (b.height - h) * 0.28 + py * h];
+  }
+  function tnBonus(kind) {
+    delete tnTable.dataset.bonus; void tnTable.offsetWidth; tnTable.dataset.bonus = kind;
+    clearTimeout(tnTable._characterBonus); tnTable._characterBonus = setTimeout(() => { delete tnTable.dataset.bonus; }, 1500);
+    // the hero glows (CSS); lightning hits the raised hammer, and on a big win jumps on to the open hand
+    const [hx, hy] = tnArt(0.905, 0.13), [gx, gy] = tnArt(0.39, 0.76), top = tnArt(0, 0)[1];
+    bolt(hx - 30 + rand(60), Math.max(0, top), hx, hy, { w: kind === "jackpot" ? 3.4 : 2.4, forks: 1, life: 480 });
+    if (kind === "jackpot") setTimeout(() => { bolt(hx, hy, gx, gy, { w: 3, forks: 2, life: 560 }); flash(gx, gy); }, 220);
+  }
+  function tnFx(won, bet) {
+    if (!(won > 0)) return;
+    SND.coins(won >= bet * 10 ? 3 : won >= bet * 2 ? 2 : 1);
+    tnBonus(won >= bet * 20 ? "jackpot" : "win");
+    tnTable.classList.remove("winfx"); void tnTable.offsetWidth; tnTable.classList.add("winfx");
+    clearTimeout(tnTable._fx); tnTable._fx = setTimeout(() => tnTable.classList.remove("winfx"), 2700);
+    if (reduced || won < bet * 3) return;
+    const box = tnTable.getBoundingClientRect(), n = Math.min(34, 10 + Math.round(Math.log2(won / bet) * 4));
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement("i"); c.className = "fxcoin";
+      c.style.left = (40 + rand(20)) + "%"; c.style.top = "55%";
+      c.style.setProperty("--dx", (rand(Math.round(box.width)) - box.width / 2) + "px");
+      c.style.setProperty("--dy", -(box.height * (0.25 + rand(40) / 100)) + "px");
+      c.style.animationDelay = rand(350) + "ms";
+      tnTable.appendChild(c); setTimeout(() => c.remove(), 1800);
+    }
+  }
+  /* ---------- board ---------- */
+  async function tnFill() {
+    if (tn.cols) tn.cols.flat().forEach(({ el }) => { el.style.transition = "transform " + tnT(260) + "ms ease-in, opacity " + tnT(260) + "ms"; el.style.transform = el.style.getPropertyValue("--pos") + " translateY(600%)"; el.style.opacity = "0"; setTimeout(() => el.remove(), tnT(300)); });
+    await sleep(tnT(tn.cols ? 180 : 0));
+    const grid = Array.from({ length: 6 }, () => Array.from({ length: 5 }, tnDraw));
+    tn.cols = grid.map((col, c) => col.map((x, r) => tnCell(x, c, r - 6)));
+    void tnBoard.offsetWidth;
+    tn.cols.forEach((col, c) => col.forEach((cell, r) => tnMove(cell.el, c, r, tnT(430), tnT(c * 75 + (5 - r) * 18))));
+    SND.deal();
+    await sleep(tnT(430 + 6 * 75 + 120));
+    for (const cell of tn.cols.flat().filter((x) => x.k === "M")) { strike(cell.el, cell.v >= 50); await sleep(tnT(160)); }
+  }
+  function tnEval() {
+    const cnt = {}; tn.cols.forEach((col) => col.forEach(({ k }) => { cnt[k] = (cnt[k] || 0) + 1; }));
+    let win = 0; const syms = [];
+    for (const k in cnt) { const w = tnPay(k, cnt[k]); if (w) { win += w; syms.push([k, cnt[k], w]); } }
+    return { win, syms };
+  }
+  async function tnTumble(win) {
+    const keys = win.map((x) => x[0]);
+    const hit = tn.cols.flat().filter(({ k }) => keys.includes(k));
+    hit.forEach(({ el }) => el.classList.add("win"));
+    await sleep(tnT(600));
+    for (let i = 1; i < hit.length; i += 2) { const [x1, y1] = tnXY(hit[i - 1].el), [x2, y2] = tnXY(hit[i].el); bolt(x1, y1, x2, y2, { w: 1.8, forks: 0, life: 300, rough: 0.35 }); }
+    SND.thunder(0.3); SND.shatter();
+    hit.forEach(({ el }) => { el.classList.remove("win"); el.classList.add("pop"); });
+    await sleep(tnT(340));
+    tn.cols = tn.cols.map((col, c) => {
+      col.filter(({ k }) => keys.includes(k)).forEach(({ el }) => el.remove());
+      const keep = col.filter(({ k }) => !keys.includes(k)), n = 5 - keep.length, fresh = [];
+      for (let i = 0; i < n; i++) fresh.push(tnCell(tnDraw(), c, i - n - 1));
+      return fresh.concat(keep);
+    });
+    void tnBoard.offsetWidth;
+    tn.cols.forEach((col, c) => col.forEach((cell, r) => tnMove(cell.el, c, r, tnT(380), tnT(c * 40))));
+    SND.deal(); await sleep(tnT(380 + 6 * 40 + 80));
+    for (const cell of tn.cols.flat().filter((x) => x.k === "M" && !x.seen)) { cell.seen = true; strike(cell.el, cell.v >= 50); await sleep(tnT(140)); }
+  }
+  function tnShowWin(text) { const w = $("#tnWin"); w.textContent = text; w.classList.remove("show"); void w.offsetWidth; w.classList.add("show"); }
+  // v1.6.3: the multiplier lives in the sapphire; the gem flashes each time it changes (0 = plain gem)
+  function tnMultShow(v) {
+    const g = $("#tnGem"), m = $("#tnMult"), b = m.querySelector("b"), was = m.hidden ? "" : b.textContent;
+    m.hidden = !v; g.classList.toggle("on", !!v);
+    if (!v) return;
+    b.textContent = v; m.dataset.len = String(v).length;
+    m.style.fontSize = ""; const room = g.clientWidth * 0.62, w = m.scrollWidth;   // v1.6.5: long numbers shrink to stay on the blue
+    if (w > room) m.style.fontSize = (parseFloat(getComputedStyle(m).fontSize) * room / w).toFixed(1) + "px";
+    if (String(v) !== was) { g.classList.remove("flash"); void g.offsetWidth; g.classList.add("flash"); m.classList.remove("pump"); void m.offsetWidth; m.classList.add("pump"); }
+  }
+  // a win lands on screen: the held balance goes up (the stake's NN comes back first, as on the server)
+  function tnAdd(a) {
+    if (!acShow || !(a > 0)) return;
+    const nnBack = Math.min(tn.nnIn, a); tn.nnIn = r2(tn.nnIn - nnBack);
+    acShow.nn = r2((+acShow.nn || 0) + nnBack); acShow.chips = r2((+acShow.chips || 0) + a - nnBack);
+    tn.paid = r2(tn.paid + a); $("#tnLast").textContent = fmt(tn.paid);
+    acRender();
+    $("#chips2").classList.remove("bump"); void $("#chips2").offsetWidth; $("#chips2").classList.add("bump");
+  }
+  // one spin of the server's round; acc is the running free-spin multiplier (null in the base game)
+  async function tnOne(acc) {
+    tn.q = (tn.spins.shift() || []).slice();
+    tn.cols && tn.cols.flat().forEach((c) => { c.seen = false; });
+    await tnFill();
+    tn.cols.flat().forEach((c) => { c.seen = true; });
+    let raw = 0; const notes = [];
+    $("#tnWinNow").textContent = "";
+    for (;;) {
+      const e = tnEval(); if (!e.win) break;
+      raw += e.win;
+      $("#tnWinNow").textContent = "+" + fmt(r2(raw * tn.bet));
+      notes.push(e.syms.map(([k, n]) => TN_NAME[k] + "×" + n).join(" "));
+      msg($("#tnMsg"), notes[notes.length - 1]);
+      SND.chip();
+      await tnTumble(e.syms);
+    }
+    const orbs = tn.cols.flat().filter((c) => c.k === "M"), msum = orbs.reduce((a, c) => a + c.v, 0);
+    let m = 1;
+    if (raw && msum) {
+      const target = $("#tnGem"), [tx, ty] = tnXY(target);
+      for (const o of orbs) { const [x, y] = tnXY(o.el); bolt(x, y, tx, ty, { w: 3, forks: 1, life: 420 }); flash(x, y); SND.thunder(0.6); await sleep(tnT(260)); }
+      if (acc != null) { acc += msum; m = acc; } else m = msum;
+      tnMultShow(m);
+    } else if (acc != null && acc) m = acc;
+    const win = r2(raw * m * tn.bet);
+    if (win) { tnAdd(win); tnShowWin("+" + fmt(win) + (m > 1 ? "  ×" + m : "")); $("#tnWinNow").textContent = "+" + fmt(win); await sleep(tnT(raw && msum ? 1100 : 600)); }
+    const stars = tn.cols.flat().filter((c) => c.k === "S").length;
+    return { win, stars, acc, steps: notes.length };
+  }
+  const tnModeText = () => (EN ? `8 of a kind anywhere wins` : "任意位置 8 个相同即中奖");
+  async function tnFree() {
+    let left = THC.FS, done = 0, total = 0, acc = 0;
+    tn.free = true; tnTable.classList.add("free");
+    tnBonus("free-spins");
+    tnBanner(EN ? `${left} free spins` : "免费旋转 " + left + " 次", EN ? `Thunder orb multipliers keep adding up` : "雷球倍数会一直累积");
+    SND.thunder(1); SND.win(); await sleep(tnT(600));
+    await tnTapToStart(EN ? `${left} free` : left + " 次免费"); $("#tnBanner").hidden = true;
+    tnMultShow(0);
+    const mode = () => { $("#tnMode").innerHTML = (EN ? `Free spin ${done} / ${done + left}<br>Total +${fmt(total)}` : "免费旋转 " + done + " / " + (done + left) + "<br>累计 +" + fmt(total)); };
+    // the server already played them: as many as it sent
+    while (left > 0 && tn.spins.length) {
+      left--; done++; mode();
+      const r = await tnOne(acc);
+      total += r.win; acc = r.acc;
+      if (r.stars >= 3) { left += THC.FS_RE; tnBonus("retrigger"); tnShowWin(EN ? `+${THC.FS_RE} more` : "再得 " + THC.FS_RE + " 次"); strike(tnBoard, true); await sleep(tnT(1200)); }
+      mode();
+      await sleep(tnT(400));
+    }
+    tnBanner(EN ? `Free spins over` : "免费旋转结束", (EN ? `Won +${fmt(total)}` : "共赢 +" + fmt(total)) + (acc ? (EN ? ` · total ×${acc}` : " · 总倍数 ×" + acc) : "")); await sleep(tnT(2000)); $("#tnBanner").hidden = true;
+    tn.free = false; tnTable.classList.remove("free"); tnMultShow(0);
+    $("#tnMode").textContent = tnModeText();
+    return r2(total);
+  }
+  const tnBanner = (big, small) => { const b = $("#tnBanner"); b.innerHTML = "<b>" + big + "</b>" + (small ? "<span>" + small + "</span>" : ""); b.hidden = false; b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); };
+  $("#tnBanner").addEventListener("click", () => { if (tn.waitGo) tn.waitGo(); });
+  // a special feature waits for the player: the spin button becomes a glowing start button (auto spin starts it after 2 s)
+  function tnTapToStart(text) {
+    return new Promise((res) => {
+      const done = () => { if (tn.waitGo !== done) return; tn.waitGo = null; tn.waitText = ""; tnRender(); res(); };
+      tn.waitText = text; tn.waitGo = done; tnRender(); SND.chip();
+      if (tn.auto > 0) setTimeout(done, 2000);
+    });
+  }
+  function tnBalRender() {
+    const d = acShow || acDoc, cc = d ? +d.chips || 0 : 0, nn = d ? +d.nn || 0 : 0;
+    $("#tnBal").innerHTML = fmt(cc) + (nn > 0 ? '<i class="nn"> / ' + fmt(nn) + " NN</i>" : "");
+  }
+  function tnRender() {
+    const cost = tnCost(), busy = tn.spinning || tn.auto > 0, i = TN_STAKES.indexOf(tn.bet);
+    const bb = $('#v-thor [data-bb="tn"]');
+    bb.querySelector(".bb-amt b").textContent = fmt(tn.bet);
+    bb.querySelector('[data-step="-1"]').disabled = busy || i <= 0;
+    bb.querySelector('[data-step="1"]').disabled = busy || i >= TN_STAKES.length - 1;
+    bb.querySelector(".bb-amt").disabled = busy;
+    bb.querySelectorAll(".bb-pop button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.v === tn.bet)));
+    $("#tnSpin").disabled = busy;
+    $("#tnSpin").innerHTML = (EN ? `Spin` : "旋转") + "<small>" + fmt(cost) + "</small>";
+    const ab = $("#tnAuto");
+    ab.classList.toggle("on", tn.auto > 0);
+    ab.innerHTML = tn.auto > 0 ? (EN ? `Stop` : "停止") + (tn.auto === Infinity ? "" : "<small>" + (EN ? `${tn.auto} left` : "剩 " + tn.auto) + "</small>") : (EN ? `Auto` : "自动");
+    ab.disabled = !tn.auto && tn.spinning;
+    $("#tnSpeed").textContent = tn.speed + "×"; $("#tnSpeed").classList.toggle("fast", tn.speed > 1);
+    $("#tnAnte").setAttribute("aria-pressed", String(tn.ante)); $("#tnAnte").disabled = busy;
+    $("#tnBuy").disabled = busy || tn.ante; $("#tnBuyPrice").textContent = fmt(tnPrice());
+    $("#tnNo").textContent = EN ? `Machine ${tn.machine}` : tn.machine + " 号机";
+    $("#tnSpin").classList.toggle("holdgo", !!tn.waitGo); if (tn.waitGo) { $("#tnSpin").disabled = false; $("#tnSpin").innerHTML = (EN ? `Go` : "开始") + "<small>" + tn.waitText + "</small>"; }
+    tnBalRender();
+  }
+  if (typeof acRenderHooks !== "undefined") acRenderHooks.push(() => { if (S.view === "thor") tnBalRender(); });
+  // bet: − / + and a list of all stakes
+  (() => {
+    const bb = $('#v-thor [data-bb="tn"]'), pop = bb.querySelector(".bb-pop"), amt = bb.querySelector(".bb-amt");
+    const busy = () => tn.spinning || tn.auto > 0;
+    const pick = (v) => { if (busy()) return; tn.bet = v; SND.chip(); try { localStorage.setItem("ic-tn-bet", v); } catch (e) {} tnRender(); };
+    TN_STAKES.forEach((v) => {
+      const b = document.createElement("button"); b.type = "button"; b.dataset.v = v; b.textContent = fmt(v);
+      b.addEventListener("click", (e) => { e.stopPropagation(); pick(v); pop.hidden = true; amt.setAttribute("aria-expanded", "false"); });
+      pop.appendChild(b);
+    });
+    bb.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => {
+      const i = TN_STAKES.indexOf(tn.bet);
+      pick(TN_STAKES[b.dataset.step === "max" ? TN_STAKES.length - 1 : Math.max(0, Math.min(TN_STAKES.length - 1, i + +b.dataset.step))]);
+    }));
+    amt.addEventListener("click", (e) => { e.stopPropagation(); if (busy()) return; pop.hidden = !pop.hidden; amt.setAttribute("aria-expanded", String(!pop.hidden)); });
+    document.addEventListener("click", (e) => { if (!e.target.closest("#v-thor .bb-wrap")) pop.hidden = true; });
+  })();
+  async function tnCall(data) {
+    if (!tn.fn) {
+      await fb();
+      const m = await import(FB_SDK + "firebase-functions.js"), fns = m.getFunctions(FB.auth.app, "asia-southeast1");
+      if (/[?&]emu\b/.test(location.search)) m.connectFunctionsEmulator(fns, "127.0.0.1", 5001);
+      tn.fn = m.httpsCallable(fns, "thorSpin", { timeout: 25000 });
+    }
+    return (await tn.fn(data)).data;
+  }
+  // the message line is hidden on the machine (v1.5.3): problems show as a toast
+  function tnWarn(t) { msg($("#tnMsg"), '<span class="l">' + t + "</span>"); toast(t); }
+  function tnErr(e) {
+    const m = String((e && e.message) || e);
+    const say = { chips: (EN ? `Not enough chips` : "筹码不够"), "vip closed": (EN ? `The VIP tables are closed for today` : "VIP 牌桌今日已关闭，明天再来"), unauthenticated: (EN ? `Please sign in` : "请先登录"), "sign in": (EN ? `Please sign in` : "请先登录") }[m];
+    tnWarn(say || (EN ? `Something went wrong, the spin didn't happen. Please try again` : "出了点问题，这次没有旋转，请再试一次"));
+    if (!say) console.warn("thorSpin", e);
+  }
+  // a whole round: ask the server, then show what it played
+  async function tnRound(bought) {
+    if (!acUser || !acDoc) { tnWarn(EN ? `Please sign in` : "请先登录"); return false; }
+    const cost = bought ? tnPrice() : tnCost();
+    if (VIP.closed) { tnErr({ message: "vip closed" }); return false; }
+    if (tnHave() < cost - 1e-9) { tnErr({ message: "chips" }); return false; }
+    tn.spinning = true; tnRender(); tnMultShow(0);
+    msg($("#tnMsg"), bought ? (EN ? `Free spins bought · the shields are coming…` : "已购买免费旋转 · 雷电盾徽降临…") : (EN ? `Spinning…` : "旋转中…"));
+    // hold the balance on screen: the stake comes off (NN first), the wins go back on as they land
+    const nnHave = Math.max(0, +acDoc.nn || 0), ccHave = Math.max(0, +acDoc.chips || 0);
+    tn.nnIn = Math.min(nnHave, cost); tn.paid = 0; $("#tnLast").textContent = "0";
+    acShow = { nn: r2(nnHave - tn.nnIn), chips: r2(ccHave - (cost - tn.nnIn)) }; acRender(); SND.chip();
+    let R;
+    try { R = await tnCall({ machine: tn.machine, bet: tn.bet, mode: bought ? "buy" : tn.ante ? "ante" : "spin" }); }
+    catch (e) { acShow = null; acRender(); tn.spinning = false; tnRender(); tnErr(e); return false; }
+    tn.spins = (R.spins || []).slice();
+    const r = await tnOne(null);
+    let total = r.win; const notes = [];
+    if (r.steps) notes.push(EN ? `${r.steps} tumbles +${fmt(r.win)}` : r.steps + " 轮消除 +" + fmt(r.win));
+    if (r.stars >= 4) {
+      const sp = r2(THC.SCAT_PAY[Math.min(r.stars, 6)] * tn.bet);
+      tn.cols.flat().filter((c) => c.k === "S").forEach((c) => { c.el.classList.add("win"); strike(c.el, true); });
+      tnAdd(sp); total += sp; notes.push(EN ? `${r.stars} shields +${fmt(sp)}` : r.stars + " 个雷电盾徽 +" + fmt(sp));
+      await sleep(tnT(900));
+      const f = await tnFree(); total += f; notes.push((EN ? `Free spins +` : "免费旋转 +") + fmt(f));
+    }
+    // the server's sum is what was paid (it stops at 5000× the bet)
+    total = r2(R.total);
+    if (R.capped) notes.push(EN ? `Top prize: 5000× the bet` : "最高奖金：每局金额 5000 倍");
+    tn.spinning = false;
+    acShow = null; acRender();
+    msg($("#tnMsg"), (notes.length ? notes.join(" · ") + " · " : (EN ? `No win · ` : "没有中奖 · ")) + net(r2(total - R.cost)));
+    tnFx(total, tn.bet);
+    if (total > 0 && total < tn.bet * 20) SND.win();
+    if (total >= tn.bet * 20) await bigWin(total, tn.bet, tn.speed, "", "thor");
+    tnRender();
+    return true;
+  }
+  $("#tnSpin").addEventListener("click", () => { if (tn.waitGo) return tn.waitGo(); if (!tn.auto && !tn.spinning) tnRound(false); });
+  $("#tnAnte").addEventListener("click", () => { if (tn.spinning || tn.auto) return; tn.ante = !tn.ante; try { localStorage.setItem("ic-tn-ante", tn.ante ? "on" : "off"); } catch (e) {} SND.chip(); tnRender(); });
+  $("#tnSpeed").addEventListener("click", () => { tn.speed = tn.speed >= 3 ? 1 : tn.speed + 1; try { localStorage.setItem("ic-tn-speed", tn.speed); } catch (e) {} tnRender(); });
+  $("#tnBuy").addEventListener("click", () => {
+    if (tn.spinning || tn.auto || tn.ante) return;
+    $("#tnBuyBig").textContent = fmt(tnPrice()); $("#tnBuyMul").textContent = (EN ? `Bet ${fmt(tn.bet)} × ` : "每局金额 " + fmt(tn.bet) + " × ") + THC.BUY;
+    $("#tnBuyGo").disabled = tnHave() < tnPrice(); $("#tnBuySheet").hidden = false;
+  });
+  $("#tnBuyGo").addEventListener("click", () => { $("#tnBuySheet").hidden = true; if (!tn.spinning && !tn.auto) tnRound(true); });
+  $("#tnBuySheet").addEventListener("click", (e) => { if (e.target === $("#tnBuySheet") || e.target.closest("[data-close]")) $("#tnBuySheet").hidden = true; });
+  // auto spin: a set number of spins (or until stopped); it stops when the chips run out, a spin fails, or you leave
+  (() => {
+    const btn = $("#tnAuto"), pop = $("#tnAutoPop");
+    async function run(n) {
+      tn.auto = n || Infinity; tnRender();
+      while (tn.auto > 0) {
+        if (S.view !== "thor") break;
+        if (tnHave() < tnCost()) { tnWarn(EN ? `Not enough chips, auto spin stopped` : "筹码不够，自动旋转已停止"); break; }
+        if (!(await tnRound(false))) break;
+        if (tn.auto !== Infinity && tn.auto > 0) tn.auto--;
+        tnRender();
+        if (tn.auto > 0) await sleep(tnT(450));
+      }
+      tn.auto = 0; tnRender();
+    }
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (tn.auto > 0) { tn.auto = 0; tnRender(); msg($("#tnMsg"), EN ? `Auto spin stopped` : "自动旋转已停止"); return; }
+      pop.hidden = !pop.hidden; btn.setAttribute("aria-expanded", String(!pop.hidden));
+    });
+    pop.querySelectorAll("button").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); pop.hidden = true; btn.setAttribute("aria-expanded", "false"); run(+b.dataset.n); }));
+    document.addEventListener("click", (e) => { if (!e.target.closest("#v-thor .autowrap")) pop.hidden = true; });
+  })();
+  $("#tnPayTable").innerHTML = Object.keys(THC.PAY).map((k) => "<tr><td>" + tnImg(k) + " " + TN_NAME[k] + "</td><td>" + THC.PAY[k].join(" / ") + "</td></tr>").join("");
+  tn.cols = Array.from({ length: 6 }, (_, c) => Array.from({ length: 5 }, (_, r) => tnCell(tnDraw(), c, r)));
+  $$("#tnBoard .tcell.dormant").forEach((e) => e.classList.remove("dormant"));
+  // the storm behind the reels and the marquee bulbs
+  (() => {
+    tnTable.classList.add("deco", "deco-storm");
+    const NX = 16, NY = 10, pts = [];
+    for (let i = 0; i < NX; i++) pts.push([(i + 0.5) / NX * 100, 0]);
+    for (let i = 0; i < NY; i++) pts.push([100, (i + 0.5) / NY * 100]);
+    for (let i = NX - 1; i >= 0; i--) pts.push([(i + 0.5) / NX * 100, 100]);
+    for (let i = NY - 1; i >= 0; i--) pts.push([0, (i + 0.5) / NY * 100]);
+    const bulbs = document.createElement("div"); bulbs.className = "bulbs"; bulbs.setAttribute("aria-hidden", "true");
+    bulbs.innerHTML = pts.map(([x, y], k) => '<i style="left:' + x + "%;top:" + y + "%;--k:" + (pts.length - k) + '"></i>').join("");
+    const amb = document.createElement("div"); amb.className = "amb"; amb.setAttribute("aria-hidden", "true");
+    amb.innerHTML = Array.from({ length: 12 }, () => '<i style="--x:' + rand(96) + "%;--y:" + (4 + rand(88)) + "%;--d:" + (5 + rand(70) / 10) + "s;--l:-" + rand(90) / 10 + "s;--s:" + (0.6 + rand(90) / 100) + ";--h:" + rand(360) + '"></i>').join("");
+    tnTable.prepend(bulbs); tnTable.prepend(amb);
+  })();
+  tnRender();
+  // lobby: three machines
+  TN_MACHINES.forEach((m) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btile vip tntile"; b.dataset.m = m;
+    b.innerHTML = '<span class="bt-head"><b>' + (EN ? `Thor ${m}` : "雷神之锤 " + m) + '</b></span><span class="tnt-art"></span><span class="tnt-st">' + fmt(TN_STAKES[0]) + "–" + fmt(TN_STAKES[TN_STAKES.length - 1]) + "</span>";
+    b.addEventListener("click", () => { if (!vipReady()) return; tn.machine = m; try { localStorage.setItem("ic-tn-machine", m); } catch (e) {} go("thor"); });
+    const box = $("#vipSlot"); if (box) box.appendChild(b);
+  });
+  try { const m = localStorage.getItem("ic-tn-machine"); if (TN_MACHINES.includes(m)) tn.machine = m; } catch (e) {}
+  let tnPics = false;
+  function tnEnter() { if (!tnPics) { tnPics = true; Object.values(TN_PIC).concat("orb-off").forEach((n) => { new Image().src = "art/thor/" + n + ".webp"; }); } requestAnimationFrame(() => { fxSize(); tnRender(); }); }
+  function tnExit() { if (tn.auto > 0) tn.auto = 0; }
+  if (/[?&]emu\b/.test(location.search)) window.__tn = { tn, tnMultShow, bigWin, bwHero };   // tests on the emulator only
+
+  /* ======================================================
      DRAGON TIGER — two tables, one card each side, K high, A low
      ====================================================== */
   const DT_KEYS = ["dragon", "tiger", "tie", "suited", "dodd", "deven", "todd", "teven"];
@@ -6275,6 +8103,12 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
     if (m) { mus.on = m.on !== false; mus.vol = typeof m.vol === "number" ? m.vol : 0.35; if (m.cur && (m.cur.k === "m" || MUSIC[m.cur.i])) mus.cur = m.cur; }
   } catch (e) {}
   mus.el.preload = "none";
+  // v1.6.5: once the lobby is open, the big-win clip and the first song come down quietly in the background
+  const afterBoot = () => setTimeout(() => {
+    if (APP_VIP) { try { bwHero().load(); } catch (e) {} }
+    if (mus.on && !mus.started && mus.cur.k === "b" && !mus.el.src) { mus.el.preload = "auto"; mus.el.src = new URL(MUSIC[mus.cur.i].f, location.href).href; }
+  }, 2500);
+  if (window.__boot && window.__boot.done) afterBoot(); else addEventListener("boot-done", afterBoot, { once: true });
   const musSave = () => { try { localStorage.setItem("gbc-music", JSON.stringify({ on: mus.on, cur: mus.cur, vol: mus.vol })); } catch (e) {} };
   // 我的音乐 lives in IndexedDB as blobs
   const musDB = () => new Promise((res, rej) => { try { const r = indexedDB.open("gbc-music", 1); r.onupgradeneeded = () => r.result.createObjectStore("songs", { keyPath: "id", autoIncrement: true }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } });

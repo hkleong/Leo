@@ -1,8 +1,8 @@
 // Offline support for the 俱乐部 home-screen app.
 // Bump VERSION whenever index.html changes so installed copies pick up the update.
-const VERSION = "icv-8f2ecadd20-moved";
+const VERSION = "icv-31a70b30db";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png",
-  "cabinet-test.css?v=7eafb4c9-table-racks", "art/baccarat-discard-rack.webp", "art/promo-new-models.webp", "art/cabinets/NotoSerifSC-cabinet.otf", "art/fonts/cinzel-digits.woff2", "art/baccarat-shoe.webp",
+  "cabinet-test.css?v=bfb8f596-table-racks", "art/baccarat-discard-rack.webp", "art/promo-new-models.webp", "art/cabinets/NotoSerifSC-cabinet.otf", "art/fonts/cinzel-digits.woff2", "art/baccarat-shoe.webp",
   ...["a", "d", "dragon", "tiger"].flatMap(art => ["body", "blink", "deal-0", "deal-1", "deal-2", "collect-0", "collect-1", "collect-2"].map(part => "art/dealers-v3/" + art + "-" + part + ".webp")),
   ...["m8", "m12"].flatMap(art => ["motion-deal-0", "motion-deal-1", "motion-deal-2", "motion-body", "motion-collect-0", "motion-collect-1", "motion-collect-2",
     ...Array.from({ length: 7 }, (_, i) => "motion-idle-" + i)].map(part => "art/dealers-v3/" + art + "-" + part + ".webp?v=full-frame-1"))];
@@ -18,8 +18,8 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  // music streams straight from the network (it is large and uses range requests)
-  if (url.pathname.includes("/music/")) return;
+  // music and video stream straight from the network (large, and they use range requests)
+  if (url.pathname.includes("/music/") || url.pathname.endsWith(".mp4")) return;   // v1.6.3: so are the big-win videos
   // the clock check must reach the website itself
   if (url.searchParams.has("clock")) return;
   // Pages: network first so updates arrive, cached copy when offline
