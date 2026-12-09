@@ -1226,3 +1226,59 @@ html[lang="en"] .bstats .ball.T { font-size: 9px; letter-spacing: -.02em; }
 html[lang="en"] #v-baccarat :is(.spot-p, .spot-b) .lab b { font-size: clamp(15px, 2.7vh, 26px); letter-spacing: .02em; }
 html[lang="en"] #v-baccarat .spot-p { padding-right: 24% !important; }
 html[lang="en"] #v-baccarat .spot-b { padding-left: 24% !important; }
+
+/* ==========================================================================
+   v1.7.0 — 现代玻璃 (modern glass) look for the whole app, still black and gold.
+   Deep black with soft gold light, frosted dark glass panels, big round corners,
+   a segmented game switch. Loaded last, so it sits on top of the older look.
+   ========================================================================== */
+:root { --rail: #07070a; --felt-lo: #0c0c11; --glass: rgba(255,255,255,.055); --glass-hi: rgba(255,255,255,.09); --glass-line: rgba(255,255,255,.09); --gold-1: #f7e2a0; --gold-2: #c8993a; --gold-grad: linear-gradient(135deg, var(--gold-1), var(--gold-2)); }
+html, body { background: #07070a !important; }
+main { background: radial-gradient(60% 40% at 85% 0%, rgba(212,175,55,.15), transparent 70%), radial-gradient(50% 35% at 0% 60%, rgba(212,175,55,.08), transparent 70%), #07070a !important; }
+
+/* top bar: frosted, the lobby button only where it leads somewhere */
+.top { background: rgba(10,10,14,.72) !important; -webkit-backdrop-filter: blur(14px) !important; backdrop-filter: blur(14px) !important; border-bottom: 1px solid var(--glass-line) !important; }
+.homebtn { border: 0 !important; border-radius: 14px !important; background: var(--gold-grad) !important; box-shadow: 0 6px 18px rgba(212,175,55,.25) !important; }
+.homebtn[aria-current="true"] { display: none !important; }
+.menubtn { border: 1px solid rgba(255,255,255,.12) !important; background: var(--glass) !important; border-radius: 12px !important; color: var(--gold-1) !important; }
+.iconbtn { border-radius: 12px !important; border-color: rgba(255,255,255,.14) !important; background: var(--glass) !important; }
+
+/* lobby */
+.vip-ad { border-radius: 22px !important; border: 1px solid var(--glass-line) !important; box-shadow: 0 14px 40px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.08) !important; }
+.vip-tabs { background: rgba(255,255,255,.04) !important; border: 1px solid var(--glass-line) !important; border-radius: 14px !important; padding: 4px !important; gap: 0 !important; }
+.vip-tabs button { flex: 1 !important; border: 0 !important; background: none !important; border-radius: 10px !important; padding: 7px 0 !important; color: #b9ae92 !important; box-shadow: none !important; }
+.vip-tabs button[aria-selected="true"] { border: 0 !important; background: var(--gold-grad) !important; color: #17110a !important; box-shadow: 0 4px 14px rgba(212,175,55,.32) !important; }
+.btile.vip, .btile { border-radius: 18px !important; border: 1px solid var(--glass-line) !important; background: linear-gradient(160deg, rgba(255,255,255,.065), rgba(255,255,255,.02)) !important; box-shadow: 0 10px 28px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08) !important; padding: 10px !important; }
+.btile.vip:hover { border-color: rgba(247,226,160,.35) !important; }
+.btile.vip .bt-head b { color: #f4e2b0 !important; }
+.btile.vip .bt-ico { color: #e8c766 !important; }
+.btile .road-scroll.mini { border-radius: 10px !important; }
+.tntile .tnt-art { border-radius: 14px !important; border: 0 !important; }
+.notice { border-radius: 14px !important; background: var(--glass) !important; border: 1px solid var(--glass-line) !important; }
+
+/* drawer, sheets, pages, toasts */
+#drawer .dr-panel { background: rgba(12,12,16,.86) !important; -webkit-backdrop-filter: blur(18px) !important; backdrop-filter: blur(18px) !important; border-right: 1px solid var(--glass-line) !important; border-radius: 0 22px 22px 0 !important; }
+.sheet { background: rgba(0,0,0,.5) !important; -webkit-backdrop-filter: blur(6px) !important; backdrop-filter: blur(6px) !important; }
+.sheet-in { border-radius: 22px !important; border: 1px solid var(--glass-line) !important; background: linear-gradient(160deg, rgba(30,28,24,.92), rgba(12,12,16,.94)) !important; box-shadow: 0 24px 60px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.08) !important; }
+.toast { border-radius: 16px !important; border: 1px solid rgba(247,226,160,.35) !important; background: rgba(14,14,18,.86) !important; -webkit-backdrop-filter: blur(12px) !important; backdrop-filter: blur(12px) !important; }
+.acpage { background: radial-gradient(60% 30% at 90% 0%, rgba(212,175,55,.12), transparent 70%), #07070a !important; }
+.acp-back { border-radius: 12px !important; background: var(--glass) !important; border-color: rgba(255,255,255,.12) !important; }
+
+/* tables: rounder, glassier, the same colours for 闲 / 庄 / 和 */
+.bac-dealer-stage, #dtScene { border-radius: 22px !important; }
+.road-scroll { border-radius: 14px !important; }
+.game .spot:not(.spot-t):not(.dt-spot-t) { border-radius: 14px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 6px 16px rgba(0,0,0,.35) !important; }
+.spot-p { background: linear-gradient(160deg, #3a74e6, #1a3f94 70%) !important; }
+.spot-b { background: linear-gradient(200deg, #e2464e, #911c23 70%) !important; }
+.game .side { border-radius: 12px !important; }
+.game .spot.win { box-shadow: inset 0 0 0 2px var(--gold-1), 0 0 18px rgba(247,226,160,.55) !important; }
+.rbtn { border: 1px solid rgba(255,255,255,.14) !important; background: var(--glass) !important; -webkit-backdrop-filter: blur(8px) !important; backdrop-filter: blur(8px) !important; }
+.rbtn.rep { border-color: rgba(247,226,160,.35) !important; }
+.tsw button { border-radius: 8px !important; border-color: rgba(255,255,255,.14) !important; background: var(--glass) !important; }
+.tsw button[aria-pressed="true"] { border-color: transparent !important; background: var(--gold-grad) !important; color: #17110a !important; }
+.comm-tog { border-radius: 14px !important; }
+.bj-me { border-radius: 22px !important; border: 1px solid var(--glass-line) !important; box-shadow: 0 14px 36px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08) !important; }
+.bj-scene { border-radius: 22px !important; }
+.dr-acct { border-radius: 18px !important; border: 1px solid var(--glass-line) !important; background: linear-gradient(160deg, rgba(255,255,255,.07), rgba(255,255,255,.02)) !important; }
+.btn.dr-wide, #drawer .btn { border-radius: 14px !important; background: var(--gold-grad) !important; border: 0 !important; box-shadow: 0 6px 18px rgba(212,175,55,.25) !important; color: #17110a !important; }
+.dr-list button { border-radius: 12px !important; }
