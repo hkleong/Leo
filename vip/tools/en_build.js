@@ -3,6 +3,8 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+"雷神之锤改成金银边框新风格：大标题、雷暴背景、格子转轮、金色旋转大圆钮；换上新的宝石和闪电图案；「买免费旋转」移到标题下方":"Thunder God gets a new gold-and-silver look: a big title, a stormy header, tiled reels and a gold spin coin; new gem and lightning pictures; Buy free spins moved under the title",
+"赢取":"Win",
 "雷神之锤换上全新的符号图案（雷神之锤、护手、雷神之冠、闪电、五种宝石、雷电盾徽、雷球）；拿掉转轮下方的说明行，规则按钮融进画面右上角":"New painted symbols for Thunder God (hammer, gauntlet, crown, lightning, five gems, thunder shield, thunder orb); the message line under the reels is gone and the rules button sits in the top corner of the art",
 "老虎机按钮移进机身里：上排显示余额、每局、赢，下排按钮，旋转大圆钮放在最下面正中间；每局的 − / + 改小；雷神画面放大":"Slot controls moved into the machine: a display for balance, bet and win, the buttons below with a big round spin button at the bottom centre; smaller − / + for the bet; a bigger Thor up top",
 "加注":"Ante",
