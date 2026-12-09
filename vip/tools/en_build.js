@@ -3,6 +3,7 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+"雷神之锤大奖换上新的雷神动画":"A new Thor animation for big wins in Thunder God",
 "老虎机在 iPhone 主屏幕 App 里也能一个画面放得下":"The slot machine now fits on one screen in the iPhone home-screen app too",
 "新增加载画面":"New loading screen",
 "正在加载":"Loading",
