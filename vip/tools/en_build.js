@@ -9,6 +9,7 @@ const W = {
 "分牌":"Split",
 "清除":"Clear",
 "离座":"Leave seat",
+"坐下":"Sit down",
 "玩家在收件箱同意后就会成为你的下线":"The player becomes your downline after accepting in their inbox",
 "点一下屏幕任何地方就会开始播放":"Tap anywhere on the screen to start playing",
 "下三路的推算方法与百家乐相同":"the derived roads work the same as in baccarat",

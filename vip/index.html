@@ -962,17 +962,17 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 @media (prefers-reduced-motion: reduce) { .notice-text { animation: none; transform: translate(0, -50%); } }
 /* v1.5.0 blackjack: the felt is a half-moon lying flat, seen from a player's chair (tilted back like a real table);
    the dealer stands behind the straight far edge, five seats round the curved near edge */
-.bjv { --cw: clamp(22px, 3.5vh, 34px); gap: 6px !important; padding-top: 6px !important; padding-bottom: 6px !important; }
+.bjv { gap: 6px !important; padding-top: 6px !important; padding-bottom: 6px !important; }
 @media (min-width: 700px) { .bjv { max-width: 760px !important; } }
 .bjv > * { flex: none; }
 .bj-bar { display: flex; align-items: baseline; gap: 10px; font-size: 13px; color: var(--muted); }
 .bj-bar b { font-family: var(--display); font-size: 18px; color: var(--ivory); }
 .bj-clock { margin-left: auto; font: 600 15px/1 var(--mono); color: var(--win); min-width: 2.5em; text-align: right; }
 .bj-clock.soon { color: #ff8a80; }
-.bj-scene { flex: 1 1 auto !important; position: relative; min-height: 300px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; border-radius: 12px;
+.bj-scene { --cw: 20px; flex: 1 1 0 !important; position: relative; min-height: 150px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; border-radius: 12px;
   background: radial-gradient(80% 70% at 50% 18%, #2a2530, #121014 70%); }
 .bj-dealer { position: absolute; left: 50%; top: var(--bj-dtop, 0px); height: var(--bj-dh, 46%); transform: translateX(-50%); pointer-events: none; user-select: none; -webkit-user-drag: none; z-index: 0; }
-.bj-persp { position: relative; z-index: 1; perspective: 900px; perspective-origin: 50% -20%; padding: 0 2%; }
+.bj-persp { position: relative; z-index: 1; perspective: 900px; perspective-origin: 50% -20%; width: var(--bj-fw, 96%); margin: 0 auto; }
 .bj-felt {
   position: relative; width: 100%; aspect-ratio: 1.3; transform: rotateX(38deg); transform-origin: 50% 100%;
   border-radius: 0 0 50% 50% / 0 0 100% 100%;
@@ -987,8 +987,8 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
   background: radial-gradient(120% 120% at 50% 0%, transparent 60%, rgba(255,255,255,.07) 75%, transparent 90%);
 }
 .bj-print { position: absolute; left: 50%; top: 36%; transform: translateX(-50%); margin: 0; width: 60%; text-align: center; color: rgba(242,210,122,.75); pointer-events: none; display: grid; gap: 2px; }
-.bj-print b { font-family: var(--display); font-size: clamp(11px, 2.4vw, 17px); letter-spacing: .14em; }
-.bj-print small { font-size: clamp(8px, 1.6vw, 11px); letter-spacing: .08em; opacity: .8; }
+.bj-print b { font-family: var(--display); font-size: calc(var(--cw) * .42); letter-spacing: .14em; }
+.bj-print small { font-size: calc(var(--cw) * .28); letter-spacing: .08em; opacity: .8; }
 .bj-shoe { position: absolute; right: 7%; top: 3%; width: 9%; aspect-ratio: .8; border-radius: 4px 12px 4px 4px; background: linear-gradient(160deg, #2c2c31, #0c0c0d); border: 1px solid #6e5a2a; box-shadow: 0 4px 6px rgba(0,0,0,.5); }
 .bj-shoe::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: 10%; height: 30%; border-radius: 2px; background: repeating-linear-gradient(45deg, #7a1f25 0 3px, #94303a 3px 6px); }
 .bj-tray { position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: 32%; height: 9%; display: flex; gap: 3%; padding: 1% 2%; background: #24170f; border-radius: 0 0 6px 6px; box-shadow: inset 0 3px 6px rgba(0,0,0,.6); }
@@ -1002,32 +1002,51 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 .bj-dhand { position: absolute; left: 50%; top: 11%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 3px; }
 .bj-cards { display: flex; align-items: center; min-height: calc(var(--cw) * 1.4); }
 .bj-cards .card + .card { margin-left: calc(var(--cw) * -.45); }
-.bj-tot { font: 600 11px/1.5 var(--mono); background: rgba(0,0,0,.55); color: var(--ivory); padding: 0 7px; border-radius: 999px; min-height: 1.5em; }
+.bj-tot { font: 600 max(9px, calc(var(--cw) * .36))/1.5 var(--mono); background: rgba(0,0,0,.55); color: var(--ivory); padding: 0 7px; border-radius: 999px; min-height: 1.5em; }
 .bj-tot:empty { visibility: hidden; }
 .bj-tot.bust { background: #8e1d24; } .bj-tot.bj { background: var(--brass); color: var(--ink); }
 .bj-seat { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 3px; width: 19%; }
-.bj-spot { position: relative; width: calc(var(--cw) * 1.5); aspect-ratio: 1; border-radius: 50%; border: 2px solid rgba(242,210,122,.6); display: grid; place-items: center; background: rgba(0,0,0,.08); padding: 0; color: var(--win); font: 600 11px/1.1 var(--mono); }
-button.bj-spot { cursor: pointer; border-style: dashed; font-family: inherit; font-size: clamp(10px, 2.2vw, 13px); }
+.bj-spot { position: relative; width: calc(var(--cw) * 1.5); aspect-ratio: 1; border-radius: 50%; border: 2px solid rgba(242,210,122,.6); display: grid; place-items: center; background: rgba(0,0,0,.08); padding: 0; color: var(--win); font: 600 max(9px, calc(var(--cw) * .36))/1.1 var(--mono); }
+button.bj-spot { cursor: pointer; border-style: dashed; font-family: inherit; white-space: nowrap; overflow: hidden; font-size: max(9px, calc(var(--cw) * .42)); }
 button.bj-spot:hover { background: rgba(242,210,122,.12); }
 .bj-seat.me .bj-spot { border-color: var(--win); box-shadow: 0 0 0 2px rgba(242,210,122,.35), 0 0 14px rgba(242,210,122,.45); }
 .bj-seat.turn .bj-spot { animation: bjPulse 1s ease-in-out infinite; }
 @keyframes bjPulse { 50% { box-shadow: 0 0 0 4px rgba(255,255,255,.55), 0 0 18px rgba(255,255,255,.5); } }
 .bj-stack { position: relative; width: calc(var(--cw) * 1.05); aspect-ratio: 1; }
 .bj-stack .chip { position: absolute; inset: 0; width: 100%; height: 100%; font-size: 9px; display: grid; place-items: center; pointer-events: none; }
-.bj-amt { position: absolute; left: 50%; bottom: -4px; transform: translate(-50%, 100%); font: 600 10px/1.4 var(--mono); color: var(--ivory); background: rgba(0,0,0,.6); border-radius: 999px; padding: 0 5px; white-space: nowrap; }
+.bj-amt { position: absolute; left: 50%; bottom: -4px; transform: translate(-50%, 100%); font: 600 max(8px, calc(var(--cw) * .34))/1.4 var(--mono); color: var(--ivory); background: rgba(0,0,0,.6); border-radius: 999px; padding: 0 5px; white-space: nowrap; }
 .bj-hands { position: absolute; left: 50%; bottom: calc(100% - var(--cw) * .2); transform: translateX(-50%); display: flex; gap: 6px; align-items: flex-end; }
 .bj-hand { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .bj-hand.cur .bj-cards { filter: drop-shadow(0 0 6px rgba(255,255,255,.8)); }
-.bj-hands.two { --cw: clamp(20px, 3.4vh, 30px); }
-.bj-name { margin-top: 13px; font-size: clamp(9px, 2vw, 12px); color: var(--ivory); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: rgba(0,0,0,.45); padding: 0 6px; border-radius: 999px; }
+.bj-scene .bj-hands.two { --cw: calc(var(--fcw) * .8); }
+.bj-name { margin-top: calc(var(--cw) * .5 + 5px); font-size: max(8px, calc(var(--cw) * .4)); color: var(--ivory); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: rgba(0,0,0,.45); padding: 0 6px; border-radius: 999px; }
 .bj-seat.me .bj-name { color: var(--ink); background: var(--win); }
-.bj-res { position: absolute; top: -6px; right: -18px; font: 700 12px/1.4 var(--mono); padding: 0 6px; border-radius: 999px; z-index: 3; opacity: 0; transform: scale(.6); transition: opacity .25s, transform .25s; white-space: nowrap; }
+.bj-res { position: absolute; top: -6px; right: -18px; font: 700 max(9px, calc(var(--cw) * .42))/1.4 var(--mono); padding: 0 6px; border-radius: 999px; z-index: 3; opacity: 0; transform: scale(.6); transition: opacity .25s, transform .25s; white-space: nowrap; }
 .bj-res.show { opacity: 1; transform: none; }
 .bj-res.w { background: var(--win); color: var(--ink); } .bj-res.l { background: #8e1d24; color: #fff; } .bj-res.p { background: #555; color: #fff; }
-.bj-msg { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); z-index: 4; margin: 0; padding: 4px 14px; border-radius: 999px; background: rgba(0,0,0,.65); color: var(--ivory); font-size: 13px; white-space: nowrap; max-width: 94%; overflow: hidden; text-overflow: ellipsis; }
-.bj-msg:empty { display: none; }
+.bj-msg { align-self: center; margin: 0; padding: 4px 14px; min-height: 1.6em; border-radius: 999px; background: rgba(0,0,0,.65); color: var(--ivory); font-size: 13px; white-space: nowrap; max-width: 94%; overflow: hidden; text-overflow: ellipsis; }
+.bj-msg:empty { visibility: hidden; }
 .bj-msg .w { color: var(--win); font-weight: 600; }
 .bj-ctl { display: grid; gap: 6px; }
+/* the player's own view: the dealer's hand and mine, big */
+.bj-me { flex: 2 1 0 !important; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 12px;
+  background: radial-gradient(90% 70% at 50% 35%, #1a6a45, #0f4a30 60%, #0a3322); box-shadow: inset 0 0 0 1px rgba(242,210,122,.35), inset 0 0 30px rgba(0,0,0,.4); }
+.bjm-dealer { --cw: clamp(26px, 4.6vh, 46px); display: flex; align-items: center; justify-content: center; gap: 10px; min-height: calc(var(--cw) * 1.4 + 4px); }
+.bjm-lab { font-size: 12px; letter-spacing: .1em; color: rgba(242,210,122,.85); }
+.bjm-dh { display: flex; align-items: center; gap: 8px; }
+.bjm-dh .bj-tot, .bjm-hands .bj-tot { font-size: 14px; padding: 1px 9px; }
+.bjm-main { --cw: clamp(34px, 7vh, 66px); flex: 1 1 auto; min-height: 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.bjm-hands { display: flex; gap: calc(var(--cw) * .4); align-items: flex-end; }
+.bjm-hands.two { --cw: clamp(28px, 5.6vh, 52px); }
+.bjm-hands .bj-hand { gap: 4px; }
+.bjm-hands .bj-hand.cur .bj-cards { filter: drop-shadow(0 0 8px rgba(255,255,255,.85)); }
+.bjm-bet { display: flex; align-items: center; gap: 8px; min-height: 40px; font: 600 15px/1 var(--mono); color: var(--ivory); }
+.bjm-bet .chip { width: 40px; height: 40px; font-size: 11px; display: grid; place-items: center; pointer-events: none; }
+.bjm-bet:empty::before { content: attr(data-empty); font: 400 12px/1 var(--sans, inherit); color: rgba(244,236,214,.55); }
+.bjm-res { position: absolute; top: 4px; right: 4px; font: 700 20px/1.3 var(--mono); padding: 2px 12px; border-radius: 999px; opacity: 0; transform: scale(.6); transition: opacity .25s, transform .25s; }
+.bjm-res.show { opacity: 1; transform: none; }
+.bjm-res.w { background: var(--win); color: var(--ink); } .bjm-res.l { background: #8e1d24; color: #fff; } .bjm-res.p { background: #555; color: #fff; }
+.bjm-sit { padding: 10px 28px; font-size: 16px; border-radius: 999px; }
 .bj-acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .bj-act { border: 0; border-radius: 10px; padding: 10px 4px; font-size: 15px; font-weight: 700; color: #fff; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); }
 .bj-act:disabled { opacity: .35; }
@@ -2110,8 +2129,16 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
         <div class="bj-dhand" id="bjDealer"></div>
         <div id="bjSeats"></div>
       </div></div>
-      <p class="bj-msg" id="bjMsg" aria-live="polite"></p>
     </div>
+    <div class="bj-me" id="bjMe">
+      <p class="bj-msg" id="bjMsg" aria-live="polite"></p>
+      <div class="bjm-dealer"><span class="bjm-lab">庄家</span><div class="bjm-dh" id="bjmDealer"></div></div>
+      <div class="bjm-main">
+        <div class="bjm-hands" id="bjmHands"></div>
+        <div class="bjm-bet" id="bjmBet"></div>
+        <span class="bjm-res" id="bjmRes"></span>
+        <button type="button" class="btn bjm-sit" id="bjmSit" hidden>坐下</button>
+      </div>
     <div class="bj-ctl" id="bjCtl">
       <div class="bj-acts" id="bjActs" hidden>
         <button type="button" class="bj-act hit" data-a="hit">要牌</button><button type="button" class="bj-act stand" data-a="stand">停牌</button><button type="button" class="bj-act dbl" data-a="double">加倍</button><button type="button" class="bj-act split" data-a="split">分牌</button>
@@ -2122,6 +2149,7 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
         <button type="button" class="bj-small" id="bjRebet">重复</button>
       </div>
       <div class="bj-info"><span id="bjNote"></span><span class="bj-bal" id="bjBal"></span><button type="button" class="bj-small ghost" id="bjStand" hidden>离座</button></div>
+    </div>
     </div>
   </section>
 </main>
@@ -6313,6 +6341,14 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
     el.animate([{ transform: `translate(${sx - ex}px, ${sy - ey}px) rotate(-30deg)`, opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: "none", opacity: 1 }],
       { duration: 360, delay, easing: "cubic-bezier(.2,.7,.3,1)", fill: "backwards" }).finished.then(() => { el.style.opacity = ""; }, () => { el.style.opacity = ""; });
   }
+  // in the player's own view a card drops in from above instead
+  function bjPop(el, delay) {
+    if (reduced || !el.animate) return;
+    el.style.opacity = "0";
+    el.animate([{ transform: "translateY(-30px) scale(.85)", opacity: 0 }, { transform: "none", opacity: 1 }],
+      { duration: 300, delay, easing: "cubic-bezier(.2,.7,.3,1)", fill: "backwards" }).finished.then(() => { el.style.opacity = ""; }, () => { el.style.opacity = ""; });
+  }
+  const bjHandBox = () => { const h = document.createElement("div"); h.className = "bj-hand"; h.innerHTML = '<div class="bj-cards"></div><span class="bj-tot"></span>'; return h; };
   function bjLater(fn, ms) { const id = setTimeout(fn, ms); bjS.timers.push(id); }
   function bjClearTimers() { bjS.timers.forEach(clearTimeout); bjS.timers = []; }
 
@@ -6324,7 +6360,7 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
     $("#bjLim").textContent = (EN ? `Bets ${L.min}–${L.max}` : "下注 " + L.min + "–" + L.max);
     const seats = (T && T.seats) || [null, null, null, null, null], me = bjMine(T);
     const prev = bjS.drawn && bjS.drawn.round === (T && T.round) ? bjS.drawn : null;
-    if (!prev) { bjClearTimers(); $$("#bjSeats .bj-hands, #bjDealer").forEach((x) => { x.innerHTML = ""; }); $$("#bjSeats .bj-res").forEach((x) => { x.className = "bj-res"; x.textContent = ""; }); bjS.showRes = -1; }
+    if (!prev || (bjS.drawn && bjS.drawn.me !== me)) { bjClearTimers(); $$("#bjSeats .bj-hands, #bjDealer, #bjmDealer, #bjmHands").forEach((x) => { x.innerHTML = ""; }); $("#bjmRes").className = "bjm-res"; $("#bjmRes").textContent = ""; $$("#bjSeats .bj-res").forEach((x) => { x.className = "bj-res"; x.textContent = ""; }); bjS.showRes = -1; }
     let delay = 0;
     const step = () => { const d = delay; delay += reduced ? 0 : 230; return d; };
     // what is new, in the order a dealer deals: card by card round the seats (from seat 4), the dealer's up card after each pass
@@ -6361,11 +6397,37 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
         hands.forEach(() => { const h = document.createElement("div"); h.className = "bj-hand"; h.innerHTML = '<div class="bj-cards"></div><span class="bj-tot"></span>'; hs.appendChild(h); });
         if (hands.length > 1) hands.forEach((h, hi) => { const cs = hs.children[hi].querySelector(".bj-cards"); cs.appendChild(bjCard(h.c[0])); });
       }
+      if (s === me) {
+        const bh = $("#bjmHands");
+        bh.classList.toggle("two", hands.length > 1);
+        if (bh.children.length !== hands.length) {
+          bh.innerHTML = "";
+          hands.forEach(() => bh.appendChild(bjHandBox()));
+          if (hands.length > 1) hands.forEach((h, hi) => bh.children[hi].querySelector(".bj-cards").appendChild(bjCard(h.c[0])));
+        }
+        hands.forEach((h, hi) => bh.children[hi].classList.toggle("cur", !!(T.phase === "play" && T.turn && T.turn.s === s && T.turn.h === hi && hands.length > 1)));
+      }
       hands.forEach((h, hi) => {
         const he = hs.children[hi];
         he.classList.toggle("cur", !!(T.phase === "play" && T.turn && T.turn.s === s && T.turn.h === hi && hands.length > 1));
       });
     });
+    if (me < 0) $("#bjmHands").innerHTML = "";
+    // the same card, big, in the player's own view (the dealer's cards and mine)
+    const big = (o, at) => {
+      const host = o.d ? $("#bjmDealer") : o.s === me ? $("#bjmHands").children[o.hi] : null;
+      if (!host) return;
+      if (o.d && !host.children.length) host.innerHTML = '<div class="bj-cards"></div><span class="bj-tot"></span>';
+      const cs = host.querySelector(".bj-cards"), have = cs.children[o.k];
+      if (have) {
+        if (o.d && o.k === 1 && have.dataset.k === "??" && o.c.r !== "?") {
+          const nc = bjCard(o.c);
+          bjLater(() => { have.replaceWith(nc); const inner = nc.querySelector(".inner"); if (!reduced && inner.animate) inner.animate([{ transform: "rotateY(180deg)" }, { transform: "none" }], { duration: 380 }); }, at);
+        }
+        return;
+      }
+      const c = bjCard(o.c); cs.appendChild(c); bjPop(c, at);
+    };
     // new cards
     for (const o of order) {
       const host = o.d ? $("#bjDealer") : $('#bjSeats .bj-seat[data-s="' + o.s + '"] .bj-hands').children[o.hi];
@@ -6377,6 +6439,7 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
         // the dealer's hole card turned over
         if (o.d && o.k === 1 && have.dataset.k === "??" && o.c.r !== "?") {
           const nc = bjCard(o.c), at = step();
+          big(o, at);
           bjLater(() => { have.replaceWith(nc); const inner = nc.querySelector(".inner"); if (!reduced && inner.animate) inner.animate([{ transform: "rotateY(180deg)" }, { transform: "none" }], { duration: 380 }); SND.flip(); bjTotals(); }, at);
         }
         continue;
@@ -6384,7 +6447,7 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
       const c = bjCard(o.c);
       cs.appendChild(c);
       const at = step();
-      bjFly(c, at);
+      bjFly(c, at); big(o, at);
       bjLater(SND.deal, at + 60); bjLater(bjTotals, at + 400);
     }
     // the dealer's own draws come after the hole card, one by one
@@ -6394,17 +6457,26 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
       const cs = $("#bjDealer .bj-cards");
       for (let k = cs.children.length; k < dc.length; k++) {
         delay += reduced ? 0 : 670;
-        const c = bjCard(dc[k]); cs.appendChild(c); const at = step(); bjFly(c, at);
+        const c = bjCard(dc[k]); cs.appendChild(c); const at = step(); bjFly(c, at); big({ d: true, k, c: dc[k] }, at);
         bjLater(SND.deal, at + 60); bjLater(bjTotals, at + 400);
       }
     }
-    if (!dc.length) $("#bjDealer").innerHTML = "";
+    if (!dc.length) { $("#bjDealer").innerHTML = ""; $("#bjmDealer").innerHTML = ""; }
+    // my bet, big
+    const myBet = me >= 0 ? (seats[me].hands ? seats[me].hands.reduce((a, h) => a + h.b, 0) : seats[me].bet) + bjS.pend : 0;
+    const bb = $("#bjmBet"), bk = me + ":" + myBet;
+    if (bb.dataset.k !== bk) {
+      bb.dataset.k = bk;
+      const top = [...BJ_CHIPS].reverse().find((v) => v <= myBet) || 10;
+      bb.innerHTML = myBet > 0 ? '<span class="chip" data-v="' + top + '">' + top + "</span>" + (EN ? `Bet ` : "下注 ") + fmt(myBet) : "";
+      bb.dataset.empty = me >= 0 ? (EN ? `Tap a chip below to bet` : "点下方筹码下注") : "";
+    }
     // results once the last card is down
     if (T && T.phase === "done" && bjS.showRes !== T.round) {
       bjS.showRes = T.round;
       bjLater(() => bjResults(T), delay + 450);
     }
-    bjS.drawn = { round: T && T.round };
+    bjS.drawn = { round: T && T.round, me };
     bjLater(bjTotals, delay + 420);
     bjTotals();
     bjCtl();
@@ -6420,8 +6492,9 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
       tot.textContent = shown.length ? (bj && shown.length === cards.length ? "BJ" : bjTotText(shown, false, open)) : "";
       tot.className = "bj-tot" + (t > 21 ? " bust" : bj && shown.length === cards.length ? " bj" : "");
     };
-    T.seats.forEach((st, s) => { if (!st || !st.hands) return; const hs = $('#bjSeats .bj-seat[data-s="' + s + '"] .bj-hands'); st.hands.forEach((h, hi) => show(hs.children[hi], h.c, h.st === "bj", h.st === "play")); });
-    const dc = (T.dealer && T.dealer.c) || []; show($("#bjDealer"), dc, !!T.dealer.bj, false);
+    const me = bjMine(T);
+    T.seats.forEach((st, s) => { if (!st || !st.hands) return; const hs = $('#bjSeats .bj-seat[data-s="' + s + '"] .bj-hands'); st.hands.forEach((h, hi) => { show(hs.children[hi], h.c, h.st === "bj", h.st === "play"); if (s === me) show($("#bjmHands").children[hi], h.c, h.st === "bj", h.st === "play"); }); });
+    const dc = (T.dealer && T.dealer.c) || []; show($("#bjDealer"), dc, !!T.dealer.bj, false); show($("#bjmDealer"), dc, !!T.dealer.bj, false);
   }
   function bjResults(T) {
     if ((bjS.docs[bjS.cur] || {}).round !== T.round) return;
@@ -6431,7 +6504,7 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
       const r = $('#bjSeats .bj-seat[data-s="' + s + '"] .bj-res');
       r.textContent = st.res > 0 ? "+" + fmt(st.res) : st.res < 0 ? fmt(st.res) : (EN ? `Push` : "平");
       r.className = "bj-res show " + (st.res > 0 ? "w" : st.res < 0 ? "l" : "p");
-      if (s === me && st.res > 0) SND.win();
+      if (s === me) { const b = $("#bjmRes"); b.textContent = r.textContent; b.className = "bjm-res show " + (st.res > 0 ? "w" : st.res < 0 ? "l" : "p"); if (st.res > 0) SND.win(); }
     });
     const d = T.dealer || {};
     const txt = d.bj ? (EN ? `Dealer blackjack` : "庄家 Blackjack") : d.t > 21 ? (EN ? `Dealer busts with ${d.t}` : "庄家爆牌 " + d.t) : (EN ? `Dealer has ${d.t}` : "庄家 " + d.t + " 点");
@@ -6447,6 +6520,8 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
     $("#bjActs").hidden = !myTurn;
     $("#bjBetRow").hidden = !betting || myTurn;
     $("#bjStand").hidden = !st;
+    const free = T ? [2, 1, 3, 0, 4].filter((i) => !T.seats[i]) : [2];
+    $("#bjmSit").hidden = !!st || !free.length;
     if (myTurn) {
       const h = st.hands[T.turn.h], pair = h.c.length === 2 && bjVal(h.c[0]) === bjVal(h.c[1]);
       $$("#bjActs .bj-act").forEach((b) => { b.disabled = bjS.busy; });
@@ -6517,14 +6592,26 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
   $("#bjClear").addEventListener("click", () => { clearTimeout(bjS.pendTimer); const had = bjS.pend; bjS.pend = 0; bjRender(); const T = bjS.docs[bjS.cur], me = bjMine(T); if (me >= 0 && T.seats[me].bet > 0) bjDo({ action: "clear" }); else if (had) bjCtl(); });
   $("#bjRebet").addEventListener("click", () => { const T = bjS.docs[bjS.cur], me = bjMine(T); if (me < 0) return; const last = T.seats[me].last; if (last > 0) { SND.chip(); bjDo({ action: "bet", amount: last }); } });
   $$("#bjActs .bj-act").forEach((b) => b.addEventListener("click", () => bjDo({ action: b.dataset.a })));
+  $("#bjmSit").addEventListener("click", () => {
+    if (!vipReady()) return;
+    const T = bjS.docs[bjS.cur], free = [2, 1, 3, 0, 4].filter((i) => !T || !T.seats[i]);
+    if (free.length) bjDo({ action: "sit", seat: free[0] });
+  });
   $("#bjStand").addEventListener("click", () => { clearTimeout(bjS.pendTimer); bjS.pend = 0; bjDo({ action: "leave" }); });
 
   // the dealer stands behind the far edge, her hands on the felt
   function bjFit() {
     const sc = $("#bjScene"), felt = bjFelt; if (!sc || sc.offsetParent === null) return;
+    // the tilted felt shows about r of its width as height; leave the top 30 % for the dealer
+    for (let k = 0; k < 2; k++) {
+      const s0 = sc.getBoundingClientRect(), f0 = felt.getBoundingClientRect(), r = f0.height / Math.max(1, f0.width);
+      const w = Math.max(160, Math.min(s0.width * 0.96, (s0.height * 0.8) / Math.max(0.2, r)));
+      sc.style.setProperty("--bj-fw", w + "px");
+      sc.style.setProperty("--cw", Math.round(w * 0.06) + "px"); sc.style.setProperty("--fcw", Math.round(w * 0.06) + "px");
+    }
     const s = sc.getBoundingClientRect(), f = felt.getBoundingClientRect();
     const farEdge = f.top - s.top;                 // the felt's far edge, after the tilt
-    const h = Math.max(120, Math.min(farEdge * 1.25, s.width * 0.62));
+    const h = Math.max(60, Math.min(farEdge / 0.78, s.width * 0.62));
     $(".bj-dealer").style.setProperty("--bj-dh", h + "px");
     sc.style.setProperty("--bj-dh", h + "px");
     sc.style.setProperty("--bj-dtop", farEdge - h * 0.8 + "px");   // her hands (80 % down the picture) rest on the edge
