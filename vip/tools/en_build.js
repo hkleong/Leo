@@ -3,6 +3,7 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+  "老虎机第一次旋转不用再等": "The slot's first spin no longer waits",
   "大厅游戏分页按钮移到广告下面": "Game tabs in the lobby moved below the ad",
 "雷神之锤大奖动画更清晰":"A sharper big-win Thor animation in Thunder God",
 "雷神之锤大奖换上新的雷神动画":"A new Thor animation for big wins in Thunder God",
