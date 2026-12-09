@@ -1393,7 +1393,10 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
 .tntile .bt-head b { font-size: 14px; white-space: nowrap; }
 .tntile .tnt-art { display: block; height: 92px; background: url("art/thor-idle.webp") center / contain no-repeat, radial-gradient(80% 90% at 50% 30%, #2d5590, #0c1830); border: 2px solid #6884af; border-radius: 10px; }
 .tntile .tnt-st { font-size: 11px; color: var(--muted); text-align: center; }
-#v-thor .mtabs .mt-pick { cursor: default; }
+/* the whole machine fits one screen: the cells shrink with the height left over */
+#v-thor { --tc: clamp(28px, min(14.2vw, calc((100dvh - 422px) / 5)), 88px); }
+@media (min-height: 700px) { #v-thor { --tc: clamp(28px, min(14.2vw, calc((100dvh - 462px) / 5)), 88px); } }
+#v-thor .tn-no { font: 600 .42em/1 var(--sans, inherit); color: #bfe0ff; letter-spacing: .04em; vertical-align: middle; white-space: nowrap; }
 #v-thor .tn-hold { opacity: .6; }
 </style>
 <link rel="stylesheet" href="cabinet-test.css?v=7eafb4c9-table-racks">
@@ -2482,11 +2485,10 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
   </section>
   <!-- v1.5.1: 雷神之锤 — three identical machines; every round is played by the server (thorSpin), the phone only shows it -->
   <section id="v-thor" class="game" hidden>
-    <div class="mtabs"><span class="mt-pick"><svg class="art" viewBox="0 0 100 100" aria-hidden="true"><use href="#t-I"/></svg><span>Thor's Hammer</span><b class="mt-cur" id="tnNo">Machine 1</b></span></div>
     <div class="btable col tn cabinet cabinet-thor">
       <div class="tn-sky" aria-hidden="true"></div>
       <div class="cabinet-crown">
-        <div class="mg-title tn-head"><b>Thor's Hammer</b><span class="note" id="tnMode">8 of a kind anywhere wins</span></div>
+        <div class="mg-title tn-head"><b>Thor's Hammer <small class="tn-no" id="tnNo">Machine 1</small></b><span class="note" id="tnMode">8 of a kind anywhere wins</span></div>
         <div class="cabinet-character cabinet-thor-art" aria-hidden="true">
           <span class="slot-idle thor"></span>
           <span class="slot-sprite thor"></span>
