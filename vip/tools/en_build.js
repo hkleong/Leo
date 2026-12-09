@@ -3,6 +3,7 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+  "全新现代玻璃风格；在大厅时不再显示「大厅」按钮": "A new modern glass look; no Lobby button while you are in the lobby",
   "三架雷神之锤各自记住自己的盘面、下注和赢取": "Each of the three Thunder God machines keeps its own reels, bet and win",
   "老虎机上方的雷神插画会动了（高清）": "The Thor painting above the slot now moves (HD)",
   "「买免费旋转」按钮加了闪光特效": "The Buy Free Spins button now sparkles",
