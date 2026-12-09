@@ -32,7 +32,7 @@ const r2 = (x) => Math.round(x * 100) / 100;
 
 const tab = (w) => { const ks = Object.keys(w), iw = ks.map((k) => Math.round(w[k] * 100)); return { ks, iw, tot: iw.reduce((a, b) => a + b, 0) }; };
 const TABS = {
-  base: tab(THC.W), ante: tab({ ...THC.W, S: THC.W.S * THC.ANTE_S }), free: tab({ ...THC.W, M: THC.FS_M }),
+  base: tab({ ...THC.W, M: 0.96 }), ante: tab({ ...THC.W, M: 0.96, S: THC.W.S * 1.245 }), free: tab({ ...THC.W, M: 11.5 }),
   mult: tab(Object.fromEntries(THC.MULTS.map((m, i) => [i, m[1]]))),
 };
 const pick = (t, rnd) => { let x = rnd(t.tot); for (let i = 0; i < t.ks.length; i++) { if ((x -= t.iw[i]) < 0) return t.ks[i]; } return t.ks[0]; };
