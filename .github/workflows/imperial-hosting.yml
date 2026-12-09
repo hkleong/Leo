@@ -41,8 +41,8 @@ jobs:
         working-directory: site
         env: { GOOGLE_APPLICATION_CREDENTIALS: "${{ runner.temp }}/sa.json" }
         run: |
-          if npx --yes firebase-tools@latest hosting:sites:list --project "$PROJECT" --json | grep -q "\"sites/$SITE\""; then echo "site exists"
-          else npx --yes firebase-tools@latest hosting:sites:create "$SITE" --project "$PROJECT" --non-interactive; fi
+          if npx --yes firebase-tools@latest hosting:sites:list --project "$PROJECT" --json | grep -q "/sites/$SITE\""; then echo "site exists"
+          else npx --yes firebase-tools@latest hosting:sites:create "$SITE" --project "$PROJECT" --non-interactive 2>&1 | tee create.log || grep -q "already exists" create.log; fi
       - name: Deploy
         working-directory: site
         env: { GOOGLE_APPLICATION_CREDENTIALS: "${{ runner.temp }}/sa.json" }
