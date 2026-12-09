@@ -1,5 +1,31 @@
 <!doctype html>
 <html lang="zh-CN">
+<script>
+/* Imperial Club moved to https://imperial-club.web.app (2026-12-09). On the old GitHub Pages address only (/Leo/vip/),
+   show a notice and go to the same page there after a few seconds. The test build (/Leo/vip-test/) is not affected. */
+(function () {
+  if (!/\.github\.io$/.test(location.hostname) || !/^\/Leo\/vip\//.test(location.pathname)) return;
+  var page = location.pathname.replace(/^\/Leo\/vip\//, ""), to = "https://imperial-club.web.app/" + page + location.search + location.hash;
+  var en = /en\.html$/.test(page);
+  var n = 5;
+  function show() {
+    var d = document.createElement("div");
+    d.setAttribute("role", "alertdialog");
+    d.style.cssText = "position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:20px;background:rgba(5,4,2,.94);font-family:system-ui,-apple-system,'PingFang SC',sans-serif;color:#f3e6c4;text-align:center";
+    d.innerHTML = '<div style="max-width:360px;border:1px solid #b8913a;border-radius:16px;padding:26px 22px;background:linear-gradient(180deg,#221a0c,#0d0a05);box-shadow:0 10px 40px #000">' +
+      '<div style="font-size:30px;color:#e7c76f">♛</div>' +
+      '<h2 style="margin:6px 0 10px;font-size:21px;color:#f2d27a;letter-spacing:.04em">' + (en ? "Imperial Club has moved" : "Imperial Club 搬家了") + "</h2>" +
+      '<p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#d9cba6">' + (en ? "Our new address is" : "新网址是") + '<br><b style="font-size:17px;color:#fff">imperial-club.web.app</b><br>' +
+      (en ? "Your account and chips are the same. Please sign in again there, and add the new page to your home screen." : "账号和筹码都不变，到新网址重新登录一次即可。<br>记得把新网址重新加到主屏幕。") + "</p>" +
+      '<a id="icMovedGo" href="' + to + '" style="display:block;padding:12px;border-radius:999px;background:linear-gradient(180deg,#f4d77f,#c9a13e);color:#1b1305;font-weight:700;text-decoration:none;font-size:16px">' + (en ? "Go to the new address" : "前往新网址") + "</a>" +
+      '<p id="icMovedN" style="margin:10px 0 0;font-size:12px;color:#a8987a"></p></div>';
+    document.body.appendChild(d);
+    var t = document.getElementById("icMovedN");
+    (function tick() { t.textContent = en ? n + " s…" : n + " 秒后自动前往…"; if (n-- <= 0) { location.replace(to); return; } setTimeout(tick, 1000); })();
+  }
+  if (document.body) show(); else document.addEventListener("DOMContentLoaded", show);
+})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Imperial Club</title>
