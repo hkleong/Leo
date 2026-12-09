@@ -3,6 +3,7 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+  "龙虎中间的「和 / 同花和」恢复原来的样子，「同花和 50:1」不再被切掉": "The Tie / Suited Tie circle in Dragon Tiger looks as before, and \"Suited Tie 50:1\" is no longer cut off",
   "下注区改成毛玻璃；赢的下注格有金色光圈；龙虎恢复红龙金虎": "Frosted-glass bet spots; a gold ring round the winning spot; Dragon Tiger back to a red dragon and a gold tiger",
   "加载画面和牌桌也换成玻璃风格；停止下注时下注区会暗下去": "Loading screens and tables in the glass look too; the bet spots dim when bets are closed",
   "全新水晶筹码": "New crystal chips",
