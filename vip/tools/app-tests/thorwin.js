@@ -46,6 +46,9 @@ const errs = [];
         if (shot) await h.screenshot({ path: QA + 'bw_' + tag + '_' + (states.length) + '.png' });
       }
       console.log(tag, 'bigwin', JSON.stringify(states));
+      // v1.6.6: early in the fly-in most of the canvas is empty; a wrong levels decision shows as a haze over all of it
+      if (!(states[0].opaque < 40000)) errs.push(tag + ': haze over the whole Thor canvas (opaque ' + states[0].opaque + ', lim ' + states[0].lim + ')');
+      if (states.some((x) => x.zaps === 0) && states[states.length - 1].zaps < 2) errs.push(tag + ': the strike flashes did not fire');
       await h.click('#bigwin'); await h.waitForTimeout(1500);
       const after = await h.evaluate(() => ({ hidden: document.querySelector('#bigwin').hidden, done: window.__bwDone, hero: window.__tn.bwHero().state().on }));
       console.log(tag, 'skip', JSON.stringify(after));
