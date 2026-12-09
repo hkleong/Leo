@@ -3,6 +3,7 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+  "限额标签和新的圆角边框对齐": "The limit tags line up with the new rounded frames",
   "加载出错时只留「重试」按钮": "Only a Retry button when loading fails",
   "老虎机转轮里去掉了横线": "No more horizontal lines across the slot reels",
   "全新现代玻璃风格（老虎机保持原样）；在大厅时不再显示「大厅」按钮": "A new modern glass look (the slot stays as it was); no Lobby button while you are in the lobby",
