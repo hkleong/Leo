@@ -17,7 +17,7 @@ const { HttpsError } = require("firebase-functions/v2/https");
 const { FieldValue } = require("firebase-admin/firestore");
 const crypto = require("crypto");
 
-const TABLES = { "1": { min: 10, max: 500 } };   // one table for now
+const TABLES = { "1": { min: 1, max: 50 } };   // one table for now
 const SEATS = 5;
 const BET_TIME = 15000;      // betting stays open this long after the first chip goes down
 const ALL_IN = 4000;         // ... or this long once every seated player has bet
