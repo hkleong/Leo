@@ -1429,6 +1429,44 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
 #v-thor .cabinet .tboard { width: calc(100% - 2 * (var(--frame-width) - 9px)); max-width: none; align-self: center; }
 #v-thor .tn-no { font: 600 .42em/1 var(--sans, inherit); color: #bfe0ff; letter-spacing: .04em; vertical-align: middle; white-space: nowrap; }
 #v-thor .tn-hold { opacity: .6; }
+/* v1.5.3: the controls are part of the machine (one panel inside the frame); a bigger Thor up top */
+#v-thor .cabinet-character { --sprite-height: clamp(84px, 17.5vh, 230px); }
+#v-thor .cabinet-thor-art { flex: 0 1 300px; }
+#v-thor .cabinet-crown { min-height: 0; }
+#v-thor .tn-deck { position: relative; align-self: center; width: calc(100% - 2 * (var(--frame-width) - 9px)); display: grid; gap: 6px; padding: 6px; border-radius: 10px; border: 1px solid #6884af; background: linear-gradient(180deg, #1c3058, #0a1428); box-shadow: inset 0 1px 0 #ffffff1f, inset 0 0 14px #000a, 0 0 0 2px #3a537a; }
+#v-thor .tn-lcd { display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 5px; }
+#v-thor .lcd { display: grid; justify-items: center; align-content: center; gap: 1px; min-width: 0; padding: 3px 4px; border-radius: 6px; background: #040914; border: 1px solid #2c4470; box-shadow: inset 0 0 8px #000; }
+#v-thor .lcd small { font-size: 10px; line-height: 1.1; color: #8fb0d8; letter-spacing: .08em; }
+#v-thor .lcd > b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 14px/1.2 var(--mono); color: var(--win); font-variant-numeric: tabular-nums; }
+#v-thor .lcd .bb-line { display: flex; align-items: center; justify-content: center; gap: 5px; }
+#v-thor .lcd .bb-wrap { position: static; flex: 0 1 auto; }
+#v-thor .lcd .bb-btn { width: 22px; height: 22px; font-size: 15px; line-height: 1; border-color: #6884af; color: #cfe8ff; background: #12203e; }
+#v-thor .lcd .bb-btn:disabled, #v-thor .lcd .bb-amt:disabled { opacity: .35; }
+#v-thor .lcd .bb-amt { height: 20px; min-width: 3em; padding: 0 6px; border-radius: 5px; border: 1px solid #6884af; background: #0b1630; box-shadow: none; }
+#v-thor .lcd .bb-amt b { font-size: 14px; line-height: 18px; }
+#v-thor .tn-deck .bb-pop { bottom: calc(100% + 8px); }
+#v-thor .tn-ctl { display: grid; grid-template-columns: 1fr 1fr auto 1fr 1fr; align-items: center; gap: 6px; }
+#v-thor .tn-key { width: 100%; min-width: 0; height: 42px; padding: 0 2px; border-radius: 10px; border: 1px solid #6884af; background: linear-gradient(180deg, #2b4677, #12213f); color: #dbeeff; font: 600 13px/1.15 var(--sans, inherit); display: grid; place-content: center; justify-items: center; box-shadow: inset 0 1px 0 #ffffff26, 0 2px 0 #050b18; }
+#v-thor .tn-key small { font-size: 10px; font-weight: 500; opacity: .85; white-space: nowrap; }
+#v-thor .tn-key b { font: 700 13px/1.15 var(--mono); }
+#v-thor .tn-key:disabled { opacity: .4; }
+#v-thor .tn-key.on, #v-thor .spdbtn.fast { color: var(--ink); background: linear-gradient(180deg, #ffe08a, #d4a017); border-color: #ffe9a8; }
+#v-thor .tn-buy { color: #ffe08a; border-color: #d9a640; background: linear-gradient(180deg, #8a1a24, #3c080c); }
+#v-thor .tn-ante[aria-pressed="true"] { color: var(--ink); background: linear-gradient(180deg, #a8e0ff, #2f7fe0); border-color: #d9f2ff; }
+#v-thor .tn-ctl .autowrap { display: block; }
+#v-thor .tn-ctl .autopop { right: auto; left: 0; }
+#v-thor .tn-spin { --d: clamp(60px, 9vh, 78px); width: var(--d); height: var(--d); margin-top: -12px; padding: 0; border-radius: 50%; border: 3px solid #fff0b8; background: radial-gradient(circle at 36% 30%, #fff6c8, #f3bd36 42%, #a86c00 92%); color: #3a2300; display: grid; place-content: center; justify-items: center; gap: 1px; font: 800 16px/1 var(--sans, inherit); letter-spacing: .06em; box-shadow: 0 0 0 3px #3a537a, 0 0 18px rgba(255,200,60,.55), inset 0 -5px 10px rgba(0,0,0,.3); }
+#v-thor .tn-spin small { font: 700 11px/1 var(--mono); letter-spacing: 0; opacity: .85; }
+#v-thor .tn-spin:active:not(:disabled) { transform: translateY(2px) scale(.97); }
+#v-thor .tn-spin:disabled { filter: grayscale(.6) brightness(.65); }
+#v-thor .tn-spin.holdgo { animation: holdgo 1s ease-in-out infinite alternate; }
+#v-thor .tn-menu { position: absolute; top: 6px; right: 6px; z-index: 6; width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1px solid #6884af; background: #0b1630cc; color: #dbeeff; font-size: 16px; line-height: 1; }
+#v-thor .tn-ante small { display: block; }
+#v-thor .tn-deck, #v-thor .tn-menu { z-index: 7; }
+#v-thor #tnBal .nn { display: block; font: 600 10px/1.1 var(--mono); color: #9fd0ff; }
+#v-thor .tn-lcd .lcd:has(.nn) small { display: none; }
+#v-thor .cabinet .tmsg { align-self: center; width: calc(100% - 2 * (var(--frame-width) - 9px)); }
+@media (max-width: 360px) { #v-thor .tn-key { font-size: 12px; } #v-thor .tn-key small { font-size: 9px; } }
 </style>
 <link rel="stylesheet" href="cabinet-test.css?v=7eafb4c9-table-racks">
 
@@ -2214,7 +2252,7 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
   </section>
   <div class="sheet" id="verSheet" hidden><div class="sheet-in" role="dialog" aria-label="Change log">
     <div class="sheet-head"><h3>Change log</h3><button class="iconbtn" type="button" data-close aria-label="Close">×</button></div>
-    <ol class="vlist" id="vipVlist" hidden><li><b>v1.5.2</b><span>21点加入投降：庄家确认没有 Blackjack 后，前两张牌时可以投降，退回一半下注（分牌后不能投降）</span></li><li><b>v1.5.1</b> <i class="vmaj">新游戏</i><span>新增老虎机：3 台雷神之锤（6×5 连环消除、雷球倍数、免费旋转、加注、买免费旋转），每局 0.5–20；每局由服务器开奖，下注同样先用 NN</span></li><li><b>v1.5.0</b> <i class="vmaj">新游戏</i><span>新增 21点（Blackjack）：1 张桌子，最多 5 位玩家同桌，牌桌是倾斜的立体桌面；服务器统一发牌和结算，Blackjack 赔 3 比 2，庄家 17 点停牌，可加倍、分牌；下注同样先用 NN</span></li><li><b>v1.4.9</b><span>大厅广告可以选「中英都播 / 只播中文 / 只播英文」；英文版改成直接内建（English 是单独打包好的页面，不再边显示边翻译，句子更通顺、切换更快）；打开更快：删掉用不到的旧游戏，页面小了一半，加载时显示 IMPERIAL CLUB 画面；抽佣 / 免佣改成按钮列左边的小开关（5% / ❌，点一下切换），筹码移到正中间；可以在菜单切换中文 / English；确认订单和找玩家加筹码时可以选赠送多少 %，按数量自动算成 NN，赠送的部分不算进盈亏；更新记录只有管理员看得到；大厅改版：左上方切换百家乐 / 龙虎，上方是 16:9 广告位；「重复」和「加倍」合成一个按钮（没下注时重复上局，有下注时加倍）；下注自动先用 NN；长按注码可以整堆拖到另一边；百家乐可选抽佣 / 免佣；百家乐 7、8 桌改成 5–500；免佣时龙宝换成大小老虎；新增收件箱；管理页可选日期看报表、设定每日本钱上限、发消息、设代理；代理可以邀请玩家成为下线（玩家同意后）并查看下线的盈亏、充值、退款</span></li><li><b>v1.4.8</b><span>VIP 大厅分成百家乐和龙虎两个页面，在大厅上方切换</span></li><li><b>v1.4.7</b><span>管理页写明是每日上限</span></li><li><b>v1.4.6</b><span>管理页的盈利数字改成绿色</span></li><li><b>v1.4.5</b><span>VIP 今日合计和累计输赢把 NN 也算进去，和报表一致</span></li><li><b>v1.4.4</b><span>商城商品可以一次放多张照片和视频，买了以后左右切换</span></li><li><b>v1.4.3</b><span>开牌后在荷官画面左下角播报这一局的赢家</span></li><li><b>v1.4.2</b><span>取消顶栏「＋」免费领 1,000 CC，「＋」改回打开增加筹码</span></li><li><b>v1.4.1</b><span>VIP 牌桌改由服务器统一开牌，开牌前 3.5 秒停止下注</span></li><li><b>v1.4.0</b><span>顶栏「＋」可以免费领 1,000 CC</span></li><li><b>v1.3.5</b><span>开牌更顺畅</span></li><li><b>v1.3.4</b><span>下注默认使用 NN，可以在牌桌下方切换成 CC</span></li><li><b>v1.3.3</b><span>小幅改进</span></li><li><b>v1.3.2</b><span>小幅改进</span></li><li><b>v1.3.1</b><span>小幅改进</span></li><li><b>v1.3.0</b> <i class="vmaj">大改版</i><span>新增蓝色 NN 筹码和 MP 积分：牌桌下方可以切换用 CC 或 NN 下注，NN 赢的钱会变成 CC；每累积下注 50 得 10 MP；商场可以用 MP 购买</span></li><li><b>v1.2.0</b> <i class="vmaj">大改版</i><span>百家乐增加到 8 桌、龙虎 4 桌，桌号改用数字；iPad 横屏、竖屏版面</span></li><li><b>v1.1.2</b><span>小幅改进</span></li><li><b>v1.1.1</b><span>小幅改进</span></li><li><b>v1.1.0</b> <i class="vmaj">大改版</i><span>修复了安全漏洞</span></li><li><b>v1.0.4</b><span>「增加筹码」可以一键保存二维码到相册，同一台手机也能付款</span></li><li><b>v1.0.3</b><span>管理页「找玩家」一定列出全部账号，不会漏人；换新的付款二维码</span></li><li><b>v1.0.2</b><span>提交订单后可以一键用 WhatsApp 通知管理员；右上角的「登录」文字也能点</span></li><li><b>v1.0.1</b><span>管理页一打开就列出全部玩家（两列、可筛选）；加 / 扣筹码用按钮切换，支持小数</span></li><li><b>v1.0.0</b> <i class="vmaj">首版</i><span>Imperial Club：VIP 百家乐 4 桌、龙虎 2 桌（荷官 8–13 号），只用筹码游玩，可多桌同时下注；账号、扫码充值与订单、商场、管理员面板</span></li></ol>
+    <ol class="vlist" id="vipVlist" hidden><li><b>v1.5.3</b><span>老虎机按钮移进机身里：上排显示余额、每局、赢，下排按钮，旋转大圆钮放在最下面正中间；每局的 − / + 改小；雷神画面放大</span></li><li><b>v1.5.2</b><span>21点加入投降：庄家确认没有 Blackjack 后，前两张牌时可以投降，退回一半下注（分牌后不能投降）</span></li><li><b>v1.5.1</b> <i class="vmaj">新游戏</i><span>新增老虎机：3 台雷神之锤（6×5 连环消除、雷球倍数、免费旋转、加注、买免费旋转），每局 0.5–20；每局由服务器开奖，下注同样先用 NN</span></li><li><b>v1.5.0</b> <i class="vmaj">新游戏</i><span>新增 21点（Blackjack）：1 张桌子，最多 5 位玩家同桌，牌桌是倾斜的立体桌面；服务器统一发牌和结算，Blackjack 赔 3 比 2，庄家 17 点停牌，可加倍、分牌；下注同样先用 NN</span></li><li><b>v1.4.9</b><span>大厅广告可以选「中英都播 / 只播中文 / 只播英文」；英文版改成直接内建（English 是单独打包好的页面，不再边显示边翻译，句子更通顺、切换更快）；打开更快：删掉用不到的旧游戏，页面小了一半，加载时显示 IMPERIAL CLUB 画面；抽佣 / 免佣改成按钮列左边的小开关（5% / ❌，点一下切换），筹码移到正中间；可以在菜单切换中文 / English；确认订单和找玩家加筹码时可以选赠送多少 %，按数量自动算成 NN，赠送的部分不算进盈亏；更新记录只有管理员看得到；大厅改版：左上方切换百家乐 / 龙虎，上方是 16:9 广告位；「重复」和「加倍」合成一个按钮（没下注时重复上局，有下注时加倍）；下注自动先用 NN；长按注码可以整堆拖到另一边；百家乐可选抽佣 / 免佣；百家乐 7、8 桌改成 5–500；免佣时龙宝换成大小老虎；新增收件箱；管理页可选日期看报表、设定每日本钱上限、发消息、设代理；代理可以邀请玩家成为下线（玩家同意后）并查看下线的盈亏、充值、退款</span></li><li><b>v1.4.8</b><span>VIP 大厅分成百家乐和龙虎两个页面，在大厅上方切换</span></li><li><b>v1.4.7</b><span>管理页写明是每日上限</span></li><li><b>v1.4.6</b><span>管理页的盈利数字改成绿色</span></li><li><b>v1.4.5</b><span>VIP 今日合计和累计输赢把 NN 也算进去，和报表一致</span></li><li><b>v1.4.4</b><span>商城商品可以一次放多张照片和视频，买了以后左右切换</span></li><li><b>v1.4.3</b><span>开牌后在荷官画面左下角播报这一局的赢家</span></li><li><b>v1.4.2</b><span>取消顶栏「＋」免费领 1,000 CC，「＋」改回打开增加筹码</span></li><li><b>v1.4.1</b><span>VIP 牌桌改由服务器统一开牌，开牌前 3.5 秒停止下注</span></li><li><b>v1.4.0</b><span>顶栏「＋」可以免费领 1,000 CC</span></li><li><b>v1.3.5</b><span>开牌更顺畅</span></li><li><b>v1.3.4</b><span>下注默认使用 NN，可以在牌桌下方切换成 CC</span></li><li><b>v1.3.3</b><span>小幅改进</span></li><li><b>v1.3.2</b><span>小幅改进</span></li><li><b>v1.3.1</b><span>小幅改进</span></li><li><b>v1.3.0</b> <i class="vmaj">大改版</i><span>新增蓝色 NN 筹码和 MP 积分：牌桌下方可以切换用 CC 或 NN 下注，NN 赢的钱会变成 CC；每累积下注 50 得 10 MP；商场可以用 MP 购买</span></li><li><b>v1.2.0</b> <i class="vmaj">大改版</i><span>百家乐增加到 8 桌、龙虎 4 桌，桌号改用数字；iPad 横屏、竖屏版面</span></li><li><b>v1.1.2</b><span>小幅改进</span></li><li><b>v1.1.1</b><span>小幅改进</span></li><li><b>v1.1.0</b> <i class="vmaj">大改版</i><span>修复了安全漏洞</span></li><li><b>v1.0.4</b><span>「增加筹码」可以一键保存二维码到相册，同一台手机也能付款</span></li><li><b>v1.0.3</b><span>管理页「找玩家」一定列出全部账号，不会漏人；换新的付款二维码</span></li><li><b>v1.0.2</b><span>提交订单后可以一键用 WhatsApp 通知管理员；右上角的「登录」文字也能点</span></li><li><b>v1.0.1</b><span>管理页一打开就列出全部玩家（两列、可筛选）；加 / 扣筹码用按钮切换，支持小数</span></li><li><b>v1.0.0</b> <i class="vmaj">首版</i><span>Imperial Club：VIP 百家乐 4 桌、龙虎 2 桌（荷官 8–13 号），只用筹码游玩，可多桌同时下注；账号、扫码充值与订单、商场、管理员面板</span></li></ol>
     <ol class="vlist" id="clubVlist"><li><b>v0.29.0</b> <i class="vmaj">大改版</i><span>VIP、账号、充值和商场搬到新 App「Imperial Club」；本 App 改回「俱乐部」，菜单里可以请我喝杯咖啡；筹码各面额不同颜色</span></li><li><b>v0.28.5</b><span>商场支持短视频；预览图模糊调整</span></li><li><b>v0.28.4</b><span>新增商场：用筹码购买图片，买了才能看大图</span></li><li><b>v0.28.3</b><span>付款后可在 App 里提交订单，确认后筹码自动到账；顶栏一直显示筹码；菜单按钮移到大厅左边</span></li><li><b>v0.28.2</b><span>改名 Imperial Club，换上新图标；新增 ☰ 菜单（公告、音乐、更新记录都在里面）；玩家账号：登录 / 注册、改昵称，筹码存在账号里</span></li><li><b>v0.28.1</b><span>咪牌时右上角显示咪牌倒计时</span></li><li><b>v0.28.0</b> <i class="vmaj">大改版</i><span>圣诞版：雪夜主题与圣诞装饰；百家乐新增 E、F 圣诞咪牌桌（雪儿、铃铃发牌），牌盖着发、自己咪牌；两则新公告；大厅百家乐 B、C 桌换新荷官，牌桌加收牌盒，名牌只显示名字，整个画面滑动换桌；联机页整合德州练习桌、开房按钮统一大小；限额牌新样式</span></li><li><b>v0.27.8</b><span>顶栏改成「公告」按钮，随时查看最新公告</span></li><li><b>v0.27.7</b><span>联机百家乐：荷官有了艺名，换班时从画面一侧走进走出；财神爷暂时下架</span></li><li><b>v0.27.6</b><span>修正部分画面一屏放不下</span></li><li><b>v0.27.5</b><span>更多老虎机可购买免费旋转；限额牌放大</span></li><li><b>v0.27.4</b><span>老虎机调整：更常中奖，起伏更小</span></li><li><b>v0.27.3</b><span>雷神之锤免费旋转更平稳</span></li><li><b>v0.27.2</b><span>洗牌时也能换桌</span></li><li><b>v0.27.1</b><span>联机换班恢复旧样式；各桌错开洗牌；路单稍后才记结果</span></li><li><b>v0.27.0</b> <i class="vmaj">大改版</i><span>牌桌限红</span></li><li><b>v0.26.8</b><span>十三张开局倒数、可取消准备</span></li><li><b>v0.26.7</b><span>修正荷官画面问题</span></li><li><b>v0.26.6</b><span>财神爷换新动画</span></li><li><b>v0.26.5</b><span>联机百家乐提示换位置</span></li><li><b>v0.26.4</b><span>换荷官不再遮挡画面</span></li><li><b>v0.26.3</b><span>修正荷官动画显示</span></li><li><b>v0.26.2</b><span>新荷官「财神爷」</span></li><li><b>v0.26.1</b><span>换荷官改在下一局</span></li><li><b>v0.26.0</b> <i class="vmaj">大改版</i><span>联机百家乐可选、换荷官</span></li><li><b>v0.25.0</b> <i class="vmaj">大改版</i><span>百家乐、龙虎全球同步牌桌</span></li><li><b>v0.24.3</b><span>荷官新发牌动作</span></li><li><b>v0.24.2</b><span>最后一局切牌卡</span></li><li><b>v0.24.1</b><span>荷官与桌面贴合</span></li><li><b>v0.24.0</b> <i class="vmaj">大改版</i><span>高清真人荷官回归</span></li><li><b>v0.23.0</b> <i class="vmaj">大改版</i><span>麻将新玩法「三人快打」；碰吃杠胡动画</span></li><li><b>v0.22.11</b><span>滚动公告</span></li><li><b>v0.22.10</b><span>荷官暂时下桌，直接显示牌局</span></li><li><b>v0.22.9</b><span>荷官动画优化</span></li><li><b>v0.22.8</b><span>修正荷官画面</span></li><li><b>v0.22.7</b><span>荷官新动画；龙虎新布局</span></li><li><b>v0.22.6</b><span>修正荷官闪烁</span></li><li><b>v0.22.5</b><span>百家乐牌面透视调整</span></li><li><b>v0.22.4</b><span>百家乐画面更大</span></li><li><b>v0.22.3</b><span>百家乐新牌桌造型</span></li><li><b>v0.22.2</b><span>牌桌对齐荷官；一屏放得下</span></li><li><b>v0.22.1</b><span>修正结算显示</span></li><li><b>v0.22.0</b> <i class="vmaj">大改版</i><span>新游戏「麻将」；十三张立体牌桌</span></li><li><b>v0.21.2</b><span>新增五位荷官</span></li><li><b>v0.21.1</b><span>荷官发牌动画；老虎机重绘</span></li><li><b>v0.21.0</b> <i class="vmaj">大改版</i><span>新游戏「十三张」</span></li><li><b>v0.20.2</b><span>收牌动画</span></li><li><b>v0.20.1</b><span>联机百家乐完整路单</span></li><li><b>v0.20.0</b><span>老虎机动画升级</span></li><li><b>v0.19.1</b><span>大奖动画优化</span></li><li><b>v0.19.0</b><span>老虎机中奖特效</span></li><li><b>v0.18.9</b><span>老虎机标题重做</span></li><li><b>v0.18.8</b><span>老虎机布局调整</span></li><li><b>v0.18.7</b><span>性能优化；德州摊牌显示牌型</span></li><li><b>v0.18.6</b><span>雷球动画</span></li><li><b>v0.18.5</b><span>金龙、雷神新动画</span></li><li><b>v0.18.4</b><span>金龙、雷神待机动画</span></li><li><b>v0.18.3</b><span>金龙、雷神奖励动画</span></li><li><b>v0.18.2</b><span>金龙、雷神动画</span></li><li><b>v0.18.1</b><span>龙腾财宝、雷神之锤重绘</span></li><li><b>v0.18.0</b> <i class="vmaj">大改版</i><span>新老虎机「雷神之锤」</span></li><li><b>v0.17.2</b><span>最后一局提醒</span></li><li><b>v0.17.1</b><span>爵士背景音乐；可加自己的歌</span></li><li><b>v0.17.0</b> <i class="vmaj">大改版</i><span>德州联机准备、发牌动画</span></li><li><b>v0.16.4</b><span>免费旋转按开始；修正转盘</span></li><li><b>v0.16.3</b><span>特殊玩法更易触发</span></li><li><b>v0.16.2</b><span>修正 iPhone 音量</span></li><li><b>v0.16.1</b><span>房间开始 / 暂停</span></li><li><b>v0.16.0</b> <i class="vmaj">大改版</i><span>背景音乐与新音效</span></li><li><b>v0.15.1</b><span>牛牛对子规则</span></li><li><b>v0.15.0</b> <i class="vmaj">大改版</i><span>真实录音音效</span></li><li><b>v0.14.9</b><span>音效重做</span></li><li><b>v0.14.8</b><span>洗牌显示调整</span></li><li><b>v0.14.7</b><span>修正联机百家乐</span></li><li><b>v0.14.6</b><span>清理旧代码</span></li><li><b>v0.14.5</b><span>龙虎路单配色</span></li><li><b>v0.14.4</b><span>修正结果公布时机</span></li><li><b>v0.14.3</b><span>龙虎新配色</span></li><li><b>v0.14.2</b><span>龙虎问路</span></li><li><b>v0.14.1</b><span>联机聊天</span></li><li><b>v0.14.0</b> <i class="vmaj">大改版</i><span>德州练习桌；联机合并入口</span></li><li><b>v0.13.0</b> <i class="vmaj">大改版</i><span>德州扑克联机房</span></li><li><b>v0.12.0</b> <i class="vmaj">大改版</i><span>联机房间</span></li><li><b>v0.11.1</b><span>牛牛对子；大厅排版</span></li><li><b>v0.11.0</b> <i class="vmaj">大改版</i><span>新老虎机「深海寻宝」</span></li><li><b>v0.10.0</b> <i class="vmaj">大改版</i><span>新游戏：龙虎、牛牛、水果转轮</span></li><li><b>v0.9.3</b><span>大厅显示洗牌过程</span></li><li><b>v0.9.2</b><span>发牌中可换桌</span></li><li><b>v0.9.1</b><span>滑动换桌更顺</span></li><li><b>v0.9.0</b> <i class="vmaj">大改版</i><span>新老虎机「宝石瀑布」</span></li><li><b>v0.8.10</b><span>加上版本号与更新记录</span></li><li><b>v0.8.9</b><span>金币锁定重转更易出金币，转动更久</span></li><li><b>v0.8.8</b><span>金币锁定更常出现，金币金额调低</span></li><li><b>v0.8.7</b><span>GRAND、MAJOR 数字滚动；大厅选机弹窗</span></li><li><b>v0.8.6</b><span>龙腾财宝中奖率提高；选机弹窗</span></li><li><b>v0.8.5</b><span>金币锁定由玩家旋转，空格有转轮效果</span></li><li><b>v0.8.4</b><span>老虎机直接选每局金额</span></li><li><b>v0.8.3</b><span>老虎机合并为系列；大奖动画 20 秒</span></li><li><b>v0.8.2</b><span>老虎机符号重绘为写实风格</span></li><li><b>v0.8.1</b><span>老虎机加速；大奖动画</span></li><li><b>v0.8.0</b> <i class="vmaj">大改版</i><span>新老虎机「龙腾财宝」：243 路、金币锁定、四级头奖</span></li><li><b>v0.7.2</b><span>老虎机自动旋转</span></li><li><b>v0.7.1</b><span>去掉重置 10,000 按钮</span></li><li><b>v0.7.0</b> <i class="vmaj">大改版</i><span>新游戏：德州扑克、老虎机；滑动换桌；大厅图标</span></li><li><b>v0.6.2</b><span>离开牌桌也照常开局并提示结果</span></li><li><b>v0.6.1</b><span>改名「俱乐部」；换牌靴动画与烧牌</span></li><li><b>v0.6.0</b> <i class="vmaj">大改版</i><span>黑金配色与新图标</span></li><li><b>v0.5.2</b><span>每个游戏加「重复」下注</span></li><li><b>v0.5.1</b><span>+100 万余额按钮；10k、100k 筹码</span></li><li><b>v0.5.0</b> <i class="vmaj">大改版</i><span>所有游戏统一界面；百家乐 4 桌；新游戏三张牌</span></li><li><b>v0.4.4</b><span>修 iPhone 主屏幕底部被裁</span></li><li><b>v0.4.3</b><span>修 iPhone 主屏幕顶部被挡</span></li><li><b>v0.4.2</b><span>21点也从牌靴发牌；修主屏幕位置</span></li><li><b>v0.4.1</b><span>音效；发牌从牌靴飞出并翻牌；筹码居中</span></li><li><b>v0.4.0</b> <i class="vmaj">大改版</i><span>百家乐改成真人桌布局：下三路、问路、龙宝、完美对子</span></li><li><b>v0.3.1</b><span>百家乐改为 15 秒自动开局</span></li><li><b>v0.3.0</b> <i class="vmaj">大改版</i><span>做成可加到主屏幕的 App（离线可用）</span></li><li><b>v0.2.1</b><span>大厅显示路单、路单保存、洗牌按钮</span></li><li><b>v0.2.0</b> <i class="vmaj">大改版</i><span>重新布局：整个画面一屏不用滑动</span></li><li><b>v0.1.4</b><span>21点投降；路单移到上方；筹码栏固定底部</span></li><li><b>v0.1.3</b><span>下注处显示筹码叠；百家乐 30 秒自动开局</span></li><li><b>v0.1.2</b><span>轮盘加分注、街注、角注、线注；修竖屏比例</span></li><li><b>v0.1.1</b><span>百家乐不下注也可发牌，改为大路</span></li><li><b>v0.1.0</b> <i class="vmaj">大改版</i><span>首版：百家乐、21点、轮盘，虚拟筹码</span></li></ol>
     <p class="note" style="margin-top:10px">Music and sound credits and licences: tap the top right ♪ View.</p>
   </div></div>
@@ -2530,33 +2568,31 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
       <div class="gm-win" id="tnWin"></div>
       <canvas class="tn-fx" id="tnFx" aria-hidden="true"></canvas>
       <p class="tmsg" id="tnMsg">Thunder orbs add up when the tumbles end and multiply that spin's win</p>
+      <!-- v1.5.3: the controls are part of the machine: a display (balance · bet · win), then the buttons with the spin button in the middle -->
+      <div class="tn-deck">
+        <div class="tn-lcd">
+          <div class="lcd"><small>Balance</small><b id="tnBal">0</b></div>
+          <div class="lcd bet" data-bb="tn"><small>Bet</small>
+            <span class="bb-line"><button class="bb-btn" type="button" data-step="-1" aria-label="Lower bet">−</button><span class="bb-wrap"><button class="bb-amt" type="button" aria-expanded="false"><b>1</b></button><span class="bb-pop" hidden></span></span><button class="bb-btn" type="button" data-step="1" aria-label="Raise bet">+</button></span>
+          </div>
+          <div class="lcd"><small>win</small><b id="tnLast">0</b></div>
+        </div>
+        <div class="tn-ctl">
+          <button class="tn-key tn-buy" id="tnBuy" type="button"><small>Buy free spins</small><b id="tnBuyPrice">88</b></button>
+          <span class="autowrap">
+            <button class="tn-key autobtn" id="tnAuto" type="button" aria-expanded="false">Auto</button>
+            <span class="autopop" id="tnAutoPop" hidden>
+              <span class="note">Auto spin</span>
+              <button type="button" data-n="10">10 times</button><button type="button" data-n="25">25 times</button><button type="button" data-n="50">50 times</button><button type="button" data-n="100">100 times</button><button type="button" data-n="0">Until stopped</button>
+            </span>
+          </span>
+          <button class="tn-spin" id="tnSpin" type="button" aria-label="Spin">Spin</button>
+          <button class="tn-key spdbtn" id="tnSpeed" type="button" title="Spin speed" aria-label="Spin speed">1×</button>
+          <button class="tn-key tn-ante" id="tnAnte" type="button" aria-pressed="false"><small>Ante</small><b>×1.25</b></button>
+        </div>
+      </div>
+      <button class="tn-menu" type="button" data-rules="rules-tn" aria-label="Rules and pays">≡</button>
       <div class="mg-banner" id="tnBanner" hidden></div>
-    </div>
-    <div class="acts"><div class="actrow">
-      <button class="btn big" id="tnSpin" type="button">Spin</button>
-      <span class="autowrap">
-        <button class="btn ghost autobtn" id="tnAuto" type="button" aria-expanded="false">Auto</button>
-        <span class="autopop" id="tnAutoPop" hidden>
-          <span class="note">Auto spin</span>
-          <button type="button" data-n="10">10 times</button><button type="button" data-n="25">25 times</button><button type="button" data-n="50">50 times</button><button type="button" data-n="100">100 times</button><button type="button" data-n="0">Until stopped</button>
-        </span>
-      </span>
-      <button class="btn ghost spdbtn" id="tnSpeed" type="button" title="Spin speed" aria-label="Spin speed">1×</button>
-    </div>
-    <div class="actrow tn-opts">
-      <button class="btn ghost tn-buy" id="tnBuy" type="button">Buy free spins <b id="tnBuyPrice">88</b></button>
-      <button class="btn ghost tn-ante" id="tnAnte" type="button" aria-pressed="false">Ante ×1.25 <small>more shields</small></button>
-    </div></div>
-    <div class="betbar" data-bb="tn">
-      <button class="bb-btn" type="button" data-step="-1" aria-label="Lower bet">−</button>
-      <span class="bb-wrap"><button class="bb-amt" type="button" aria-expanded="false"><small>Bet</small><b>1</b></button><span class="bb-pop" hidden></span></span>
-      <button class="bb-btn" type="button" data-step="1" aria-label="Raise bet">+</button>
-      <button class="bb-btn bb-max" type="button" data-step="max" aria-label="Max">MAX</button>
-      <button class="bb-btn bb-menu" type="button" data-rules="rules-tn" aria-label="Rules and pays">≡</button>
-    </div>
-    <div class="bfoot">
-      <div>Per spin <b id="tnBetTotal">0</b><br><span id="tnBalLab">chips</span> <b id="tnBal">0</b></div>
-      <div class="r"><span>Thor's Hammer · 6×5 · tumbles</span></div>
     </div>
     <div class="sheet" id="tnBuySheet" hidden><div class="sheet-in buy-in" role="dialog" aria-label="Buy free spins">
       <div class="sheet-head"><h3>Buy free spins</h3><button class="iconbtn" type="button" data-close aria-label="Close">×</button></div>
@@ -7242,7 +7278,7 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
     if (!acShow || !(a > 0)) return;
     const nnBack = Math.min(tn.nnIn, a); tn.nnIn = r2(tn.nnIn - nnBack);
     acShow.nn = r2((+acShow.nn || 0) + nnBack); acShow.chips = r2((+acShow.chips || 0) + a - nnBack);
-    tn.paid = r2(tn.paid + a);
+    tn.paid = r2(tn.paid + a); $("#tnLast").textContent = fmt(tn.paid);
     acRender();
     $("#chips2").classList.remove("bump"); void $("#chips2").offsetWidth; $("#chips2").classList.add("bump");
   }
@@ -7283,7 +7319,7 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
     tnBonus("free-spins");
     tnBanner(EN ? `${left} free spins` : "免费旋转 " + left + " 次", EN ? `Thunder orb multipliers keep adding up` : "雷球倍数会一直累积");
     SND.thunder(1); SND.win(); await sleep(tnT(600));
-    await tnTapToStart(EN ? `▶ Start free spins · ${left}` : "▶ 开始免费旋转 · " + left + " 次"); $("#tnBanner").hidden = true;
+    await tnTapToStart(EN ? `${left} free` : left + " 次免费"); $("#tnBanner").hidden = true;
     tnMultShow(0);
     const mode = () => { $("#tnMode").innerHTML = (EN ? `Free spin ${done} / ${done + left}<br>Total +${fmt(total)}` : "免费旋转 " + done + " / " + (done + left) + "<br>累计 +" + fmt(total)); };
     // the server already played them: as many as it sent
@@ -7312,35 +7348,33 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
   }
   function tnBalRender() {
     const d = acShow || acDoc, cc = d ? +d.chips || 0 : 0, nn = d ? +d.nn || 0 : 0;
-    $("#tnBalLab").textContent = nn > 0 ? "CC / NN" : "CC";
-    $("#tnBal").textContent = nn > 0 ? fmt(cc) + " / " + fmt(nn) : fmt(cc);
+    $("#tnBal").innerHTML = fmt(cc) + (nn > 0 ? '<i class="nn"> / ' + fmt(nn) + " NN</i>" : "");
   }
   function tnRender() {
     const cost = tnCost(), busy = tn.spinning || tn.auto > 0, i = TN_STAKES.indexOf(tn.bet);
-    const bb = $('.betbar[data-bb="tn"]');
+    const bb = $('#v-thor [data-bb="tn"]');
     bb.querySelector(".bb-amt b").textContent = fmt(tn.bet);
     bb.querySelector('[data-step="-1"]').disabled = busy || i <= 0;
-    bb.querySelector('[data-step="1"]').disabled = bb.querySelector('[data-step="max"]').disabled = busy || i >= TN_STAKES.length - 1;
+    bb.querySelector('[data-step="1"]').disabled = busy || i >= TN_STAKES.length - 1;
     bb.querySelector(".bb-amt").disabled = busy;
     bb.querySelectorAll(".bb-pop button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.v === tn.bet)));
     $("#tnSpin").disabled = busy;
-    $("#tnSpin").textContent = (EN ? `Spin · ` : "旋转 · ") + fmt(cost);
+    $("#tnSpin").innerHTML = (EN ? `Spin` : "旋转") + "<small>" + fmt(cost) + "</small>";
     const ab = $("#tnAuto");
     ab.classList.toggle("on", tn.auto > 0);
-    ab.textContent = tn.auto > 0 ? (EN ? `Stop` : "停止") + (tn.auto === Infinity ? "" : (EN ? ` · ${tn.auto} left` : " · 剩 " + tn.auto)) : (EN ? `Auto` : "自动");
+    ab.innerHTML = tn.auto > 0 ? (EN ? `Stop` : "停止") + (tn.auto === Infinity ? "" : "<small>" + (EN ? `${tn.auto} left` : "剩 " + tn.auto) + "</small>") : (EN ? `Auto` : "自动");
     ab.disabled = !tn.auto && tn.spinning;
     $("#tnSpeed").textContent = tn.speed + "×"; $("#tnSpeed").classList.toggle("fast", tn.speed > 1);
-    $("#tnBetTotal").textContent = fmt(cost);
     $("#tnAnte").setAttribute("aria-pressed", String(tn.ante)); $("#tnAnte").disabled = busy;
     $("#tnBuy").disabled = busy || tn.ante; $("#tnBuyPrice").textContent = fmt(tnPrice());
     $("#tnNo").textContent = EN ? `Machine ${tn.machine}` : tn.machine + " 号机";
-    $("#tnSpin").classList.toggle("holdgo", !!tn.waitGo); if (tn.waitGo) { $("#tnSpin").disabled = false; $("#tnSpin").textContent = tn.waitText; }
+    $("#tnSpin").classList.toggle("holdgo", !!tn.waitGo); if (tn.waitGo) { $("#tnSpin").disabled = false; $("#tnSpin").innerHTML = (EN ? `Go` : "开始") + "<small>" + tn.waitText + "</small>"; }
     tnBalRender();
   }
   if (typeof acRenderHooks !== "undefined") acRenderHooks.push(() => { if (S.view === "thor") tnBalRender(); });
-  // bet: − / + / MAX and a list of all stakes
+  // bet: − / + and a list of all stakes
   (() => {
-    const bb = $('.betbar[data-bb="tn"]'), pop = bb.querySelector(".bb-pop"), amt = bb.querySelector(".bb-amt");
+    const bb = $('#v-thor [data-bb="tn"]'), pop = bb.querySelector(".bb-pop"), amt = bb.querySelector(".bb-amt");
     const busy = () => tn.spinning || tn.auto > 0;
     const pick = (v) => { if (busy()) return; tn.bet = v; SND.chip(); try { localStorage.setItem("ic-tn-bet", v); } catch (e) {} tnRender(); };
     TN_STAKES.forEach((v) => {
@@ -7380,7 +7414,7 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
     msg($("#tnMsg"), bought ? (EN ? `Free spins bought · the shields are coming…` : "已购买免费旋转 · 雷电盾徽降临…") : (EN ? `Spinning…` : "旋转中…"));
     // hold the balance on screen: the stake comes off (NN first), the wins go back on as they land
     const nnHave = Math.max(0, +acDoc.nn || 0), ccHave = Math.max(0, +acDoc.chips || 0);
-    tn.nnIn = Math.min(nnHave, cost); tn.paid = 0;
+    tn.nnIn = Math.min(nnHave, cost); tn.paid = 0; $("#tnLast").textContent = "0";
     acShow = { nn: r2(nnHave - tn.nnIn), chips: r2(ccHave - (cost - tn.nnIn)) }; acRender(); SND.chip();
     let R;
     try { R = await tnCall({ machine: tn.machine, bet: tn.bet, mode: bought ? "buy" : tn.ante ? "ante" : "spin" }); }
