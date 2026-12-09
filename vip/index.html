@@ -2849,6 +2849,10 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     const box = $("#bigwin .bw-hero"), cv = box.querySelector("canvas"), g = cv.getContext("2d");
     const work = document.createElement("canvas"); work.width = W; work.height = H * 2;
     const wg = work.getContext("2d", { willReadFrequently: true });
+    // some decoders hand back video levels (black 16, white 235) instead of 0–255: the mask's corner is always pure
+    // black, so when it reads 16 the colour and the mask are stretched back; otherwise only the faint noise floor is cut
+    const LUT = new Uint8ClampedArray(256), LIM = new Uint8ClampedArray(256);
+    for (let i = 0; i < 256; i++) { LUT[i] = (i - 8) * 255 / 247; LIM[i] = (i - 16) * 255 / 219; }
     let vids = null, cur = null, on = false, raf = 0, lastT = -1, zi = 0, onZap = null, still = null;
     const mk = (src, loop, pre) => {
       const v = document.createElement("video");
@@ -2866,7 +2870,8 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
       const t = cur.currentTime; if (t === lastT) return; lastT = t;
       wg.drawImage(cur, 0, 0, W, H * 2);
       const c = wg.getImageData(0, 0, W, H), m = wg.getImageData(0, H, W, H).data, d = c.data;
-      for (let i = 3; i < d.length; i += 4) d[i] = m[i - 3];
+      if (m[0] >= 10 && m[4] >= 10) { for (let i = 0; i < d.length; i += 4) { d[i] = LIM[d[i]]; d[i + 1] = LIM[d[i + 1]]; d[i + 2] = LIM[d[i + 2]]; d[i + 3] = LIM[m[i]]; } }
+      else for (let i = 3; i < d.length; i += 4) d[i] = LUT[m[i - 3]];
       g.putImageData(c, 0, 0);
       if (cur === vids.a) while (zi < ZAP.length && t >= ZAP[zi]) { zi++; if (onZap) onZap(zi); }
     }

@@ -18,8 +18,8 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  // music streams straight from the network (it is large and uses range requests)
-  if (url.pathname.includes("/music/")) return;
+  // music and video stream straight from the network (large, and they use range requests)
+  if (url.pathname.includes("/music/") || url.pathname.endsWith(".mp4")) return;   // v1.6.3: so are the big-win videos
   // the clock check must reach the website itself
   if (url.searchParams.has("clock")) return;
   // Pages: network first so updates arrive, cached copy when offline
