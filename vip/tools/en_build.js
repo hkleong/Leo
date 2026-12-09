@@ -3,6 +3,7 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+"投降":"Surrender",
 "奖金可能比价格多，也可能少。":"The prize may be more or less than the price.",
 "没有连线：同一种符号在 30 格里出现 8 个或以上（任意位置）就中奖；8–9、10–11、12 个以上赔率不同。":"No lines: 8 or more of the same symbol anywhere among the 30 cells wins; 8–9, 10–11 and 12+ pay differently.",
 "连环消除：中奖符号被雷电击碎，上面的往下掉，空位从上方补满，再看一次，直到没有中奖为止。次数不限。":"Tumbles: winning symbols are shattered by lightning, the ones above fall down and new ones fill the gaps from the top, then it checks again until nothing wins. No limit.",

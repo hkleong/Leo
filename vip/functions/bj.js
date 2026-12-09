@@ -2,14 +2,16 @@
  *
  * Every phone watches bjTables/{t} (public: seats, bets, cards on the table, whose turn, the deadline). The shoe and the
  * dealer's hole card stay in bjPriv/{t}, which no phone can read. Phones only ask for things with bjAct:
- *   sit · leave · bet (adds chips to this round's bet) · clear · hit · stand · double · split · tick
+ *   sit · leave · bet (adds chips to this round's bet) · clear · hit · stand · double · split · surrender · tick
  * Every request runs in one transaction over the table, its private part and the accounts involved, so chips move only
  * here. Nothing runs on a timer: when a deadline passes, the next request (any phone at the table sends "tick") moves the
  * table on, and a request that comes too early changes nothing.
  *
  * Rules: 6 decks, cut card at about 75 %, dealer stands on all 17s, dealer checks for blackjack under an ace or a ten,
  * blackjack pays 3:2, double on any first two cards (also after a split, not on split aces), split a pair once
- * (split aces get one card each; 21 after a split is not a blackjack), no insurance, no surrender.
+ * (split aces get one card each; 21 after a split is not a blackjack), no insurance. Late surrender (v1.5.2): on the first
+ * two cards, before any other move and not after a split, give up the hand and get half the bet back (the dealer has
+ * already checked for blackjack).
  * Chips: a stake takes NN first, then CC (as at the baccarat tables). What comes back gives the NN back first, the rest
  * as CC. Stakes and results count in vipNet, the day's total (vipday) and MP ('wagered') like the other VIP tables.
  */
@@ -125,7 +127,8 @@ module.exports = function makeBj(db) {
       for (const h of st.hands) {
         const pt = total(h.c).t;
         let r;   // what comes back for this hand, stake included
-        if (h.st === "bj") r = dBJ ? h.b : h.b * 2.5;
+        if (h.st === "sur") r = h.b / 2;
+        else if (h.st === "bj") r = dBJ ? h.b : h.b * 2.5;
         else if (h.st === "bust") r = 0;
         else if (dBJ) r = 0;
         else if (dt > 21 || pt > dt) r = h.b * 2;
@@ -276,7 +279,7 @@ module.exports = function makeBj(db) {
           if (!anyBet(T)) T.deadline = idleDeadline(T);
           break;
         }
-        case "hit": case "stand": case "double": case "split": {
+        case "hit": case "stand": case "double": case "split": case "surrender": {
           if (!myTurn()) throw new HttpsError("failed-precondition", "not your turn");
           const h = me.hands[T.turn.h];
           const pair = h.c.length === 2 && val(h.c[0]) === val(h.c[1]);
@@ -285,6 +288,10 @@ module.exports = function makeBj(db) {
             const t = total(h.c).t;
             if (t > 21) h.st = "bust"; else if (t === 21) h.st = "stand";
           } else if (action === "stand") h.st = "stand";
+          else if (action === "surrender") {
+            if (h.c.length !== 2 || me.hands.length > 1) throw new HttpsError("failed-precondition", "can't surrender");
+            h.st = "sur";
+          }
           else if (action === "double") {
             if (h.c.length !== 2 || h.ace) throw new HttpsError("failed-precondition", "can't double");
             takeStake(h.b, "double");
