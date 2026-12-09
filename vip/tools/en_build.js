@@ -3,6 +3,10 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+"老虎机按钮移进机身里：上排显示余额、每局、赢，下排按钮，旋转大圆钮放在最下面正中间；每局的 − / + 改小；雷神画面放大":"Slot controls moved into the machine: a display for balance, bet and win, the buttons below with a big round spin button at the bottom centre; smaller − / + for the bet; a bigger Thor up top",
+"加注":"Ante",
+"余额":"Balance",
+"赢":"Win",
 "投降":"Surrender",
 "奖金可能比价格多，也可能少。":"The prize may be more or less than the price.",
 "没有连线：同一种符号在 30 格里出现 8 个或以上（任意位置）就中奖；8–9、10–11、12 个以上赔率不同。":"No lines: 8 or more of the same symbol anywhere among the 30 cells wins; 8–9, 10–11 and 12+ pay differently.",
