@@ -51,16 +51,15 @@ const state = (h) => h.evaluate(() => ({ boot: !!document.getElementById('boot')
     for (let i = 0; i < 80 && !(await state(h)).done; i++) await h.waitForTimeout(100);
     const s2 = await state(h); console.log(tag, 'second', JSON.stringify(s2), 'wall', Date.now() - t1, 'ms', 'sw', await h.evaluate(() => !!navigator.serviceWorker && !!navigator.serviceWorker.controller));
     await c.close();
-    // 3) the server can't be reached: the reason and 重试 / 直接进入, and 直接进入 works
+    // 3) the server can't be reached: the reason and only 重试 (v1.7.2 took 直接进入 away)
     const c3 = await ctx(b); const h3 = await c3.newPage();
     await routes(h3, { noServer: true });
     await h3.goto('http://127.0.0.1:8766/' + pg + '.html?emu'); await h3.waitForTimeout(2500);
     const s3 = await state(h3); console.log(tag, 'no server', JSON.stringify(s3));
     if (!s3.err) errs.push(tag + ': no reason shown when the server is unreachable');
     await h3.screenshot({ path: QA + 'boot_' + tag + '_error.png' });
-    await h3.click('#btGo'); await h3.waitForTimeout(1200);
-    const s4 = await state(h3); console.log(tag, 'enter now', JSON.stringify(s4));
-    if (s4.boot) errs.push(tag + ': 直接进入 did not close the loading screen');
+    if (await h3.$('#btGo')) errs.push(tag + ': 直接进入 is still there');
+    if (!(await h3.$('#btRetry'))) errs.push(tag + ': 重试 is missing');
     await c3.close();
   }
   await b.close();
