@@ -1267,7 +1267,7 @@ html:not(.on-thor) .toast { border-radius: 16px !important; border: 1px solid rg
 /* tables: rounder, glassier, the same colours for 闲 / 庄 / 和 */
 .bac-dealer-stage, #dtScene { border-radius: 22px !important; }
 .road-scroll { border-radius: 14px !important; }
-.game .spot:not(.spot-t):not(.dt-spot-t) { border-radius: 14px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 6px 16px rgba(0,0,0,.35) !important; }
+.game .spot:not(.spot-t) { border-radius: 14px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 6px 16px rgba(0,0,0,.35) !important; }
 .spot-p { background: linear-gradient(160deg, #3a74e6, #1a3f94 70%) !important; }
 .spot-b { background: linear-gradient(200deg, #e2464e, #911c23 70%) !important; }
 .game .side { border-radius: 12px !important; }
@@ -1324,3 +1324,27 @@ html:not(.on-thor) .toast { border-radius: 16px !important; border: 1px solid rg
 .game .spot:disabled:not(.win)::after { opacity: 1; }
 .game .spot .lab { transition: opacity .3s; }
 .game .spot:disabled:not(.win) .lab { opacity: .6; }
+
+/* v1.7.6: frosted-glass bet spots (see-through tint, blurred, a light top edge) and a gold ring that breathes round the winning spot */
+.game .spot { -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); }
+.game .spot:not(.spot-t) { box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), inset 0 1px 0 rgba(255,255,255,.35), 0 8px 20px rgba(0,0,0,.4) !important; }
+.spot-p, .game .side.sp { background: linear-gradient(170deg, rgba(255,255,255,.16), rgba(255,255,255,0) 45%), linear-gradient(160deg, rgba(70,130,245,.62), rgba(25,60,150,.42)) !important; }
+.spot-b, .game .side.sb { background: linear-gradient(170deg, rgba(255,255,255,.16), rgba(255,255,255,0) 45%), linear-gradient(200deg, rgba(235,75,85,.62), rgba(140,25,35,.42)) !important; }
+.game .side.sx { background: linear-gradient(170deg, rgba(255,255,255,.14), rgba(255,255,255,0) 45%), linear-gradient(180deg, rgba(200,160,70,.45), rgba(90,70,20,.38)) !important; }
+.game .side.sg { background: linear-gradient(170deg, rgba(255,255,255,.16), rgba(255,255,255,0) 45%), linear-gradient(180deg, rgba(220,180,70,.6), rgba(126,95,18,.45)) !important; }
+.spot-t { background: linear-gradient(175deg, rgba(255,255,255,.2), rgba(255,255,255,0) 40%), linear-gradient(180deg, rgba(55,175,95,.72), rgba(20,95,45,.6)) !important; box-shadow: 0 0 0 3px rgba(8,10,14,.7), inset 0 0 0 1px rgba(255,255,255,.22), inset 0 1px 0 rgba(255,255,255,.4) !important; }
+.game .dt-tie .dt-tie-top { background: linear-gradient(175deg, rgba(255,255,255,.2), rgba(255,255,255,0) 50%), linear-gradient(180deg, rgba(46,211,211,.7), rgba(23,163,170,.6)) !important; }
+.game .dt-tie .dt-tie-bot { background: linear-gradient(180deg, rgba(23,163,170,.6), rgba(14,124,132,.55)) !important; border-top-color: rgba(255,255,255,.35) !important; }
+.game .spot .lab { text-shadow: 0 1px 3px rgba(0,0,0,.45); }
+
+/* winning spot: a gold ring with a soft glow that breathes */
+.game .spot::before { content: ""; position: absolute; inset: -3px; border-radius: inherit; border: 2px solid #f7e2a0; box-shadow: 0 0 14px rgba(247,226,160,.75), 0 0 30px rgba(212,175,55,.45), inset 0 0 14px rgba(247,226,160,.45); opacity: 0; pointer-events: none; z-index: 1; }
+.game .dt-tie .spot::before { inset: 1px; }
+.game .spot.win::before { opacity: 1; animation: spotRing 1.1s ease-in-out infinite alternate; }
+.game .spot.win { box-shadow: inset 0 0 0 1px rgba(255,255,255,.2) !important; }
+.spot-t.win { box-shadow: 0 0 0 3px rgba(8,10,14,.7) !important; }
+@keyframes spotRing { from { opacity: .55; box-shadow: 0 0 8px rgba(247,226,160,.5), 0 0 18px rgba(212,175,55,.3), inset 0 0 8px rgba(247,226,160,.3); } to { opacity: 1; box-shadow: 0 0 16px rgba(247,226,160,.9), 0 0 36px rgba(212,175,55,.55), inset 0 0 16px rgba(247,226,160,.55); } }
+@media (prefers-reduced-motion: reduce) { .game .spot.win::before { animation: none; } }
+/* 龙虎 keeps its own colours: 龙 red, 虎 gold (the 闲 / 庄 tints above must not reach them) */
+.game .dt-spot-d { background: linear-gradient(170deg, rgba(255,255,255,.16), rgba(255,255,255,0) 45%), linear-gradient(160deg, rgba(235,75,85,.62), rgba(140,25,35,.42)) !important; }
+.game .dt-spot-t { background: linear-gradient(170deg, rgba(255,255,255,.16), rgba(255,255,255,0) 45%), linear-gradient(200deg, rgba(226,184,74,.66), rgba(110,82,12,.46)) !important; }
