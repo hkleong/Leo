@@ -4189,7 +4189,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
   $("#drVer").addEventListener("click", () => drClose(() => { $("#verSheet").hidden = false; }));
   /* update check: an installed app (desktop or phone) may stay open for days and keep the copy it saved,
      so it asks the website now and then whether a newer build is out, and 检查更新 clears the saved copy and reloads */
-  const APP_BUILD = "3c0b5b86cf5cbf736d";   // build_app.py writes the build's content hash here
+  const APP_BUILD = "398b9fa89e5cbf736d";   // build_app.py writes the build's content hash here
   let updBusy = false, updLast = 0;
   async function updLatest() {
     // ?clock= goes past the service worker straight to the website; no-store past the browser cache
@@ -7017,6 +7017,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     // seconds to the next deal
     const next = (p.shuffling ? p.start + c.shuffle + c.bet : tb.done >= hands ? p.start + c.period + c.shuffle + c.bet : p.start + c.shuffle + (p.sp ? p.sp.starts[tb.done] : tb.done * c.hand) + c.bet) - (tb.vip ? VIP_LOCK : 0);
     tb.autoLeft = Math.max(0, Math.ceil((next - t) / 1000));
+    tb.autoAt = next;   // for the ring that runs down smoothly
   }
   function syncAll() {
     tables.forEach((tb) => { const was = tb.autoLeft; syncTable("bac", tb); if (tb === bac && S.view === "baccarat" && !tb.busy && tb.autoLeft !== was && tb.autoLeft > 0 && tb.autoLeft <= 3) SND.tick(); });
@@ -7033,7 +7034,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     const sqLeft = bac.sqEnd ? Math.max(0, Math.ceil((bac.sqEnd - performance.now()) / 1000)) : 0;
     cd.classList.toggle("soon", autoOn && ((!bac.busy && bac.autoLeft <= 5) || (sqLeft > 0 && sqLeft <= 5)));
     cd.textContent = !autoOn ? "–" : bac.shuffling ? (EN ? `↻` : "洗") : sqLeft ? String(sqLeft) : bac.busy ? "…" : String(bac.autoLeft);
-    cd.style.setProperty("--p", !autoOn ? 0 : sqLeft ? Math.min(1, (bac.sqEnd - performance.now()) / (bac.sqLen || 1)) : bac.busy ? 0 : Math.min(1, bac.autoLeft / AUTO));
+    cd.style.setProperty("--p", !autoOn ? 0 : sqLeft ? Math.min(1, (bac.sqEnd - performance.now()) / (bac.sqLen || 1)) : bac.busy ? 0 : (cdLin(bac) ?? Math.min(1, bac.autoLeft / AUTO)));
     $("#bacLast").hidden = !bac.finalHand; placeCut($("#bacScene"));
     tables.forEach((tb, i) => lobbyLive(tb, "lcd" + i, "lsh" + i));
     if (dt) {
@@ -7041,7 +7042,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
       dc.classList.toggle("off", !autoOn);
       dc.classList.toggle("soon", autoOn && !dt.busy && dt.autoLeft <= 5);
       dc.textContent = !autoOn ? "–" : dt.shuffling ? (EN ? `↻` : "洗") : dt.busy ? "…" : String(dt.autoLeft);
-      dc.style.setProperty("--p", !autoOn || dt.busy ? 0 : Math.min(1, dt.autoLeft / AUTO));
+      dc.style.setProperty("--p", !autoOn || dt.busy ? 0 : (cdLin(dt) ?? Math.min(1, dt.autoLeft / AUTO)));
       $("#dtLast").hidden = !dt.finalHand; placeCut($("#dtScene"));
       dtTables.forEach((tb, i) => lobbyLive(tb, "ldcd" + i, "ldsh" + i));
     }
@@ -7065,6 +7066,16 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
       sh.querySelector("small").textContent = stage === 0 ? (EN ? `New shoe, 8 decks` : "新牌靴 8 副牌") : stage === 2 ? (EN ? `Turn the first card, burn by its value` : "翻开首张，按点数烧牌") : "";   // the count shows only after the change
     }
   }
+  // v2.0.0: the countdown rings run down smoothly (every frame), not a step a second
+  function cdLin(tb) { return tb && tb.autoAt != null && !tb.busy && !tb.shuffling && !tb.sqEnd ? Math.max(0, Math.min(1, (tb.autoAt - syncNow()) / (AUTO * 1000))) : null; }
+  (function cdFrame() {
+    requestAnimationFrame(cdFrame);
+    if (document.hidden) return;
+    try {
+      if (S.view === "baccarat") { const v = cdLin(bac); if (v != null) $("#bacCd").style.setProperty("--p", v); }
+      else if (S.view === "dt" && dt) { const v = cdLin(dt); if (v != null) $("#dtCd").style.setProperty("--p", v); }
+    } catch {}   // the tables may not be set up yet on the first frames
+  })();
   let syncSec = -1;
   setInterval(() => {
     syncAll();
