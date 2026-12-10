@@ -99,9 +99,16 @@ function loadImage(src) {
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
 let viewW = 0, viewH = 0, zoom = 1, dpr = 1;
+const IS_TOUCH = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+let rotated = false; // 手机竖握时整个游戏转 90°，画面始终是横屏
 function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, 2);
-  viewW = window.innerWidth; viewH = window.innerHeight;
+  const W = window.innerWidth, H = window.innerHeight;
+  rotated = IS_TOUCH && H > W;
+  document.documentElement.classList.toggle('rot', rotated);
+  document.documentElement.style.setProperty('--W', W + 'px');
+  document.documentElement.style.setProperty('--H', H + 'px');
+  viewW = rotated ? H : W; viewH = rotated ? W : H;
   canvas.width = Math.round(viewW * dpr); canvas.height = Math.round(viewH * dpr);
   zoom = Math.min(Math.max(viewH / 520, viewW / MAP_W, viewH / MAP_H), 3);
 }
@@ -141,13 +148,22 @@ function inputVector() {
 }
 
 (function setupTouch() {
-  if (!('ontouchstart' in window) && !(navigator.maxTouchPoints > 0)) return;
+  if (!IS_TOUCH) return;
   document.body.classList.add('touch');
+  // 第一次触摸时尝试全屏并锁定横屏（安卓浏览器支持；iPhone 不支持锁定，靠旋转画面）
+  window.addEventListener('touchend', () => {
+    const el = document.documentElement;
+    if (document.fullscreenElement || !el.requestFullscreen) return;
+    el.requestFullscreen({ navigationUI: 'hide' })
+      .then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'))
+      .catch(() => {});
+  }, { once: true });
   const stick = document.getElementById('stick'), knob = document.getElementById('knob');
   let id = null;
   const update = t => {
     const r = stick.getBoundingClientRect();
     let dx = t.clientX - (r.left + r.width / 2), dy = t.clientY - (r.top + r.height / 2);
+    if (rotated) [dx, dy] = [dy, -dx]; // 屏幕方向 -> 旋转后的游戏方向
     const max = r.width / 2, len = Math.hypot(dx, dy);
     if (len > max) { dx *= max / len; dy *= max / len; }
     knob.style.transform = `translate(${dx}px, ${dy}px)`;
@@ -1157,7 +1173,7 @@ function toggleSettings(open = !settingsOpen) {
   keys.clear(); touchMove.x = touchMove.y = 0;
   if (open) document.getElementById('ver').textContent = '版本 ' + APP_VERSION;
 }
-const APP_VERSION = '2026.12.10b';
+const APP_VERSION = '2026.12.10c';
 document.getElementById('gear').addEventListener('click', () => toggleSettings(true));
 document.getElementById('closeSet').addEventListener('click', () => toggleSettings(false));
 document.getElementById('settings').addEventListener('click', e => { if (e.target.id === 'settings') toggleSettings(false); });
