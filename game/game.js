@@ -2,7 +2,11 @@
 // ===== 小镇冒险：走动 + 攻击 + 敌人 =====
 // 地图：img 为底图，walk 为可行走遮罩（白=可走，每像素对应底图 cell×cell 像素），
 // scale 为底图在世界中的放大倍数（让人物与房屋比例合适）。坐标都以底图像素写，乘 scale 为世界坐标。
+// enemy 为怪物可走遮罩（只在森林），spawnMinY 以下（底图像素）才刷怪。
 const MAPS = {
+  world: { img: 'assets/world.webp', walk: 'assets/world_walk.png', enemy: 'assets/world_enemy.png',
+    w: 2560, h: 2880, scale: 1.2, cell: 4, start: [1280, 1000], dummies: [[1180, 1000], [1380, 1000]], spawnMinY: 1450,
+    occluders: [[1150, 40, 1410, 125, 170], [1150, 1140, 1410, 1225, 1292], [85, 580, 232, 708, 790], [2330, 580, 2478, 708, 790]] },
   city: { img: 'assets/city.webp', walk: 'assets/city_walk.png', w: 1536, h: 1024, scale: 2, cell: 4,
     start: [768, 640], dummies: [[700, 640], [840, 640]],
     // 前景遮挡：[x0, y0, x1, y1, 基线y]。脚底在基线以北的角色会被这块底图盖住（穿过城门时被门楼挡住）
@@ -10,10 +14,11 @@ const MAPS = {
   town: { img: 'assets/town.webp', walk: 'assets/town_walk.png', w: 1672, h: 941, scale: 1, cell: 4,
     start: [835, 470], dummies: [[835, 300], [385, 700]], occluders: [] },
 };
-const MAP = MAPS[location.hash === '#town' ? 'town' : 'city']; // 地址加 #town 可切回旧小镇
+const MAP = MAPS[{ '#town': 'town', '#city': 'city' }[location.hash] || 'world']; // 地址加 #town / #city 可切回旧地图
 const MAP_W = MAP.w * MAP.scale, MAP_H = MAP.h * MAP.scale;
 const WCELL = MAP.cell * MAP.scale; // 遮罩一格在世界里的边长
 let walkGrid = null, gridW = 0, gridH = 0, walkCells = [];
+let enemyGrid = null, spawnCells = []; // 怪物可走格子 / 刷怪格子
 const CELL = 160;                 // 精灵表单元格尺寸
 const FOOT_X = 80, FOOT_Y = 148;  // 单元格内脚底锚点
 const SPRITE_SCALE = 0.45;        // 角色在地图上的缩放
@@ -40,11 +45,11 @@ const ENEMY_TYPES = {
   spitter: { name: '毒史莱姆', hp: 35, speed: 48, chase: 300, body: '#a77ad9', dark: '#5e3a8f', light: '#dcc3fb', dmg: [7, 10], w: 13 },
   brute: { name: '岩石史莱姆', hp: 110, speed: 38, chase: 230, body: '#c08a5a', dark: '#7a5232', light: '#ecc79b', dmg: [16, 22], w: 21 },
 };
-const MAX_ENEMIES = 7;
+const MAX_ENEMIES = 12;
 // 闪避：朝面朝方向快速平移一段距离（约 110 像素），期间无敌
 const ROLL_TIME = 0.2, ROLL_SPEED = 550, ROLL_CD = 0.45;
 // 暂时关闭木桩和怪物（改成 true 即恢复）
-const ENABLE_DUMMIES = false, ENABLE_ENEMIES = false;
+const ENABLE_DUMMIES = false, ENABLE_ENEMIES = true;
 
 // 掉落物：chance 为每只敌人掉落概率
 const DROPS = {
@@ -153,12 +158,34 @@ function hitsWorld(x, y, hw, hh) {
   }
   return false;
 }
-function loadWalkGrid(img) {
+function readMask(img) {
   const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
   const g = c.getContext('2d'); g.drawImage(img, 0, 0);
   const d = g.getImageData(0, 0, img.width, img.height).data;
-  gridW = img.width; gridH = img.height; walkGrid = new Uint8Array(gridW * gridH); walkCells = [];
-  for (let i = 0; i < gridW * gridH; i++) if (d[i * 4] > 127) { walkGrid[i] = 1; walkCells.push(i); }
+  const out = new Uint8Array(img.width * img.height);
+  for (let i = 0; i < out.length; i++) out[i] = d[i * 4] > 127 ? 1 : 0;
+  return out;
+}
+function loadWalkGrid(walkImg, enemyImg) {
+  gridW = walkImg.width; gridH = walkImg.height;
+  walkGrid = readMask(walkImg);
+  enemyGrid = enemyImg ? readMask(enemyImg) : walkGrid;
+  walkCells = []; spawnCells = [];
+  const minGy = (MAP.spawnMinY || 0) / MAP.cell;
+  for (let i = 0; i < walkGrid.length; i++) {
+    if (walkGrid[i]) walkCells.push(i);
+    if (enemyGrid[i] && Math.floor(i / gridW) >= minGy) spawnCells.push(i);
+  }
+}
+// 怪物只能在森林里活动，进不了城
+function enemyWalkable(x, y) {
+  const gx = Math.floor(x / WCELL), gy = Math.floor(y / WCELL);
+  if (gx < 0 || gy < 0 || gx >= gridW || gy >= gridH) return false;
+  return enemyGrid[gy * gridW + gx] === 1;
+}
+function hitsEnemyZone(x, y, hw, hh) {
+  for (const [dx, dy] of [[-hw, -hh], [hw, -hh], [-hw, hh], [hw, hh], [0, 0]]) if (!enemyWalkable(x + dx, y + dy)) return true;
+  return false;
 }
 function blocked(x, y) {
   if (hitsWorld(x, y, 11, 6)) return true;
@@ -191,7 +218,7 @@ function reset() {
   enemies = []; projectiles = []; particles = []; floaters = [];
   kills = 0; spawnTimer = 1.5; gameOver = false; drops = []; coins = 0; buffs.power = buffs.haste = 0;
   document.getElementById('over').style.display = 'none';
-  if (ENABLE_ENEMIES) for (let i = 0; i < 4; i++) spawnEnemy();
+  if (ENABLE_ENEMIES) for (let i = 0; i < 8; i++) spawnEnemy();
   hudCache = '';
 }
 
@@ -213,15 +240,15 @@ function dirFrom(x, y, fallback) {
 }
 
 // ---------- 敌人 ----------
-function randomRoadPoint() { // 随机取一个可走格子的中心
-  const i = walkCells[Math.floor(Math.random() * walkCells.length)];
+function randomRoadPoint() { // 随机取一个森林刷怪格子的中心
+  const i = spawnCells[Math.floor(Math.random() * spawnCells.length)];
   return [(i % gridW + 0.5) * WCELL, (Math.floor(i / gridW) + 0.5) * WCELL];
 }
 function spawnEnemy() {
   const p = player();
   for (let tries = 0; tries < 30; tries++) {
     const [x, y] = randomRoadPoint();
-    if (Math.hypot(x - p.x, y - p.y) < 320 || hitsWorld(x, y, 14, 8)) continue;
+    if (Math.hypot(x - p.x, y - p.y) < 380 || hitsEnemyZone(x, y, 14, 8)) continue;
     const roll = Math.random();
     const type = kills >= 6 && roll < 0.2 ? 'brute' : roll < 0.55 ? 'slime' : 'spitter';
     const T = ENEMY_TYPES[type];
@@ -239,7 +266,7 @@ function updateEnemy(e, dt) {
   if (e.spawnIn > 0) { e.spawnIn -= dt; return; }
   const p = player();
   const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1;
-  const test = (x, y) => hitsWorld(x, y, T.w * 0.7, 6);
+  const test = (x, y) => hitsEnemyZone(x, y, T.w * 0.7, 6);
   e.t -= dt; e.cd -= dt;
   // 击退
   if (Math.abs(e.vx) + Math.abs(e.vy) > 1) {
@@ -592,7 +619,7 @@ function update(dt) {
   for (let i = enemies.length - 1; i >= 0; i--) if (enemies[i].state === 'dying' && enemies[i].fade <= 0) enemies.splice(i, 1);
   spawnTimer -= dt;
   const alive = enemies.filter(e => e.state !== 'dying').length;
-  const cap = Math.min(MAX_ENEMIES, 4 + Math.floor(kills / 5));
+  const cap = Math.min(MAX_ENEMIES, 8 + Math.floor(kills / 5));
   if (ENABLE_ENEMIES && spawnTimer <= 0 && alive < cap) { spawnEnemy(); spawnTimer = rand(1.5, 3.5); }
 
   updateProjectiles(dt);
@@ -919,6 +946,7 @@ function loop(now) {
 
 (async function start() {
   const list = { map: MAP.img, walk: MAP.walk };
+  if (MAP.enemy) list.enemy = MAP.enemy;
   for (const [k, c] of Object.entries(CHARS)) {
     list[k + '_walk'] = c.walk; list[k + '_attack'] = c.attack;
     if (c.idleSheet) list[k + '_idle'] = c.idleSheet;
@@ -929,7 +957,7 @@ function loop(now) {
     document.getElementById('loading').textContent = e.message;
     return;
   }
-  loadWalkGrid(images.walk);
+  loadWalkGrid(images.walk, images.enemy);
   document.getElementById('loading').remove();
   reset();
   const p = player();
@@ -937,4 +965,4 @@ function loop(now) {
   requestAnimationFrame(t => { last = t; requestAnimationFrame(loop); });
 })();
 
-window.__game = { walkable, spawnEnemy, get drops() { return drops; }, get coins() { return coins; }, buffs, get party() { return party; }, get enemies() { return enemies; }, get leader() { return leader; }, get kills() { return kills; }, hurtPlayer };
+window.__game = { walkable, enemyWalkable, spawnEnemy, get drops() { return drops; }, get coins() { return coins; }, buffs, get party() { return party; }, get enemies() { return enemies; }, get leader() { return leader; }, get kills() { return kills; }, hurtPlayer };
