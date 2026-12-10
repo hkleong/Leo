@@ -32,6 +32,7 @@ const W = {
   "输入消息…": "Type a message…",
   "输入消息": "Type a message",
   "手机主屏幕 App 里，菜单、收件箱、账号、管理、商场等页面的最上面往下移，不再被时间和信号栏挡住": "In the home-screen app, the tops of the menu, inbox, account, admin, shop and other pages move down so the clock and signal bar no longer cover them",
+  "玩家留言也会算进菜单「管理」的红点；新留言进来时弹出提示并响铃": "Players' messages now count in the red dot on the menu's Admin item; a new message pops up a notice with a chime",
   "留言": "Messages",
   "还没有玩家留言": "No messages from players yet",
   "每局合计最多下注 ": "One hand takes at most ",
