@@ -3,6 +3,7 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+  "大厅顶部加上 Imperial Club 名字和图标": "The Imperial Club name and crest at the top of the lobby",
   "百家乐、龙虎也加入加载画面": "Baccarat and Dragon Tiger get a loading screen too",
   "进入 21点时加入加载画面；牌桌倒数改成平滑走动；菜单新增「检查更新」，有新版本时顶部会提示；多人同时玩老虎机更顺畅": "A loading screen when you enter Blackjack; table countdowns run down smoothly; Check for updates in the menu, with a notice at the top when a new version is out; the slot runs more smoothly with many players at once",
   "正在加载 21点": "Loading Blackjack",
