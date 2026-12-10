@@ -1830,7 +1830,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
 @keyframes tnvflash { 0%, 100% { filter: none; } 14% { filter: brightness(1.6) saturate(1.2); } 55% { filter: brightness(1.2); } }
 @keyframes tnvflashbig { 0%, 100% { filter: none; transform: none; } 8% { filter: brightness(2.1); transform: translateX(-2px) scale(1.02); } 14% { filter: brightness(1.2); transform: translateX(2px) scale(1.02); } 20% { filter: brightness(1.9); transform: none; } 40% { filter: brightness(1.3); } }
 </style>
-<link rel="stylesheet" href="cabinet-test.css?v=a46fcc0d-table-racks">
+<link rel="stylesheet" href="cabinet-test.css?v=05b166f1-table-racks">
 
 <script>
   // Christmas look (snowy night, lights, snow on the frames): "auto" = 1 December to 1 January, "on" / "off" to force it.
@@ -2438,19 +2438,39 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
   </div></div>
   <div class="sheet" id="paySheet" hidden><div class="sheet-in pay-in" role="dialog" aria-label="Add chips">
     <div class="sheet-head"><h3>Add chips</h3><button class="iconbtn" type="button" data-close aria-label="Close">×</button></div>
-    <div class="pay-id">Your player ID <b id="payPid">——</b><button class="btn ghost" id="payCopyId" type="button">Copy</button></div>
-    <img class="pay-qr" src="art/pay-qr-vip.webp" alt="Payment QR code" width="468" height="522" loading="lazy">
-    <button class="btn ghost qr-save" id="paySaveQr" type="button">📥 Save QR code to photos</button>
-    <p class="qr-howto">Pay on the same phone: save it, then open TNG or bank App, pts“Scan”→ choose this QR code from your photos</p>
-    <p class="pay-note">Use any bank App or e-wallet to scan and pay<br>After paying, enter the amount, pts“I have paid”, Once confirmed, the chips are added to your account automatically</p>
-    <form class="pay-order" id="payOrder" novalidate>
-      <div class="ac-row"><input id="poRm" type="number" inputmode="decimal" min="1" step="0.01" placeholder="Amount paid RM"><button class="btn" id="poGo" type="submit">I have paid</button></div>
-      <input id="poRef" type="text" maxlength="60" placeholder="Note (optional, e.g. payment time)">
-    </form>
-    <a class="btn wa-btn" id="poWa" href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.7-.3-1.4-.7-2-1.3-.5-.5-.9-1-1.2-1.6-.1-.2 0-.4.1-.5l.4-.5.2-.4v-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.6.6-.9 1.3-.9 2.1 0 .9.4 1.8 1 2.6 1.1 1.5 2.4 2.7 4 3.4 1.5.6 2.1.7 2.8.6.6-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>Deal WhatsApp to the admin</a>
+    <!-- v2.0.4: step 1 — pick an NN package (each comes with 3 % more as a gift) -->
+    <div class="pay-step" id="payStep1">
+      <div class="pay-id">Your player ID <b id="payPid">——</b><button class="btn ghost" id="payCopyId" type="button">Copy</button></div>
+      <p class="pay-lead">Choose a top-up package (NN chips)</p>
+      <div class="pay-packs" id="payPacks" role="radiogroup" aria-label="Top-up packages"></div>
+      <button class="btn pay-next" id="payNext" type="button" disabled>Confirm</button>
+    </div>
+    <!-- step 2 — pay by QR, then 我已付款 -->
+    <div class="pay-step" id="payStep2" hidden>
+      <p class="pay-sum">Please pay <b id="paySum">RM 0</b></p>
+      <p class="pay-shot-tip"><span aria-hidden="true">📸</span><em>After paying, first take a <b>screenshot</b> of the payment success screen, you'll upload it next</em></p>
+      <img class="pay-qr" src="art/pay-qr-vip.webp" alt="Payment QR code" width="468" height="522" loading="lazy">
+      <button class="btn ghost qr-save" id="paySaveQr" type="button">📥 Save QR code to photos</button>
+      <p class="qr-howto">Pay on the same phone: save it, then open TNG or bank App, pts“Scan”→ choose this QR code from your photos</p>
+      <div class="pay-btns"><button class="btn ghost" id="payBack1" type="button">Back</button><button class="btn" id="payPaid" type="button">I have paid</button></div>
+    </div>
+    <!-- step 3 — send the order with the payment screenshot -->
+    <div class="pay-step" id="payStep3" hidden>
+      <p class="pay-sum">Package <b id="paySum3"></b></p>
+      <p class="pay-shot-tip big"><span aria-hidden="true">📸</span><em>Please upload the <b>payment success screenshot</b>, the chips arrive as soon as the admin checks it</em></p>
+      <label class="pay-shot" id="payShotBox"><input id="payShot" type="file" accept="image/*" hidden><img id="payShotImg" alt="" hidden><span id="payShotHint">Tap here to choose the screenshot</span></label>
+      <div class="pay-btns"><button class="btn ghost" id="payBack2" type="button">Back</button><button class="btn" id="paySend" type="button" disabled>Send order</button></div>
+    </div>
+    <!-- step 4 — sent -->
+    <div class="pay-step" id="payStep4" hidden>
+      <p class="pay-done"><span aria-hidden="true">✅</span>Order sent</p>
+      <p class="pay-note">The chips arrive as soon as the admin checks it, and you'll be told when they do<br>You can see the order's status below</p>
+      <button class="btn ghost" id="payAgain" type="button">Top up again</button>
+    </div>
     <div class="pay-orders" id="payOrders"></div>
     <p class="pay-msg" id="payMsg" aria-live="polite"></p>
   </div></div>
+  <div class="shot-view" id="shotView" hidden role="dialog" aria-label="Payment screenshot"><img id="shotViewImg" alt="Payment screenshot"><button class="iconbtn" type="button" id="shotViewX" aria-label="Close">×</button></div>
   <div class="drawer" id="drawer" hidden>
     <div class="dr-scrim" data-drclose></div>
     <nav class="dr-panel" aria-label="Menu">
@@ -2621,7 +2641,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
   </section>
   <div class="sheet" id="verSheet" hidden><div class="sheet-in" role="dialog" aria-label="Change log">
     <div class="sheet-head"><h3>Change log</h3><button class="iconbtn" type="button" data-close aria-label="Close">×</button></div>
-    <ol class="vlist" id="vipVlist" hidden><li><b>v2.0.3</b><span>大厅顶部加上 Imperial Club 名字和图标</span></li><li><b>v2.0.2</b><span>百家乐、龙虎也加入加载画面</span></li><li><b>v2.0.1</b><span>进入 21点时加入加载画面；牌桌倒数改成平滑走动；菜单新增「检查更新」，有新版本时顶部会提示；多人同时玩老虎机更顺畅</span></li><li><b>v2.0.0</b> <i class="vmaj">大改版</i><span>全新现代玻璃风格：大厅、牌桌、加载画面统一换新；水晶筹码；毛玻璃下注区，赢的一格有金色光圈，停止下注时下注区变暗</span></li><li><b>v1.7.8</b><span>每次进入老虎机都有约 1.5 秒的加载画面；大小老虎改成橘色</span></li><li><b>v1.7.7</b><span>龙虎中间的「和 / 同花和」恢复原来的样子，「同花和 50:1」不再被切掉</span></li><li><b>v1.7.6</b><span>下注区改成毛玻璃；赢的下注格有金色光圈；龙虎恢复红龙金虎</span></li><li><b>v1.7.5</b><span>加载画面和牌桌也换成玻璃风格；停止下注时下注区会暗下去</span></li><li><b>v1.7.4</b><span>全新水晶筹码</span></li><li><b>v1.7.3</b><span>限额标签和新的圆角边框对齐</span></li><li><b>v1.7.2</b><span>加载出错时只留「重试」按钮</span></li><li><b>v1.7.1</b><span>老虎机转轮里去掉了横线</span></li><li><b>v1.7.0</b><span>全新现代玻璃风格（老虎机保持原样）；在大厅时不再显示「大厅」按钮</span></li><li><b>v1.6.17</b><span>三架雷神之锤各自记住自己的盘面、下注和赢取</span></li><li><b>v1.6.16</b><span>老虎机上方的雷神插画会动了（高清）</span></li><li><b>v1.6.15</b><span>「买免费旋转」按钮加了闪光特效</span></li><li><b>v1.6.14</b><span>进老虎机时加了雷神加载画面</span></li><li><b>v1.6.13</b><span>老虎机第一次旋转不用再等</span></li><li><b>v1.6.12</b><span>大厅游戏分页按钮移到广告下面</span></li><li><b>v1.6.11</b><span>雷神之锤大奖动画更清晰</span></li><li><b>v1.6.10</b><span>小幅改进</span></li><li><b>v1.6.9</b><span>雷神之锤大奖换上新的雷神动画</span></li><li><b>v1.6.8</b><span>老虎机在 iPhone 主屏幕 App 里也能一个画面放得下</span></li><li><b>v1.6.7</b><span>小幅改进</span></li><li><b>v1.6.6</b><span>小幅改进</span></li><li><b>v1.6.5</b><span>新增加载画面</span></li><li><b>v1.6.4</b><span>雷神之锤画面改进</span></li><li><b>v1.6.3</b><span>雷神之锤画面改进</span></li><li><b>v1.6.2</b><span>小幅改进</span></li><li><b>v1.6.1</b><span>雷神之锤新画面</span></li><li><b>v1.6.0</b><span>雷神之锤改成金银边框新风格：大标题、雷暴背景、格子转轮、金色旋转大圆钮；换上新的宝石和闪电图案；「买免费旋转」移到标题下方</span></li><li><b>v1.5.4</b><span>雷神之锤换上全新的符号图案（雷神之锤、护手、雷神之冠、闪电、五种宝石、雷电盾徽、雷球）；拿掉转轮下方的说明行，规则按钮融进画面右上角</span></li><li><b>v1.5.3</b><span>老虎机按钮移进机身里：上排显示余额、每局、赢，下排按钮，旋转大圆钮放在最下面正中间；每局的 − / + 改小；雷神画面放大</span></li><li><b>v1.5.2</b><span>21点加入投降：庄家确认没有 Blackjack 后，前两张牌时可以投降，退回一半下注（分牌后不能投降）</span></li><li><b>v1.5.1</b> <i class="vmaj">新游戏</i><span>新增老虎机：3 台雷神之锤（6×5 连环消除、雷球倍数、免费旋转、加注、买免费旋转），每局 0.5–20；每局由服务器开奖，下注同样先用 NN</span></li><li><b>v1.5.0</b> <i class="vmaj">新游戏</i><span>新增 21点（Blackjack）：1 张桌子，最多 5 位玩家同桌，牌桌是倾斜的立体桌面；服务器统一发牌和结算，Blackjack 赔 3 比 2，庄家 17 点停牌，可加倍、分牌；下注同样先用 NN</span></li><li><b>v1.4.9</b><span>大厅广告可以选「中英都播 / 只播中文 / 只播英文」；英文版改成直接内建（English 是单独打包好的页面，不再边显示边翻译，句子更通顺、切换更快）；打开更快：删掉用不到的旧游戏，页面小了一半，加载时显示 IMPERIAL CLUB 画面；抽佣 / 免佣改成按钮列左边的小开关（5% / ❌，点一下切换），筹码移到正中间；可以在菜单切换中文 / English；确认订单和找玩家加筹码时可以选赠送多少 %，按数量自动算成 NN，赠送的部分不算进盈亏；更新记录只有管理员看得到；大厅改版：左上方切换百家乐 / 龙虎，上方是 16:9 广告位；「重复」和「加倍」合成一个按钮（没下注时重复上局，有下注时加倍）；下注自动先用 NN；长按注码可以整堆拖到另一边；百家乐可选抽佣 / 免佣；百家乐 7、8 桌改成 5–500；免佣时龙宝换成大小老虎；新增收件箱；管理页可选日期看报表、设定每日本钱上限、发消息、设代理；代理可以邀请玩家成为下线（玩家同意后）并查看下线的盈亏、充值、退款</span></li><li><b>v1.4.8</b><span>VIP 大厅分成百家乐和龙虎两个页面，在大厅上方切换</span></li><li><b>v1.4.7</b><span>管理页写明是每日上限</span></li><li><b>v1.4.6</b><span>管理页的盈利数字改成绿色</span></li><li><b>v1.4.5</b><span>VIP 今日合计和累计输赢把 NN 也算进去，和报表一致</span></li><li><b>v1.4.4</b><span>商城商品可以一次放多张照片和视频，买了以后左右切换</span></li><li><b>v1.4.3</b><span>开牌后在荷官画面左下角播报这一局的赢家</span></li><li><b>v1.4.2</b><span>取消顶栏「＋」免费领 1,000 CC，「＋」改回打开增加筹码</span></li><li><b>v1.4.1</b><span>VIP 牌桌改由服务器统一开牌，开牌前 3.5 秒停止下注</span></li><li><b>v1.4.0</b><span>顶栏「＋」可以免费领 1,000 CC</span></li><li><b>v1.3.5</b><span>开牌更顺畅</span></li><li><b>v1.3.4</b><span>下注默认使用 NN，可以在牌桌下方切换成 CC</span></li><li><b>v1.3.3</b><span>小幅改进</span></li><li><b>v1.3.2</b><span>小幅改进</span></li><li><b>v1.3.1</b><span>小幅改进</span></li><li><b>v1.3.0</b> <i class="vmaj">大改版</i><span>新增蓝色 NN 筹码和 MP 积分：牌桌下方可以切换用 CC 或 NN 下注，NN 赢的钱会变成 CC；每累积下注 50 得 10 MP；商场可以用 MP 购买</span></li><li><b>v1.2.0</b> <i class="vmaj">大改版</i><span>百家乐增加到 8 桌、龙虎 4 桌，桌号改用数字；iPad 横屏、竖屏版面</span></li><li><b>v1.1.2</b><span>小幅改进</span></li><li><b>v1.1.1</b><span>小幅改进</span></li><li><b>v1.1.0</b> <i class="vmaj">大改版</i><span>修复了安全漏洞</span></li><li><b>v1.0.4</b><span>「增加筹码」可以一键保存二维码到相册，同一台手机也能付款</span></li><li><b>v1.0.3</b><span>管理页「找玩家」一定列出全部账号，不会漏人；换新的付款二维码</span></li><li><b>v1.0.2</b><span>提交订单后可以一键用 WhatsApp 通知管理员；右上角的「登录」文字也能点</span></li><li><b>v1.0.1</b><span>管理页一打开就列出全部玩家（两列、可筛选）；加 / 扣筹码用按钮切换，支持小数</span></li><li><b>v1.0.0</b> <i class="vmaj">首版</i><span>Imperial Club：VIP 百家乐 4 桌、龙虎 2 桌（荷官 8–13 号），只用筹码游玩，可多桌同时下注；账号、扫码充值与订单、商场、管理员面板</span></li></ol>
+    <ol class="vlist" id="vipVlist" hidden><li><b>v2.0.4</b><span>充值改成选配套：50 / 100 / 200 / 500 NN，每个都送 3%；付款后上传截图发送订单，管理员收到通知马上处理</span></li><li><b>v2.0.3</b><span>大厅顶部加上 Imperial Club 名字和图标</span></li><li><b>v2.0.2</b><span>百家乐、龙虎也加入加载画面</span></li><li><b>v2.0.1</b><span>进入 21点时加入加载画面；牌桌倒数改成平滑走动；菜单新增「检查更新」，有新版本时顶部会提示；多人同时玩老虎机更顺畅</span></li><li><b>v2.0.0</b> <i class="vmaj">大改版</i><span>全新现代玻璃风格：大厅、牌桌、加载画面统一换新；水晶筹码；毛玻璃下注区，赢的一格有金色光圈，停止下注时下注区变暗</span></li><li><b>v1.7.8</b><span>每次进入老虎机都有约 1.5 秒的加载画面；大小老虎改成橘色</span></li><li><b>v1.7.7</b><span>龙虎中间的「和 / 同花和」恢复原来的样子，「同花和 50:1」不再被切掉</span></li><li><b>v1.7.6</b><span>下注区改成毛玻璃；赢的下注格有金色光圈；龙虎恢复红龙金虎</span></li><li><b>v1.7.5</b><span>加载画面和牌桌也换成玻璃风格；停止下注时下注区会暗下去</span></li><li><b>v1.7.4</b><span>全新水晶筹码</span></li><li><b>v1.7.3</b><span>限额标签和新的圆角边框对齐</span></li><li><b>v1.7.2</b><span>加载出错时只留「重试」按钮</span></li><li><b>v1.7.1</b><span>老虎机转轮里去掉了横线</span></li><li><b>v1.7.0</b><span>全新现代玻璃风格（老虎机保持原样）；在大厅时不再显示「大厅」按钮</span></li><li><b>v1.6.17</b><span>三架雷神之锤各自记住自己的盘面、下注和赢取</span></li><li><b>v1.6.16</b><span>老虎机上方的雷神插画会动了（高清）</span></li><li><b>v1.6.15</b><span>「买免费旋转」按钮加了闪光特效</span></li><li><b>v1.6.14</b><span>进老虎机时加了雷神加载画面</span></li><li><b>v1.6.13</b><span>老虎机第一次旋转不用再等</span></li><li><b>v1.6.12</b><span>大厅游戏分页按钮移到广告下面</span></li><li><b>v1.6.11</b><span>雷神之锤大奖动画更清晰</span></li><li><b>v1.6.10</b><span>小幅改进</span></li><li><b>v1.6.9</b><span>雷神之锤大奖换上新的雷神动画</span></li><li><b>v1.6.8</b><span>老虎机在 iPhone 主屏幕 App 里也能一个画面放得下</span></li><li><b>v1.6.7</b><span>小幅改进</span></li><li><b>v1.6.6</b><span>小幅改进</span></li><li><b>v1.6.5</b><span>新增加载画面</span></li><li><b>v1.6.4</b><span>雷神之锤画面改进</span></li><li><b>v1.6.3</b><span>雷神之锤画面改进</span></li><li><b>v1.6.2</b><span>小幅改进</span></li><li><b>v1.6.1</b><span>雷神之锤新画面</span></li><li><b>v1.6.0</b><span>雷神之锤改成金银边框新风格：大标题、雷暴背景、格子转轮、金色旋转大圆钮；换上新的宝石和闪电图案；「买免费旋转」移到标题下方</span></li><li><b>v1.5.4</b><span>雷神之锤换上全新的符号图案（雷神之锤、护手、雷神之冠、闪电、五种宝石、雷电盾徽、雷球）；拿掉转轮下方的说明行，规则按钮融进画面右上角</span></li><li><b>v1.5.3</b><span>老虎机按钮移进机身里：上排显示余额、每局、赢，下排按钮，旋转大圆钮放在最下面正中间；每局的 − / + 改小；雷神画面放大</span></li><li><b>v1.5.2</b><span>21点加入投降：庄家确认没有 Blackjack 后，前两张牌时可以投降，退回一半下注（分牌后不能投降）</span></li><li><b>v1.5.1</b> <i class="vmaj">新游戏</i><span>新增老虎机：3 台雷神之锤（6×5 连环消除、雷球倍数、免费旋转、加注、买免费旋转），每局 0.5–20；每局由服务器开奖，下注同样先用 NN</span></li><li><b>v1.5.0</b> <i class="vmaj">新游戏</i><span>新增 21点（Blackjack）：1 张桌子，最多 5 位玩家同桌，牌桌是倾斜的立体桌面；服务器统一发牌和结算，Blackjack 赔 3 比 2，庄家 17 点停牌，可加倍、分牌；下注同样先用 NN</span></li><li><b>v1.4.9</b><span>大厅广告可以选「中英都播 / 只播中文 / 只播英文」；英文版改成直接内建（English 是单独打包好的页面，不再边显示边翻译，句子更通顺、切换更快）；打开更快：删掉用不到的旧游戏，页面小了一半，加载时显示 IMPERIAL CLUB 画面；抽佣 / 免佣改成按钮列左边的小开关（5% / ❌，点一下切换），筹码移到正中间；可以在菜单切换中文 / English；确认订单和找玩家加筹码时可以选赠送多少 %，按数量自动算成 NN，赠送的部分不算进盈亏；更新记录只有管理员看得到；大厅改版：左上方切换百家乐 / 龙虎，上方是 16:9 广告位；「重复」和「加倍」合成一个按钮（没下注时重复上局，有下注时加倍）；下注自动先用 NN；长按注码可以整堆拖到另一边；百家乐可选抽佣 / 免佣；百家乐 7、8 桌改成 5–500；免佣时龙宝换成大小老虎；新增收件箱；管理页可选日期看报表、设定每日本钱上限、发消息、设代理；代理可以邀请玩家成为下线（玩家同意后）并查看下线的盈亏、充值、退款</span></li><li><b>v1.4.8</b><span>VIP 大厅分成百家乐和龙虎两个页面，在大厅上方切换</span></li><li><b>v1.4.7</b><span>管理页写明是每日上限</span></li><li><b>v1.4.6</b><span>管理页的盈利数字改成绿色</span></li><li><b>v1.4.5</b><span>VIP 今日合计和累计输赢把 NN 也算进去，和报表一致</span></li><li><b>v1.4.4</b><span>商城商品可以一次放多张照片和视频，买了以后左右切换</span></li><li><b>v1.4.3</b><span>开牌后在荷官画面左下角播报这一局的赢家</span></li><li><b>v1.4.2</b><span>取消顶栏「＋」免费领 1,000 CC，「＋」改回打开增加筹码</span></li><li><b>v1.4.1</b><span>VIP 牌桌改由服务器统一开牌，开牌前 3.5 秒停止下注</span></li><li><b>v1.4.0</b><span>顶栏「＋」可以免费领 1,000 CC</span></li><li><b>v1.3.5</b><span>开牌更顺畅</span></li><li><b>v1.3.4</b><span>下注默认使用 NN，可以在牌桌下方切换成 CC</span></li><li><b>v1.3.3</b><span>小幅改进</span></li><li><b>v1.3.2</b><span>小幅改进</span></li><li><b>v1.3.1</b><span>小幅改进</span></li><li><b>v1.3.0</b> <i class="vmaj">大改版</i><span>新增蓝色 NN 筹码和 MP 积分：牌桌下方可以切换用 CC 或 NN 下注，NN 赢的钱会变成 CC；每累积下注 50 得 10 MP；商场可以用 MP 购买</span></li><li><b>v1.2.0</b> <i class="vmaj">大改版</i><span>百家乐增加到 8 桌、龙虎 4 桌，桌号改用数字；iPad 横屏、竖屏版面</span></li><li><b>v1.1.2</b><span>小幅改进</span></li><li><b>v1.1.1</b><span>小幅改进</span></li><li><b>v1.1.0</b> <i class="vmaj">大改版</i><span>修复了安全漏洞</span></li><li><b>v1.0.4</b><span>「增加筹码」可以一键保存二维码到相册，同一台手机也能付款</span></li><li><b>v1.0.3</b><span>管理页「找玩家」一定列出全部账号，不会漏人；换新的付款二维码</span></li><li><b>v1.0.2</b><span>提交订单后可以一键用 WhatsApp 通知管理员；右上角的「登录」文字也能点</span></li><li><b>v1.0.1</b><span>管理页一打开就列出全部玩家（两列、可筛选）；加 / 扣筹码用按钮切换，支持小数</span></li><li><b>v1.0.0</b> <i class="vmaj">首版</i><span>Imperial Club：VIP 百家乐 4 桌、龙虎 2 桌（荷官 8–13 号），只用筹码游玩，可多桌同时下注；账号、扫码充值与订单、商场、管理员面板</span></li></ol>
     <ol class="vlist" id="clubVlist"><li><b>v0.29.0</b> <i class="vmaj">大改版</i><span>VIP、账号、充值和商场搬到新 App「Imperial Club」；本 App 改回「俱乐部」，菜单里可以请我喝杯咖啡；筹码各面额不同颜色</span></li><li><b>v0.28.5</b><span>商场支持短视频；预览图模糊调整</span></li><li><b>v0.28.4</b><span>新增商场：用筹码购买图片，买了才能看大图</span></li><li><b>v0.28.3</b><span>付款后可在 App 里提交订单，确认后筹码自动到账；顶栏一直显示筹码；菜单按钮移到大厅左边</span></li><li><b>v0.28.2</b><span>改名 Imperial Club，换上新图标；新增 ☰ 菜单（公告、音乐、更新记录都在里面）；玩家账号：登录 / 注册、改昵称，筹码存在账号里</span></li><li><b>v0.28.1</b><span>咪牌时右上角显示咪牌倒计时</span></li><li><b>v0.28.0</b> <i class="vmaj">大改版</i><span>圣诞版：雪夜主题与圣诞装饰；百家乐新增 E、F 圣诞咪牌桌（雪儿、铃铃发牌），牌盖着发、自己咪牌；两则新公告；大厅百家乐 B、C 桌换新荷官，牌桌加收牌盒，名牌只显示名字，整个画面滑动换桌；联机页整合德州练习桌、开房按钮统一大小；限额牌新样式</span></li><li><b>v0.27.8</b><span>顶栏改成「公告」按钮，随时查看最新公告</span></li><li><b>v0.27.7</b><span>联机百家乐：荷官有了艺名，换班时从画面一侧走进走出；财神爷暂时下架</span></li><li><b>v0.27.6</b><span>修正部分画面一屏放不下</span></li><li><b>v0.27.5</b><span>更多老虎机可购买免费旋转；限额牌放大</span></li><li><b>v0.27.4</b><span>老虎机调整：更常中奖，起伏更小</span></li><li><b>v0.27.3</b><span>雷神之锤免费旋转更平稳</span></li><li><b>v0.27.2</b><span>洗牌时也能换桌</span></li><li><b>v0.27.1</b><span>联机换班恢复旧样式；各桌错开洗牌；路单稍后才记结果</span></li><li><b>v0.27.0</b> <i class="vmaj">大改版</i><span>牌桌限红</span></li><li><b>v0.26.8</b><span>十三张开局倒数、可取消准备</span></li><li><b>v0.26.7</b><span>修正荷官画面问题</span></li><li><b>v0.26.6</b><span>财神爷换新动画</span></li><li><b>v0.26.5</b><span>联机百家乐提示换位置</span></li><li><b>v0.26.4</b><span>换荷官不再遮挡画面</span></li><li><b>v0.26.3</b><span>修正荷官动画显示</span></li><li><b>v0.26.2</b><span>新荷官「财神爷」</span></li><li><b>v0.26.1</b><span>换荷官改在下一局</span></li><li><b>v0.26.0</b> <i class="vmaj">大改版</i><span>联机百家乐可选、换荷官</span></li><li><b>v0.25.0</b> <i class="vmaj">大改版</i><span>百家乐、龙虎全球同步牌桌</span></li><li><b>v0.24.3</b><span>荷官新发牌动作</span></li><li><b>v0.24.2</b><span>最后一局切牌卡</span></li><li><b>v0.24.1</b><span>荷官与桌面贴合</span></li><li><b>v0.24.0</b> <i class="vmaj">大改版</i><span>高清真人荷官回归</span></li><li><b>v0.23.0</b> <i class="vmaj">大改版</i><span>麻将新玩法「三人快打」；碰吃杠胡动画</span></li><li><b>v0.22.11</b><span>滚动公告</span></li><li><b>v0.22.10</b><span>荷官暂时下桌，直接显示牌局</span></li><li><b>v0.22.9</b><span>荷官动画优化</span></li><li><b>v0.22.8</b><span>修正荷官画面</span></li><li><b>v0.22.7</b><span>荷官新动画；龙虎新布局</span></li><li><b>v0.22.6</b><span>修正荷官闪烁</span></li><li><b>v0.22.5</b><span>百家乐牌面透视调整</span></li><li><b>v0.22.4</b><span>百家乐画面更大</span></li><li><b>v0.22.3</b><span>百家乐新牌桌造型</span></li><li><b>v0.22.2</b><span>牌桌对齐荷官；一屏放得下</span></li><li><b>v0.22.1</b><span>修正结算显示</span></li><li><b>v0.22.0</b> <i class="vmaj">大改版</i><span>新游戏「麻将」；十三张立体牌桌</span></li><li><b>v0.21.2</b><span>新增五位荷官</span></li><li><b>v0.21.1</b><span>荷官发牌动画；老虎机重绘</span></li><li><b>v0.21.0</b> <i class="vmaj">大改版</i><span>新游戏「十三张」</span></li><li><b>v0.20.2</b><span>收牌动画</span></li><li><b>v0.20.1</b><span>联机百家乐完整路单</span></li><li><b>v0.20.0</b><span>老虎机动画升级</span></li><li><b>v0.19.1</b><span>大奖动画优化</span></li><li><b>v0.19.0</b><span>老虎机中奖特效</span></li><li><b>v0.18.9</b><span>老虎机标题重做</span></li><li><b>v0.18.8</b><span>老虎机布局调整</span></li><li><b>v0.18.7</b><span>性能优化；德州摊牌显示牌型</span></li><li><b>v0.18.6</b><span>雷球动画</span></li><li><b>v0.18.5</b><span>金龙、雷神新动画</span></li><li><b>v0.18.4</b><span>金龙、雷神待机动画</span></li><li><b>v0.18.3</b><span>金龙、雷神奖励动画</span></li><li><b>v0.18.2</b><span>金龙、雷神动画</span></li><li><b>v0.18.1</b><span>龙腾财宝、雷神之锤重绘</span></li><li><b>v0.18.0</b> <i class="vmaj">大改版</i><span>新老虎机「雷神之锤」</span></li><li><b>v0.17.2</b><span>最后一局提醒</span></li><li><b>v0.17.1</b><span>爵士背景音乐；可加自己的歌</span></li><li><b>v0.17.0</b> <i class="vmaj">大改版</i><span>德州联机准备、发牌动画</span></li><li><b>v0.16.4</b><span>免费旋转按开始；修正转盘</span></li><li><b>v0.16.3</b><span>特殊玩法更易触发</span></li><li><b>v0.16.2</b><span>修正 iPhone 音量</span></li><li><b>v0.16.1</b><span>房间开始 / 暂停</span></li><li><b>v0.16.0</b> <i class="vmaj">大改版</i><span>背景音乐与新音效</span></li><li><b>v0.15.1</b><span>牛牛对子规则</span></li><li><b>v0.15.0</b> <i class="vmaj">大改版</i><span>真实录音音效</span></li><li><b>v0.14.9</b><span>音效重做</span></li><li><b>v0.14.8</b><span>洗牌显示调整</span></li><li><b>v0.14.7</b><span>修正联机百家乐</span></li><li><b>v0.14.6</b><span>清理旧代码</span></li><li><b>v0.14.5</b><span>龙虎路单配色</span></li><li><b>v0.14.4</b><span>修正结果公布时机</span></li><li><b>v0.14.3</b><span>龙虎新配色</span></li><li><b>v0.14.2</b><span>龙虎问路</span></li><li><b>v0.14.1</b><span>联机聊天</span></li><li><b>v0.14.0</b> <i class="vmaj">大改版</i><span>德州练习桌；联机合并入口</span></li><li><b>v0.13.0</b> <i class="vmaj">大改版</i><span>德州扑克联机房</span></li><li><b>v0.12.0</b> <i class="vmaj">大改版</i><span>联机房间</span></li><li><b>v0.11.1</b><span>牛牛对子；大厅排版</span></li><li><b>v0.11.0</b> <i class="vmaj">大改版</i><span>新老虎机「深海寻宝」</span></li><li><b>v0.10.0</b> <i class="vmaj">大改版</i><span>新游戏：龙虎、牛牛、水果转轮</span></li><li><b>v0.9.3</b><span>大厅显示洗牌过程</span></li><li><b>v0.9.2</b><span>发牌中可换桌</span></li><li><b>v0.9.1</b><span>滑动换桌更顺</span></li><li><b>v0.9.0</b> <i class="vmaj">大改版</i><span>新老虎机「宝石瀑布」</span></li><li><b>v0.8.10</b><span>加上版本号与更新记录</span></li><li><b>v0.8.9</b><span>金币锁定重转更易出金币，转动更久</span></li><li><b>v0.8.8</b><span>金币锁定更常出现，金币金额调低</span></li><li><b>v0.8.7</b><span>GRAND、MAJOR 数字滚动；大厅选机弹窗</span></li><li><b>v0.8.6</b><span>龙腾财宝中奖率提高；选机弹窗</span></li><li><b>v0.8.5</b><span>金币锁定由玩家旋转，空格有转轮效果</span></li><li><b>v0.8.4</b><span>老虎机直接选每局金额</span></li><li><b>v0.8.3</b><span>老虎机合并为系列；大奖动画 20 秒</span></li><li><b>v0.8.2</b><span>老虎机符号重绘为写实风格</span></li><li><b>v0.8.1</b><span>老虎机加速；大奖动画</span></li><li><b>v0.8.0</b> <i class="vmaj">大改版</i><span>新老虎机「龙腾财宝」：243 路、金币锁定、四级头奖</span></li><li><b>v0.7.2</b><span>老虎机自动旋转</span></li><li><b>v0.7.1</b><span>去掉重置 10,000 按钮</span></li><li><b>v0.7.0</b> <i class="vmaj">大改版</i><span>新游戏：德州扑克、老虎机；滑动换桌；大厅图标</span></li><li><b>v0.6.2</b><span>离开牌桌也照常开局并提示结果</span></li><li><b>v0.6.1</b><span>改名「俱乐部」；换牌靴动画与烧牌</span></li><li><b>v0.6.0</b> <i class="vmaj">大改版</i><span>黑金配色与新图标</span></li><li><b>v0.5.2</b><span>每个游戏加「重复」下注</span></li><li><b>v0.5.1</b><span>+100 万余额按钮；10k、100k 筹码</span></li><li><b>v0.5.0</b> <i class="vmaj">大改版</i><span>所有游戏统一界面；百家乐 4 桌；新游戏三张牌</span></li><li><b>v0.4.4</b><span>修 iPhone 主屏幕底部被裁</span></li><li><b>v0.4.3</b><span>修 iPhone 主屏幕顶部被挡</span></li><li><b>v0.4.2</b><span>21点也从牌靴发牌；修主屏幕位置</span></li><li><b>v0.4.1</b><span>音效；发牌从牌靴飞出并翻牌；筹码居中</span></li><li><b>v0.4.0</b> <i class="vmaj">大改版</i><span>百家乐改成真人桌布局：下三路、问路、龙宝、完美对子</span></li><li><b>v0.3.1</b><span>百家乐改为 15 秒自动开局</span></li><li><b>v0.3.0</b> <i class="vmaj">大改版</i><span>做成可加到主屏幕的 App（离线可用）</span></li><li><b>v0.2.1</b><span>大厅显示路单、路单保存、洗牌按钮</span></li><li><b>v0.2.0</b> <i class="vmaj">大改版</i><span>重新布局：整个画面一屏不用滑动</span></li><li><b>v0.1.4</b><span>21点投降；路单移到上方；筹码栏固定底部</span></li><li><b>v0.1.3</b><span>下注处显示筹码叠；百家乐 30 秒自动开局</span></li><li><b>v0.1.2</b><span>轮盘加分注、街注、角注、线注；修竖屏比例</span></li><li><b>v0.1.1</b><span>百家乐不下注也可发牌，改为大路</span></li><li><b>v0.1.0</b> <i class="vmaj">大改版</i><span>首版：百家乐、21点、轮盘，虚拟筹码</span></li></ol>
     <p class="note" style="margin-top:10px">Music and sound credits and licences: tap the top right ♪ View.</p>
   </div></div>
@@ -4191,7 +4211,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
   $("#drVer").addEventListener("click", () => drClose(() => { $("#verSheet").hidden = false; }));
   /* update check: an installed app (desktop or phone) may stay open for days and keep the copy it saved,
      so it asks the website now and then whether a newer build is out, and 检查更新 clears the saved copy and reloads */
-  const APP_BUILD = "a505f4ecfaa46fcc0d";   // build_app.py writes the build's content hash here
+  const APP_BUILD = "0d090f865205b166f1";   // build_app.py writes the build's content hash here
   let updBusy = false, updLast = 0;
   async function updLatest() {
     // ?clock= goes past the service worker straight to the website; no-store past the browser cache
@@ -4621,6 +4641,8 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     const ADMIN_EMAIL = "imperial26club@gmail.com";
     const isAdmin = (u) => !!u && u.email === ADMIN_EMAIL && u.emailVerified;
     const when = (ts) => { const d = ts && ts.toDate ? ts.toDate() : null; return d ? (d.getMonth() + 1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") : (EN ? `just now` : "刚刚"); };
+    const whenFull = (ts) => { const d = ts && ts.toDate ? ts.toDate() : null; return d ? d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate() + " " + [d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => String(n).padStart(2, "0")).join(":") : (EN ? `just now` : "刚刚"); };
+    const shotView = (src) => { const v = $("#shotView"); $("#shotViewImg").src = src; v.hidden = false; };
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const rm = (n) => "RM " + Number(n).toFixed(2).replace(/\.00$/, "");
     let poUnsub = null, adUnsub = null, adSelUnsub = null, adSel = null;
@@ -4636,34 +4658,97 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
         const box = $("#payOrders"); box.innerHTML = "";
         list.forEach((o) => {
           const r = el("div");
-          r.append(el("span", null, when(o.created) + " · " + rm(o.rm)));
-          r.append(o.status === "done" ? el("b", "ok", (EN ? `Credited +${fmt(o.chips || 0)}` : "已到账 +" + fmt(o.chips || 0))) : o.status === "rejected" ? el("b", "no", (EN ? `Rejected` : "未通过")) : el("b", "wait", (EN ? `Waiting for confirmation` : "等待确认")));
+          r.append(el("span", null, when(o.created) + " · " + (o.pack ? fmt(o.pack) + " NN" : rm(o.rm))));
+          r.append(o.status === "done" ? el("b", "ok", o.pack ? (EN ? `Credited +${fmt(o.nn || o.pack)} NN` : "已到账 +" + fmt(o.nn || o.pack) + " NN") : (EN ? `Credited +${fmt(o.chips || 0)}` : "已到账 +" + fmt(o.chips || 0))) : o.status === "rejected" ? el("b", "no", (EN ? `Rejected` : "未通过")) : el("b", "wait", (EN ? `Waiting for confirmation` : "等待确认")));
           box.append(r);
         });
       }, () => {});
     }
-    // the admin's WhatsApp number (country code first, digits only); empty = no WhatsApp button
-    const WA_NUMBER = "601154312241";
-    $("#payOrder").addEventListener("submit", (e) => {
-      $("#poWa").hidden = true;
-      e.preventDefault();
+    // ---- v2.0.4: top-up in steps — pick an NN package (+3 % gift) → pay by QR → send the payment screenshot ----
+    const PACKS = [50, 100, 200, 500], PACK_GIFT = 3;
+    const packGift = (p) => Math.round(p * PACK_GIFT) / 100;
+    const pay = { pack: 0, shot: "", busy: false };
+    const payStep = (n) => {
+      for (let i = 1; i <= 4; i++) $("#payStep" + i).hidden = i !== n;
+      $("#payMsg").textContent = "";
+      const sc = $("#paySheet .sheet-in"); if (sc) sc.scrollTop = 0;
+    };
+    (function payPacksBuild() {
+      const box = $("#payPacks");
+      PACKS.forEach((p) => {
+        const b = el("button", "pay-pack"); b.type = "button"; b.dataset.p = p; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", "false");
+        b.append(el("i", "pp-gift", "+" + fmt(packGift(p))), el("b", null, fmt(p)), el("span", null, "NN"), el("small", null, "RM " + p));
+        box.append(b);
+      });
+      box.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-p]"); if (!b) return;
+        pay.pack = +b.dataset.p;
+        box.querySelectorAll("[data-p]").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
+        $("#payNext").disabled = false;
+      });
+    })();
+    const payPackText = () => fmt(pay.pack) + " NN + " + fmt(packGift(pay.pack)) + (EN ? ` NN gift` : " NN 赠送") + " · RM " + pay.pack;
+    // a fresh start each time the sheet opens, unless the player is half-way through (steps 2–3)
+    function payReset() {
+      pay.pack = 0; pay.shot = "";
+      $$("#payPacks [data-p]").forEach((x) => x.setAttribute("aria-checked", "false"));
+      $("#payNext").disabled = true;
+      $("#payShot").value = ""; $("#payShotImg").hidden = true; $("#payShotImg").removeAttribute("src"); $("#payShotHint").hidden = false; $("#paySend").disabled = true;
+      $("#payShotBox").classList.remove("has");
+      payStep(1);
+    }
+    new MutationObserver(() => { if (!$("#paySheet").hidden && !pay.busy && (!$("#payStep4").hidden || !pay.pack)) payReset(); }).observe($("#paySheet"), { attributes: true, attributeFilter: ["hidden"] });
+    $("#payNext").addEventListener("click", () => {
+      if (!pay.pack) return;
+      if (!acUser) { $("#paySheet").hidden = true; return acOpen((EN ? `Sign in to add chips` : "登录后才能增加筹码"), "topup"); }
+      $("#paySum").textContent = "RM " + pay.pack; payStep(2);
+    });
+    $("#payBack1").addEventListener("click", () => payStep(1));
+    $("#payPaid").addEventListener("click", () => { $("#paySum3").textContent = payPackText(); payStep(3); });
+    $("#payBack2").addEventListener("click", () => payStep(2));
+    $("#payAgain").addEventListener("click", payReset);
+    // shrink the screenshot to a JPEG that fits easily in one document (long side ≤ 1400 px, ≤ ~700 KB)
+    async function shotShrink(file) {
+      const url = URL.createObjectURL(file);
+      try {
+        const img = new Image(); img.src = url; await img.decode();
+        let max = 1400, q = 0.8, out = "";
+        for (let i = 0; i < 8; i++) {
+          const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+          const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+          const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+          out = c.toDataURL("image/jpeg", q);
+          if (out.length <= 700000) return out;
+          if (q > 0.55) q -= 0.12; else max = Math.round(max * 0.8);
+        }
+        return out.length <= 900000 ? out : "";
+      } finally { URL.revokeObjectURL(url); }
+    }
+    $("#payShot").addEventListener("change", async () => {
+      const f = $("#payShot").files && $("#payShot").files[0]; if (!f) return;
+      if (f.type && !/^image\//.test(f.type)) return poSay((EN ? `Please choose a picture` : "请选择图片"));
+      poSay((EN ? `Loading the picture…` : "正在读取图片…"), true);
+      try {
+        const d = await shotShrink(f);
+        if (!d) return poSay((EN ? `This picture is too large, please choose another` : "图片太大了，请换一张"));
+        pay.shot = d; $("#payShotImg").src = d; $("#payShotImg").hidden = false; $("#payShotHint").hidden = true; $("#payShotBox").classList.add("has");
+        $("#paySend").disabled = false; poSay("");
+      } catch (e) { poSay((EN ? `Can't read this picture, please choose another` : "读不到这张图片，请换一张")); }
+    });
+    $("#paySend").addEventListener("click", async () => {
       if (!acUser) return acOpen((EN ? `Sign in to add chips` : "登录后才能增加筹码"), "topup");
-      const amount = Math.round(+$("#poRm").value * 100) / 100, ref = $("#poRef").value.trim().slice(0, 60);
-      if (!(amount > 0 && amount <= 100000)) return poSay((EN ? `Enter the payment amount` : "请填付款金额"));
-      const btn = $("#poGo"); btn.disabled = true; poSay((EN ? `Submitting…` : "提交中…"), true);
-      const { db, F } = FB;
-      F.addDoc(F.collection(db, "orders"), { uid: acUser.uid, pid: (acDoc && acDoc.pid) || "", email: acUser.email || "", name: acName().slice(0, 20), rm: amount, ref, status: "pending", created: F.serverTimestamp() })
-        .then((ref0) => {
-          $("#poRm").value = ""; $("#poRef").value = "";
-          poSay(WA_NUMBER ? (EN ? `Submitted! Tap the green button above to notify the admin on WhatsApp (you can attach a payment screenshot)` : "已提交！请点上面的绿色按钮，用 WhatsApp 通知管理员（可以附上付款截图）") : (EN ? `Submitted, chips will arrive automatically once confirmed` : "已提交，确认后筹码会自动到账"), true);
-          // a ready-made WhatsApp message to the admin; the player taps send (phones block opening it by itself)
-          if (WA_NUMBER) {
-            const text = (EN ? `Imperial Club new order\nName: ${acName()}\nPlayer ID: ${(acDoc && acDoc.pid) || ""}\nAmount paid: ${rm(amount)}${ref ? (EN ? `\nNote: ${ref}` : "\n备注：" + ref) : ""}\nOrder no.: ${ref0.id.slice(0, 8)}` : "Imperial Club 新订单\n名字：" + acName() + "\n玩家 ID：" + ((acDoc && acDoc.pid) || "") + "\n付款金额：" + rm(amount) + (ref ? (EN ? `\nNote: ${ref}` : "\n备注：" + ref) : "") + "\n订单号：" + ref0.id.slice(0, 8));
-            const a = $("#poWa"); a.href = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(text); a.hidden = false;
-          }
-        })
-        .catch((err) => poSay(err && err.code === "unavailable" ? (EN ? `Can't reach the server, please try again later` : "连不上服务器，请稍后再试") : (EN ? `Couldn't submit, please try again later` : "提交失败，请稍后再试")))
-        .finally(() => { btn.disabled = false; });
+      if (!pay.pack || !pay.shot || pay.busy) return;
+      const btn = $("#paySend"); btn.disabled = true; pay.busy = true; poSay((EN ? `Sending…` : "发送中…"), true);
+      try {
+        const { db, F } = FB, oref = F.doc(F.collection(db, "orders")), b = F.writeBatch(db);
+        b.set(oref, { uid: acUser.uid, pid: (acDoc && acDoc.pid) || "", email: acUser.email || "", name: acName().slice(0, 20), rm: pay.pack, pack: pay.pack, shot: true, ref: "", status: "pending", created: F.serverTimestamp() });
+        b.set(F.doc(db, "receipts", oref.id), { uid: acUser.uid, data: pay.shot, at: F.serverTimestamp() });
+        await b.commit();
+        payStep(4);
+      } catch (err) {
+        btn.disabled = false;
+        poSay(err && err.code === "unavailable" ? (EN ? `Can't reach the server, please try again later` : "连不上服务器，请稍后再试") : (EN ? `Couldn't send, please try again later` : "发送失败，请稍后再试"));
+      } finally { pay.busy = false; }
     });
 
     // ---- admin: only the club account sees 管理 in the menu (the database rules enforce it too) ----
@@ -4674,7 +4759,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
       $("#drAdminN").textContent = n ? String(n) : ""; $("#drAdminN").classList.toggle("badge", !!n);
     }
     // the gift: a % of the amount (starts at the default % and is free to change), worked out in NN; the NN can be typed too
-    function giftPicker(amt) {
+    function giftPicker(amt, pct0) {
       const gift = el("input", "ad-gift"); gift.type = "number"; gift.inputMode = "decimal"; gift.min = "0"; gift.placeholder = (EN ? `Gift NN` : "赠送 NN");
       const pctIn = el("input", "ad-gpct"); pctIn.type = "number"; pctIn.inputMode = "decimal"; pctIn.min = "0"; pctIn.max = "100"; pctIn.step = "0.5";
       const row = el("div", "ad-giftrow");
@@ -4683,7 +4768,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
       [0, 1, 2, 3, 5, 10].forEach((v) => { const b = el("button", null, v ? v + "%" : (EN ? `None` : "不送")); b.type = "button"; b.dataset.p = v; pcts.append(b); });
       let giftHand = false, pctHand = false;
       const auto = () => {
-        if (!pctHand) pctIn.value = GIFT_PCT ? String(GIFT_PCT) : "0";
+        if (!pctHand) pctIn.value = pct0 != null ? String(pct0) : GIFT_PCT ? String(GIFT_PCT) : "0";
         const pc = Math.min(100, Math.max(0, +pctIn.value || 0));
         pcts.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.p === pc)));
         if (giftHand) return;
@@ -4697,21 +4782,47 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
       auto();
       return { row, pcts, auto, value: () => Math.round(Math.max(0, +gift.value || 0) * 100) / 100, reset: () => { giftHand = pctHand = false; auto(); } };
     }
+    const adOpen = new Set();   // order cards the admin has opened (kept open when the list refreshes)
     function adOrderCard(d) {
-      const o = d.data(), card = el("article", "ad-order");
+      const o = d.data(), card = el("article", "ad-order" + (o.pack ? " ad-pack" : "")), pk = +o.pack || 0;
       const head = el("header"); head.append(el("b", null, (o.name || (EN ? `Player` : "玩家")) + " · " + (o.pid || "")), el("strong", null, rm(o.rm)));
-      card.append(head, el("small", null, when(o.created) + " · " + (o.email || "") + (o.ref ? (EN ? ` · Note: ${o.ref}` : " · 备注：" + o.ref) : "")));
+      card.append(head);
+      if (pk) {
+        // v2.0.4: a package order — what was bought, who, when, and the payment screenshot
+        const info = el("dl", "ad-pinfo");
+        const kv = (k, v) => info.append(el("dt", null, k), el("dd", null, v));
+        kv((EN ? `Package` : "配套"), fmt(pk) + " NN + " + fmt(packGift(pk)) + (EN ? ` NN gift (3%)` : " NN 赠送（3%）"));
+        kv((EN ? `To pay` : "应付"), rm(o.rm));
+        kv((EN ? `Player ID` : "玩家 ID"), o.pid || "—");
+        kv((EN ? `Name` : "名字"), o.name || "—");
+        kv((EN ? `Email` : "邮箱"), o.email || "—");
+        kv((EN ? `Sent at` : "发送时间"), whenFull(o.created));
+        const shot = el("button", "ad-shot"); shot.type = "button"; shot.append(el("span", null, (EN ? `Loading screenshot…` : "正在载入截图…")));
+        card.append(info, shot);
+        if (o.shot) card.loadShot = () => {
+          card.loadShot = null;
+          FB.F.getDoc(FB.F.doc(FB.db, "receipts", d.id)).then((r) => {
+            const src = r.exists() && r.data().data;
+            shot.innerHTML = "";
+            if (!src) { shot.append(el("span", null, (EN ? `No screenshot` : "没有截图"))); return; }
+            const im = el("img"); im.src = src; im.alt = (EN ? `Payment screenshot` : "付款截图"); shot.append(im, el("small", null, (EN ? `Tap to enlarge` : "点击放大")));
+            shot.addEventListener("click", () => shotView(src));
+          }, () => { shot.innerHTML = ""; shot.append(el("span", null, (EN ? `Can't load the screenshot` : "载入截图失败"))); });
+        };
+        else { shot.innerHTML = ""; shot.append(el("span", null, (EN ? `No screenshot` : "没有截图"))); }
+      } else card.append(el("small", null, when(o.created) + " · " + (o.email || "") + (o.ref ? (EN ? ` · Note: ${o.ref}` : " · 备注：" + o.ref) : "")));
       const presets = el("div", "ad-presets");
-      [100, 500, 1000, 5000, 10000].forEach((a) => { const b = el("button", null, fmt(a)); b.type = "button"; b.dataset.a = a; presets.append(b); });
-      const row = el("div", "ac-row"), amt = el("input"); amt.type = "number"; amt.inputMode = "numeric"; amt.placeholder = (EN ? `Chips to credit` : "到账筹码"); amt.min = "1";
+      if (!pk) [100, 500, 1000, 5000, 10000].forEach((a) => { const b = el("button", null, fmt(a)); b.type = "button"; b.dataset.a = a; presets.append(b); });
+      const row = el("div", "ac-row"), amt = el("input"); amt.type = "number"; amt.inputMode = "numeric"; amt.placeholder = pk ? (EN ? `NN to credit` : "到账 NN") : (EN ? `Chips to credit` : "到账筹码"); amt.min = "1";
+      if (pk) amt.value = String(pk);
       const ok = el("button", "btn", (EN ? `Confirm` : "确认到账")), no = el("button", "btn ghost", (EN ? `Reject` : "拒绝")); ok.type = no.type = "button";
-      const gp = giftPicker(amt);
+      const gp = giftPicker(amt, pk ? PACK_GIFT : null);
       row.append(amt, ok, no); card.append(presets, row, gp.row, gp.pcts);
       card.addEventListener("giftpct", gp.auto);
       presets.addEventListener("click", (e) => { const b = e.target.closest("[data-a]"); if (b) { amt.value = b.dataset.a; gp.auto(); } });
       ok.addEventListener("click", async () => {
         const chips = Math.trunc(+amt.value), gv = gp.value();
-        if (!(chips > 0)) return adSay((EN ? `Enter the chips to credit` : "请填到账的筹码数"));
+        if (!(chips > 0)) return adSay(pk ? (EN ? `Enter the NN to credit` : "请填到账的 NN") : (EN ? `Enter the chips to credit` : "请填到账的筹码数"));
         if (gv > 100000) return adSay((EN ? `The gift is too large` : "赠送太多了"));
         ok.disabled = no.disabled = true;
         try {
@@ -4721,14 +4832,16 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
             if (!od || od.status !== "pending") throw { message: (EN ? `This order has already been handled` : "这张订单已经处理过了") };
             const uref = F.doc(db, "users", od.uid), us = await tx.get(uref);
             if (!us.exists()) throw { message: (EN ? `Can't find this player's account` : "找不到这个玩家的账号") };
-            const up = { chips: (us.data().chips || 0) + chips };
-            if (gv) up.nn = Math.round(((us.data().nn || 0) + gv) * 100) / 100;
+            const nnBuy = !!od.pack;   // v2.0.4: package orders are paid out in NN
+            const up = nnBuy ? {} : { chips: (us.data().chips || 0) + chips };
+            if (gv || nnBuy) up.nn = Math.round(((us.data().nn || 0) + gv + (nnBuy ? chips : 0)) * 100) / 100;
             tx.update(uref, up);
-            tx.set(F.doc(F.collection(uref, "ledger")), { amount: chips, note: "订单 " + rm(od.rm) + (od.ref ? " · " + od.ref : ""), at: F.serverTimestamp(), by: me, order: d.id });
+            tx.set(F.doc(F.collection(uref, "ledger")), { amount: chips, ...(nnBuy ? { cur: "nn" } : {}), note: "订单 " + rm(od.rm) + (nnBuy ? " · " + od.pack + " NN" : od.ref ? " · " + od.ref : ""), at: F.serverTimestamp(), by: me, order: d.id });
             // the gift: NN, and the report leaves what is lost of it out of the result
             if (gv) tx.set(F.doc(F.collection(uref, "ledger")), { amount: gv, cur: "nn", gift: true, note: "赠送 · 订单 " + rm(od.rm), at: F.serverTimestamp(), by: me, order: d.id });
-            tx.update(oref, { status: "done", chips, ...(gv ? { gift: gv } : {}), doneAt: F.serverTimestamp(), by: me });
+            tx.update(oref, { status: "done", ...(nnBuy ? { nn: chips } : { chips }), ...(gv ? { gift: gv } : {}), doneAt: F.serverTimestamp(), by: me });
           });
+          if (pk) { adSay((EN ? `Gave ${o.name || o.pid} ${fmt(chips)} NN${gv ? ` + ${fmt(gv)} NN gift` : ""}` : "已给 " + (o.name || o.pid) + " 加 " + fmt(chips) + " NN" + (gv ? "，赠送 " + fmt(gv) + " NN" : "")), true); return; }
           adSay((EN ? `Gave ${o.name || o.pid} ${fmt(chips)} chips${gv ? (EN ? `, plus a gift of ${fmt(gv)} NN` : "，赠送 " + fmt(gv) + " NN") : ""}` : "已给 " + (o.name || o.pid) + " 加 " + fmt(chips) + " 筹码" + (gv ? (EN ? `, plus a gift of ${fmt(gv)} NN` : "，赠送 " + fmt(gv) + " NN") : "")), true);
         } catch (e) { adFail(e); ok.disabled = no.disabled = false; }
       });
@@ -4738,7 +4851,36 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
         try { const { db, F } = FB; await F.updateDoc(F.doc(db, "orders", d.id), { status: "rejected", doneAt: F.serverTimestamp(), by: acUser.email }); adSay((EN ? `Rejected` : "已拒绝"), true); }
         catch (e) { adFail(e); ok.disabled = no.disabled = false; }
       });
+      // v2.0.4: folded by default — one line (who · what · when); tap to open the details, screenshot and buttons
+      const body = el("div", "ad-obody"); while (head.nextSibling) body.append(head.nextSibling);
+      const sum = el("span", "ad-osum", (pk ? fmt(pk) + " NN" : rm(o.rm)) + " · " + when(o.created));
+      head.append(sum, el("i", "ad-ochev", "▾")); head.setAttribute("role", "button"); head.tabIndex = 0;
+      card.append(body); card.classList.add("fold");
+      const setOpen = (on) => {
+        card.classList.toggle("fold", !on); head.setAttribute("aria-expanded", String(on));
+        if (on) { adOpen.add(d.id); if (card.loadShot) card.loadShot(); } else adOpen.delete(d.id);
+      };
+      head.addEventListener("click", () => setOpen(card.classList.contains("fold")));
+      head.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); head.click(); } });
+      setOpen(adOpen.has(d.id));
       return card;
+    }
+    // v2.0.4: a new order while the app is open: a toast, a chime, a buzz, and a system notice when allowed
+    function adNewOrder(o) {
+      const what = (o.pack ? fmt(o.pack) + " NN" : rm(o.rm)), who = (o.name || "") + " · " + (o.pid || "");
+      const t = (EN ? `New order: ${who} · ${what}` : "新订单：" + who + " · " + what);
+      toast("🔔 " + t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]));
+      try {
+        const C = window.AudioContext || window.webkitAudioContext, ctx = adNewOrder.ctx || (adNewOrder.ctx = new C());
+        if (ctx.state === "suspended") ctx.resume();
+        [880, 1320].forEach((f, i) => {
+          const o2 = ctx.createOscillator(), g = ctx.createGain(), t0 = ctx.currentTime + i * 0.16;
+          o2.frequency.value = f; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.25, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.35);
+          o2.connect(g); g.connect(ctx.destination); o2.start(t0); o2.stop(t0 + 0.4);
+        });
+      } catch (e) {}
+      try { navigator.vibrate && navigator.vibrate([120, 80, 120]); } catch (e) {}
+      try { if (window.Notification && Notification.permission === "granted" && document.visibilityState !== "visible") new Notification("Imperial Club", { body: t, icon: "art/logo-crest.webp", tag: "order" }); } catch (e) {}
     }
     function adWatch(u) {
       if (adUnsub) { adUnsub(); adUnsub = null; }
@@ -4749,8 +4891,11 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
       if (!on) { $("#verSheet").hidden = true; }
       if (!on) { adCount(0); $("#adPage").hidden = true; return; }
       const { db, F } = FB;
+      let seen = null;   // v2.0.4: order ids already known, so only new ones ring
       adUnsub = F.onSnapshot(F.query(F.collection(db, "orders"), F.where("status", "==", "pending")), (snap) => {
         const docs = snap.docs.slice().sort((a, b) => ((a.data().created && a.data().created.seconds) || 9e9) - ((b.data().created && b.data().created.seconds) || 9e9));
+        if (seen) docs.filter((d) => !seen.has(d.id)).forEach((d) => adNewOrder(d.data()));
+        seen = new Set(docs.map((d) => d.id));
         adCount(docs.length);
         const box = $("#adOrders"); box.innerHTML = "";
         if (!docs.length) box.append(el("p", "ad-empty", (EN ? `No pending orders` : "没有待处理的订单")));
@@ -4985,7 +5130,8 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     });
     $("#adRpReload").addEventListener("click", () => { if (!adRp.busy) adRpLoad(); });
     $("#adBack").addEventListener("click", () => { $("#adPage").hidden = true; adPlayersWatch(false); });
-    $("#drAdmin").addEventListener("click", () => drClose(() => { adTab("r"); $("#adPage").hidden = false; }));
+    $("#drAdmin").addEventListener("click", () => drClose(() => { adTab("r"); $("#adPage").hidden = false; try { if (window.Notification && Notification.permission === "default") Notification.requestPermission(); } catch (e) {} }));
+    $("#shotView").addEventListener("click", () => { $("#shotView").hidden = true; });
     // every player, kept live while the tab is open; the box above only filters what is shown
     let adUsers = [], adUsersUnsub = null;
     // v1.4.9: the add-chips panel sits under the chosen player, after the end of that player's row
