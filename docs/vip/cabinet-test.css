@@ -1631,3 +1631,16 @@ html:not(.on-thor) .toast { border-radius: 16px !important; border: 1px solid rg
 .chat-row { display: flex; align-items: flex-end; gap: 8px; }
 .chat-row textarea { flex: 1; min-width: 0; min-height: 42px; max-height: 110px; box-sizing: border-box; padding: 10px 14px; border-radius: 21px; border: 1px solid rgba(212,175,55,.4); background: rgba(0,0,0,.4); color: #f3ead2; font: inherit; font-size: 16px; line-height: 1.35; resize: none; }
 .chat-row .btn { flex: 0 0 72px; width: 72px !important; height: 42px; margin: 0 !important; padding: 0 !important; border-radius: 21px !important; }
+/* v2.0.17: in the home-screen app (iPhone) the top 34 px under the status bar stay clear on every page and panel,
+   as the lobby's top bar already does, so nothing sits under the clock and the island */
+:root { --st: max(12px, env(safe-area-inset-top, 0px)); }
+html.ios-app { --st: calc(env(safe-area-inset-top, 0px) + 34px); }
+@media (display-mode: standalone) { :root { --st: calc(env(safe-area-inset-top, 0px) + 34px); } }
+.dr-panel { padding-top: var(--st) !important; }
+.acpage { padding-top: var(--st) !important; }
+.sheet { padding-top: max(16px, var(--st)) !important; }
+.tn-load { padding-top: calc(var(--st) + 12px) !important; }
+.sh-viewer .iconbtn { top: var(--st) !important; }
+.shot-view .iconbtn { top: calc(var(--st) + 4px) !important; }
+html.ios-app .vip-maint, html.ios-app .upd-bar { margin-top: 34px; }
+@media (display-mode: standalone) { .vip-maint, .upd-bar { margin-top: 34px; } }
