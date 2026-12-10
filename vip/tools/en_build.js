@@ -25,6 +25,7 @@ const W = {
   "新增充值配套 1000 NN，送 5%；百家乐、龙虎、21点换上新的加载画面，进桌时等路单出来才进入": "New top-up package: 1000 NN with a 5% gift; new loading screens for Baccarat, Dragon Tiger and Blackjack, and a table opens once its road is in",
   "百家乐 1–6 桌、龙虎 1–2 桌改成 5–200，百家乐 7–8 桌、龙虎 3–4 桌改成 10–500，每局合计最多下注 1,000；21点增加到 4 张桌子（1–2 桌 5–200，3–4 桌 10–500）；百家乐、龙虎开牌后马上可以下一局下注，不再卡住等收牌": "Baccarat tables 1–6 and Dragon Tiger tables 1–2 are now 5–200, Baccarat tables 7–8 and Dragon Tiger tables 3–4 are now 10–500, at most 1,000 in all per hand; Blackjack now has 4 tables (1–2 at 5–200, 3–4 at 10–500); at Baccarat and Dragon Tiger you can bet on the next hand as soon as the result shows, no more waiting for the cards to be cleared",
   "收件箱可以直接留言给管理员，管理员会回复到收件箱；管理页新增「留言」分页；大厅的游戏分页可以用手指滑动选择，也可以在桌子列表上左右滑动切换；充值页普通配套也放上 1000 NN；打开 app 时的加载文字改成「正在加载…」": "You can now write to the admin from the inbox, and the admin replies in your inbox; the admin page has a new Messages tab; slide a finger along the game switch in the lobby to pick a game, or swipe the tables left / right to switch; 1000 NN is also in the usual packages; the opening screen now just says Loading…",
+  "21点大厅的桌子右上角也显示最低限额": "Blackjack tables in the lobby also show their minimum in the top-right corner",
   "留言": "Messages",
   "还没有玩家留言": "No messages from players yet",
   "💬 联系管理员": "💬 Contact the admin",
