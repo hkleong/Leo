@@ -1173,7 +1173,7 @@ function toggleSettings(open = !settingsOpen) {
   keys.clear(); touchMove.x = touchMove.y = 0;
   if (open) document.getElementById('ver').textContent = '版本 ' + APP_VERSION;
 }
-const APP_VERSION = '2026.12.10f';
+const APP_VERSION = '2026.12.10g';
 document.getElementById('gear').addEventListener('click', () => toggleSettings(true));
 document.getElementById('closeSet').addEventListener('click', () => toggleSettings(false));
 document.getElementById('settings').addEventListener('click', e => { if (e.target.id === 'settings') toggleSettings(false); });

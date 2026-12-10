@@ -70,7 +70,7 @@ canopy.paste(Image.fromarray(top), (0, 0))
 canopy.paste(fc, (0, 1440))
 canopy.save(out + 'world_canopy.webp', quality=88, alpha_quality=90, method=6)
 
-# 2) 城内植物
+# 2) 城内植物（现在不用：城里的树不挡人，PLANTS=1 可以重新打开）
 C = FG.astype(int)
 R, G, B = C[..., 0], C[..., 1], C[..., 2]
 fol = (A3 | A4) & (G > R + 6) & (G > B + 25) & ~outer
@@ -92,7 +92,7 @@ for n, x0, y0, x1, y1, cnt in pcomps:
         bx0, bx1, by0, by1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
         crop = FG[sy0:sy1, x0:x1][by0:by1, bx0:bx1].copy()
         crop[..., 3] = np.where(m[by0:by1, bx0:bx1], crop[..., 3], 0)
-        props.append((crop, x0 + bx0, sy0 + by0, sy0 + by1))
+        if os.environ.get("PLANTS") == "1": props.append((crop, x0 + bx0, sy0 + by0, sy0 + by1))
 
 # 3) 城门：取结构层里城门本身的像素，按城墙前沿排序。
 #    结构层里南北门的门洞被抠成了三角形，和画面上的拱门对不上：先把三角形补回（用合成图的像素），
@@ -149,7 +149,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from colruns import column_runs
 gate_mask = np.zeros((H, W), bool)
 for (gx0, gy0, gx1, gy1), *_ in GATES: gate_mask[gy0:gy1, gx0:gx1] = True
-occ = (ST[..., 3] > 0) & dg & ~gate_mask & ~outer
+# 现在不用：能不能走完全按道路规划图，房子不再挡人（BUILDINGS=1 可以重新打开）
+occ = (ST[..., 3] > 0) & dg & ~gate_mask & ~outer & (os.environ.get('BUILDINGS') == '1')
 basey, _ = column_runs(occ)
 BIN = 8
 key = np.where(basey >= 0, basey // BIN, -1)
