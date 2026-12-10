@@ -51,7 +51,7 @@ const field = async (path, f) => { const j = await (await fetch(FS + '/' + path,
   // step 1: packages
   await pl.click('#addChips2'); await pl.waitForTimeout(600);
   log('step1 shown', await pl.isVisible('#payStep1'), '| packs', await pl.$$eval('.pay-pack', (x) => x.map((e) => e.textContent).join(' / ')), '| confirm disabled', await pl.$eval('#payNext', (e) => e.disabled));
-  await pl.click('.pay-pack[data-p="100"]'); await pl.waitForTimeout(250);
+  await pl.click('.pay-pack[data-p="' + (process.env.PACK || 100) + '"]'); await pl.waitForTimeout(250);
   await pl.screenshot({ path: QA + 'pay_1.png' });
   await pl.click('#payNext'); await pl.waitForTimeout(500);
   log('step2 sum', await pl.textContent('#paySum'));
@@ -67,7 +67,6 @@ const field = async (path, f) => { const j = await (await fetch(FS + '/' + path,
   for (let i = 0; i < 30 && !(await pl.isVisible('#payStep4')); i++) await pl.waitForTimeout(300);
   log('step4 shown', await pl.isVisible('#payStep4'), '| msg', await pl.textContent('#payMsg'));
   await pl.waitForTimeout(800);
-  log('player orders:', await pl.textContent('#payOrders'));
   await pl.screenshot({ path: QA + 'pay_4.png' });
   // admin: toast + card
   await adm.waitForTimeout(1500);
@@ -88,15 +87,14 @@ const field = async (path, f) => { const j = await (await fetch(FS + '/' + path,
   await adm.click('#shotView'); await adm.waitForTimeout(200);
   await card.locator('.ac-row .btn:not(.ghost)').click(); await adm.waitForTimeout(2000);
   log('admin msg:', await adm.textContent('#adMsg'));
-  log('player nn', nn0, '->', await field('users/' + uid, 'nn'));
-  await pl.waitForTimeout(800); log('player orders after:', await pl.textContent('#payOrders'));
+  await adm.waitForTimeout(1500); log('player nn', nn0, '->', await field('users/' + uid, 'nn'));
   // rules: a forged package price, and a receipt for someone else's order, are refused
   const tok = (await (await fetch(AU + '/accounts:signInWithPassword?key=fake', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: em, password: 'abcdef', returnSecureToken: true }) })).json()).idToken;
   const asPlayer = { 'content-type': 'application/json', authorization: 'Bearer ' + tok };
   const S = (v) => ({ stringValue: v }), N = (v) => ({ integerValue: String(v) });
   const forged = await fetch(FS + '/orders', { method: 'POST', headers: asPlayer, body: JSON.stringify({ fields: { uid: S(uid), pid: S(''), email: S(''), name: S('x'), rm: N(1), pack: N(500), ref: S(''), status: S('pending') } }) });
   log('forged pack price refused:', forged.status === 403);
-  const okPack = await fetch(FS + '/orders', { method: 'POST', headers: asPlayer, body: JSON.stringify({ fields: { uid: S(uid), pid: S(''), email: S(''), name: S('x'), rm: N(200), pack: N(200), ref: S(''), status: S('pending') } }) });
+  const okPack = await fetch(FS + '/orders', { method: 'POST', headers: asPlayer, body: JSON.stringify({ fields: { uid: S(uid), pid: S(''), email: S(''), name: S('x'), rm: N(1000), pack: N(1000), ref: S(''), status: S('pending') } }) });
   log('honest pack order allowed:', okPack.ok);
   const steal = await fetch(FS + '/receipts?documentId=nope123', { method: 'POST', headers: asPlayer, body: JSON.stringify({ fields: { uid: S(uid), data: S('x') } }) });
   log('receipt without own order refused:', steal.status === 403);
