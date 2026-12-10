@@ -23,6 +23,8 @@ const W = {
   "📲 开启手机通知": "📲 Turn on phone notices",
   "充值改成选配套：50 / 100 / 200 / 500 NN，每个都送 3%；付款后上传截图发送订单，管理员收到通知马上处理": "Top-up is now by package: 50 / 100 / 200 / 500 NN, each with a 3% gift; after paying, upload the screenshot to send the order, and the admin is notified right away",
   "新增充值配套 1000 NN，送 5%；百家乐、龙虎、21点换上新的加载画面，进桌时等路单出来才进入": "New top-up package: 1000 NN with a 5% gift; new loading screens for Baccarat, Dragon Tiger and Blackjack, and a table opens once its road is in",
+  "正在加载路单…": "Loading the roads…",
+  "打开 app 时等大厅路单都出来才进入；百家乐、龙虎、21点的加载画面改成和老虎机一样的样式": "The app opens once every road in the lobby is in; the Baccarat, Dragon Tiger and Blackjack loading screens now look like the slot's",
   "选择充值配套（NN 筹码）": "Choose a top-up package (NN chips)",
   "充值配套": "Top-up packages",
   "请付款": "Please pay",
