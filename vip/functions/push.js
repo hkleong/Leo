@@ -48,5 +48,19 @@ module.exports = (db) => {
     await send([event.params.token], { title: "Imperial Club", body: "测试通知：有新订单时会这样提醒你", tag: "test", url: "./?open=orders" });
   }
 
-  return { onOrder, onTokenWrite };
+  // v2.0.6: a withdrawal request
+  async function onWithdraw(event) {
+    const w = event.data && event.data.data();
+    if (!w || w.status !== "pending") return;
+    const snap = await db.collection("pushTokens").get();
+    const phone = String(w.phone || "");
+    await send(snap.docs.map((d) => d.id), {
+      title: "提款申请 · " + fmt(w.cc) + " CC",
+      body: (w.name || "玩家") + " · " + (w.pid || "") + " · TNG " + phone,
+      tag: "wd-" + event.params.id,
+      url: "./?open=wds",
+    });
+  }
+
+  return { onOrder, onTokenWrite, onWithdraw };
 };

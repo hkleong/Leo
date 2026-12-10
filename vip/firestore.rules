@@ -73,6 +73,17 @@ service cloud.firestore {
             || (after.get('vipNet', 0) == before.get('vipNet', 0)));
     }
     // a win pays CC (at most 201 times the CC stakes it uses, 200 times the NN stakes) and gives back NN stakes as NN
+    // v2.0.6: a withdrawal: the CC leaves the balance in the same write that creates withdrawals/{lastWd} for exactly that much
+    function isWithdraw(uid) {
+      let wid = request.resource.data.get('lastWd', '');
+      let wpath = /databases/$(database)/documents/withdrawals/$(wid);
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['chips', 'lastWd'])
+        && wid is string && wid.size() > 0
+        && !exists(wpath) && existsAfter(wpath)
+        && getAfter(wpath).data.uid == uid
+        && request.resource.data.chips == resource.data.chips - getAfter(wpath).data.cc
+        && request.resource.data.chips >= 0;
+    }
     function isWin() {
       let before = resource.data;
       let after = request.resource.data;
@@ -125,6 +136,7 @@ service cloud.firestore {
         || (isMe(uid) && (isPurchase(uid) || isMPPurchase(uid)))
         || (isMe(uid) && (isStake() || isNNStake() || isWin()))
         || (isMe(uid) && isJoin())
+        || (isMe(uid) && isWithdraw(uid))
         || (isAdmin() && request.resource.data.chips is number && request.resource.data.chips >= 0
             && request.resource.data.get('nn', 0) is number && request.resource.data.get('nn', 0) >= 0);
       allow delete: if isAdmin();
@@ -261,6 +273,22 @@ service cloud.firestore {
     // v2.0.5: the admin's phones for push notices (pushTokens/{fcmToken}: uid, at, ua, test); the server sends them
     match /pushTokens/{token} {
       allow read, write: if isAdmin();
+    }
+
+    // v2.0.6: withdrawals to the player's TNG (withdrawals/{id}: uid, pid, email, name, cc, phone, status, created);
+    // created together with taking the CC off the balance; the admin marks it done (paid) or rejected (and refunds)
+    match /withdrawals/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'pid', 'email', 'name', 'cc', 'phone', 'status', 'created'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.cc is int && request.resource.data.cc > 0
+        && request.resource.data.phone is string && request.resource.data.phone.matches('^01[0-9]{8,9}$')
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('lastWd', '') == id
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.chips
+           == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.chips - request.resource.data.cc;
+      allow read: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow update: if isAdmin();
     }
 
     // v2.0.4: the payment screenshot of an order (receipts/{orderId}: uid, data = JPEG data URL, at), sent with the order
