@@ -17,17 +17,16 @@ const SOLIDS = [
   [926, 523, MAP_W, 897],  // 右下：铁匠铺
 ];
 
-// idle：站立静态图。若有专门的站立图（3 行：正/侧/背），把 idleSheet 指向它即可；
-// 否则用攻击表里的 idleCol 那一列（持武器站姿），不再用行走帧。
+// idle：静止站姿表，横向 3 格：正面 / 右侧 / 背面
 const CHARS = {
   noah: {
     name: '诺亚', weapon: '短剑 · 挥砍', speed: 150, color: '#7fc8ff', maxHp: 120,
-    walk: 'assets/noah_walk.png', attack: 'assets/noah_attack.png', idleSheet: null, idleCol: 0,
+    walk: 'assets/noah_walk.png', attack: 'assets/noah_attack.png', idleSheet: 'assets/noah_idle.png',
     atkFps: 14, hitFrame: 1, kind: 'melee', dmg: [14, 20], reach: 34,
   },
   cecilia: {
     name: '塞西莉亚', weapon: '琥珀法杖 · 火球', speed: 140, color: '#ffb347', maxHp: 90,
-    walk: 'assets/cecilia_walk.png', attack: 'assets/cecilia_attack.png', idleSheet: null, idleCol: 0,
+    walk: 'assets/cecilia_walk.png', attack: 'assets/cecilia_attack.png', idleSheet: 'assets/cecilia_idle.png',
     atkFps: 10, hitFrame: 2, kind: 'ranged', dmg: [20, 28], reach: 380,
   },
 };
@@ -38,6 +37,15 @@ const ENEMY_TYPES = {
   brute: { name: '岩石史莱姆', hp: 110, speed: 38, chase: 230, body: '#c08a5a', dark: '#7a5232', light: '#ecc79b', dmg: [16, 22], w: 21 },
 };
 const MAX_ENEMIES = 7;
+const ROLL_TIME = 0.32, ROLL_SPEED = 360, ROLL_CD = 0.55;
+
+// 掉落物：chance 为每只敌人掉落概率
+const DROPS = {
+  coin:  { name: '金币', chance: 0.75 },
+  heart: { name: '红心', chance: 0.22 },
+  power: { name: '力量宝石', chance: 0.07, buff: 10 },
+  haste: { name: '疾风羽毛', chance: 0.07, buff: 8 },
+};
 
 // ---------- 资源 ----------
 const images = {};
@@ -66,14 +74,15 @@ const cam = { x: 0, y: 0, shake: 0 };
 
 // ---------- 输入 ----------
 const keys = new Set();
-let attackPressed = false, swapPressed = false, restartPressed = false;
+let attackPressed = false, swapPressed = false, restartPressed = false, rollPressed = false;
 const touchMove = { x: 0, y: 0 };
 window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'tab'].includes(k)) e.preventDefault();
   keys.add(k);
   if (e.repeat) return;
-  if (k === 'j' || k === ' ' || k === 'k') attackPressed = true;
+  if (k === 'j' || k === ' ') attackPressed = true;
+  if (k === 'k' || k === 'shift' || k === 'l') rollPressed = true;
   if (k === 'q' || k === 'tab') swapPressed = true;
   if (k === 'r' || k === 'enter') restartPressed = true;
 });
@@ -118,6 +127,7 @@ function inputVector() {
   };
   stick.addEventListener('touchend', end); stick.addEventListener('touchcancel', end);
   document.getElementById('atk').addEventListener('touchstart', e => { e.preventDefault(); attackPressed = true; });
+  document.getElementById('roll').addEventListener('touchstart', e => { e.preventDefault(); rollPressed = true; });
   document.getElementById('swap').addEventListener('touchstart', e => { e.preventDefault(); swapPressed = true; });
 })();
 document.getElementById('over').addEventListener('click', () => { restartPressed = true; });
@@ -142,12 +152,14 @@ function moveWith(o, dx, dy, test) {
 }
 
 // ---------- 状态 ----------
-let party, leader, trail, dummies, enemies, projectiles, particles, floaters, kills, spawnTimer, gameOver;
+let party, leader, trail, dummies, enemies, projectiles, particles, floaters, kills, spawnTimer, gameOver, drops, coins;
+const buffs = { power: 0, haste: 0 };
 
 function makeActor(key, x, y) {
   return { key, x, y, dir: 'down', state: 'idle', frame: 0, t: 0, hitDone: false,
     hp: CHARS[key].maxHp, maxHp: CHARS[key].maxHp, inv: 0, hurt: 0, kvx: 0, kvy: 0,
-    lastHit: 99, dead: false, revive: 0, aiCd: 0, aim: null };
+    lastHit: 99, dead: false, revive: 0, aiCd: 0, aim: null,
+    roll: 0, rollCd: 0, rvx: 0, rvy: 0, ghosts: [], ghostT: 0 };
 }
 
 function reset() {
@@ -155,7 +167,7 @@ function reset() {
   leader = 0; trail = [];
   dummies = [[835, 300], [385, 700]].map(([x, y]) => ({ dummy: true, x, y, hp: 100, maxHp: 100, flash: 0, shake: 0, dead: false, respawn: 0, fade: 1 }));
   enemies = []; projectiles = []; particles = []; floaters = [];
-  kills = 0; spawnTimer = 1.5; gameOver = false;
+  kills = 0; spawnTimer = 1.5; gameOver = false; drops = []; coins = 0; buffs.power = buffs.haste = 0;
   document.getElementById('over').style.display = 'none';
   for (let i = 0; i < 4; i++) spawnEnemy();
   hudCache = '';
@@ -282,6 +294,7 @@ function damageTarget(o, amount, fromX, fromY) {
   if (o.state === 'windup' && o.type !== 'brute') { o.state = 'recover'; o.t = 0.35; } // 打断蓄力（岩石史莱姆除外）
   if (o.hp <= 0) {
     o.hp = 0; o.state = 'dying'; o.fade = 1; kills++;
+    spawnDrops(o);
     spawnSparkles(o.x, o.y - 10, ENEMY_TYPES[o.type].body, 26);
   }
   return true;
@@ -308,17 +321,31 @@ function swapLeader(forced) {
   leader = 1 - leader;
   trail.length = 0;
   const f = follower();
-  if (f.state !== 'attack') { f.state = 'idle'; }
+  if (f.state !== 'attack') { f.state = 'idle'; f.roll = 0; }
   player().inv = Math.max(player().inv, 0.6);
   spawnSparkles(player().x, player().y - 30, CHARS[player().key].color, 14);
 }
 
+function startRoll(a, ix, iy) {
+  if (a.dead || a.state === 'roll' || a.rollCd > 0) return;
+  if (a.state === 'attack' && !a.hitDone) return; // 出手后才能用翻滚取消后摇
+  let len = Math.hypot(ix, iy);
+  if (len < 0.1) { [ix, iy] = DIRV[a.dir]; len = 1; }
+  a.rvx = ix / len * ROLL_SPEED; a.rvy = iy / len * ROLL_SPEED;
+  a.dir = dirFrom(ix, iy, a.dir);
+  a.state = 'roll'; a.roll = ROLL_TIME; a.rollCd = ROLL_TIME + ROLL_CD; a.t = 0; a.frame = 0;
+  a.inv = Math.max(a.inv, ROLL_TIME + 0.05);
+  a.kvx = a.kvy = 0;
+  for (let i = 0; i < 6; i++) particles.push({ x: a.x + rand(-8, 8), y: a.y, vx: -a.rvx * 0.1 + rand(-20, 20), vy: rand(-25, -5), life: 0.4, t: 0, color: 'rgba(210,190,160,0.8)', r: rand(2, 4), flat: true });
+}
+
 function startAttack(a, [ix, iy]) {
-  if (a.state === 'attack' || a.dead) return;
+  if (a.state === 'attack' || a.state === 'roll' || a.dead) return;
   if (Math.abs(ix) > 0.1 || Math.abs(iy) > 0.1) a.dir = dirFrom(ix, iy, a.dir);
   a.state = 'attack'; a.frame = 0; a.t = 0; a.hitDone = false;
 }
 
+function rollDmg(r) { return Math.round(rand(...r) * (buffs.power > 0 ? 1.5 : 1)); }
 function targets() { return [...dummies, ...enemies]; }
 
 function doHit(a) {
@@ -328,7 +355,7 @@ function doHit(a) {
     const hx = a.x + dx * c.reach, hy = a.y + dy * 26;
     let hit = false;
     for (const o of targets()) {
-      if (Math.hypot(o.x - hx, (o.y - hy) * 1.2) < 44) hit = damageTarget(o, Math.round(rand(...c.dmg)), a.x, a.y) || hit;
+      if (Math.hypot(o.x - hx, (o.y - hy) * 1.2) < 44) hit = damageTarget(o, rollDmg(c.dmg), a.x, a.y) || hit;
     }
     if (hit) spawnSparkles(hx, hy - 20, '#bfe6ff', 8);
   } else {
@@ -357,6 +384,91 @@ function spawnSparkles(x, y, color, n) {
     const ang = Math.random() * Math.PI * 2, sp = rand(30, 110);
     particles.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 30, life: rand(0.35, 0.7), t: 0, color, r: rand(1.5, 3) });
   }
+}
+
+// ---------- 掉落物 ----------
+function spawnDrops(e) {
+  const list = [];
+  const coinN = e.type === 'brute' ? 3 + Math.floor(Math.random() * 3) : Math.random() < DROPS.coin.chance ? 1 + (Math.random() < 0.3 ? 1 : 0) : 0;
+  for (let i = 0; i < coinN; i++) list.push('coin');
+  const lowHp = player().hp / player().maxHp < 0.4;
+  if (Math.random() < DROPS.heart.chance * (lowHp ? 1.8 : 1)) list.push('heart');
+  if (Math.random() < DROPS.power.chance * (e.type === 'brute' ? 3 : 1)) list.push('power');
+  if (Math.random() < DROPS.haste.chance) list.push('haste');
+  for (const kind of list) {
+    const a = Math.random() * Math.PI * 2, sp = rand(30, 80);
+    drops.push({ kind, x: e.x, y: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.6, z: 0, vz: rand(120, 170), age: 0, life: 15, t: rand(0, 6) });
+  }
+}
+
+function updateDrops(dt) {
+  const p = player();
+  for (const d of drops) {
+    d.t += dt; d.life -= dt; d.age += dt;
+    if (d.vz !== 0 || d.z > 0) { // 弹出、落地弹跳
+      d.z += d.vz * dt; d.vz -= 520 * dt;
+      if (d.z <= 0) { d.z = 0; d.vz = Math.abs(d.vz) > 60 ? -d.vz * 0.35 : 0; }
+      const nx = d.x + d.vx * dt, ny = d.y + d.vy * dt;
+      if (!hitsWorld(nx, ny, 4, 3)) { d.x = nx; d.y = ny; } else { d.vx = d.vy = 0; }
+      d.vx *= Math.pow(0.05, dt); d.vy *= Math.pow(0.05, dt);
+    }
+    if (d.age < 0.4 || gameOver || p.dead) continue;
+    const dx = p.x - d.x, dy = p.y - d.y, dd = Math.hypot(dx, dy) || 1;
+    if (dd < 70) { const m = (1 - dd / 70) * 320 + 60; d.x += dx / dd * m * dt; d.y += dy / dd * m * dt; } // 靠近自动吸附
+    if (dd < 16) { pickUp(d); d.life = 0; }
+  }
+  for (let i = drops.length - 1; i >= 0; i--) if (drops[i].life <= 0) drops.splice(i, 1);
+}
+
+function pickUp(d) {
+  const p = player();
+  let text, color;
+  if (d.kind === 'coin') { coins++; text = '+1 金币'; color = '#ffd54a'; }
+  else if (d.kind === 'heart') {
+    const heal = 30; p.hp = Math.min(p.maxHp, p.hp + heal);
+    const f = follower(); if (!f.dead) f.hp = Math.min(f.maxHp, f.hp + 10);
+    text = '+' + heal + ' HP'; color = '#ff7a8a';
+  } else {
+    buffs[d.kind] = DROPS[d.kind].buff;
+    text = d.kind === 'power' ? '攻击力 ×1.5！' : '移动加速！'; color = d.kind === 'power' ? '#ff9a4a' : '#7ee0c8';
+  }
+  floaters.push({ x: p.x, y: p.y - 72, text, t: 0, color });
+  spawnSparkles(d.x, d.y - 8, color, d.kind === 'coin' ? 5 : 12);
+}
+
+function drawDrop(d) {
+  if (d.life < 3 && Math.floor(d.life * 8) % 2) return; // 快消失时闪烁
+  const bob = d.z > 0 ? d.z : Math.sin(d.t * 4) * 1.5 + 2;
+  drawShadow(d.x, d.y, 5);
+  ctx.save(); ctx.translate(d.x, d.y - 7 - bob);
+  if (d.kind === 'coin') {
+    const w = Math.abs(Math.cos(d.t * 5)) * 5 + 1; // 旋转的硬币
+    ctx.fillStyle = '#b8860b'; ctx.beginPath(); ctx.ellipse(0, 0, w + 1, 6, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffd54a'; ctx.beginPath(); ctx.ellipse(0, 0, w, 5, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff6c0'; ctx.fillRect(-w * 0.3, -3, Math.max(1, w * 0.3), 3);
+  } else if (d.kind === 'heart') {
+    ctx.fillStyle = '#e8364f'; ctx.strokeStyle = '#7a1424'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(0, 6);
+    ctx.bezierCurveTo(-9, -1, -6, -9, 0, -4); ctx.bezierCurveTo(6, -9, 9, -1, 0, 6);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffd0d8'; ctx.fillRect(-5, -5, 2, 2);
+  } else {
+    const glow = d.kind === 'power' ? '255,150,60' : '120,230,200';
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 12); g.addColorStop(0, `rgba(${glow},.55)`); g.addColorStop(1, `rgba(${glow},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 12, 0, 7); ctx.fill();
+    ctx.lineWidth = 1.2;
+    if (d.kind === 'power') { // 力量宝石
+      ctx.fillStyle = '#ff6a2a'; ctx.strokeStyle = '#7a2a0a';
+      ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(5, -1); ctx.lineTo(0, 7); ctx.lineTo(-5, -1); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffd2a8'; ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(2, -1); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
+    } else { // 疾风羽毛
+      ctx.rotate(-0.6);
+      ctx.fillStyle = '#e8fff8'; ctx.strokeStyle = '#3a8f7a';
+      ctx.beginPath(); ctx.ellipse(0, -1, 3.5, 7, 0, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(0, 9); ctx.stroke();
+    }
+  }
+  ctx.restore();
 }
 
 // ---------- 角色更新 ----------
@@ -407,11 +519,28 @@ function update(dt) {
     moveWith(p, p.kvx * dt, p.kvy * dt, blocked);
     p.kvx *= Math.pow(0.001, dt); p.kvy *= Math.pow(0.001, dt);
   }
-  if (p.state !== 'attack' && !gameOver) {
-    const sp = CHARS[p.key].speed * dt;
-    moveWith(p, ix * sp, iy * sp, blocked);
+  if (rollPressed) { rollPressed = false; if (!gameOver) startRoll(p, ix, iy); }
+  p.rollCd = Math.max(0, p.rollCd - dt);
+  if (p.state === 'roll') {
+    moveWith(p, p.rvx * dt, p.rvy * dt, blocked);
+    p.roll -= dt;
+    p.ghostT -= dt;
+    if (p.ghostT <= 0) { p.ghostT = 0.045; p.ghosts.push({ x: p.x, y: p.y, rot: (1 - p.roll / ROLL_TIME) * Math.PI * 2 * (p.rvx < -1 ? -1 : 1), life: 0.35 }); }
+    if (Math.random() < 0.5) particles.push({ x: p.x + rand(-6, 6), y: p.y, vx: rand(-15, 15), vy: rand(-20, -5), life: 0.35, t: 0, color: 'rgba(210,190,160,0.7)', r: rand(1.5, 3), flat: true });
+    if (p.roll <= 0) { p.state = 'idle'; p.frame = 0; p.t = 0; }
+  } else {
+    if (p.state !== 'attack' && !gameOver) {
+      const sp = CHARS[p.key].speed * (buffs.haste > 0 ? 1.35 : 1) * dt;
+      moveWith(p, ix * sp, iy * sp, blocked);
+    }
+    animate(p, dt, ix, iy);
   }
-  animate(p, dt, ix, iy);
+  for (const a of party) {
+    for (const gh of a.ghosts) gh.life -= dt;
+    while (a.ghosts.length && a.ghosts[0].life <= 0) a.ghosts.shift();
+  }
+  buffs.power = Math.max(0, buffs.power - dt); buffs.haste = Math.max(0, buffs.haste - dt);
+  updateDrops(dt);
   if (p.x !== px || p.y !== py) {
     trail.push([p.x, p.y]);
     if (trail.length > 400) trail.shift();
@@ -476,7 +605,7 @@ function updateFollower(dt) {
     }
     const tx = target[0] - f.x, ty = target[1] - f.y, tl = Math.hypot(tx, ty);
     if (tl > 1) {
-      const step = Math.min(tl, CHARS[f.key].speed * 1.15 * dt * (d > 120 ? 1.8 : 1));
+      const step = Math.min(tl, CHARS[f.key].speed * (buffs.haste > 0 ? 1.35 : 1) * 1.15 * dt * (d > 120 ? 1.8 : 1));
       f.x += tx / tl * step; f.y += ty / tl * step;
       animate(f, dt, tx / tl, ty / tl);
     } else animate(f, dt, 0, 0);
@@ -494,7 +623,7 @@ function updateProjectiles(dt) {
     particles.push({ x: pr.x + rand(-3, 3), y: pr.y - pr.h + rand(-3, 3), vx: rand(-15, 15), vy: rand(-30, -5), life: 0.3, t: 0, color: c2[Math.random() < 0.5 ? 0 : 1], r: rand(1.5, 3.5), flat: true });
     if (pr.team === 'player') {
       for (const o of targets()) {
-        if (Math.hypot(o.x - pr.x, (o.y - pr.y) * 1.4) < 26 && damageTarget(o, Math.round(rand(...pr.dmg)), pr.x - pr.vx, pr.y - pr.vy)) {
+        if (Math.hypot(o.x - pr.x, (o.y - pr.y) * 1.4) < 26 && damageTarget(o, rollDmg(pr.dmg), pr.x - pr.vx, pr.y - pr.vy)) {
           pr.life = 0; spawnSparkles(pr.x, pr.y - pr.h, '#ffa23a', 18); break;
         }
       }
@@ -524,7 +653,9 @@ function updateHud() {
       `<b style="color:${c.color}">${c.name}</b><small>${c.weapon}</small>` +
       `<div class="bar"><i style="width:${pct.toFixed(1)}%;background:${pct > 50 ? '#7ed957' : pct > 25 ? '#f2c94c' : '#eb5757'}"></i></div>` +
       `<small>${status}</small></div>`;
-  }).join('') + `<div class="card kc">击败 <b>${kills}</b></div>`;
+  }).join('') + `<div class="card kc">击败 <b>${kills}</b><br>金币 <b class="gold">${coins}</b></div>` +
+    (buffs.power > 0 ? `<div class="card buff" style="color:#ff9a4a">力量 ×1.5<br><b>${Math.ceil(buffs.power)}s</b></div>` : '') +
+    (buffs.haste > 0 ? `<div class="card buff" style="color:#7ee0c8">疾风加速<br><b>${Math.ceil(buffs.haste)}s</b></div>` : '');
   if (parts !== hudCache) { hudCache = parts; document.getElementById('hud').innerHTML = parts; }
 }
 
@@ -536,21 +667,35 @@ function drawShadow(x, y, w) {
 
 function drawActor(a) {
   const c = CHARS[a.key];
-  let img, col;
-  if (a.state === 'attack') { img = images[a.key + '_attack']; col = Math.min(a.frame, 3); }
-  else if (a.state === 'walk') { img = images[a.key + '_walk']; col = a.frame; }
-  else if (images[a.key + '_idle']) { img = images[a.key + '_idle']; col = 0; }
-  else { img = images[a.key + '_attack']; col = c.idleCol; }
+  let img, sx, sy;
+  if (a.state === 'attack') { img = images[a.key + '_attack']; sx = Math.min(a.frame, 3) * CELL; sy = ROW[a.dir] * CELL; }
+  else if (a.state === 'walk' || a.state === 'roll') { img = images[a.key + '_walk']; sx = a.frame * CELL; sy = ROW[a.dir] * CELL; }
+  else { img = images[a.key + '_idle']; sx = ROW[a.dir] * CELL; sy = 0; }
   const s = SPRITE_SCALE;
+  // 翻滚残影
+  for (const gh of a.ghosts) {
+    ctx.save(); ctx.globalAlpha = gh.life * 0.9; ctx.translate(gh.x, gh.y - 26); ctx.rotate(gh.rot);
+    if (a.dir === 'left') ctx.scale(-1, 1);
+    ctx.filter = 'brightness(1.8) opacity(0.6)';
+    ctx.drawImage(img, sx, sy, CELL, CELL, -FOOT_X * s, -(FOOT_Y - 58) * s, CELL * s, CELL * s);
+    ctx.restore();
+  }
   drawShadow(a.x, a.y, 17);
   ctx.save();
   if (a.dead) ctx.globalAlpha = 0.35;
-  else if (a.inv > 0 && a === player() && Math.floor(a.inv * 16) % 2) ctx.globalAlpha = 0.45;
-  ctx.translate(a.x, a.y);
+  else if (a.inv > 0 && a.state !== 'roll' && a === player() && Math.floor(a.inv * 16) % 2) ctx.globalAlpha = 0.45;
+  if (a.state === 'roll') {
+    // 没有翻滚帧：绕身体中心转一圈 + 压扁，做成翻滚
+    const k = 1 - a.roll / ROLL_TIME;
+    ctx.translate(a.x, a.y - 26 + Math.sin(k * Math.PI) * -4);
+    ctx.rotate(k * Math.PI * 2 * (a.rvx < -1 ? -1 : 1));
+    ctx.scale(0.92, 0.85);
+    ctx.translate(0, 26);
+  } else ctx.translate(a.x, a.y);
   if (a.dir === 'left') ctx.scale(-1, 1);
   ctx.imageSmoothingEnabled = true;
   if (a.hurt > 0) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-40deg) brightness(1.1)'; // 受伤泛红
-  ctx.drawImage(img, col * CELL, ROW[a.dir] * CELL, CELL, CELL, -FOOT_X * s, -FOOT_Y * s, CELL * s, CELL * s);
+  ctx.drawImage(img, sx, sy, CELL, CELL, -FOOT_X * s, -FOOT_Y * s, CELL * s, CELL * s);
   ctx.restore();
   if (a === player() && !gameOver) {
     ctx.fillStyle = c.color;
@@ -663,6 +808,7 @@ function render() {
   for (const e of enemies) list.push({ y: e.y, draw: () => drawEnemy(e) });
   for (const a of party) list.push({ y: a.y, draw: () => drawActor(a) });
   for (const pr of projectiles) list.push({ y: pr.y, draw: () => drawProjectile(pr) });
+  for (const d of drops) list.push({ y: d.y - 1, draw: () => drawDrop(d) });
   list.sort((a, b) => a.y - b.y);
   for (const o of list) o.draw();
 
@@ -719,4 +865,4 @@ function loop(now) {
   requestAnimationFrame(t => { last = t; requestAnimationFrame(loop); });
 })();
 
-window.__game = { get party() { return party; }, get enemies() { return enemies; }, get leader() { return leader; }, get kills() { return kills; }, hurtPlayer };
+window.__game = { get drops() { return drops; }, get coins() { return coins; }, buffs, get party() { return party; }, get enemies() { return enemies; }, get leader() { return leader; }, get kills() { return kills; }, hurtPlayer };
