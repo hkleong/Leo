@@ -4758,6 +4758,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
       auto();
       return { row, pcts, auto, value: () => Math.round(Math.max(0, +gift.value || 0) * 100) / 100, reset: () => { giftHand = pctHand = false; auto(); } };
     }
+    const adOpen = new Set();   // order cards the admin has opened (kept open when the list refreshes)
     function adOrderCard(d) {
       const o = d.data(), card = el("article", "ad-order" + (o.pack ? " ad-pack" : "")), pk = +o.pack || 0;
       const head = el("header"); head.append(el("b", null, (o.name || (EN ? `Player` : "玩家")) + " · " + (o.pid || "")), el("strong", null, rm(o.rm)));
@@ -4774,7 +4775,8 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
         kv((EN ? `Sent at` : "发送时间"), whenFull(o.created));
         const shot = el("button", "ad-shot"); shot.type = "button"; shot.append(el("span", null, (EN ? `Loading screenshot…` : "正在载入截图…")));
         card.append(info, shot);
-        if (o.shot) {
+        if (o.shot) card.loadShot = () => {
+          card.loadShot = null;
           FB.F.getDoc(FB.F.doc(FB.db, "receipts", d.id)).then((r) => {
             const src = r.exists() && r.data().data;
             shot.innerHTML = "";
@@ -4782,7 +4784,8 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
             const im = el("img"); im.src = src; im.alt = (EN ? `Payment screenshot` : "付款截图"); shot.append(im, el("small", null, (EN ? `Tap to enlarge` : "点击放大")));
             shot.addEventListener("click", () => shotView(src));
           }, () => { shot.innerHTML = ""; shot.append(el("span", null, (EN ? `Can't load the screenshot` : "载入截图失败"))); });
-        } else { shot.innerHTML = ""; shot.append(el("span", null, (EN ? `No screenshot` : "没有截图"))); }
+        };
+        else { shot.innerHTML = ""; shot.append(el("span", null, (EN ? `No screenshot` : "没有截图"))); }
       } else card.append(el("small", null, when(o.created) + " · " + (o.email || "") + (o.ref ? (EN ? ` · Note: ${o.ref}` : " · 备注：" + o.ref) : "")));
       const presets = el("div", "ad-presets");
       if (!pk) [100, 500, 1000, 5000, 10000].forEach((a) => { const b = el("button", null, fmt(a)); b.type = "button"; b.dataset.a = a; presets.append(b); });
@@ -4824,6 +4827,18 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
         try { const { db, F } = FB; await F.updateDoc(F.doc(db, "orders", d.id), { status: "rejected", doneAt: F.serverTimestamp(), by: acUser.email }); adSay((EN ? `Rejected` : "已拒绝"), true); }
         catch (e) { adFail(e); ok.disabled = no.disabled = false; }
       });
+      // v2.0.4: folded by default — one line (who · what · when); tap to open the details, screenshot and buttons
+      const body = el("div", "ad-obody"); while (head.nextSibling) body.append(head.nextSibling);
+      const sum = el("span", "ad-osum", (pk ? fmt(pk) + " NN" : rm(o.rm)) + " · " + when(o.created));
+      head.append(sum, el("i", "ad-ochev", "▾")); head.setAttribute("role", "button"); head.tabIndex = 0;
+      card.append(body); card.classList.add("fold");
+      const setOpen = (on) => {
+        card.classList.toggle("fold", !on); head.setAttribute("aria-expanded", String(on));
+        if (on) { adOpen.add(d.id); if (card.loadShot) card.loadShot(); } else adOpen.delete(d.id);
+      };
+      head.addEventListener("click", () => setOpen(card.classList.contains("fold")));
+      head.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); head.click(); } });
+      setOpen(adOpen.has(d.id));
       return card;
     }
     // v2.0.4: a new order while the app is open: a toast, a chime, a buzz, and a system notice when allowed

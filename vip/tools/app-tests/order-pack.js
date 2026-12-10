@@ -76,6 +76,9 @@ const field = async (path, f) => { const j = await (await fetch(FS + '/' + path,
   await adm.click('#menuBtn'); await adm.waitForTimeout(400); await adm.click('#drAdmin'); await adm.waitForTimeout(500);
   await adm.click('#adTabO'); await adm.waitForTimeout(1500);
   const card = adm.locator('.ad-order.ad-pack').first();
+  log('folded at first', await card.evaluate((e) => e.classList.contains('fold')), '| shot loaded before open', await card.locator('.ad-shot img').count());
+  await adm.screenshot({ path: QA + 'pay_admin_fold.png' });
+  await card.locator('header').click(); await adm.waitForTimeout(1200);
   log('card:', (await card.locator('.ad-pinfo').textContent()), '| NN prefill', await card.locator('.ac-row input').inputValue(), '| gift', await card.locator('.ad-gift').inputValue());
   log('screenshot loaded', await card.locator('.ad-shot img').count());
   await card.scrollIntoViewIfNeeded(); await adm.screenshot({ path: QA + 'pay_admin_card.png' });
