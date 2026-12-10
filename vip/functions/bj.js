@@ -19,7 +19,8 @@ const { HttpsError } = require("firebase-functions/v2/https");
 const { FieldValue } = require("firebase-admin/firestore");
 const crypto = require("crypto");
 
-const TABLES = { "1": { min: 1, max: 50 } };   // one table for now
+// v2.0.12: four tables, 1–2 at 5–200, 3–4 at 10–500 (must match BJ_TABLES in vip/index.html)
+const TABLES = { "1": { min: 5, max: 200 }, "2": { min: 5, max: 200 }, "3": { min: 10, max: 500 }, "4": { min: 10, max: 500 } };
 const SEATS = 5;
 const BET_TIME = 15000;      // betting stays open this long after the first chip goes down
 const ALL_IN = 4000;         // ... or this long once every seated player has bet

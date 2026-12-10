@@ -62,5 +62,18 @@ module.exports = (db) => {
     });
   }
 
-  return { onOrder, onTokenWrite, onWithdraw };
+  // v2.0.13: a player wrote to the admin from the inbox
+  async function onSupport(event) {
+    const m = event.data && event.data.data();
+    if (!m || m.done) return;
+    const snap = await db.collection("pushTokens").get();
+    await send(snap.docs.map((d) => d.id), {
+      title: "玩家留言 · " + (m.name || "玩家") + " · " + (m.pid || ""),
+      body: String(m.text || "").slice(0, 120),
+      tag: "sup-" + event.params.id,
+      url: "./?open=support",
+    });
+  }
+
+  return { onOrder, onTokenWrite, onWithdraw, onSupport };
 };

@@ -269,3 +269,4 @@ const push = require("./push.js")(db);
 exports.orderPush = onDocumentCreated({ document: "orders/{id}", region: "asia-southeast1", memory: "256MiB", maxInstances: 5 }, push.onOrder);
 exports.pushTest = onDocumentWritten({ document: "pushTokens/{token}", region: "asia-southeast1", memory: "256MiB", maxInstances: 2 }, push.onTokenWrite);
 exports.wdPush = onDocumentCreated({ document: "withdrawals/{id}", region: "asia-southeast1", memory: "256MiB", maxInstances: 5 }, push.onWithdraw);
+exports.supportPush = onDocumentCreated({ document: "support/{id}", region: "asia-southeast1", memory: "256MiB", maxInstances: 5 }, push.onSupport);

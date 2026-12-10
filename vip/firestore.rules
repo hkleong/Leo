@@ -255,6 +255,18 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // v2.0.13: a player writes to the admin from the inbox (support/{id}); the admin answers in the player's inbox
+    match /support/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'pid', 'name', 'text', 'at', 'done'])
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+        && request.resource.data.name is string && request.resource.data.name.size() <= 20
+        && request.resource.data.pid is string && request.resource.data.pid.size() <= 12
+        && request.resource.data.at == request.time && request.resource.data.done == false;
+      allow read: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
     // a player files an order after paying; only the admin confirms or rejects it
     match /orders/{id} {
       allow create: if request.auth != null
