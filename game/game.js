@@ -38,7 +38,10 @@ const ENEMY_TYPES = {
   brute: { name: '岩石史莱姆', hp: 110, speed: 38, chase: 230, body: '#c08a5a', dark: '#7a5232', light: '#ecc79b', dmg: [16, 22], w: 21 },
 };
 const MAX_ENEMIES = 7;
-const ROLL_TIME = 0.32, ROLL_SPEED = 360, ROLL_CD = 0.55;
+// 闪避：朝面朝方向快速平移一段距离（约 110 像素），期间无敌
+const ROLL_TIME = 0.2, ROLL_SPEED = 550, ROLL_CD = 0.45;
+// 暂时关闭木桩和怪物（改成 true 即恢复）
+const ENABLE_DUMMIES = false, ENABLE_ENEMIES = false;
 
 // 掉落物：chance 为每只敌人掉落概率
 const DROPS = {
@@ -167,11 +170,11 @@ function makeActor(key, x, y) {
 function reset() {
   party = [makeActor('noah', 835, 470), makeActor('cecilia', 800, 470)];
   leader = 0; trail = [];
-  dummies = [[835, 300], [385, 700]].map(([x, y]) => ({ dummy: true, x, y, hp: 100, maxHp: 100, flash: 0, shake: 0, dead: false, respawn: 0, fade: 1 }));
+  dummies = (ENABLE_DUMMIES ? [[835, 300], [385, 700]] : []).map(([x, y]) => ({ dummy: true, x, y, hp: 100, maxHp: 100, flash: 0, shake: 0, dead: false, respawn: 0, fade: 1 }));
   enemies = []; projectiles = []; particles = []; floaters = [];
   kills = 0; spawnTimer = 1.5; gameOver = false; drops = []; coins = 0; buffs.power = buffs.haste = 0;
   document.getElementById('over').style.display = 'none';
-  for (let i = 0; i < 4; i++) spawnEnemy();
+  if (ENABLE_ENEMIES) for (let i = 0; i < 4; i++) spawnEnemy();
   hudCache = '';
 }
 
@@ -338,11 +341,9 @@ function swapLeader(forced) {
 
 function startRoll(a, ix, iy) {
   if (a.dead || a.state === 'roll' || a.rollCd > 0) return;
-  if (a.state === 'attack' && !a.hitDone) return; // 出手后才能用翻滚取消后摇
-  let len = Math.hypot(ix, iy);
-  if (len < 0.1) { [ix, iy] = DIRV[a.dir]; len = 1; }
-  a.rvx = ix / len * ROLL_SPEED; a.rvy = iy / len * ROLL_SPEED;
-  a.dir = dirFrom(ix, iy, a.dir);
+  if (a.state === 'attack' && !a.hitDone) return; // 出手后才能用闪避取消后摇
+  const [dx, dy] = DIRV[a.dir]; // 只朝面朝方向
+  a.rvx = dx * ROLL_SPEED; a.rvy = dy * ROLL_SPEED;
   a.state = 'roll'; a.roll = ROLL_TIME; a.rollCd = ROLL_TIME + ROLL_CD; a.t = 0; a.frame = 0;
   a.inv = Math.max(a.inv, ROLL_TIME + 0.05);
   a.kvx = a.kvy = 0;
@@ -543,7 +544,7 @@ function update(dt) {
     moveWith(p, p.rvx * dt, p.rvy * dt, blocked);
     p.roll -= dt;
     p.ghostT -= dt;
-    if (p.ghostT <= 0) { p.ghostT = 0.045; p.ghosts.push({ x: p.x, y: p.y, rot: (1 - p.roll / ROLL_TIME) * Math.PI * 2 * (p.rvx < -1 ? -1 : 1), life: 0.35 }); }
+    if (p.ghostT <= 0) { p.ghostT = 0.03; p.ghosts.push({ x: p.x, y: p.y, life: 0.3 }); }
     if (Math.random() < 0.5) particles.push({ x: p.x + rand(-6, 6), y: p.y, vx: rand(-15, 15), vy: rand(-20, -5), life: 0.35, t: 0, color: 'rgba(210,190,160,0.7)', r: rand(1.5, 3), flat: true });
     if (p.roll <= 0) { p.state = 'idle'; p.frame = 0; p.t = 0; }
   } else {
@@ -571,7 +572,7 @@ function update(dt) {
   spawnTimer -= dt;
   const alive = enemies.filter(e => e.state !== 'dying').length;
   const cap = Math.min(MAX_ENEMIES, 4 + Math.floor(kills / 5));
-  if (spawnTimer <= 0 && alive < cap) { spawnEnemy(); spawnTimer = rand(1.5, 3.5); }
+  if (ENABLE_ENEMIES && spawnTimer <= 0 && alive < cap) { spawnEnemy(); spawnTimer = rand(1.5, 3.5); }
 
   updateProjectiles(dt);
 
@@ -683,7 +684,7 @@ function updateHud() {
       `<b style="color:${c.color}">${c.name}</b><small>${c.weapon}</small>` +
       `<div class="bar"><i style="width:${pct.toFixed(1)}%;background:${pct > 50 ? '#7ed957' : pct > 25 ? '#f2c94c' : '#eb5757'}"></i></div>` +
       `<small>${status}</small></div>`;
-  }).join('') + `<div class="card kc">击败 <b>${kills}</b><br>金币 <b class="gold">${coins}</b></div>` +
+  }).join('') + (ENABLE_ENEMIES ? `<div class="card kc">击败 <b>${kills}</b><br>金币 <b class="gold">${coins}</b></div>` : '') +
     (buffs.power > 0 ? `<div class="card buff" style="color:#ff9a4a">力量 ×1.5<br><b>${Math.ceil(buffs.power)}s</b></div>` : '') +
     (buffs.haste > 0 ? `<div class="card buff" style="color:#7ee0c8">疾风加速<br><b>${Math.ceil(buffs.haste)}s</b></div>` : '');
   if (parts !== hudCache) { hudCache = parts; document.getElementById('hud').innerHTML = parts; }
@@ -699,29 +700,22 @@ function drawActor(a) {
   const c = CHARS[a.key];
   let img, sx, sy;
   if (a.state === 'attack') { img = images[a.key + '_attack']; sx = Math.min(a.frame, 3) * CELL; sy = ROW[a.dir] * CELL; }
-  else if (a.state === 'walk' || a.state === 'roll') { img = images[a.key + '_walk']; sx = a.frame * CELL; sy = ROW[a.dir] * CELL; }
+  else if (a.state === 'walk') { img = images[a.key + '_walk']; sx = a.frame * CELL; sy = ROW[a.dir] * CELL; }
   else { img = images[a.key + '_idle']; sx = ROW[a.dir] * CELL; sy = 0; }
   const s = SPRITE_SCALE;
-  // 翻滚残影
+  // 闪避残影
   for (const gh of a.ghosts) {
-    ctx.save(); ctx.globalAlpha = gh.life * 0.9; ctx.translate(gh.x, gh.y - 26); ctx.rotate(gh.rot);
+    ctx.save(); ctx.globalAlpha = gh.life * 1.5; ctx.translate(gh.x, gh.y);
     if (a.dir === 'left') ctx.scale(-1, 1);
-    ctx.filter = 'brightness(1.8) opacity(0.6)';
-    ctx.drawImage(img, sx, sy, CELL, CELL, -FOOT_X * s, -(FOOT_Y - 58) * s, CELL * s, CELL * s);
+    ctx.filter = 'brightness(1.8) opacity(0.5)';
+    ctx.drawImage(img, sx, sy, CELL, CELL, -FOOT_X * s, -FOOT_Y * s, CELL * s, CELL * s);
     ctx.restore();
   }
   drawShadow(a.x, a.y, 17);
   ctx.save();
   if (a.dead) ctx.globalAlpha = 0.35;
   else if (a.inv > 0 && a.state !== 'roll' && a === player() && Math.floor(a.inv * 16) % 2) ctx.globalAlpha = 0.45;
-  if (a.state === 'roll') {
-    // 没有翻滚帧：绕身体中心转一圈 + 压扁，做成翻滚
-    const k = 1 - a.roll / ROLL_TIME;
-    ctx.translate(a.x, a.y - 26 + Math.sin(k * Math.PI) * -4);
-    ctx.rotate(k * Math.PI * 2 * (a.rvx < -1 ? -1 : 1));
-    ctx.scale(0.92, 0.85);
-    ctx.translate(0, 26);
-  } else ctx.translate(a.x, a.y);
+  ctx.translate(a.x, a.y);
   if (a.dir === 'left') ctx.scale(-1, 1);
   ctx.imageSmoothingEnabled = true;
   if (a.hurt > 0) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-40deg) brightness(1.1)'; // 受伤泛红
