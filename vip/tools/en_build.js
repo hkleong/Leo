@@ -3,6 +3,7 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+  "进入 21点时加入加载画面；牌桌倒数改成平滑走动；菜单新增「检查更新」，有新版本时顶部会提示；多人同时玩老虎机更顺畅": "A loading screen when you enter Blackjack; table countdowns run down smoothly; Check for updates in the menu, with a notice at the top when a new version is out; the slot runs more smoothly with many players at once",
   "正在加载 21点": "Loading Blackjack",
   "有新版本，点这里更新": "A new version is out, tap to update",
   "检查更新": "Check for updates",
