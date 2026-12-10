@@ -3045,7 +3045,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
         <li>免费旋转：雷球出现得更多。每次有中奖的旋转，画面上的雷球倍数都会加进「总倍数」，之后每次中奖都乘以总倍数（只增不减）。再出现 3 个以上雷电盾徽多送 5 次。</li>
         <li>买免费旋转：花 88 倍每局金额，直接触发 15 次免费旋转。</li>
         <li>加注：每局多付 25%，雷电盾徽更常出现（免费旋转约每 180 次一回，平常约每 370 次）；开启加注时不能买免费旋转。</li>
-        <li>每局（连同免费旋转）最多赢 200 倍每局金额。每局由服务器开奖，筹码在开奖时就已入账。</li>
+        <li>一局（连同免费旋转）赢到 200 倍每局金额后，剩下的免费旋转不会再中奖；每局最多赢 5000 倍每局金额。每局由服务器开奖，筹码在开奖时就已入账。</li>
       </ul>
       <h4>赔率（× 每局金额，8–9 / 10–11 / 12+ 个）</h4>
       <table id="tnPayTable"></table>
@@ -4284,7 +4284,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
   $("#drVer").addEventListener("click", () => drClose(() => { $("#verSheet").hidden = false; }));
   /* update check: an installed app (desktop or phone) may stay open for days and keep the copy it saved,
      so it asks the website now and then whether a newer build is out, and 检查更新 clears the saved copy and reloads */
-  const APP_BUILD = "3259277c5e42de8f5b";   // build_app.py writes the build's content hash here
+  const APP_BUILD = "58153bdaa342de8f5b";   // build_app.py writes the build's content hash here
   let updBusy = false, updLast = 0;
   async function updLatest() {
     // ?clock= goes past the service worker straight to the website; no-store past the browser cache
@@ -8583,7 +8583,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
       await sleep(tnT(900));
       const f = await tnFree(); total += f; notes.push((EN ? `Free spins +` : "免费旋转 +") + fmt(f));
     }
-    // the server's sum is what was paid (it stops at 5000× the bet)
+    // the server's sum is what was paid (one round pays at most 5000× the bet)
     total = r2(R.total);
     // capped round: show only what was actually paid, so the step amounts don't add up past it
     if (R.capped) notes.splice(0, notes.length, EN ? `Win +${fmt(total)}` : "赢 +" + fmt(total));
