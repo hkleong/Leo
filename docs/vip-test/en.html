@@ -1830,7 +1830,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
 @keyframes tnvflash { 0%, 100% { filter: none; } 14% { filter: brightness(1.6) saturate(1.2); } 55% { filter: brightness(1.2); } }
 @keyframes tnvflashbig { 0%, 100% { filter: none; transform: none; } 8% { filter: brightness(2.1); transform: translateX(-2px) scale(1.02); } 14% { filter: brightness(1.2); transform: translateX(2px) scale(1.02); } 20% { filter: brightness(1.9); transform: none; } 40% { filter: brightness(1.3); } }
 </style>
-<link rel="stylesheet" href="cabinet-test.css?v=5cbf736d-table-racks">
+<link rel="stylesheet" href="cabinet-test.css?v=c2d6c984-table-racks">
 
 <script>
   // Christmas look (snowy night, lights, snow on the frames): "auto" = 1 December to 1 January, "on" / "off" to force it.
@@ -2336,6 +2336,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="bigwin" id="bigwin" hidden role="dialog" aria-label="Jackpot"><div class="bw-hero" aria-hidden="true"><canvas width="720" height="1080"></canvas></div><canvas class="bw-coins"></canvas><div class="bw-flash" aria-hidden="true"></div><div class="bw-in"><div class="bw-character" aria-hidden="true"><span class="slot-sprite"></span></div><p class="bw-t">Jackpot</p><p class="bw-e">BIG WIN</p><b class="bw-amt">0</b><span class="bw-skip">Tap anywhere to skip</span></div></div>
 <button class="upd-bar" id="updBar" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>A new version is out, tap to update</span></button>
+<div class="tn-load bj-load" id="bjLoad" hidden role="progressbar" aria-label="Loading Blackjack" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tnl-in"><span class="bjl-art" aria-hidden="true"><span class="bjl-felt"><b>BLACKJACK PAYS 3 TO 2</b><small>DEALER MUST STAND ON ALL 17s</small></span><span class="bjl-card c1"><b>A</b><i>♠</i></span><span class="bjl-card c2"><b>K</b><i>♥</i></span></span><span class="bjl-title"><b>Blackjack</b><small>BLACKJACK</small></span><div class="tnl-bar"><i id="bjlFill"></i></div><div class="tnl-row"><span>Loading…</span><b id="bjlPct">0%</b></div></div></div>
 <div class="tn-load" id="tnLoad" hidden role="progressbar" aria-label="Loading Thunder God" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tnl-in"><span class="tnl-art" aria-hidden="true"><i class="tnl-zap"></i></span><img class="tnl-title" src="art/thor-ui/title-zh.webp" alt="Thor's Hammer" width="800" height="210"><div class="tnl-bar"><i id="tnlFill"></i></div><div class="tnl-row"><span>Loading…</span><b id="tnlPct">0%</b></div></div></div>
 <main>
   <!-- Lobby -->
@@ -4185,7 +4186,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
   $("#drVer").addEventListener("click", () => drClose(() => { $("#verSheet").hidden = false; }));
   /* update check: an installed app (desktop or phone) may stay open for days and keep the copy it saved,
      so it asks the website now and then whether a newer build is out, and 检查更新 clears the saved copy and reloads */
-  const APP_BUILD = "398b9fa89e5cbf736d";   // build_app.py writes the build's content hash here
+  const APP_BUILD = "450511235fc2d6c984";   // build_app.py writes the build's content hash here
   let updBusy = false, updLast = 0;
   async function updLatest() {
     // ?clock= goes past the service worker straight to the website; no-store past the browser cache
@@ -7604,7 +7605,20 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     sc.style.setProperty("--bj-lift", Math.max(0, f.top - p.top) + "px");
   }
   addEventListener("resize", () => { if (S.view === "bj") bjFit(); });
+  // v2.0.0: a 21点 loading screen like the slot's: about 1.5 s, longer only while the table is still on its way
+  let bjLoadEnd = () => {};
+  function bjLoad() {
+    const el = $("#bjLoad"), fill = $("#bjlFill"), pct = $("#bjlPct"), t0 = Date.now(), LOAD_MS = 1300;
+    let shown = 0, end = false;
+    const set = (f) => { const v = Math.round(Math.max(shown, Math.min(100, f * 100))); shown = v; fill.style.width = v + "%"; pct.textContent = v + "%"; el.setAttribute("aria-valuenow", String(v)); };
+    bjLoadEnd();
+    el.classList.remove("out"); el.hidden = false; set(0);
+    const ready = () => !acUser || !!bjS.docs[bjS.cur];   // the table's first snapshot is in (or there is nothing to wait for)
+    const tick = setInterval(() => { if (end) return; const dt = Date.now() - t0, ok = ready(); set(Math.min(ok ? 1 : 0.92, dt / LOAD_MS)); if ((ok && dt >= LOAD_MS) || dt > 10000) close(); }, 40);
+    const close = bjLoadEnd = () => { if (end) return; end = true; clearInterval(tick); set(1); setTimeout(() => { el.classList.add("out"); setTimeout(() => { el.hidden = true; }, 380); }, 100); };
+  }
   function bjEnter() {
+    bjLoad();
     if (!acUser) { bjS.drawn = null; }
     bjS.drawn = null; bjS.pend = 0; bjS.resMsg = null;
     requestAnimationFrame(() => { bjFit(); bjRender(); });
@@ -7614,6 +7628,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
   }
   if (/[?&]emu\b/.test(location.search)) window.__bj = { bjS, bjMine, bjTotal, bjVal };   // tests on the emulator only
   function bjExit() {
+    bjLoadEnd();
     clearTimeout(bjS.pendTimer); bjS.pend = 0; bjClearTimers();
     const T = bjS.docs[bjS.cur];
     if (bjMine(T) >= 0) bjDo({ action: "leave" });   // a seat with chips in play is kept until the round ends
