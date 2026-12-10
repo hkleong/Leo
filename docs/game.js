@@ -1163,7 +1163,7 @@ function loop(now) {
   requestAnimationFrame(t => { last = t; requestAnimationFrame(loop); });
 })();
 
-window.__game = { walkable, enemyWalkable, get npcs() { return npcs; }, spawnEnemy, get drops() { return drops; }, get coins() { return coins; }, buffs, get party() { return party; }, get enemies() { return enemies; }, get leader() { return leader; }, get kills() { return kills; }, hurtPlayer };
+window.__game = { cam, get zoom() { return zoom; }, walkable, enemyWalkable, get npcs() { return npcs; }, spawnEnemy, get drops() { return drops; }, get coins() { return coins; }, buffs, get party() { return party; }, get enemies() { return enemies; }, get leader() { return leader; }, get kills() { return kills; }, hurtPlayer };
 
 // ---------- 设置 / 网页应用 ----------
 let settingsOpen = false;
@@ -1173,7 +1173,7 @@ function toggleSettings(open = !settingsOpen) {
   keys.clear(); touchMove.x = touchMove.y = 0;
   if (open) document.getElementById('ver').textContent = '版本 ' + APP_VERSION;
 }
-const APP_VERSION = '2026.12.10e';
+const APP_VERSION = '2026.12.10f';
 document.getElementById('gear').addEventListener('click', () => toggleSettings(true));
 document.getElementById('closeSet').addEventListener('click', () => toggleSettings(false));
 document.getElementById('settings').addEventListener('click', e => { if (e.target.id === 'settings') toggleSettings(false); });
