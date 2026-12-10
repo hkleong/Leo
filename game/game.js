@@ -20,14 +20,15 @@ const SOLIDS = [
 // idle：静止站姿表，横向 3 格：正面 / 右侧 / 背面
 const CHARS = {
   noah: {
-    name: '诺亚', weapon: '短剑 · 挥砍', speed: 150, color: '#7fc8ff', maxHp: 120,
+    name: '诺亚', weapon: '短剑 · 挥砍 + 剑气', speed: 150, color: '#7fc8ff', maxHp: 120,
     walk: 'assets/noah_walk.png', attack: 'assets/noah_attack.png', idleSheet: 'assets/noah_idle.png',
-    atkFps: 14, hitFrame: 1, kind: 'melee', dmg: [14, 20], reach: 34,
+    atkFps: 14, hitFrame: 1, kind: 'melee', dmg: [14, 20], reach: 34, aimRange: 200,
+    wave: { dmg: [10, 15], speed: 420, range: 190 }, // 剑气：射程为火球的一半
   },
   cecilia: {
     name: '塞西莉亚', weapon: '琥珀法杖 · 火球', speed: 140, color: '#ffb347', maxHp: 90,
     walk: 'assets/cecilia_walk.png', attack: 'assets/cecilia_attack.png', idleSheet: 'assets/cecilia_idle.png',
-    atkFps: 10, hitFrame: 2, kind: 'ranged', dmg: [20, 28], reach: 380,
+    atkFps: 10, hitFrame: 2, kind: 'ranged', dmg: [20, 28], reach: 380, aimRange: 380,
   },
 };
 
@@ -158,7 +159,8 @@ const buffs = { power: 0, haste: 0 };
 function makeActor(key, x, y) {
   return { key, x, y, dir: 'down', state: 'idle', frame: 0, t: 0, hitDone: false,
     hp: CHARS[key].maxHp, maxHp: CHARS[key].maxHp, inv: 0, hurt: 0, kvx: 0, kvy: 0,
-    lastHit: 99, dead: false, revive: 0, aiCd: 0, aim: null,
+    lastHit: 99, dead: false, revive: 0, aiCd: 0, target: null,
+    following: false, svx: 0, svy: 0, still: 1,
     roll: 0, rollCd: 0, rvx: 0, rvy: 0, ghosts: [], ghostT: 0 };
 }
 
@@ -177,6 +179,14 @@ const player = () => party[leader];
 const follower = () => party[1 - leader];
 const rand = (a, b) => a + Math.random() * (b - a);
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+// 带粘性的朝向：斜向移动时保持当前朝向，避免左右/上下来回跳
+function stickyDir(x, y, cur) {
+  const ax = Math.abs(x), ay = Math.abs(y);
+  if (ax < 0.01 && ay < 0.01) return cur;
+  const horiz = cur === 'left' || cur === 'right';
+  if (horiz ? ax >= ay * 0.7 : ax > ay * 1.43) return x > 0 ? 'right' : 'left';
+  return y > 0 ? 'down' : 'up';
+}
 function dirFrom(x, y, fallback) {
   if (Math.abs(x) < 0.01 && Math.abs(y) < 0.01) return fallback;
   return Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : (y > 0 ? 'down' : 'up');
@@ -339,9 +349,23 @@ function startRoll(a, ix, iy) {
   for (let i = 0; i < 6; i++) particles.push({ x: a.x + rand(-8, 8), y: a.y, vx: -a.rvx * 0.1 + rand(-20, 20), vy: rand(-25, -5), life: 0.4, t: 0, color: 'rgba(210,190,160,0.8)', r: rand(2, 4), flat: true });
 }
 
-function startAttack(a, [ix, iy]) {
+function nearestEnemy(a, range) {
+  let best = null, bd = range;
+  for (const e of enemies) {
+    if (e.state === 'dying' || e.spawnIn > 0) continue;
+    const d = dist(a, e);
+    if (d < bd) { bd = d; best = e; }
+  }
+  return best;
+}
+
+// 攻击自动瞄准附近怪物；附近没有怪物时才按面朝方向（或正在按的方向）出手
+function startAttack(a, [ix, iy], target) {
   if (a.state === 'attack' || a.state === 'roll' || a.dead) return;
-  if (Math.abs(ix) > 0.1 || Math.abs(iy) > 0.1) a.dir = dirFrom(ix, iy, a.dir);
+  const t = target || nearestEnemy(a, CHARS[a.key].aimRange);
+  a.target = t;
+  if (t) a.dir = dirFrom(t.x - a.x, t.y - a.y, a.dir);
+  else if (Math.abs(ix) > 0.1 || Math.abs(iy) > 0.1) a.dir = dirFrom(ix, iy, a.dir);
   a.state = 'attack'; a.frame = 0; a.t = 0; a.hitDone = false;
 }
 
@@ -351,32 +375,26 @@ function targets() { return [...dummies, ...enemies]; }
 function doHit(a) {
   const c = CHARS[a.key];
   const [dx, dy] = DIRV[a.dir];
+  const t = a.target && a.target.state !== 'dying' ? a.target : null; // 瞄准目标的当前位置
+  const ang = t ? Math.atan2(t.y - a.y, t.x - a.x) : Math.atan2(dy, dx);
+  const cx = Math.cos(ang), cy = Math.sin(ang);
   if (c.kind === 'melee') {
-    const hx = a.x + dx * c.reach, hy = a.y + dy * 26;
-    let hit = false;
+    const hx = a.x + cx * c.reach, hy = a.y + cy * 26;
+    const hitSet = new Set();
     for (const o of targets()) {
-      if (Math.hypot(o.x - hx, (o.y - hy) * 1.2) < 44) hit = damageTarget(o, rollDmg(c.dmg), a.x, a.y) || hit;
+      if (Math.hypot(o.x - hx, (o.y - hy) * 1.2) < 44 && damageTarget(o, rollDmg(c.dmg), a.x, a.y)) hitSet.add(o);
     }
-    if (hit) spawnSparkles(hx, hy - 20, '#bfe6ff', 8);
+    if (hitSet.size) spawnSparkles(hx, hy - 20, '#bfe6ff', 8);
+    // 剑气：穿透，近身已砍中的不再重复伤害
+    const w = c.wave;
+    projectiles.push({ team: 'player', kind: 'wave', x: a.x + cx * 18, y: a.y + cy * 10 + 1, h: 24, ang,
+      vx: cx * w.speed, vy: cy * w.speed, life: w.range / w.speed, maxLife: w.range / w.speed, dmg: w.dmg, r: 16, pierce: true, hitSet });
   } else {
-    // 火球：在朝向 40° 范围内自动瞄准最近的敌人
-    let ang = Math.atan2(dy, dx);
-    if (a.aim) ang = Math.atan2(a.aim.y - a.y, a.aim.x - a.x);
-    else {
-      let best = null, bd = c.reach;
-      for (const e of enemies) {
-        if (e.state === 'dying') continue;
-        const d = dist(a, e), ea = Math.atan2(e.y - a.y, e.x - a.x);
-        let diff = Math.abs(ea - ang); if (diff > Math.PI) diff = Math.PI * 2 - diff;
-        if (d < bd && diff < 0.7) { bd = d; best = ea; }
-      }
-      if (best !== null) ang = best;
-    }
     const ox = { down: 18, up: 14, left: -36, right: 36 }[a.dir];
     const h = { down: 2, up: 42, left: 28, right: 28 }[a.dir];
-    projectiles.push({ team: 'player', x: a.x + ox, y: a.y + 2 - (a.dir === 'up' ? 10 : 0), h, vx: Math.cos(ang) * 430, vy: Math.sin(ang) * 430, life: 0.9, dmg: c.dmg, r: 14, color: '#ffb347' });
+    projectiles.push({ team: 'player', x: a.x + ox, y: a.y + 2 - (a.dir === 'up' ? 10 : 0), h, vx: cx * 430, vy: cy * 430, life: 0.9, dmg: c.dmg, r: 14, color: '#ffb347' });
   }
-  a.aim = null;
+  a.target = null;
 }
 
 function spawnSparkles(x, y, color, n) {
@@ -482,7 +500,7 @@ function animate(a, dt, mx, my) {
     return;
   }
   if (Math.abs(mx) > 0.05 || Math.abs(my) > 0.05) {
-    a.dir = dirFrom(mx, my, a.dir);
+    a.dir = stickyDir(mx, my, a.dir);
     if (a.state !== 'walk') { a.state = 'walk'; a.t = 0; }
     a.t += dt;
     a.frame = Math.floor(a.t * 8) % 4;
@@ -584,46 +602,58 @@ function update(dt) {
 function updateFollower(dt) {
   const p = player(), f = follower();
   f.aiCd -= dt;
-  if (f.state === 'attack') { animate(f, dt, 0, 0); return; }
+  if (f.state === 'attack') { animate(f, dt, 0, 0); f.svx = f.svy = 0; return; }
   if (!f.dead && f.aiCd <= 0) {
     const c = CHARS[f.key];
-    let best = null, bd = c.kind === 'melee' ? 58 : 280;
-    for (const e of enemies) if (e.state !== 'dying' && e.spawnIn <= 0 && dist(f, e) < bd) { bd = dist(f, e); best = e; }
+    const best = nearestEnemy(f, c.kind === 'melee' ? 150 : 280);
     if (best) {
-      f.dir = dirFrom(best.x - f.x, best.y - f.y, f.dir);
-      f.aim = { x: best.x, y: best.y };
-      startAttack(f, [0, 0]);
-      f.aiCd = c.kind === 'melee' ? 0.8 : 1.3;
+      startAttack(f, [0, 0], best);
+      f.aiCd = c.kind === 'melee' ? 0.9 : 1.3;
       return;
     }
   }
   const d = dist(p, f);
-  if (d > 46 && trail.length) {
+  // 迟滞：离远了才开始跟，追到足迹目标点才停，避免在阈值附近反复走停
+  if (!f.following && d > 52) f.following = true;
+  let mvx = 0, mvy = 0;
+  if (f.following && trail.length) {
     let target = trail[0];
     for (let i = trail.length - 1; i >= 0; i--) {
       if (Math.hypot(trail[i][0] - p.x, trail[i][1] - p.y) >= 40) { target = trail[i]; break; }
     }
     const tx = target[0] - f.x, ty = target[1] - f.y, tl = Math.hypot(tx, ty);
-    if (tl > 1) {
-      const step = Math.min(tl, CHARS[f.key].speed * (buffs.haste > 0 ? 1.35 : 1) * 1.15 * dt * (d > 120 ? 1.8 : 1));
-      f.x += tx / tl * step; f.y += ty / tl * step;
-      animate(f, dt, tx / tl, ty / tl);
-    } else animate(f, dt, 0, 0);
+    if (tl > 0.5) {
+      const spd = CHARS[f.key].speed * (buffs.haste > 0 ? 1.35 : 1) * (d > 120 ? 2 : 1.2);
+      const step = Math.min(tl, spd * dt);
+      mvx = tx / tl * step; mvy = ty / tl * step;
+      f.x += mvx; f.y += mvy;
+    } else if (p.state !== 'walk' && p.state !== 'roll') f.following = false;
     while (trail.length > 1 && Math.hypot(trail[0][0] - f.x, trail[0][1] - f.y) < 4) trail.shift();
+  } else if (!trail.length) f.following = false;
+  // 平滑后的速度决定朝向和是否播放走路动画
+  const k = 1 - Math.exp(-dt * 10);
+  f.svx += (mvx / dt - f.svx) * k; f.svy += (mvy / dt - f.svy) * k;
+  f.still = Math.hypot(mvx, mvy) / dt > 12 ? 0 : f.still + dt;
+  if (f.still < 0.18) {
+    f.dir = stickyDir(f.svx, f.svy, f.dir);
+    if (f.state !== 'walk') { f.state = 'walk'; f.t = 0; }
+    f.t += dt; f.frame = Math.floor(f.t * 8) % 4;
   } else {
-    animate(f, dt, 0, 0);
-    if (d < 60) f.dir = dirFrom(p.x - f.x, p.y - f.y, f.dir);
+    f.state = 'idle'; f.frame = 0; f.t = 0;
+    if (p.state === 'idle' && d < 80) f.dir = stickyDir(p.x - f.x, p.y - f.y, f.dir);
   }
 }
 
 function updateProjectiles(dt) {
   for (const pr of projectiles) {
     pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.life -= dt;
-    const c2 = pr.team === 'player' ? ['#ffb347', '#ff6a2a'] : ['#c9a3ff', '#7d4fc9'];
-    particles.push({ x: pr.x + rand(-3, 3), y: pr.y - pr.h + rand(-3, 3), vx: rand(-15, 15), vy: rand(-30, -5), life: 0.3, t: 0, color: c2[Math.random() < 0.5 ? 0 : 1], r: rand(1.5, 3.5), flat: true });
+    const c2 = pr.kind === 'wave' ? ['#e6f6ff', '#7fc8ff'] : pr.team === 'player' ? ['#ffb347', '#ff6a2a'] : ['#c9a3ff', '#7d4fc9'];
+    if (pr.kind !== 'wave' || Math.random() < 0.6) particles.push({ x: pr.x + rand(-3, 3), y: pr.y - pr.h + rand(-3, 3), vx: rand(-15, 15), vy: rand(-30, -5), life: 0.3, t: 0, color: c2[Math.random() < 0.5 ? 0 : 1], r: rand(1.5, 3.5), flat: true });
     if (pr.team === 'player') {
       for (const o of targets()) {
-        if (Math.hypot(o.x - pr.x, (o.y - pr.y) * 1.4) < 26 && damageTarget(o, rollDmg(pr.dmg), pr.x - pr.vx, pr.y - pr.vy)) {
+        if (pr.pierce && pr.hitSet.has(o)) continue;
+        if (Math.hypot(o.x - pr.x, (o.y - pr.y) * 1.4) < (pr.pierce ? 30 : 26) && damageTarget(o, rollDmg(pr.dmg), pr.x - pr.vx, pr.y - pr.vy)) {
+          if (pr.pierce) { pr.hitSet.add(o); spawnSparkles(o.x, o.y - 14, '#bfe6ff', 8); continue; }
           pr.life = 0; spawnSparkles(pr.x, pr.y - pr.h, '#ffa23a', 18); break;
         }
       }
@@ -784,6 +814,20 @@ function drawDummy(d) {
 
 function drawProjectile(pr) {
   const x = pr.x, y = pr.y - pr.h, r = pr.r;
+  if (pr.kind === 'wave') { // 月牙形剑气
+    drawShadow(pr.x, pr.y, 8);
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, pr.life / 0.12) * 0.95;
+    ctx.translate(x, y); ctx.rotate(pr.ang); ctx.lineCap = 'round';
+    const grow = 1 + 0.45 * (1 - pr.life / pr.maxLife);
+    ctx.scale(grow, grow);
+    ctx.beginPath(); ctx.arc(-10, 0, 20, -1.2, 1.2);
+    ctx.lineWidth = 11; ctx.strokeStyle = 'rgba(80,160,255,0.35)'; ctx.stroke();
+    ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(150,210,255,0.95)'; ctx.stroke();
+    ctx.lineWidth = 2.4; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+    ctx.restore();
+    return;
+  }
   drawShadow(pr.x, pr.y, r * 0.5);
   const g = ctx.createRadialGradient(x, y, 0, x, y, r);
   if (pr.team === 'player') {
