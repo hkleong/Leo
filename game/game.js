@@ -360,13 +360,12 @@ function nearestEnemy(a, range) {
   return best;
 }
 
-// 攻击自动瞄准附近怪物；附近没有怪物时才按面朝方向（或正在按的方向）出手
+// 攻击自动锁定附近怪物：人物不转身，攻击自己飞向怪物；附近没有怪物时才朝面朝方向出手
 function startAttack(a, [ix, iy], target) {
   if (a.state === 'attack' || a.state === 'roll' || a.dead) return;
   const t = target || nearestEnemy(a, CHARS[a.key].aimRange);
   a.target = t;
-  if (t) a.dir = dirFrom(t.x - a.x, t.y - a.y, a.dir);
-  else if (Math.abs(ix) > 0.1 || Math.abs(iy) > 0.1) a.dir = dirFrom(ix, iy, a.dir);
+  if (!t && (Math.abs(ix) > 0.1 || Math.abs(iy) > 0.1)) a.dir = dirFrom(ix, iy, a.dir);
   a.state = 'attack'; a.frame = 0; a.t = 0; a.hitDone = false;
 }
 
@@ -376,8 +375,10 @@ function targets() { return [...dummies, ...enemies]; }
 function doHit(a) {
   const c = CHARS[a.key];
   const [dx, dy] = DIRV[a.dir];
-  const t = a.target && a.target.state !== 'dying' ? a.target : null; // 瞄准目标的当前位置
+  const t = a.target && a.target.state !== 'dying' ? a.target : null; // 锁定目标（用它的当前位置）
   const ang = t ? Math.atan2(t.y - a.y, t.x - a.x) : Math.atan2(dy, dx);
+  // 有目标时延长飞行时间，保证能追上目标
+  const lifeFor = (speed, base, x, y) => t ? Math.max(base, (Math.hypot(t.x - x, t.y - y) + 40) / speed) : base;
   const cx = Math.cos(ang), cy = Math.sin(ang);
   if (c.kind === 'melee') {
     const hx = a.x + cx * c.reach, hy = a.y + cy * 26;
@@ -388,12 +389,17 @@ function doHit(a) {
     if (hitSet.size) spawnSparkles(hx, hy - 20, '#bfe6ff', 8);
     // 剑气：穿透，近身已砍中的不再重复伤害
     const w = c.wave;
-    projectiles.push({ team: 'player', kind: 'wave', x: a.x + cx * 18, y: a.y + cy * 10 + 1, h: 24, ang,
-      vx: cx * w.speed, vy: cy * w.speed, life: w.range / w.speed, maxLife: w.range / w.speed, dmg: w.dmg, r: 16, pierce: true, hitSet });
+    const wx = a.x + cx * 18, wy = a.y + cy * 10 + 1, wl = lifeFor(w.speed, w.range / w.speed, wx, wy);
+    projectiles.push({ team: 'player', kind: 'wave', x: wx, y: wy, h: 24, ang, speed: w.speed, target: t,
+      vx: cx * w.speed, vy: cy * w.speed, life: wl, maxLife: wl, dmg: w.dmg, r: 16, pierce: true, hitSet });
   } else {
     const ox = { down: 18, up: 14, left: -36, right: 36 }[a.dir];
     const h = { down: 2, up: 42, left: 28, right: 28 }[a.dir];
-    projectiles.push({ team: 'player', x: a.x + ox, y: a.y + 2 - (a.dir === 'up' ? 10 : 0), h, vx: cx * 430, vy: cy * 430, life: 0.9, dmg: c.dmg, r: 14, color: '#ffb347' });
+    // 火球从法杖所在位置（面朝方向）发出，再飞向目标
+    const fx = a.x + ox, fy = a.y + 2 - (a.dir === 'up' ? 10 : 0);
+    const fa = t ? Math.atan2(t.y - fy, t.x - fx) : ang;
+    projectiles.push({ team: 'player', x: fx, y: fy, h, speed: 430, target: t, vx: Math.cos(fa) * 430, vy: Math.sin(fa) * 430,
+      life: lifeFor(430, 0.9, fx, fy), dmg: c.dmg, r: 14, color: '#ffb347' });
   }
   a.target = null;
 }
@@ -647,6 +653,15 @@ function updateFollower(dt) {
 
 function updateProjectiles(dt) {
   for (const pr of projectiles) {
+    // 追踪：朝锁定目标转向（剑气打中目标后不再追踪，继续直飞）
+    const tg = pr.target;
+    if (tg && tg.state !== 'dying' && !(pr.hitSet && pr.hitSet.has(tg))) {
+      const cur = Math.atan2(pr.vy, pr.vx), want = Math.atan2(tg.y - pr.y, tg.x - pr.x);
+      let diff = want - cur; while (diff > Math.PI) diff -= Math.PI * 2; while (diff < -Math.PI) diff += Math.PI * 2;
+      const turn = 14 * dt, na = cur + Math.max(-turn, Math.min(turn, diff));
+      pr.vx = Math.cos(na) * pr.speed; pr.vy = Math.sin(na) * pr.speed;
+      if (pr.kind === 'wave') pr.ang = na;
+    }
     pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.life -= dt;
     const c2 = pr.kind === 'wave' ? ['#e6f6ff', '#7fc8ff'] : pr.team === 'player' ? ['#ffb347', '#ff6a2a'] : ['#c9a3ff', '#7d4fc9'];
     if (pr.kind !== 'wave' || Math.random() < 0.6) particles.push({ x: pr.x + rand(-3, 3), y: pr.y - pr.h + rand(-3, 3), vx: rand(-15, 15), vy: rand(-30, -5), life: 0.3, t: 0, color: c2[Math.random() < 0.5 ? 0 : 1], r: rand(1.5, 3.5), flat: true });
@@ -903,4 +918,4 @@ function loop(now) {
   requestAnimationFrame(t => { last = t; requestAnimationFrame(loop); });
 })();
 
-window.__game = { get drops() { return drops; }, get coins() { return coins; }, buffs, get party() { return party; }, get enemies() { return enemies; }, get leader() { return leader; }, get kills() { return kills; }, hurtPlayer };
+window.__game = { spawnEnemy, get drops() { return drops; }, get coins() { return coins; }, buffs, get party() { return party; }, get enemies() { return enemies; }, get leader() { return leader; }, get kills() { return kills; }, hurtPlayer };
