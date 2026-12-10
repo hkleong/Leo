@@ -91,6 +91,18 @@ for n, x0, y0, x1, y1, cnt in pcomps:
         crop[..., 3] = np.where(m[by0:by1, bx0:bx1], crop[..., 3], 0)
         props.append((crop, x0 + bx0, sy0 + by0, sy0 + by1))
 
+# 3) 城门：取结构层里城门本身的像素（门洞是透明的），按城墙前沿排序。
+#    以前用底图矩形，门洞里的路面会被画到穿门而过的人身上。
+ST = np.asarray(layer('02_Structures'))
+for (x0, y0, x1, y1), base in [((1150, 15, 1410, 215), 178),     # 北门
+                               ((1150, 1130, 1410, 1300), 1292), # 南门
+                               ((60, 560, 260, 760), 790),       # 西门
+                               ((2300, 560, 2500, 760), 790)]:   # 东门
+    crop = ST[y0:y1, x0:x1].copy()
+    ys, xs = np.nonzero(crop[..., 3] > 0)
+    bx0, bx1, by0, by1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    props.append((crop[by0:by1, bx0:bx1], x0 + bx0, y0 + by0, base))
+
 # 货架法打包成图集
 props.sort(key=lambda p: -p[0].shape[0])
 AW, x, y, rowh, placed = 1024, 0, 0, 0, []

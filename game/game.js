@@ -9,7 +9,7 @@ const MAPS = {
     dummies: [[1180, 1000], [1380, 1000]], spawnMinY: 1450,
     canopy: { img: 'assets/world_canopy.webp', y: 0 }, // 城外与南边森林的树冠：始终画在角色之上
     props: { img: 'assets/world_props.webp', json: 'assets/world_props.json' }, // 城内树木：按底边与角色前后排序
-    occluders: [[1150, 40, 1410, 125, 170], [1150, 1140, 1410, 1225, 1292], [85, 580, 232, 708, 790], [2330, 580, 2478, 708, 790]] },
+    occluders: [] }, // 城门遮挡改由 world_props（结构层抠出的城门）负责
   city: { img: 'assets/city.webp', walk: 'assets/city_walk.png', w: 1536, h: 1024, scale: 2, cell: 4,
     start: [768, 640], dummies: [[700, 640], [840, 640]],
     // 前景遮挡：[x0, y0, x1, y1, 基线y]。脚底在基线以北的角色会被这块底图盖住（穿过城门时被门楼挡住）
@@ -1073,7 +1073,7 @@ function render() {
     for (const [ax, ay, w, h, wx, wy, base] of props) {
       if (wx > vx1 || wx + w < vx0 || wy > vy1 || wy + h < vy0) continue;
       const lx = L.x / k, ly = L.y / k;
-      const behind = ly < base && lx > wx - 4 && lx < wx + w + 4 && ly - 50 / k < wy + h && ly > wy - 10;
+      const behind = w * h < 25000 && ly < base && lx > wx - 4 && lx < wx + w + 4 && ly - 50 / k < wy + h && ly > wy - 10;
       list.push({ y: base * k, draw: () => {
         ctx.imageSmoothingEnabled = false;
         if (behind) ctx.globalAlpha = 0.55;
