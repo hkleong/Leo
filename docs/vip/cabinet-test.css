@@ -1366,3 +1366,23 @@ html:not(.on-thor) .toast { border-radius: 16px !important; border: 1px solid rg
 @keyframes updIn { from { opacity: 0; transform: translate(-50%, -10px); } }
 .dr-upd-dot { width: 8px; height: 8px; margin-left: auto; border-radius: 50%; background: #ff5a5a; box-shadow: 0 0 8px rgba(255,90,90,.7); }
 .dr-upd-dot[hidden] { display: none; }
+
+/* v2.0.0: 21点 loading screen (same glass look and bar as the slot's), a felt table with A♠ K♥ */
+.tn-load.bj-load { background: radial-gradient(60% 40% at 85% 0%, rgba(212,175,55,.16), transparent 70%), radial-gradient(70% 45% at 50% 38%, rgba(30,120,80,.22), transparent 70%), #07070a !important; }
+.bjl-art { position: relative; display: block; width: 100%; aspect-ratio: 900 / 520; }
+.bjl-felt { position: absolute; left: 4%; right: 4%; top: 8%; bottom: 6%; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 9%; gap: 4px; border-radius: 0 0 50% 50% / 0 0 72% 72%;
+  background: radial-gradient(90% 80% at 50% 20%, #23845a, #11563a 62%, #0a3524); border: 1px solid rgba(255,255,255,.14); box-shadow: inset 0 0 0 7px #3a2412, inset 0 0 0 8px rgba(242,210,122,.55), 0 18px 44px rgba(0,0,0,.7), 0 0 30px rgba(40,160,100,.25);
+  animation: bjlGlow 2s ease-in-out infinite alternate; }
+.bjl-felt b { font: 700 clamp(10px, 3.2vw, 14px)/1 var(--display); letter-spacing: .14em; color: #f2d27a; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.bjl-felt small { font: 600 clamp(7px, 2vw, 9px)/1 var(--display); letter-spacing: .16em; color: rgba(242,210,122,.7); }
+@keyframes bjlGlow { to { box-shadow: inset 0 0 0 7px #3a2412, inset 0 0 0 8px rgba(242,210,122,.75), 0 18px 44px rgba(0,0,0,.7), 0 0 44px rgba(60,200,130,.4); } }
+.bjl-card { position: absolute; top: 40%; width: 22%; aspect-ratio: 5 / 7; border-radius: 8px; background: linear-gradient(160deg, #fffdf6, #ece4d0); box-shadow: 0 10px 22px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.12); display: grid; place-items: center; animation: bjlDeal .6s cubic-bezier(.2,.8,.3,1.2) both; }
+.bjl-card b { position: absolute; left: 10%; top: 6%; font: 700 clamp(13px, 4.4vw, 20px)/1 var(--display); }
+.bjl-card i { font-style: normal; font-size: clamp(24px, 8vw, 38px); line-height: 1; }
+.bjl-card.c1 { left: 30%; transform: rotate(-9deg); color: #17171b; }
+.bjl-card.c2 { left: 48%; transform: rotate(8deg); color: #c41f2b; animation-delay: .18s; }
+@keyframes bjlDeal { from { opacity: 0; translate: 0 -40px; } }
+.bjl-title { display: grid; justify-items: center; gap: 4px; }
+.bjl-title b { font: 700 clamp(34px, 11vw, 52px)/1 var(--display); letter-spacing: .06em; background: linear-gradient(180deg, #fff3c4, #f2d27a 45%, #b8862b); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 12px rgba(0,0,0,.8)); }
+.bjl-title small { font: 600 12px/1 var(--display); letter-spacing: .4em; color: #b9ae92; }
+@media (prefers-reduced-motion: reduce) { .bjl-felt, .bjl-card { animation: none; } }
