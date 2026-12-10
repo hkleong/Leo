@@ -263,8 +263,8 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid', 'pid', 'email', 'name', 'rm', 'ref', 'status', 'created', 'pack', 'shot'])
         && request.resource.data.rm is number && request.resource.data.rm > 0 && request.resource.data.rm <= 100000
         && request.resource.data.ref is string && request.resource.data.ref.size() <= 60
-        // v2.0.4: an NN package (50/100/200/500) is paid at RM 1 per NN
-        && (!('pack' in request.resource.data) || (request.resource.data.pack in [50, 100, 200, 500] && request.resource.data.rm == request.resource.data.pack))
+        // v2.0.4: an NN package (50/100/200/500, 1000 since v2.0.8) is paid at RM 1 per NN
+        && (!('pack' in request.resource.data) || (request.resource.data.pack in [50, 100, 200, 500, 1000] && request.resource.data.rm == request.resource.data.pack))
         && (!('shot' in request.resource.data) || request.resource.data.shot is bool);
       allow read: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid) || isMyDownline(resource.data.uid);
       allow update: if isAdmin();
