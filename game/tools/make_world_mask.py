@@ -1,5 +1,7 @@
 """生成城镇+森林大地图的可行走遮罩。
-用法: python3 make_world_mask.py <tiles目录> <输出目录>
+用法: python3 make_world_mask.py <tiles目录> <输出目录> [分层森林目录]
+给了分层森林目录时：底图的森林部分用「地面+树干」，树冠另存为 world_canopy.webp（画在角色之上），
+树干根部做成碰撞。
 输出: world.webp（拼好的底图）、world_walk.png（玩家可走）、world_enemy.png（怪物可走：只在森林）、world_ov.png（预览）
 遮罩每像素 = 底图 4×4 像素。"""
 import json, sys
@@ -12,6 +14,21 @@ L = json.load(open(f'{SRC}/Tile_Layout.json'))
 W, H = L['canvas']
 img = Image.new('RGB', (W, H))
 for t in L['tiles']: img.paste(Image.open(f"{SRC}/{t['file']}").convert('RGB'), (t['x'], t['y']))
+LAY = sys.argv[3] if len(sys.argv) > 3 else None
+trunk_alpha = None
+if LAY:
+    LL = json.load(open(f'{LAY}/Tile_Layers.json'))
+    ys = [t['y'] for t in LL['tiles']]; CANOPY_Y = min(ys)
+    canopy = Image.new('RGBA', (W, H - CANOPY_Y), (0, 0, 0, 0))
+    trunk_alpha = Image.new('L', (W, H), 0)
+    for t in LL['tiles']:
+        f = f"{LAY}/{t['folder']}"
+        g = Image.open(f'{f}/01_Ground.png').convert('RGBA'); tr = Image.open(f'{f}/02_Trunks.png').convert('RGBA')
+        img.paste(Image.alpha_composite(g, tr).convert('RGB'), (t['x'], t['y']))
+        canopy.paste(Image.open(f'{f}/03_Foreground_Canopies.png').convert('RGBA'), (t['x'], t['y'] - CANOPY_Y))
+        trunk_alpha.paste(tr.getchannel('A'), (t['x'], t['y']))
+    canopy.save(f'{OUT}/world_canopy.webp', quality=88, method=6)
+    print('canopy top y', CANOPY_Y)
 CS = 4; gw, gh = W // CS, H // CS
 
 def shape(draw_fn):
@@ -76,6 +93,26 @@ city |= grid(add, 60)
 forest = ~dil(city_outer, 1)
 pond = grid(shape(lambda d: d.ellipse((205, 1650, 470, 1825), fill=255)))
 forest &= ~pond
+if trunk_alpha is not None:
+    # 树干碰撞：每棵树干只取最下面 ~35%（根部），角色可以从树干后面走过
+    tg = np.asarray(trunk_alpha).reshape(gh, CS, gw, CS).max((1, 3)) > 100
+    seen_t = np.zeros_like(tg); trunk_block = np.zeros_like(tg)
+    for y0, x0 in zip(*np.nonzero(tg)):
+        if seen_t[y0, x0]: continue
+        comp = []; q = deque([(y0, x0)]); seen_t[y0, x0] = True
+        while q:
+            y, x = q.popleft(); comp.append((y, x))
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    ny, nx = y + dy, x + dx
+                    if 0 <= ny < gh and 0 <= nx < gw and tg[ny, nx] and not seen_t[ny, nx]: seen_t[ny, nx] = True; q.append((ny, nx))
+        ys_ = [c[0] for c in comp]; top, bot = min(ys_), max(ys_)
+        if bot - top < 3: continue                      # 太小的碎片忽略
+        cut = bot - max(2, round((bot - top) * 0.35))
+        for y, x in comp:
+            if y >= cut: trunk_block[y, x] = True
+    forest &= ~trunk_block
+    print('trunk blocks', int(trunk_block.sum()))
 
 gates = grid(shape(lambda d: [d.rectangle(g, fill=255) for g in GATES]))
 walk = city | forest | gates
