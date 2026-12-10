@@ -27,7 +27,9 @@ const THC = {
 const STAKES = [0.5, 1, 2, 5, 10, 20];
 const MACHINES = ["1", "2", "3"];
 // v2.0.0: the big 雷球 (×50 and up) come up less often, so the very big rounds are rarer
-const MAX_WIN = 200;           // one round pays at most this many times the bet (v2.0.14: was 5000)
+// v2.1.1: once a round has won MAX_WIN× the bet, its remaining free spins win nothing; the spin that crosses it pays in
+// full. HARD_WIN is the most one round can ever pay.
+const MAX_WIN = 200, HARD_WIN = 250;
 const COLS = 6, ROWS = 5;
 const r2 = (x) => Math.round(x * 100) / 100;
 
@@ -41,14 +43,18 @@ const pay = (k, n) => { const p = THC.PAY[k]; if (!p || n < 8) return 0; return 
 const code = (c) => (c.k === "M" ? "M" + c.v : c.k);
 
 // the whole round for a bet of 1. rnd(n) gives an integer in [0, n).
-function playRound(mode, rnd) {
+// cap (v2.1.1): once the round has won this much, the free spins still to come are dealt as spins that win nothing
+// (and give no more free spins), so what the player watches stops where the pay stops
+function playRound(mode, rnd, cap = Infinity) {
   let table = mode === "ante" ? TABS.ante : TABS.base;
   const draw = () => { const k = pick(table, rnd); return k === "M" ? { k, v: THC.MULTS[+pick(TABS.mult, rnd)][0] } : { k }; };
   const spins = [];
   // one spin: returns { raw, msum, stars }; its symbols go into spins
-  function spin(scatters) {
+  const quiet = (g) => { const cnt = {}; g.forEach((col) => col.forEach((x) => { cnt[x.k] = (cnt[x.k] || 0) + 1; })); return !Object.keys(cnt).some((k) => pay(k, cnt[k])) && (cnt.S || 0) < 3; };
+  function spin(scatters, dead) {
     const out = [];
     let g = Array.from({ length: COLS }, () => Array.from({ length: ROWS }, draw));
+    for (let t = 0; dead && !quiet(g) && t < 500; t++) g = Array.from({ length: COLS }, () => Array.from({ length: ROWS }, draw));
     if (scatters) { let have = g.flat().filter((c) => c.k === "S").length; while (have < scatters) { const c = rnd(COLS), r = rnd(ROWS); if (g[c][r].k !== "S") { g[c][r] = { k: "S" }; have++; } } }
     g.forEach((col) => col.forEach((x) => out.push(code(x))));
     let raw = 0;
@@ -71,7 +77,7 @@ function playRound(mode, rnd) {
     let left = THC.FS, acc = 0;
     while (left > 0) {
       left--;
-      const r = spin(0);
+      const r = spin(0, win >= cap);
       if (r.raw && r.msum) acc += r.msum;
       win += r.raw * (acc || 1);
       if (r.stars >= 3) left += THC.FS_RE;
@@ -94,9 +100,9 @@ module.exports = function makeThor(db) {
     if (!STAKES.includes(bet)) throw new HttpsError("invalid-argument", "bet");
     if (!["spin", "ante", "buy"].includes(mode)) throw new HttpsError("invalid-argument", "mode");
     const price = cost(bet, mode);
-    const R = playRound(mode, rnd);
+    const R = playRound(mode, rnd, MAX_WIN);
     let total = r2(R.win * bet), capped = false;
-    if (total > MAX_WIN * bet) { total = r2(MAX_WIN * bet); capped = true; }
+    if (total > HARD_WIN * bet) { total = r2(HARD_WIN * bet); capped = true; }
     // the day's total and the cap are shared by every player: read them before the transaction, so many players
     // spinning at once don't queue on that one document (the total itself is still added to inside, without a read)
     const now = Date.now(), dRef = db.doc("vipday/" + dayId(now));
