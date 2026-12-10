@@ -248,11 +248,25 @@ service cloud.firestore {
       allow create: if request.auth != null
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'pending'
-        && request.resource.data.keys().hasOnly(['uid', 'pid', 'email', 'name', 'rm', 'ref', 'status', 'created'])
+        && request.resource.data.keys().hasOnly(['uid', 'pid', 'email', 'name', 'rm', 'ref', 'status', 'created', 'pack', 'shot'])
         && request.resource.data.rm is number && request.resource.data.rm > 0 && request.resource.data.rm <= 100000
-        && request.resource.data.ref is string && request.resource.data.ref.size() <= 60;
+        && request.resource.data.ref is string && request.resource.data.ref.size() <= 60
+        // v2.0.4: an NN package (50/100/200/500) is paid at RM 1 per NN
+        && (!('pack' in request.resource.data) || (request.resource.data.pack in [50, 100, 200, 500] && request.resource.data.rm == request.resource.data.pack))
+        && (!('shot' in request.resource.data) || request.resource.data.shot is bool);
       allow read: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid) || isMyDownline(resource.data.uid);
       allow update: if isAdmin();
+    }
+
+    // v2.0.4: the payment screenshot of an order (receipts/{orderId}: uid, data = JPEG data URL, at), sent with the order
+    match /receipts/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'data', 'at'])
+        && request.resource.data.data is string && request.resource.data.data.size() <= 950000
+        && getAfter(/databases/$(database)/documents/orders/$(id)).data.uid == request.auth.uid;
+      allow read: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow update, delete: if isAdmin();
     }
 
     // v1.4.9: the lobby's ad banner (ads/{id}: kind, data, order, active, at); everyone sees them, the admin manages them
