@@ -8,7 +8,7 @@
 import json, sys
 from collections import deque
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 src, forest_canopy, out = sys.argv[1].rstrip('/') + '/', sys.argv[2], sys.argv[3].rstrip('/') + '/'
 meta = json.load(open(src + 'Tile_Layers.json'))
@@ -91,17 +91,35 @@ for n, x0, y0, x1, y1, cnt in pcomps:
         crop[..., 3] = np.where(m[by0:by1, bx0:bx1], crop[..., 3], 0)
         props.append((crop, x0 + bx0, sy0 + by0, sy0 + by1))
 
-# 3) 城门：取结构层里城门本身的像素（门洞是透明的），按城墙前沿排序。
-#    以前用底图矩形，门洞里的路面会被画到穿门而过的人身上。
+# 3) 城门：取结构层里城门本身的像素，按城墙前沿排序。
+#    结构层里南北门的门洞被抠成了三角形，和画面上的拱门对不上：先把三角形补回（用合成图的像素），
+#    再按真正的拱形（矩形 + 半椭圆）挖出门洞。门洞透明，人走在门洞里只被拱顶挡住头部。
 ST = np.asarray(layer('02_Structures'))
-for (x0, y0, x1, y1), base in [((1150, 15, 1410, 215), 178),     # 北门
-                               ((1150, 1130, 1410, 1300), 1292), # 南门
-                               ((60, 560, 260, 760), 790),       # 西门
-                               ((2300, 560, 2500, 760), 790)]:   # 东门
+COMP = np.asarray(Image.alpha_composite(Image.alpha_composite(layer('01_Ground'), layer('02_Structures')), fg))
+GATES = [  # 区域, 排序底边, 需要补实的墙面多边形, 拱门 (中心x, 拱顶y, 起拱y, 半宽)
+    ((1150, 15, 1410, 215), 178, [(1236, 100), (1324, 100), (1324, 171), (1236, 171)], (1280, 126, 151, 33)),     # 北门
+    ((1150, 1130, 1410, 1300), 1292, [(1228, 1288), (1228, 1208), (1281, 1175), (1334, 1208), (1334, 1288)], (1283, 1234, 1259, 34)),  # 南门
+    ((60, 560, 260, 760), 790, None, None),       # 西门（侧面）
+    ((2300, 560, 2500, 760), 790, None, None),    # 东门（侧面）
+]
+for (x0, y0, x1, y1), base, wall, arch in GATES:
     crop = ST[y0:y1, x0:x1].copy()
+    if wall:
+        hole = Image.new('L', (x1 - x0, y1 - y0), 0); dh = ImageDraw.Draw(hole)
+        fill = Image.new('L', (x1 - x0, y1 - y0), 0)
+        ImageDraw.Draw(fill).polygon([(px - x0, py - y0) for px, py in wall], fill=255)
+        cx, top, spring, rx = arch
+        dh.rectangle((cx - rx - x0, spring - y0, cx + rx - x0, y1 - y0), fill=255)
+        dh.ellipse((cx - rx - x0, top - y0, cx + rx - x0, spring + (spring - top) - y0), fill=255)
+        fillm = np.asarray(fill) > 0
+        crop[fillm] = COMP[y0:y1, x0:x1][fillm]
+        crop[np.asarray(hole) > 0, 3] = 0
     ys, xs = np.nonzero(crop[..., 3] > 0)
     bx0, bx1, by0, by1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
     props.append((crop[by0:by1, bx0:bx1], x0 + bx0, y0 + by0, base))
+    if wall and len(sys.argv) > 4:  # 预览
+        v = Image.alpha_composite(Image.new('RGBA', crop.shape[1::-1], (255, 0, 255, 255)), Image.fromarray(crop))
+        v.crop((1216 - x0, 75 if y0 < 100 else 25, 1348 - x0, y1 - y0)).resize((300, 270), Image.NEAREST).save(sys.argv[4] + f'_{y0}.png')
 
 # 货架法打包成图集
 props.sort(key=lambda p: -p[0].shape[0])
