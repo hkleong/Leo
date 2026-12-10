@@ -3041,7 +3041,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
         <li>Free spins: more thunder orbs. Every winning spin adds the orbs on screen to a total multiplier that multiplies every later win (it only goes up). 3 or more shields give 5 more spins.</li>
         <li>Buy free spins: pay 88 × the bet to go straight to 15 free spins.</li>
         <li>Ante: pay 25% more per spin and shields land more often (free spins about every 180 spins instead of every 370); free spins can't be bought with ante on.</li>
-        <li>Once a round (with its free spins) has won 200 × the bet, its remaining free spins win nothing; one round wins at most 5000 × the bet. Every round is drawn by the server and the chips are settled at once.</li>
+        <li>Once a round (with its free spins) has won 200 × the bet, its remaining free spins win nothing; one round wins at most 250 × the bet. Every round is drawn by the server and the chips are settled at once.</li>
       </ul>
       <h4>Pays (× the bet, 8–9 / 10–11 / 12+)</h4>
       <table id="tnPayTable"></table>
@@ -4280,7 +4280,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
   $("#drVer").addEventListener("click", () => drClose(() => { $("#verSheet").hidden = false; }));
   /* update check: an installed app (desktop or phone) may stay open for days and keep the copy it saved,
      so it asks the website now and then whether a newer build is out, and 检查更新 clears the saved copy and reloads */
-  const APP_BUILD = "58153bdaa342de8f5b";   // build_app.py writes the build's content hash here
+  const APP_BUILD = "86155b829f42de8f5b";   // build_app.py writes the build's content hash here
   let updBusy = false, updLast = 0;
   async function updLatest() {
     // ?clock= goes past the service worker straight to the website; no-store past the browser cache
@@ -8579,7 +8579,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
       await sleep(tnT(900));
       const f = await tnFree(); total += f; notes.push((EN ? `Free spins +` : "免费旋转 +") + fmt(f));
     }
-    // the server's sum is what was paid (one round pays at most 5000× the bet)
+    // the server's sum is what was paid (one round pays at most 250× the bet)
     total = r2(R.total);
     // capped round: show only what was actually paid, so the step amounts don't add up past it
     if (R.capped) notes.splice(0, notes.length, EN ? `Win +${fmt(total)}` : "赢 +" + fmt(total));
