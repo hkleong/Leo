@@ -3,6 +3,7 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+  "正在加载 21点": "Loading Blackjack",
   "有新版本，点这里更新": "A new version is out, tap to update",
   "检查更新": "Check for updates",
   "全新现代玻璃风格：大厅、牌桌、加载画面统一换新；水晶筹码；毛玻璃下注区，赢的一格有金色光圈，停止下注时下注区变暗": "All-new modern glass look: lobby, tables and loading screens restyled; crystal chips; frosted-glass bet spots with a gold ring round the winner, dimmed while bets are closed",
