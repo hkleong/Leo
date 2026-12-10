@@ -1551,8 +1551,13 @@ html:not(.on-thor) .toast { border-radius: 16px !important; border: 1px solid rg
 .ad-rp-per > :not(button) { border-radius: 10px !important; }
 
 /* v2.0.8: the 1000 NN package fills a whole row */
-.pay-pack.pp-big { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 8px; padding: 16px 12px; border-color: rgba(247,226,160,.4); background: linear-gradient(160deg, rgba(247,226,160,.14), rgba(255,255,255,.03)); }
-.pay-pack.pp-big small { margin: 0 0 0 6px; }
+/* v2.0.10: same size as the others, alone on the top row, a purple ring */
+.pay-packs .pay-pack { padding-top: 24px; }
+.pay-pack.pp-big { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); border-color: #b77bff; box-shadow: 0 0 0 2px rgba(183,123,255,.45), 0 0 22px rgba(160,90,255,.55); animation: ppRing 1.8s ease-in-out infinite alternate; }
+.pay-pack.pp-big[aria-checked="true"] { border-color: #d2a8ff; box-shadow: 0 0 0 3px rgba(200,150,255,.7), 0 0 30px rgba(170,100,255,.75), 0 8px 22px rgba(0,0,0,.4); }
+@keyframes ppRing { to { box-shadow: 0 0 0 2px rgba(183,123,255,.7), 0 0 32px rgba(170,100,255,.8); } }
+@media (prefers-reduced-motion: reduce) { .pay-pack.pp-big { animation: none; } }
+.pay-pack .pp-gift em { margin: -2px -4px -2px 5px; padding: 1px 5px; border-radius: 6px; font: 800 11px/1.1 inherit; font-family: inherit; display: inline-block; font-style: normal; color: #fff; background: linear-gradient(135deg, #b77bff, #7b3fe0); }
 
 /* v2.0.8: the table games' loading screens are pictures, framed like the slot's */
 .tn-load.g-load .tnl-art { background: #07070a; }
