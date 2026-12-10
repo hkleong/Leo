@@ -25,6 +25,7 @@ const W = {
   "新增充值配套 1000 NN，送 5%；百家乐、龙虎、21点换上新的加载画面，进桌时等路单出来才进入": "New top-up package: 1000 NN with a 5% gift; new loading screens for Baccarat, Dragon Tiger and Blackjack, and a table opens once its road is in",
   "正在加载路单…": "Loading the roads…",
   "打开 app 时等大厅路单都出来才进入；百家乐、龙虎、21点的加载画面改成和老虎机一样的样式": "The app opens once every road in the lobby is in; the Baccarat, Dragon Tiger and Blackjack loading screens now look like the slot's",
+  "充值配套格子统一大小，1000 NN 放在最上面并标上「推荐」": "Top-up packages are all the same size, with 1000 NN on top marked as recommended",
   "选择充值配套（NN 筹码）": "Choose a top-up package (NN chips)",
   "充值配套": "Top-up packages",
   "请付款": "Please pay",
