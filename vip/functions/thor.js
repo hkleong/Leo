@@ -97,14 +97,17 @@ module.exports = function makeThor(db) {
     const R = playRound(mode, rnd);
     let total = r2(R.win * bet), capped = false;
     if (total > MAX_WIN * bet) { total = r2(MAX_WIN * bet); capped = true; }
+    // the day's total and the cap are shared by every player: read them before the transaction, so many players
+    // spinning at once don't queue on that one document (the total itself is still added to inside, without a read)
+    const now = Date.now(), dRef = db.doc("vipday/" + dayId(now));
+    const [ds, cs] = await Promise.all([dRef.get(), db.doc("config/vip").get()]);
+    const dayNet = ds.exists ? +ds.data().net || 0 : 0;
+    const cap = cs.exists && +cs.data().dayCap > 0 ? +cs.data().dayCap : 20000;
+    if (dayNet >= cap) throw new HttpsError("failed-precondition", "vip closed");
     return db.runTransaction(async (tx) => {
-      const now = Date.now();
-      const uRef = db.doc("users/" + uid), dRef = db.doc("vipday/" + dayId(now));
-      const [us, ds, cs] = await Promise.all([tx.get(uRef), tx.get(dRef), tx.get(db.doc("config/vip"))]);
+      const uRef = db.doc("users/" + uid);
+      const us = await tx.get(uRef);
       if (!us.exists) throw new HttpsError("failed-precondition", "no account");
-      const dayNet = ds.exists ? +ds.data().net || 0 : 0;
-      const cap = cs.exists && +cs.data().dayCap > 0 ? +cs.data().dayCap : 20000;
-      if (dayNet >= cap) throw new HttpsError("failed-precondition", "vip closed");
       const u = us.data();
       const nnHave = Math.max(0, +u.nn || 0), ccHave = Math.max(0, +u.chips || 0);
       if (nnHave + ccHave < price) throw new HttpsError("failed-precondition", "chips");
