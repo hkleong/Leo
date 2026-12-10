@@ -108,7 +108,7 @@ const W = {
 "免费旋转：雷球出现得更多。每次有中奖的旋转，画面上的雷球倍数都会加进「总倍数」，之后每次中奖都乘以总倍数（只增不减）。再出现 3 个以上雷电盾徽多送 5 次。":"Free spins: more thunder orbs. Every winning spin adds the orbs on screen to a total multiplier that multiplies every later win (it only goes up). 3 or more shields give 5 more spins.",
 "买免费旋转：花 88 倍每局金额，直接触发 15 次免费旋转。":"Buy free spins: pay 88 × the bet to go straight to 15 free spins.",
 "加注：每局多付 25%，雷电盾徽更常出现（免费旋转约每 180 次一回，平常约每 370 次）；开启加注时不能买免费旋转。":"Ante: pay 25% more per spin and shields land more often (free spins about every 180 spins instead of every 370); free spins can't be bought with ante on.",
-"每局（连同免费旋转）最多赢 5000 倍每局金额。每局由服务器开奖，筹码在开奖时就已入账。":"One round (with its free spins) wins at most 5000 × the bet. Every round is drawn by the server and the chips are settled at once.",
+"每局（连同免费旋转）最多赢 200 倍每局金额。每局由服务器开奖，筹码在开奖时就已入账。":"One round (with its free spins) wins at most 200 × the bet. Every round is drawn by the server and the chips are settled at once.",
 "理论回报率（数百万次旋转模拟）：一般约 96%，加注约 95%，买免费旋转约 96%。":"Theoretical return (millions of simulated spins): about 96%, about 95% with ante, about 96% for bought free spins.",
 "赔率（× 每局金额，8–9 / 10–11 / 12+ 个）":"Pays (× the bet, 8–9 / 10–11 / 12+)",
 "平均回报和正常旋转一样，约 96%；奖金可能比价格多，也可能少。":"The average return is the same as normal spins, about 96%; the prize may be more or less than the price.",
