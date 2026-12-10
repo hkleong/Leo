@@ -1,21 +1,24 @@
 'use strict';
 // ===== 小镇冒险：走动 + 攻击 + 敌人 =====
-const MAP_W = 1672, MAP_H = 941;
+// 地图：img 为底图，walk 为可行走遮罩（白=可走，每像素对应底图 cell×cell 像素），
+// scale 为底图在世界中的放大倍数（让人物与房屋比例合适）。坐标都以底图像素写，乘 scale 为世界坐标。
+const MAPS = {
+  city: { img: 'assets/city.webp', walk: 'assets/city_walk.png', w: 1536, h: 1024, scale: 2, cell: 4,
+    start: [768, 640], dummies: [[700, 640], [840, 640]],
+    // 前景遮挡：[x0, y0, x1, y1, 基线y]。脚底在基线以北的角色会被这块底图盖住（穿过城门时被门楼挡住）
+    occluders: [[690, 28, 850, 100, 130], [690, 812, 850, 880, 910], [48, 410, 140, 500, 560], [1396, 410, 1490, 500, 560]] },
+  town: { img: 'assets/town.webp', walk: 'assets/town_walk.png', w: 1672, h: 941, scale: 1, cell: 4,
+    start: [835, 470], dummies: [[835, 300], [385, 700]], occluders: [] },
+};
+const MAP = MAPS[location.hash === '#town' ? 'town' : 'city']; // 地址加 #town 可切回旧小镇
+const MAP_W = MAP.w * MAP.scale, MAP_H = MAP.h * MAP.scale;
+const WCELL = MAP.cell * MAP.scale; // 遮罩一格在世界里的边长
+let walkGrid = null, gridW = 0, gridH = 0, walkCells = [];
 const CELL = 160;                 // 精灵表单元格尺寸
 const FOOT_X = 80, FOOT_Y = 148;  // 单元格内脚底锚点
 const SPRITE_SCALE = 0.45;        // 角色在地图上的缩放
 const ROW = { down: 0, right: 1, left: 1, up: 2 };
 const DIRV = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
-
-// 不可行走区域（地图像素坐标）：四个街区，花园中间小路可以进去
-const SOLIDS = [
-  [0, 0, 742, 407],        // 左上：旅馆 + 市集
-  [926, 0, MAP_W, 407],    // 右上：教堂
-  [0, 523, 338, 897],      // 左下：花园左侧
-  [432, 523, 742, 897],    // 左下：花园右侧
-  [338, 523, 432, 562],    // 花园顶墙
-  [926, 523, MAP_W, 897],  // 右下：铁匠铺
-];
 
 // idle：静止站姿表，横向 3 格：正面 / 右侧 / 背面
 const CHARS = {
@@ -137,12 +140,25 @@ function inputVector() {
 document.getElementById('over').addEventListener('click', () => { restartPressed = true; });
 
 // ---------- 碰撞 ----------
+function walkable(x, y) {
+  const gx = Math.floor(x / WCELL), gy = Math.floor(y / WCELL);
+  if (gx < 0 || gy < 0 || gx >= gridW || gy >= gridH) return false;
+  return walkGrid[gy * gridW + gx] === 1;
+}
+// 脚底矩形内按不超过 6px 的间隔取样，任何一点不可走即视为撞墙
 function hitsWorld(x, y, hw, hh) {
-  if (x - hw < 4 || x + hw > MAP_W - 4 || y - hh < 30 || y + hh > MAP_H - 2) return true;
-  for (const [x0, y0, x1, y1] of SOLIDS) {
-    if (x + hw > x0 && x - hw < x1 && y + hh > y0 && y - hh < y1) return true;
+  const nx = Math.ceil(hw * 2 / 6), ny = Math.ceil(hh * 2 / 6);
+  for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) {
+    if (!walkable(x - hw + hw * 2 * i / nx, y - hh + hh * 2 * j / ny)) return true;
   }
   return false;
+}
+function loadWalkGrid(img) {
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, img.width, img.height).data;
+  gridW = img.width; gridH = img.height; walkGrid = new Uint8Array(gridW * gridH); walkCells = [];
+  for (let i = 0; i < gridW * gridH; i++) if (d[i * 4] > 127) { walkGrid[i] = 1; walkCells.push(i); }
 }
 function blocked(x, y) {
   if (hitsWorld(x, y, 11, 6)) return true;
@@ -168,9 +184,10 @@ function makeActor(key, x, y) {
 }
 
 function reset() {
-  party = [makeActor('noah', 835, 470), makeActor('cecilia', 800, 470)];
+  const [sx0, sy0] = MAP.start.map(v => v * MAP.scale);
+  party = [makeActor('noah', sx0, sy0), makeActor('cecilia', sx0 - 36, sy0)];
   leader = 0; trail = [];
-  dummies = (ENABLE_DUMMIES ? [[835, 300], [385, 700]] : []).map(([x, y]) => ({ dummy: true, x, y, hp: 100, maxHp: 100, flash: 0, shake: 0, dead: false, respawn: 0, fade: 1 }));
+  dummies = (ENABLE_DUMMIES ? MAP.dummies : []).map(([x, y]) => ({ dummy: true, x: x * MAP.scale, y: y * MAP.scale, hp: 100, maxHp: 100, flash: 0, shake: 0, dead: false, respawn: 0, fade: 1 }));
   enemies = []; projectiles = []; particles = []; floaters = [];
   kills = 0; spawnTimer = 1.5; gameOver = false; drops = []; coins = 0; buffs.power = buffs.haste = 0;
   document.getElementById('over').style.display = 'none';
@@ -196,11 +213,9 @@ function dirFrom(x, y, fallback) {
 }
 
 // ---------- 敌人 ----------
-function randomRoadPoint() {
-  const r = Math.random();
-  if (r < 0.45) return [rand(30, 1640), rand(440, 495)];   // 横向大街
-  if (r < 0.85) return [rand(775, 895), rand(50, 890)];    // 纵向大街
-  return [rand(30, 1640), rand(912, 928)];                 // 底部小路
+function randomRoadPoint() { // 随机取一个可走格子的中心
+  const i = walkCells[Math.floor(Math.random() * walkCells.length)];
+  return [(i % gridW + 0.5) * WCELL, (Math.floor(i / gridW) + 0.5) * WCELL];
 }
 function spawnEnemy() {
   const p = player();
@@ -680,11 +695,9 @@ function updateProjectiles(dt) {
         pr.life = 0; spawnSparkles(pr.x, pr.y - pr.h, '#c9a3ff', 12);
       }
     }
-    for (const [x0, y0, x1, y1] of SOLIDS) {
-      if (pr.life > 0 && pr.x > x0 && pr.x < x1 && pr.y > y0 + 10 && pr.y < y1 - 16) {
-        pr.life = 0; spawnSparkles(pr.x, pr.y - pr.h, pr.color, 10);
-      }
-    }
+    // 撞到房屋/墙体：连续 0.05 秒处在不可走区域才算撞上，路边的花坛不挡
+    pr.wallT = walkable(pr.x, pr.y) ? 0 : (pr.wallT || 0) + dt;
+    if (pr.life > 0 && pr.wallT > 0.05) { pr.life = 0; spawnSparkles(pr.x, pr.y - pr.h, pr.color || '#bfe6ff', 10); }
   }
   for (let i = projectiles.length - 1; i >= 0; i--) if (projectiles[i].life <= 0) projectiles.splice(i, 1);
 }
@@ -854,7 +867,7 @@ function render() {
   const sx = cam.shake > 0 ? rand(-2, 2) : 0, sy = cam.shake > 0 ? rand(-2, 2) : 0;
   ctx.setTransform(dpr * zoom, 0, 0, dpr * zoom, (-cam.x + sx) * dpr * zoom, (-cam.y + sy) * dpr * zoom);
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(images.town, 0, 0);
+  ctx.drawImage(images.map, 0, 0, MAP_W, MAP_H);
 
   const list = [];
   for (const d of dummies) list.push({ y: d.y, draw: () => drawDummy(d) });
@@ -862,6 +875,11 @@ function render() {
   for (const a of party) list.push({ y: a.y, draw: () => drawActor(a) });
   for (const pr of projectiles) list.push({ y: pr.y, draw: () => drawProjectile(pr) });
   for (const d of drops) list.push({ y: d.y - 1, draw: () => drawDrop(d) });
+  const k = MAP.scale;
+  for (const [x0, y0, x1, y1, base] of MAP.occluders) list.push({ y: base * k, draw: () => {
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(images.map, x0, y0, x1 - x0, y1 - y0, x0 * k, y0 * k, (x1 - x0) * k, (y1 - y0) * k);
+  } });
   list.sort((a, b) => a.y - b.y);
   for (const o of list) o.draw();
 
@@ -900,7 +918,7 @@ function loop(now) {
 }
 
 (async function start() {
-  const list = { town: 'assets/town.webp' };
+  const list = { map: MAP.img, walk: MAP.walk };
   for (const [k, c] of Object.entries(CHARS)) {
     list[k + '_walk'] = c.walk; list[k + '_attack'] = c.attack;
     if (c.idleSheet) list[k + '_idle'] = c.idleSheet;
@@ -911,6 +929,7 @@ function loop(now) {
     document.getElementById('loading').textContent = e.message;
     return;
   }
+  loadWalkGrid(images.walk);
   document.getElementById('loading').remove();
   reset();
   const p = player();
@@ -918,4 +937,4 @@ function loop(now) {
   requestAnimationFrame(t => { last = t; requestAnimationFrame(loop); });
 })();
 
-window.__game = { spawnEnemy, get drops() { return drops; }, get coins() { return coins; }, buffs, get party() { return party; }, get enemies() { return enemies; }, get leader() { return leader; }, get kills() { return kills; }, hurtPlayer };
+window.__game = { walkable, spawnEnemy, get drops() { return drops; }, get coins() { return coins; }, buffs, get party() { return party; }, get enemies() { return enemies; }, get leader() { return leader; }, get kills() { return kills; }, hurtPlayer };
