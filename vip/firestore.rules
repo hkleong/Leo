@@ -258,6 +258,11 @@ service cloud.firestore {
       allow update: if isAdmin();
     }
 
+    // v2.0.5: the admin's phones for push notices (pushTokens/{fcmToken}: uid, at, ua, test); the server sends them
+    match /pushTokens/{token} {
+      allow read, write: if isAdmin();
+    }
+
     // v2.0.4: the payment screenshot of an order (receipts/{orderId}: uid, data = JPEG data URL, at), sent with the order
     match /receipts/{id} {
       allow create: if request.auth != null

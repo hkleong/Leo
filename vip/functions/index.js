@@ -263,3 +263,8 @@ const bjAct = require("./bj.js")(db);
 exports.bjAct = onCall({ region: "asia-southeast1", memory: "256MiB", timeoutSeconds: 30, maxInstances: 20 }, bjAct);
 const thorSpin = require("./thor.js")(db);
 exports.thorSpin = onCall({ region: "asia-southeast1", memory: "256MiB", timeoutSeconds: 30, maxInstances: 20 }, thorSpin);
+// v2.0.5: push notices to the admin's phones for new top-up orders
+const { onDocumentCreated, onDocumentWritten } = require("firebase-functions/v2/firestore");
+const push = require("./push.js")(db);
+exports.orderPush = onDocumentCreated({ document: "orders/{id}", region: "asia-southeast1", memory: "256MiB", maxInstances: 5 }, push.onOrder);
+exports.pushTest = onDocumentWritten({ document: "pushTokens/{token}", region: "asia-southeast1", memory: "256MiB", maxInstances: 2 }, push.onTokenWrite);
