@@ -1,6 +1,6 @@
 // 离线缓存：页面和脚本优先走网络（保证拿到新版），图片素材优先读缓存（省流量、可离线）。
 // 设置里的“检查更新”会清空缓存并重新加载。
-const CACHE = 'lantern-town-v1';
+const CACHE = 'lantern-town-v2';
 const CORE = ['./', 'index.html', 'game.js', 'manifest.webmanifest'];
 
 self.addEventListener('install', e => {
