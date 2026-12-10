@@ -2,45 +2,72 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#3a281a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="小镇冒险">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="assets/icon_192.png">
+<link rel="apple-touch-icon" href="assets/icon_180.png">
 <title>小镇冒险</title>
 <meta name="claude:search" content="俯视角像素风小镇动作小游戏。玩家操控挥剑放剑气的诺亚或持法杖放火球的塞西莉亚，在有城墙城门、中央喷泉广场、教堂、天文台、市集、花园和铁匠铺的城镇里走动，城里有铁匠、杂货铺老板、旅店掌柜、巡城卫兵和跑腿等 NPC 会搭话，城里树木会遮挡走到树后的角色，出城到南边有树冠遮挡的分层森林里与蜜晶史莱姆、孢帽菇灵、霜牙狼、月蚀蛾灵、玄岩石像魔战斗，挥剑、放火球，用无敌闪避快速冲刺。支持键盘和手机触屏摇杆，另一名角色会跟随队长。类似经典 RPG 的城镇地图与动作战斗原型。">
 <style>
   html, body { margin: 0; height: 100%; background: #1d1a17; overflow: hidden; touch-action: none; }
   canvas { display: block; width: 100vw; height: 100vh; }
-  #hud {
-    position: fixed; left: 12px; top: 12px; display: flex; gap: 10px; align-items: center;
-    font: 14px/1.4 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-    color: #fff8ec; pointer-events: none; user-select: none;
-  }
-  .card { background: rgba(40, 28, 20, .78); border: 2px solid #c98b4a; border-radius: 10px; padding: 8px 12px; }
-  #hud { align-items: flex-start; flex-wrap: wrap; right: 230px; }
-  .pc { width: 150px; opacity: .8; padding: 6px 10px; }
-  .pc.on { opacity: 1; border-color: #ffe3a8; box-shadow: 0 0 0 2px rgba(255,227,168,.35); }
+  :root { --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); }
+  body { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  /* 角色状态：小卡片上下排列 */
+  #hud { position: fixed; left: calc(10px + var(--sl)); top: calc(10px + var(--st)); display: flex; flex-direction: column; gap: 5px;
+    color: #fff8ec; pointer-events: none; }
+  .card { background: rgba(40, 28, 20, .78); border: 1.5px solid #c98b4a; border-radius: 8px; }
+  .pc { width: 116px; padding: 4px 8px 5px; opacity: .78; }
+  .pc.on { opacity: 1; border-color: #ffe3a8; box-shadow: 0 0 0 1.5px rgba(255,227,168,.3); }
   .pc.down { filter: grayscale(1); }
-  .pc b { font-size: 15px; } .pc small { display: block; font-size: 12px; opacity: .9; }
-  .bar { height: 7px; background: rgba(0,0,0,.5); border-radius: 4px; margin: 4px 0 2px; overflow: hidden; }
+  .pc .row { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; }
+  .pc b { font-size: 13px; } .pc small { font-size: 11px; opacity: .92; white-space: nowrap; }
+  .pc b { white-space: nowrap; } .pc .lead { font-size: 9px; color: #ffe3a8; margin-right: 3px; vertical-align: 1px; }
+  .bar { height: 5px; background: rgba(0,0,0,.5); border-radius: 3px; margin-top: 3px; overflow: hidden; }
   .bar i { display: block; height: 100%; transition: width .15s; }
-  .kc { padding: 6px 12px; } .kc b { font-size: 16px; color: #ffcf5a; } .kc .gold { color: #ffd54a; }
-  .buff { padding: 6px 10px; font-size: 13px; text-align: center; } .buff b { font-size: 16px; }
-  .touch #hud { right: 12px; }
+  .mini { display: flex; gap: 5px; flex-wrap: wrap; width: 134px; }
+  .mini .card { padding: 2px 7px; font-size: 11px; line-height: 1.5; }
+  .mini b { font-size: 12px; color: #ffcf5a; }
   #over { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
     background: rgba(20, 10, 6, .65); color: #fff8ec; font: 16px system-ui, sans-serif; cursor: pointer; }
   #over h2 { margin: 0; font-size: 40px; color: #ffcf5a; }
-  #help { position: fixed; right: 12px; top: 12px; font: 13px/1.6 system-ui, sans-serif; color: #fff8ec; pointer-events: none; }
+  #help { position: fixed; right: calc(12px + var(--sr)); top: calc(62px + var(--st)); padding: 8px 12px; font: 13px/1.6 system-ui, sans-serif; color: #fff8ec; pointer-events: none; }
   #help kbd { background: #5b3c22; border-radius: 4px; padding: 0 5px; border: 1px solid #c98b4a; }
   #touch { display: none; }
   .touch #touch { display: block; }
   .touch #help { display: none; }
-  #stick { position: fixed; left: 28px; bottom: 28px; width: 130px; height: 130px; border-radius: 50%;
+  #stick { position: fixed; left: calc(28px + var(--sl)); bottom: calc(28px + var(--sb)); width: 130px; height: 130px; border-radius: 50%;
     background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.3); }
   #knob { position: absolute; left: 40px; top: 40px; width: 50px; height: 50px; border-radius: 50%;
     background: rgba(255,240,220,.55); }
-  .btn { position: fixed; border-radius: 50%; background: rgba(201,139,74,.75); border: 2px solid #fff3; color: #fff;
-    font: bold 18px system-ui, sans-serif; display: flex; align-items: center; justify-content: center; user-select: none; }
-  #atk { right: 30px; bottom: 40px; width: 84px; height: 84px; }
-  #roll { right: 128px; bottom: 30px; width: 64px; height: 64px; font-size: 14px; }
-  #swap { right: 40px; bottom: 140px; width: 56px; height: 56px; font-size: 13px; }
+  /* 动作按钮：图标 */
+  .btn { position: fixed; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(226,170,104,.9), rgba(150,92,44,.85));
+    border: 2px solid rgba(255,236,200,.55); box-shadow: 0 3px 8px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; }
+  .btn:active, .btn.press { transform: scale(.92); filter: brightness(1.15); }
+  .btn svg { width: 62%; height: 62%; filter: drop-shadow(0 1px 1px rgba(0,0,0,.45)); pointer-events: none; }
+  #atk { right: calc(30px + var(--sr)); bottom: calc(40px + var(--sb)); width: 84px; height: 84px; }
+  #roll { right: calc(128px + var(--sr)); bottom: calc(30px + var(--sb)); width: 62px; height: 62px; }
+  #swap { right: calc(40px + var(--sr)); bottom: calc(140px + var(--sb)); width: 54px; height: 54px; }
+  /* 设置 */
+  #gear { position: fixed; right: calc(12px + var(--sr)); top: calc(12px + var(--st)); width: 42px; height: 42px; border-radius: 10px;
+    background: rgba(40, 28, 20, .78); border: 1.5px solid #c98b4a; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  #gear svg { width: 26px; height: 26px; }
+  #settings { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(20, 10, 6, .55); }
+  #settings.open { display: flex; }
+  #settings .panel { width: min(300px, 86vw); background: #3a281a; border: 2px solid #c98b4a; border-radius: 14px; padding: 16px 18px 18px; color: #fff8ec;
+    box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+  #settings h3 { margin: 0 0 14px; display: flex; justify-content: space-between; align-items: center; font-size: 18px; color: #ffe3a8; }
+  #settings .x { background: none; border: 0; color: #fff8ec; font-size: 24px; line-height: 1; cursor: pointer; padding: 0 4px; }
+  .sbtn { width: 100%; padding: 11px; border-radius: 10px; border: 1.5px solid #ffe3a8; background: #c98b4a; color: #fff; font: bold 15px inherit;
+    font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+  .sbtn:disabled { opacity: .6; }
+  .sbtn svg { width: 18px; height: 18px; }
+  #ver { margin-top: 10px; font-size: 12px; opacity: .7; text-align: center; min-height: 1.4em; }
   #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff8ec; font: 18px system-ui, sans-serif; }
 </style>
 </head>
@@ -53,12 +80,34 @@
   <kbd>K</kbd>/<kbd>Shift</kbd> 闪避（无敌）<br>
   <kbd>Q</kbd>/<kbd>Tab</kbd> 切换角色
 </div>
-<div id="over"><h2>全员倒下</h2><div>本局击败 <b id="kills">0</b> 只史莱姆</div><div>按 R 或点击屏幕重新开始</div></div>
+<div id="over"><h2>全员倒下</h2><div>本局击败 <b id="kills">0</b> 只怪物</div><div>按 R 或点击屏幕重新开始</div></div>
 <div id="touch">
   <div id="stick"><div id="knob"></div></div>
-  <div class="btn" id="atk">攻击</div>
-  <div class="btn" id="roll">闪避</div>
-  <div class="btn" id="swap">切换</div>
+  <div class="btn" id="atk" aria-label="攻击"></div>
+  <div class="btn" id="roll" aria-label="闪避">
+    <svg viewBox="0 0 48 48"><g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 15h12M3 24h13M6 33h12" stroke="#fff3dc" stroke-width="3" opacity=".75"/>
+      <path d="M22 12l12 12-12 12" stroke="#fff" stroke-width="5"/>
+      <path d="M32 12l12 12-12 12" stroke="#fff" stroke-width="5" opacity=".7"/></g></svg>
+  </div>
+  <div class="btn" id="swap" aria-label="切换角色">
+    <svg viewBox="0 0 48 48"><g fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M38 19A15 15 0 0 0 11 15"/><path d="M10 7v9h9"/>
+      <path d="M10 29a15 15 0 0 0 27 4"/><path d="M38 41v-9h-9"/></g></svg>
+  </div>
+</div>
+<div id="gear" role="button" aria-label="设置">
+  <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" fill="none" stroke="#ffe3a8" stroke-width="7" stroke-dasharray="6.5 5.28"/>
+    <circle cx="24" cy="24" r="11" fill="none" stroke="#ffe3a8" stroke-width="5"/></svg>
+</div>
+<div id="settings">
+  <div class="panel">
+    <h3>设置 <button class="x" id="closeSet" aria-label="关闭">×</button></h3>
+    <button class="sbtn" id="update">
+      <svg viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></g></svg>检查更新</button>
+    <div id="ver"></div>
+  </div>
 </div>
 <div id="loading">加载中…</div>
 <script src="game.js"></script>

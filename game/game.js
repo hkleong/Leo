@@ -115,6 +115,8 @@ let attackPressed = false, swapPressed = false, restartPressed = false, rollPres
 const touchMove = { x: 0, y: 0 };
 window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
+  if (k === 'escape') { toggleSettings(); return; }
+  if (settingsOpen) return;
   if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'tab'].includes(k)) e.preventDefault();
   keys.add(k);
   if (e.repeat) return;
@@ -848,19 +850,39 @@ function updateProjectiles(dt) {
 }
 
 // ---------- HUD ----------
-let hudCache = '';
+let hudCache = '', atkIconKey = '';
+const WEAPON_ICONS = {
+  // 诺亚：短剑
+  noah: `<svg viewBox="0 0 48 48"><g transform="rotate(45 24 24)">
+    <path d="M24 2l4.5 6v22h-9V8z" fill="#eef3f8" stroke="#2d2118" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M24 6v23" stroke="#b9c6d4" stroke-width="2"/>
+    <rect x="13" y="29.5" width="22" height="5" rx="2" fill="#f2c14e" stroke="#2d2118" stroke-width="2"/>
+    <rect x="21" y="34.5" width="6" height="8" fill="#7a4a26" stroke="#2d2118" stroke-width="2"/>
+    <circle cx="24" cy="44.5" r="3" fill="#f2c14e" stroke="#2d2118" stroke-width="2"/></g></svg>`,
+  // 塞西莉亚：琥珀法杖
+  cecilia: `<svg viewBox="0 0 48 48"><g transform="rotate(35 24 24)">
+    <rect x="21.5" y="16" width="5" height="31" rx="2.5" fill="#8a5a32" stroke="#2d2118" stroke-width="2"/>
+    <path d="M15 14c0-6 4-10 9-10s9 4 9 10" fill="none" stroke="#f2c14e" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="24" cy="11" r="9" fill="#ffb347" opacity=".35"/>
+    <circle cx="24" cy="11" r="6" fill="#ffa62b" stroke="#2d2118" stroke-width="2"/>
+    <circle cx="22" cy="9" r="2" fill="#fff3c4"/></g></svg>`,
+};
 function updateHud() {
   const parts = party.map((a, i) => {
     const c = CHARS[a.key], pct = Math.max(0, a.hp / a.maxHp * 100);
-    const status = a.dead ? `倒下 · ${Math.ceil(a.revive)} 秒后复活` : `${Math.ceil(a.hp)} / ${a.maxHp}`;
+    const status = a.dead ? `倒下 ${Math.ceil(a.revive)}s` : `${Math.ceil(a.hp)}/${a.maxHp}`;
     return `<div class="card pc${i === leader ? ' on' : ''}${a.dead ? ' down' : ''}">` +
-      `<b style="color:${c.color}">${c.name}</b><small>${c.weapon}</small>` +
-      `<div class="bar"><i style="width:${pct.toFixed(1)}%;background:${pct > 50 ? '#7ed957' : pct > 25 ? '#f2c94c' : '#eb5757'}"></i></div>` +
-      `<small>${status}</small></div>`;
-  }).join('') + (ENABLE_ENEMIES ? `<div class="card kc">击败 <b>${kills}</b><br>金币 <b class="gold">${coins}</b></div>` : '') +
-    (buffs.power > 0 ? `<div class="card buff" style="color:#ff9a4a">力量 ×1.5<br><b>${Math.ceil(buffs.power)}s</b></div>` : '') +
-    (buffs.haste > 0 ? `<div class="card buff" style="color:#7ee0c8">疾风加速<br><b>${Math.ceil(buffs.haste)}s</b></div>` : '');
-  if (parts !== hudCache) { hudCache = parts; document.getElementById('hud').innerHTML = parts; }
+      `<div class="row"><b style="color:${c.color}">${i === leader ? '<span class="lead">▶</span>' : ''}${c.name}</b><small>${status}</small></div>` +
+      `<div class="bar"><i style="width:${pct.toFixed(1)}%;background:${pct > 50 ? '#7ed957' : pct > 25 ? '#f2c94c' : '#eb5757'}"></i></div></div>`;
+  }).join('');
+  const mini = (ENABLE_ENEMIES ? `<div class="card">击败 <b>${kills}</b></div><div class="card">金币 <b>${coins}</b></div>` : '') +
+    (buffs.power > 0 ? `<div class="card" style="color:#ff9a4a">力量×1.5 <b>${Math.ceil(buffs.power)}s</b></div>` : '') +
+    (buffs.haste > 0 ? `<div class="card" style="color:#7ee0c8">疾风 <b>${Math.ceil(buffs.haste)}s</b></div>` : '');
+  const html = parts + (mini ? `<div class="mini">${mini}</div>` : '');
+  if (html !== hudCache) { hudCache = html; document.getElementById('hud').innerHTML = html; }
+  // 攻击按钮显示当前队长的武器
+  const key = player().key;
+  if (atkIconKey !== key) { atkIconKey = key; document.getElementById('atk').innerHTML = WEAPON_ICONS[key]; }
 }
 
 // ---------- 绘制 ----------
@@ -1094,7 +1116,7 @@ let last = 0;
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000 || 0);
   last = now;
-  update(dt);
+  if (!settingsOpen) update(dt);
   render();
   requestAnimationFrame(loop);
 }
@@ -1126,3 +1148,36 @@ function loop(now) {
 })();
 
 window.__game = { walkable, enemyWalkable, get npcs() { return npcs; }, spawnEnemy, get drops() { return drops; }, get coins() { return coins; }, buffs, get party() { return party; }, get enemies() { return enemies; }, get leader() { return leader; }, get kills() { return kills; }, hurtPlayer };
+
+// ---------- 设置 / 网页应用 ----------
+let settingsOpen = false;
+function toggleSettings(open = !settingsOpen) {
+  settingsOpen = open;
+  document.getElementById('settings').classList.toggle('open', open);
+  keys.clear(); touchMove.x = touchMove.y = 0;
+  if (open) document.getElementById('ver').textContent = '版本 ' + APP_VERSION;
+}
+const APP_VERSION = '2026.12.10';
+document.getElementById('gear').addEventListener('click', () => toggleSettings(true));
+document.getElementById('closeSet').addEventListener('click', () => toggleSettings(false));
+document.getElementById('settings').addEventListener('click', e => { if (e.target.id === 'settings') toggleSettings(false); });
+document.getElementById('update').addEventListener('click', async () => {
+  const btn = document.getElementById('update'), ver = document.getElementById('ver');
+  btn.disabled = true; ver.textContent = '正在获取最新版本…';
+  try {
+    // 清掉离线缓存，让下次加载全部从网络拿最新文件
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.update().catch(() => {})));
+    }
+    if (window.caches) await Promise.all((await caches.keys()).map(k => caches.delete(k)));
+    ver.textContent = '更新完成，正在重新加载…';
+  } catch (e) {
+    ver.textContent = '更新失败：' + e.message; btn.disabled = false; return;
+  }
+  setTimeout(() => location.reload(), 400);
+});
+// 注册离线缓存（在不支持或受限的环境里静默跳过）
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
