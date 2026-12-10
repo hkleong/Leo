@@ -6,7 +6,9 @@
 const MAPS = {
   world: { img: 'assets/world.webp', walk: 'assets/world_walk.png', enemy: 'assets/world_enemy.png',
     w: 2560, h: 2880, scale: 1.2, cell: 4, start: [1280, 1000],
-    canopy: { img: 'assets/world_canopy.webp', y: 1440 }, // 森林树冠：画在角色之上 dummies: [[1180, 1000], [1380, 1000]], spawnMinY: 1450,
+    dummies: [[1180, 1000], [1380, 1000]], spawnMinY: 1450,
+    canopy: { img: 'assets/world_canopy.webp', y: 0 }, // 城外与南边森林的树冠：始终画在角色之上
+    props: { img: 'assets/world_props.webp', json: 'assets/world_props.json' }, // 城内树木：按底边与角色前后排序
     occluders: [[1150, 40, 1410, 125, 170], [1150, 1140, 1410, 1225, 1292], [85, 580, 232, 708, 790], [2330, 580, 2478, 708, 790]] },
   city: { img: 'assets/city.webp', walk: 'assets/city_walk.png', w: 1536, h: 1024, scale: 2, cell: 4,
     start: [768, 640], dummies: [[700, 640], [840, 640]],
@@ -937,7 +939,7 @@ function drawRing(r) {
 }
 
 // 森林树冠：画在角色之上；在角色（以及附近怪物）头顶挖一个渐变透明的洞，躲在树下也看得见
-let canopyCanvas = null, cctx = null;
+let canopyCanvas = null, cctx = null, props = null;
 function drawCanopy(tf) {
   const C = MAP.canopy, img = images.canopy;
   if (!C || !img) return;
@@ -1043,6 +1045,21 @@ function render() {
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(images.map, x0, y0, x1 - x0, y1 - y0, x0 * k, y0 * k, (x1 - x0) * k, (y1 - y0) * k);
   } });
+  if (props) {
+    // 城内树木：在视野内的才排序；挡住队长时半透明
+    const L = player(), vx0 = cam.x / k, vy0 = cam.y / k, vx1 = (cam.x + viewW / zoom) / k, vy1 = (cam.y + viewH / zoom) / k;
+    for (const [ax, ay, w, h, wx, wy, base] of props) {
+      if (wx > vx1 || wx + w < vx0 || wy > vy1 || wy + h < vy0) continue;
+      const lx = L.x / k, ly = L.y / k;
+      const behind = ly < base && lx > wx - 4 && lx < wx + w + 4 && ly - 50 / k < wy + h && ly > wy - 10;
+      list.push({ y: base * k, draw: () => {
+        ctx.imageSmoothingEnabled = false;
+        if (behind) ctx.globalAlpha = 0.55;
+        ctx.drawImage(images.props, ax, ay, w, h, wx * k, wy * k, w * k, h * k);
+        ctx.globalAlpha = 1;
+      } });
+    }
+  }
   list.sort((a, b) => a.y - b.y);
   for (const o of list) o.draw();
   drawCanopy(tf);
@@ -1086,6 +1103,7 @@ function loop(now) {
   const list = { map: MAP.img, walk: MAP.walk };
   if (MAP.enemy) list.enemy = MAP.enemy;
   if (MAP.canopy) list.canopy = MAP.canopy.img;
+  if (MAP.props) list.props = MAP.props.img;
   for (const t of Object.values(ENEMY_TYPES)) list[t.sheet] = 'assets/' + t.sheet + '.png';
   for (const n of NPC_DEFS) list['npc_' + n.key] = 'assets/npc_' + n.key + '.png';
   for (const [k, c] of Object.entries(CHARS)) {
@@ -1099,6 +1117,7 @@ function loop(now) {
     return;
   }
   loadWalkGrid(images.walk, images.enemy);
+  if (MAP.props) props = await fetch(MAP.props.json).then(r => r.json()).catch(() => null);
   document.getElementById('loading').remove();
   reset();
   const p = player();
