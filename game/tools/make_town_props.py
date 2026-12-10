@@ -149,9 +149,36 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from colruns import column_runs
 gate_mask = np.zeros((H, W), bool)
 for (gx0, gy0, gx1, gy1), *_ in GATES: gate_mask[gy0:gy1, gx0:gx1] = True
-# 现在不用：能不能走完全按道路规划图，房子不再挡人（BUILDINGS=1 可以重新打开）
-occ = (ST[..., 3] > 0) & dg & ~gate_mask & ~outer & (os.environ.get('BUILDINGS') == '1')
-basey, _ = column_runs(occ)
+# 能不能走只看道路规划图；这里只管画面前后：人走到房子后面（屋檐伸到路上那段）时屋顶盖在人上面。BUILDINGS=0 可关掉
+occ = (ST[..., 3] > 0) & dg & ~gate_mask & ~outer & (os.environ.get('BUILDINGS', '1') == '1')
+# 前后按道路规划图里的地块来算：结构像素往下找最近的地块（不能走的格子，160px 内），
+# 以这块地块的下沿作为它的“落地”位置。人在地块下沿之上（房子后面）就被盖住，在下沿之下（房子前面）就盖住房子。
+# 下方 160px 内没有地块的像素（路面上的灯柱、栏杆的地面部分等）不挡人。
+plan = np.asarray(Image.open(os.environ.get('PLAN', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'town_road_plan.png'))).convert('RGB')).astype(np.int32)
+pR, pG, pB = plan[..., 0], plan[..., 1], plan[..., 2]
+pok = ((pB > pR + 40) | ((pG > pR + 15) & (pB > 100)) | ((pR > 190) & (pB < 95) & (pR - pB > 110))).astype(np.uint8) * 255
+pok = np.asarray(Image.fromarray(pok).filter(ImageFilter.BoxBlur(2))) > 127
+cityi = Image.new('L', (W, H), 0); ImageDraw.Draw(cityi).rounded_rectangle((160, 95, 2412, 1298), radius=150, fill=255)
+lot = ~pok & (np.asarray(cityi) > 127)
+REACH = 160
+# 烟囱、浅色屋脊等和地面颜色接近的地方会漏掉，闭运算补上小洞（只补结构层里的像素）
+oc = Image.fromarray(occ.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(9))
+occ |= (np.asarray(oc) > 0) & (ST[..., 3] > 0) & ~gate_mask & ~outer
+basey = np.full((H, W), -1, np.int32)
+for x in range(W):
+    col = lot[:, x]
+    if not col.any(): continue
+    d = np.diff(np.concatenate(([0], col.astype(np.int8), [0])))
+    st, en = np.flatnonzero(d == 1), np.flatnonzero(d == -1) - 1   # 地块段 [st, en]
+    ys = np.flatnonzero(occ[:, x])
+    if ys.size == 0: continue
+    i = np.searchsorted(en, ys)               # 第一个下沿 >= y 的地块段
+    okk = i < len(st)
+    ii = np.minimum(i, len(st) - 1)
+    okk &= st[ii] - ys <= REACH
+    basey[ys[okk], x] = en[ii[okk]]
+occ &= basey >= 0
+if os.environ.get("DBG"): np.save("dbg_occ.npy", np.stack([ST[..., 3] > 0, dg, lot, basey >= 0]))
 BIN = 8
 key = np.where(basey >= 0, basey // BIN, -1)
 olab, ocomps = label(occ)

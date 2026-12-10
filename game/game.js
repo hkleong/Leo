@@ -1084,17 +1084,13 @@ function render() {
     ctx.drawImage(images.map, x0, y0, x1 - x0, y1 - y0, x0 * k, y0 * k, (x1 - x0) * k, (y1 - y0) * k);
   } });
   if (props) {
-    // 城内树木：在视野内的才排序；挡住队长时半透明
-    const L = player(), vx0 = cam.x / k, vy0 = cam.y / k, vx1 = (cam.x + viewW / zoom) / k, vy1 = (cam.y + viewH / zoom) / k;
+    // 城门、房子：在视野内的才排序；人走到后面时直接盖住人（屋顶叠在人物上面）
+    const vx0 = cam.x / k, vy0 = cam.y / k, vx1 = (cam.x + viewW / zoom) / k, vy1 = (cam.y + viewH / zoom) / k;
     for (const [ax, ay, w, h, wx, wy, base] of props) {
       if (wx > vx1 || wx + w < vx0 || wy > vy1 || wy + h < vy0) continue;
-      const lx = L.x / k, ly = L.y / k;
-      const behind = w * h < 25000 && ly < base && lx > wx - 4 && lx < wx + w + 4 && ly - 50 / k < wy + h && ly > wy - 10;
       list.push({ y: base * k, draw: () => {
         ctx.imageSmoothingEnabled = false;
-        if (behind) ctx.globalAlpha = 0.55;
         ctx.drawImage(images.props, ax, ay, w, h, wx * k, wy * k, w * k, h * k);
-        ctx.globalAlpha = 1;
       } });
     }
   }
@@ -1163,7 +1159,7 @@ function loop(now) {
   requestAnimationFrame(t => { last = t; requestAnimationFrame(loop); });
 })();
 
-window.__game = { cam, get zoom() { return zoom; }, walkable, enemyWalkable, get npcs() { return npcs; }, spawnEnemy, get drops() { return drops; }, get coins() { return coins; }, buffs, get party() { return party; }, get enemies() { return enemies; }, get leader() { return leader; }, get kills() { return kills; }, hurtPlayer };
+window.__game = { get props() { return props; }, set props(v) { props = v; }, cam, get zoom() { return zoom; }, walkable, enemyWalkable, get npcs() { return npcs; }, spawnEnemy, get drops() { return drops; }, get coins() { return coins; }, buffs, get party() { return party; }, get enemies() { return enemies; }, get leader() { return leader; }, get kills() { return kills; }, hurtPlayer };
 
 // ---------- 设置 / 网页应用 ----------
 let settingsOpen = false;
@@ -1173,7 +1169,7 @@ function toggleSettings(open = !settingsOpen) {
   keys.clear(); touchMove.x = touchMove.y = 0;
   if (open) document.getElementById('ver').textContent = '版本 ' + APP_VERSION;
 }
-const APP_VERSION = '2026.12.10g';
+const APP_VERSION = '2026.12.10h';
 document.getElementById('gear').addEventListener('click', () => toggleSettings(true));
 document.getElementById('closeSet').addEventListener('click', () => toggleSettings(false));
 document.getElementById('settings').addEventListener('click', e => { if (e.target.id === 'settings') toggleSettings(false); });
