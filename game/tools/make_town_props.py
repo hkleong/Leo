@@ -5,7 +5,7 @@
 
 用法: python3 -I make_town_props.py <分层城镇目录> <现有 world_canopy.webp(森林, y=1440 起)> <输出目录>
 """
-import json, sys
+import json, os, sys
 from collections import deque
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -30,7 +30,10 @@ FG = np.asarray(fg).copy()
 
 def label(mask, cell=4):
     """在 cell 降采样网格上做 4 连通标记，返回 (标签图, [(id, x0, y0, x1, y1, count)])"""
-    g = mask.reshape(H // cell, cell, W // cell, cell).any((1, 3))
+    h0, w0 = mask.shape
+    ph, pw = -h0 % cell, -w0 % cell
+    if ph or pw: mask = np.pad(mask, ((0, ph), (0, pw)))
+    g = mask.reshape(mask.shape[0] // cell, cell, mask.shape[1] // cell, cell).any((1, 3))
     gh, gw = g.shape
     lab = np.zeros(g.shape, np.int32)
     comps = []
@@ -48,7 +51,7 @@ def label(mask, cell=4):
                         if 0 <= ny < gh and 0 <= nx < gw and g[ny, nx] and not lab[ny, nx]:
                             lab[ny, nx] = n; q.append((ny, nx))
                 comps.append((n, x0 * cell, y0 * cell, x1 * cell + cell, y1 * cell + cell, cnt))
-    return lab.repeat(cell, 0).repeat(cell, 1), comps
+    return lab.repeat(cell, 0).repeat(cell, 1)[:h0, :w0], comps
 
 
 # 1) 城墙外森林：前景层里面积最大的几块连通区域（四个角的大森林）
@@ -113,7 +116,11 @@ for (x0, y0, x1, y1), base, wall, arch in GATES:
         dh.ellipse((cx - rx - x0, top - y0, cx + rx - x0, spring + (spring - top) - y0), fill=255)
         fillm = np.asarray(fill) > 0
         crop[fillm] = COMP[y0:y1, x0:x1][fillm]
-        crop[np.asarray(hole) > 0, 3] = 0
+        cc = COMP[y0:y1, x0:x1].astype(np.int32); cR, cG, cB = cc[..., 0], cc[..., 1], cc[..., 2]
+        clum = (cR * 3 + cG * 6 + cB) / 10
+        paving = (clum > 135) & (cR - cG > 18) & (cR - cG < 75) & (cG - cB < 45) & (cG > cB)
+        paving = np.asarray(Image.fromarray(paving.astype(np.uint8) * 255).filter(ImageFilter.BoxBlur(2))) > 150
+        crop[(np.asarray(hole) > 0) & paving, 3] = 0   # 门洞里看得见的路面才透明；上方木梁和两侧木框照样挡人
     ys, xs = np.nonzero(crop[..., 3] > 0)
     bx0, bx1, by0, by1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
     props.append((crop[by0:by1, bx0:bx1], x0 + bx0, y0 + by0, base))
@@ -121,9 +128,47 @@ for (x0, y0, x1, y1), base, wall, arch in GATES:
         v = Image.alpha_composite(Image.new('RGBA', crop.shape[1::-1], (255, 0, 255, 255)), Image.fromarray(crop))
         v.crop((1216 - x0, 75 if y0 < 100 else 25, 1348 - x0, y1 - y0)).resize((300, 270), Image.NEAREST).save(sys.argv[4] + f'_{y0}.png')
 
+# 4) 城内建筑（结构层）：按“每列落地位置”排序。
+#    俯视角里房子在每一列是一段连续像素，最下端就是它在这一列落地的 y；
+#    人的脚在这个 y 之上（在房子后面）时，房子盖住人。落地位置相近（8px 内）且相连的像素合成一块。
+#    结构层里和纯地面几乎一样的像素（平台铺地、台阶）不算，免得把站在平台上的人盖住。
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from colruns import column_runs
+clean = Image.new('RGB', (W, H))
+for t in meta['tiles']:
+    clean.paste(Image.open(f"{src}{t['folder']}/ALT_Clean_Ground.png").convert('RGB'), (t['x'], t['y']))
+dg = np.abs(COMP[..., :3].astype(np.int32) - np.asarray(clean).astype(np.int32)).mean(2).astype(np.uint8)
+dg = np.asarray(Image.fromarray(dg).filter(ImageFilter.BoxBlur(3))) > 45
+gate_mask = np.zeros((H, W), bool)
+for (gx0, gy0, gx1, gy1), *_ in GATES: gate_mask[gy0:gy1, gx0:gx1] = True
+occ = (ST[..., 3] > 0) & dg & ~gate_mask & ~outer
+basey, _ = column_runs(occ)
+BIN = 8
+key = np.where(basey >= 0, basey // BIN, -1)
+olab, ocomps = label(occ)
+nb = 0
+for n, x0, y0, x1, y1, cnt in ocomps:
+    if cnt < 6: continue
+    sub = (olab[y0:y1, x0:x1] == n) & occ[y0:y1, x0:x1]
+    ks = key[y0:y1, x0:x1]
+    for kv in np.unique(ks[sub]):
+      mk = sub & (ks == kv)
+      plab2, pc2 = label(mk, 2)   # 同一落地高度里再按连通拆开
+      for n2, *_ in pc2:
+        m = mk & (plab2 == n2)
+        if m.sum() < 30: continue
+        ys, xs = np.nonzero(m)
+        bx0, bx1, by0, by1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+        crop = COMP[y0:y1, x0:x1][by0:by1, bx0:bx1].copy()
+        crop[..., 3] = np.where(m[by0:by1, bx0:bx1], 255, 0)
+        props.append((crop, x0 + bx0, y0 + by0, int(kv) * BIN + BIN - 1))
+        nb += 1
+print('building pieces', nb)
+
 # 货架法打包成图集
 props.sort(key=lambda p: -p[0].shape[0])
-AW, x, y, rowh, placed = 1024, 0, 0, 0, []
+AW = max(2048, max(p[0].shape[1] for p in props) + 1)
+x, y, rowh, placed = 0, 0, 0, []
 for crop, wx, wy, base in props:
     h, w = crop.shape[:2]
     if x + w > AW:
