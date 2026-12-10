@@ -1553,3 +1553,14 @@ html:not(.on-thor) .toast { border-radius: 16px !important; border: 1px solid rg
 /* v2.0.8: the 1000 NN package fills a whole row */
 .pay-pack.pp-big { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 8px; padding: 16px 12px; border-color: rgba(247,226,160,.4); background: linear-gradient(160deg, rgba(247,226,160,.14), rgba(255,255,255,.03)); }
 .pay-pack.pp-big small { margin: 0 0 0 6px; }
+
+/* v2.0.8: the table games' loading screens are pictures — 16:9, edges fading into the backdrop */
+.tn-load.g-load { padding-inline: 0; }
+.tn-load.g-load .tnl-in { width: min(100vw, 720px); gap: 18px; }
+.g-load .gl-img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); animation: glIn .6s ease-out both; }
+.g-load .tnl-bar, .g-load .tnl-row { width: min(84vw, 360px); }
+@keyframes glIn { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .g-load .gl-img { animation: none; } }
+.tn-load.g-load, .g-load[data-g="bac"] { background: radial-gradient(80% 50% at 50% 45%, rgba(20,90,50,.35), transparent 75%), #050806 !important; }
+.g-load[data-g="dt"] { background: radial-gradient(80% 50% at 50% 45%, rgba(150,80,20,.3), transparent 75%), #070504 !important; }
+.g-load[data-g="bj"] { background: radial-gradient(80% 50% at 50% 45%, rgba(30,70,170,.3), transparent 75%), #04060c !important; }

@@ -1470,3 +1470,97 @@ html:not(.on-thor) .toast { border-radius: 16px !important; border: 1px solid rg
 .adpage .acp-tabs { grid-template-columns: repeat(5, auto); justify-content: space-between; }   /* v2.0.6: 报表 · 充值 · 提款 · 找玩家 · 消息 */
 .adpage .acp-tabs button { padding: 8px 9px; font-size: 14px; }
 @media (max-width: 370px) { .adpage .acp-tabs button { padding: 8px 6px; font-size: 13px; } }
+
+/* ==========================================================================
+   v2.0.7 — one look for the account, admin, agent, inbox and shop pages:
+   the lobby's glass cards, gold segmented switches, round inputs, gold titles.
+   ========================================================================== */
+.acpage .acp-back { height: 36px; padding: 0 12px 0 8px !important; border: 1px solid rgba(255,255,255,.12) !important; color: #e8d9b0 !important; font-size: 14px; }
+.acp-in, .ad-in { max-width: 460px !important; margin: 0 auto; }
+.sh-in, .sh-bar { max-width: 460px !important; }
+.ad-title, .sh-title { margin: 2px 0 0 !important; font: 700 22px/1.2 var(--display) !important; letter-spacing: .08em; text-align: center; background: linear-gradient(180deg, #fff3c4, #f2d27a 45%, #b8862b); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+.sh-title { font-size: 19px !important; }
+
+/* glass cards */
+.acp-card, .ad-order, .ad-msgform, .ad-day, .ad-rp-sum, .ad-rp-row, .ib-msg, .ad-p, .ad-fold, .ad-push, .sh-card, .acp-tile {
+  border-radius: 16px !important; border: 1px solid var(--glass-line) !important;
+  background: linear-gradient(160deg, rgba(255,255,255,.065), rgba(255,255,255,.02)) !important;
+  box-shadow: 0 10px 26px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.07) !important; }
+.ad-fold .ad-msgform { border: 0 !important; background: none !important; box-shadow: none !important; padding: 0 !important; }
+.ad-rp-sum { border-color: rgba(247,226,160,.32) !important; }
+.ib-msg.unread { border-color: rgba(247,226,160,.6) !important; }
+.ad-order.ad-pack { border-color: rgba(247,226,160,.3) !important; }
+.ad-order.ad-wd { border-color: rgba(120,190,255,.3) !important; }
+.ad-order, .ad-msgform, .ad-day { padding: 12px 14px !important; }
+.ad-msgform > b, .ad-fold > summary { color: #f2d27a !important; font-size: 14px; letter-spacing: .02em; }
+
+/* segmented switches: every one the same size, like the lobby's game switch */
+.acp-tabs, .ad-rp-per, .ad-sign {
+  display: grid !important; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none !important;
+  gap: 2px !important; padding: 4px !important; margin: 0 !important; border-radius: 14px !important;
+  border: 1px solid var(--glass-line) !important; background: rgba(255,255,255,.04) !important; }
+.acp-tabs button, .ad-rp-per button, .ad-sign button {
+  position: relative; height: 36px; padding: 0 2px !important; border: 0 !important; border-radius: 10px !important;
+  background: none !important; color: #b9ae92 !important; font-size: 14px !important; font-weight: 600; white-space: nowrap; box-shadow: none !important; }
+.acp-tabs button[aria-selected="true"], .ad-rp-per button[aria-pressed="true"], .ad-sign button[aria-pressed="true"] {
+  background: var(--gold-grad) !important; color: #17110a !important; box-shadow: 0 4px 14px rgba(212,175,55,.3) !important; }
+@media (max-width: 370px) { .acp-tabs button, .ad-rp-per button, .ad-sign button { font-size: 13px !important; } }
+/* a count on a tab is a small bubble, so the tab keeps its width */
+.acp-tabs button i:empty { display: none; }
+.acp-tabs button i { position: absolute; top: -5px; right: 0; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: #d7191f; color: #fff; font: 700 11px/18px var(--mono); font-style: normal; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
+
+/* inputs and buttons */
+.acpage :is(input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], input[type="tel"], input:not([type]), textarea) {
+  box-sizing: border-box; min-height: 42px; padding: 9px 12px !important; border-radius: 12px !important;
+  border: 1px solid rgba(255,255,255,.12) !important; background: rgba(0,0,0,.35) !important; color: var(--ivory) !important; font-size: 15px !important; }
+.acpage :is(input, textarea):focus { outline: none; border-color: rgba(247,226,160,.7) !important; }
+.acpage .btn { border-radius: 12px !important; }
+.acpage .btn:not(.ghost) { background: var(--gold-grad) !important; color: #17110a !important; border: 0 !important; }
+.acpage .btn.ghost { background: rgba(255,255,255,.05) !important; border: 1px solid rgba(247,226,160,.4) !important; color: #f2d27a !important; }
+.ad-cap input { min-height: 36px !important; padding: 6px 10px !important; }
+.ad-cap .btn, .ad-day .btn, .ad-push .btn { min-height: 36px; }
+
+/* account page: a small crest, rows of one height, the balances as three tiles, 充值 / 提款 side by side */
+.acp-in { gap: 12px !important; padding-top: 6px !important; }
+.acp-logo { width: 84px !important; margin-bottom: 2px !important; }
+.acp-brand p { font-size: 13px; letter-spacing: .1em; }
+.acp-card { padding: 2px 14px !important; }
+.acp-row { min-height: 50px; padding: 0 !important; box-sizing: border-box; font-size: 14px; }
+.acp-row b { font-size: 15px; }
+.acp-row .ac-edit { flex: none; height: 28px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(247,226,160,.4); background: rgba(255,255,255,.05); color: #f2d27a; font-size: 12px; }
+.acp-bals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.acp-tile { display: flex; flex-direction: column; justify-content: center; gap: 6px; height: 78px; padding: 0 10px; box-sizing: border-box; min-width: 0; }
+.acp-tile span { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.acp-tile b.acp-bal { display: flex; align-items: center; gap: 5px; min-width: 0; color: var(--ivory); font-weight: 700; }
+.acp-tile b.acp-bal i { font: 700 17px/1 var(--mono); font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acp-tile .chip2-ic { width: 18px; height: 18px; flex: none; }
+.acp-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.acp-go { min-height: 46px; padding: 0 12px !important; font-size: 16px !important; }
+#acLogout { min-height: 42px; font-size: 14px !important; opacity: .85; }
+#acOut .acp-tabs { margin-bottom: 12px !important; }
+
+/* admin page */
+.adpage .ad-in { gap: 12px !important; }
+.adpage .acp-tabs { grid-auto-columns: minmax(0, 1fr); }
+.ad-push { padding: 10px 12px !important; }
+.ad-p { padding: 10px 12px !important; }
+.ad-rp-sum, .ad-rp-row { padding: 12px !important; }
+/* every page uses the full width up to 460 px, whatever the tab shows, so the switches never change size */
+.acp-in, .ad-in, .sh-in { width: 100% !important; box-sizing: border-box; }
+.acp-go { display: flex !important; align-items: center; justify-content: center; }
+.ad-rp-per > :not(button) { border-radius: 10px !important; }
+
+/* v2.0.8: the 1000 NN package fills a whole row */
+.pay-pack.pp-big { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 8px; padding: 16px 12px; border-color: rgba(247,226,160,.4); background: linear-gradient(160deg, rgba(247,226,160,.14), rgba(255,255,255,.03)); }
+.pay-pack.pp-big small { margin: 0 0 0 6px; }
+
+/* v2.0.8: the table games' loading screens are pictures — 16:9, edges fading into the backdrop */
+.tn-load.g-load { padding-inline: 0; }
+.tn-load.g-load .tnl-in { width: min(100vw, 720px); gap: 18px; }
+.g-load .gl-img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); animation: glIn .6s ease-out both; }
+.g-load .tnl-bar, .g-load .tnl-row { width: min(84vw, 360px); }
+@keyframes glIn { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .g-load .gl-img { animation: none; } }
+.tn-load.g-load, .g-load[data-g="bac"] { background: radial-gradient(80% 50% at 50% 45%, rgba(20,90,50,.35), transparent 75%), #050806 !important; }
+.g-load[data-g="dt"] { background: radial-gradient(80% 50% at 50% 45%, rgba(150,80,20,.3), transparent 75%), #070504 !important; }
+.g-load[data-g="bj"] { background: radial-gradient(80% 50% at 50% 45%, rgba(30,70,170,.3), transparent 75%), #04060c !important; }
