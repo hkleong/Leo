@@ -3,6 +3,20 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+  "「增加筹码」改名「充值」，充值页面拿掉订单记录；新增提款：填要提的 CC 和 TNG 电话号码，发给管理员处理；管理页新增提款分页": "\"Add chips\" is now \"Top up\", and the order list is gone from the top-up page; new: withdraw — enter the CC and your TNG phone number and it goes to the admin; the admin page has a Withdrawals tab",
+  "管理员核对后会马上到账": "The chips arrive as soon as the admin checks it",
+  "提款": "Withdraw",
+  "可提款 CC": "CC you can withdraw",
+  "要提多少 CC": "How much CC to withdraw",
+  "全部": "All",
+  "TNG 电话号码（必填）": "TNG phone number (required)",
+  "提款会转到这个号码的 TNG 钱包，请确认号码正确。提交后这些 CC 会先扣起来，管理员转账后完成；如果没通过，CC 会退回。": "The money goes to the TNG wallet of this number, please check it. Once sent, the CC is held; it's done when the admin transfers, and if it isn't approved the CC comes back.",
+  "提交提款": "Send withdrawal",
+  "提款申请已发送": "Withdrawal sent",
+  "好的": "OK",
+  "没有待处理的提款": "No pending withdrawals",
+  "例如 100": "e.g. 100",
+  "例如 012-345 6789": "e.g. 012-345 6789",
   "管理员可开启手机通知，app 关着也会收到新订单提醒；管理页订单默认折叠，点开看详情": "The admin can turn on phone notices and hear about new orders even with the app closed; orders on the admin page are folded, tap to see the details",
   "手机通知：未开启": "Phone notices: off",
   "📲 开启手机通知": "📲 Turn on phone notices",
