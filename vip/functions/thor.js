@@ -27,7 +27,7 @@ const THC = {
 const STAKES = [0.5, 1, 2, 5, 10, 20];
 const MACHINES = ["1", "2", "3"];
 // v2.0.0: the big 雷球 (×50 and up) come up less often, so the very big rounds are rarer
-const MAX_WIN = 5000;          // one round pays at most this many times the bet
+const MAX_WIN = 200;           // one round pays at most this many times the bet (v2.0.14: was 5000)
 const COLS = 6, ROWS = 5;
 const r2 = (x) => Math.round(x * 100) / 100;
 
