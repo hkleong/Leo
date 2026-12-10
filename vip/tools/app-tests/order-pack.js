@@ -51,7 +51,8 @@ const field = async (path, f) => { const j = await (await fetch(FS + '/' + path,
   // step 1: packages
   await pl.click('#addChips2'); await pl.waitForTimeout(600);
   log('step1 shown', await pl.isVisible('#payStep1'), '| packs', await pl.$$eval('.pay-pack', (x) => x.map((e) => e.textContent).join(' / ')), '| confirm disabled', await pl.$eval('#payNext', (e) => e.disabled));
-  await pl.click('.pay-pack[data-p="' + (process.env.PACK || 100) + '"]'); await pl.waitForTimeout(250);
+  if (process.env.CUSTOM) await pl.fill('#payCustom', process.env.CUSTOM); else await pl.click('.pay-pack[data-p="' + (process.env.PACK || 100) + '"]');
+  await pl.waitForTimeout(250);
   await pl.screenshot({ path: QA + 'pay_1.png' });
   await pl.click('#payNext'); await pl.waitForTimeout(500);
   log('step2 sum', await pl.textContent('#paySum'));
@@ -95,6 +96,14 @@ const field = async (path, f) => { const j = await (await fetch(FS + '/' + path,
   const forged = await fetch(FS + '/orders', { method: 'POST', headers: asPlayer, body: JSON.stringify({ fields: { uid: S(uid), pid: S(''), email: S(''), name: S('x'), rm: N(1), pack: N(500), ref: S(''), status: S('pending') } }) });
   log('forged pack price refused:', forged.status === 403);
   const okPack = await fetch(FS + '/orders', { method: 'POST', headers: asPlayer, body: JSON.stringify({ fields: { uid: S(uid), pid: S(''), email: S(''), name: S('x'), rm: N(1000), pack: N(1000), ref: S(''), status: S('pending') } }) });
+  // v2.0.11: an amount of the player's own
+  const cust = (pack, extra) => fetch(FS + '/orders', { method: 'POST', headers: asPlayer, body: JSON.stringify({ fields: { uid: S(uid), pid: S(''), email: S(''), name: S('x'), rm: N(pack), pack: N(pack), ref: S(''), status: S('pending'), ...extra } }) }).then((r) => r.status);
+  log('custom 350 allowed:', (await cust(350, { custom: { booleanValue: true } })) === 200,
+    '| custom 5 refused:', (await cust(5, { custom: { booleanValue: true } })) !== 200,
+    '| custom 60000 refused:', (await cust(60000, { custom: { booleanValue: true } })) !== 200,
+    '| 350 without custom refused:', (await cust(350, {})) !== 200,
+    '| custom:false refused:', (await cust(2000, { custom: { booleanValue: false } })) !== 200,
+    '| 2000 pack allowed:', (await cust(2000, {})) === 200);
   log('honest pack order allowed:', okPack.ok);
   const steal = await fetch(FS + '/receipts?documentId=nope123', { method: 'POST', headers: asPlayer, body: JSON.stringify({ fields: { uid: S(uid), data: S('x') } }) });
   log('receipt without own order refused:', steal.status === 403);
