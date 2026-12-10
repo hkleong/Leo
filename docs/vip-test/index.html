@@ -1830,7 +1830,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
 @keyframes tnvflash { 0%, 100% { filter: none; } 14% { filter: brightness(1.6) saturate(1.2); } 55% { filter: brightness(1.2); } }
 @keyframes tnvflashbig { 0%, 100% { filter: none; transform: none; } 8% { filter: brightness(2.1); transform: translateX(-2px) scale(1.02); } 14% { filter: brightness(1.2); transform: translateX(2px) scale(1.02); } 20% { filter: brightness(1.9); transform: none; } 40% { filter: brightness(1.3); } }
 </style>
-<link rel="stylesheet" href="cabinet-test.css?v=d07dc135-table-racks">
+<link rel="stylesheet" href="cabinet-test.css?v=a46fcc0d-table-racks">
 
 <script>
   // Christmas look (snowy night, lights, snow on the frames): "auto" = 1 December to 1 January, "on" / "off" to force it.
@@ -1850,6 +1850,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     <button class="brand" data-go="lobby" type="button" hidden>俱乐部</button>
     <button class="menubtn" id="menuBtn" type="button" hidden aria-label="菜单" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <button class="homebtn" type="button" data-go="lobby" aria-label="回到大厅"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>大厅</span></button>
+    <span class="topbrand" id="topBrand" hidden><img src="art/logo-crest.webp" alt="" width="273" height="340"><b>Imperial Club</b></span>
     <button class="vipbtn" id="vipBtn" type="button" data-go="vip" hidden aria-label="VIP 大厅">VIP</button>
     <nav class="nav" aria-label="公告">
       <button type="button" class="nav-ann" data-rules="dealerPromo"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="11" rx="1.5"/><path d="M7 8h10M7 11h6"/><path d="M8 15l-2 6M16 15l2 6"/></svg>公告</button>
@@ -3714,6 +3715,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     const navKey = MACHINES.includes(v) ? "slotseries" : ["room", "proom"].includes(v) ? "online" : v;
     $$(".nav button").forEach((b) => b.setAttribute("aria-current", b.dataset.go === navKey ? "true" : "false"));
     $(".homebtn").setAttribute("aria-current", String(v === (APP_VIP ? "vip" : "lobby")));
+    const tb = $("#topBrand"); if (tb) tb.hidden = !APP_VIP || v !== "vip";   // the club's name and crest at the top of the lobby
     const vb = $("#vipBtn"); if (vb) vb.setAttribute("aria-current", String(v === "vip" || (v === "baccarat" && bac.vip) || (v === "dt" && dt.vip)));
     if (MACHINES.includes(v)) {
       slotLast = v; try { localStorage.setItem("gbc-slot", v); } catch (e) {}
@@ -4193,7 +4195,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
   $("#drVer").addEventListener("click", () => drClose(() => { $("#verSheet").hidden = false; }));
   /* update check: an installed app (desktop or phone) may stay open for days and keep the copy it saved,
      so it asks the website now and then whether a newer build is out, and 检查更新 clears the saved copy and reloads */
-  const APP_BUILD = "370c9521ced07dc135";   // build_app.py writes the build's content hash here
+  const APP_BUILD = "37fd8c81f4a46fcc0d";   // build_app.py writes the build's content hash here
   let updBusy = false, updLast = 0;
   async function updLatest() {
     // ?clock= goes past the service worker straight to the website; no-store past the browser cache
