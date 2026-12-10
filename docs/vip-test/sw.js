@@ -1,8 +1,8 @@
 // Offline support for the 俱乐部 home-screen app.
 // Bump VERSION whenever index.html changes so installed copies pick up the update.
-const VERSION = "icv-41a9fcd7b2";
+const VERSION = "icv-df4183ab95";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png",
-  "cabinet-test.css?v=05b166f1-table-racks", "art/baccarat-discard-rack.webp", "art/promo-new-models.webp", "art/cabinets/NotoSerifSC-cabinet.otf", "art/fonts/cinzel-digits.woff2", "art/baccarat-shoe.webp",
+  "cabinet-test.css?v=0d4fa63f-table-racks", "art/baccarat-discard-rack.webp", "art/promo-new-models.webp", "art/cabinets/NotoSerifSC-cabinet.otf", "art/fonts/cinzel-digits.woff2", "art/baccarat-shoe.webp",
   ...["a", "d", "dragon", "tiger"].flatMap(art => ["body", "blink", "deal-0", "deal-1", "deal-2", "collect-0", "collect-1", "collect-2"].map(part => "art/dealers-v3/" + art + "-" + part + ".webp")),
   ...["m8", "m12"].flatMap(art => ["motion-deal-0", "motion-deal-1", "motion-deal-2", "motion-body", "motion-collect-0", "motion-collect-1", "motion-collect-2",
     ...Array.from({ length: 7 }, (_, i) => "motion-idle-" + i)].map(part => "art/dealers-v3/" + art + "-" + part + ".webp?v=full-frame-1"))];
@@ -42,4 +42,22 @@ self.addEventListener("fetch", (e) => {
       return hit || net;
     })));
   }
+});
+
+// v2.0.5: push notices for the admin (a new top-up order). The server sends data only; this shows it.
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { const j = e.data ? e.data.json() : {}; d = j.data || j; } catch (err) { d = { body: e.data ? e.data.text() : "" }; }
+  e.waitUntil(self.registration.showNotification(d.title || "Imperial Club", {
+    body: d.body || "", icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: d.tag || "order", renotify: true,
+    data: { url: d.url || "./?open=orders" },
+  }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "./", self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+    for (const c of list) if ("focus" in c) { c.postMessage({ kind: "open-admin" }); return c.focus(); }
+    return self.clients.openWindow ? self.clients.openWindow(url) : null;
+  }));
 });
