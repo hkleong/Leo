@@ -3,6 +3,9 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+  "管理员可开启手机通知，app 关着也会收到新订单提醒；管理页订单默认折叠，点开看详情": "The admin can turn on phone notices and hear about new orders even with the app closed; orders on the admin page are folded, tap to see the details",
+  "手机通知：未开启": "Phone notices: off",
+  "📲 开启手机通知": "📲 Turn on phone notices",
   "充值改成选配套：50 / 100 / 200 / 500 NN，每个都送 3%；付款后上传截图发送订单，管理员收到通知马上处理": "Top-up is now by package: 50 / 100 / 200 / 500 NN, each with a 3% gift; after paying, upload the screenshot to send the order, and the admin is notified right away",
   "选择充值配套（NN 筹码）": "Choose a top-up package (NN chips)",
   "充值配套": "Top-up packages",
