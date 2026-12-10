@@ -1,9 +1,9 @@
 'use strict';
-// ===== 小镇冒险：走动 + 攻击原型 =====
+// ===== 小镇冒险：走动 + 攻击 + 敌人 =====
 const MAP_W = 1672, MAP_H = 941;
-const CELL = 160;              // 精灵表单元格尺寸
-const FOOT_X = 80, FOOT_Y = 148; // 单元格内脚底锚点
-const SPRITE_SCALE = 0.45;     // 角色在地图上的缩放
+const CELL = 160;                 // 精灵表单元格尺寸
+const FOOT_X = 80, FOOT_Y = 148;  // 单元格内脚底锚点
+const SPRITE_SCALE = 0.45;        // 角色在地图上的缩放
 const ROW = { down: 0, right: 1, left: 1, up: 2 };
 const DIRV = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
 
@@ -17,18 +17,27 @@ const SOLIDS = [
   [926, 523, MAP_W, 897],  // 右下：铁匠铺
 ];
 
+// idle：站立静态图。若有专门的站立图（3 行：正/侧/背），把 idleSheet 指向它即可；
+// 否则用攻击表里的 idleCol 那一列（持武器站姿），不再用行走帧。
 const CHARS = {
   noah: {
-    name: '诺亚', weapon: '短剑 · 挥砍', speed: 150, color: '#7fc8ff',
-    walk: 'assets/noah_walk.png', attack: 'assets/noah_attack.png',
-    atkFps: 14, hitFrame: 1, kind: 'melee', dmg: [12, 18],
+    name: '诺亚', weapon: '短剑 · 挥砍', speed: 150, color: '#7fc8ff', maxHp: 120,
+    walk: 'assets/noah_walk.png', attack: 'assets/noah_attack.png', idleSheet: null, idleCol: 0,
+    atkFps: 14, hitFrame: 1, kind: 'melee', dmg: [14, 20], reach: 34,
   },
   cecilia: {
-    name: '塞西莉亚', weapon: '琥珀法杖 · 火球', speed: 140, color: '#ffb347',
-    walk: 'assets/cecilia_walk.png', attack: 'assets/cecilia_attack.png',
-    atkFps: 10, hitFrame: 2, kind: 'ranged', dmg: [20, 28],
+    name: '塞西莉亚', weapon: '琥珀法杖 · 火球', speed: 140, color: '#ffb347', maxHp: 90,
+    walk: 'assets/cecilia_walk.png', attack: 'assets/cecilia_attack.png', idleSheet: null, idleCol: 0,
+    atkFps: 10, hitFrame: 2, kind: 'ranged', dmg: [20, 28], reach: 380,
   },
 };
+
+const ENEMY_TYPES = {
+  slime: { name: '史莱姆', hp: 45, speed: 55, chase: 260, body: '#6fcf5c', dark: '#3d8a35', light: '#b8f0a0', dmg: [8, 12], w: 15 },
+  spitter: { name: '毒史莱姆', hp: 35, speed: 48, chase: 300, body: '#a77ad9', dark: '#5e3a8f', light: '#dcc3fb', dmg: [7, 10], w: 13 },
+  brute: { name: '岩石史莱姆', hp: 110, speed: 38, chase: 230, body: '#c08a5a', dark: '#7a5232', light: '#ecc79b', dmg: [16, 22], w: 21 },
+};
+const MAX_ENEMIES = 7;
 
 // ---------- 资源 ----------
 const images = {};
@@ -49,9 +58,7 @@ function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, 2);
   viewW = window.innerWidth; viewH = window.innerHeight;
   canvas.width = Math.round(viewW * dpr); canvas.height = Math.round(viewH * dpr);
-  // 竖直方向大约看到 520 像素的地图，且画面不小于地图
-  zoom = Math.max(viewH / 520, viewW / MAP_W, viewH / MAP_H);
-  zoom = Math.min(zoom, 3);
+  zoom = Math.min(Math.max(viewH / 520, viewW / MAP_W, viewH / MAP_H), 3);
 }
 window.addEventListener('resize', resize);
 resize();
@@ -59,15 +66,16 @@ const cam = { x: 0, y: 0, shake: 0 };
 
 // ---------- 输入 ----------
 const keys = new Set();
-let attackPressed = false, swapPressed = false;
+let attackPressed = false, swapPressed = false, restartPressed = false;
 const touchMove = { x: 0, y: 0 };
 window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'tab'].includes(k)) e.preventDefault();
-  if (e.repeat) { keys.add(k); return; }
   keys.add(k);
+  if (e.repeat) return;
   if (k === 'j' || k === ' ' || k === 'k') attackPressed = true;
   if (k === 'q' || k === 'tab') swapPressed = true;
+  if (k === 'r' || k === 'enter') restartPressed = true;
 });
 window.addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur', () => keys.clear());
@@ -84,7 +92,6 @@ function inputVector() {
   return [x, y];
 }
 
-// 触屏：摇杆 + 按钮
 (function setupTouch() {
   if (!('ontouchstart' in window) && !(navigator.maxTouchPoints > 0)) return;
   document.body.classList.add('touch');
@@ -113,94 +120,236 @@ function inputVector() {
   document.getElementById('atk').addEventListener('touchstart', e => { e.preventDefault(); attackPressed = true; });
   document.getElementById('swap').addEventListener('touchstart', e => { e.preventDefault(); swapPressed = true; });
 })();
+document.getElementById('over').addEventListener('click', () => { restartPressed = true; });
 
 // ---------- 碰撞 ----------
-const FOOT_HW = 11, FOOT_HH = 6; // 脚底碰撞盒半宽/半高
-function blocked(x, y) {
-  if (x - FOOT_HW < 4 || x + FOOT_HW > MAP_W - 4 || y - FOOT_HH < 30 || y + FOOT_HH > MAP_H - 2) return true;
+function hitsWorld(x, y, hw, hh) {
+  if (x - hw < 4 || x + hw > MAP_W - 4 || y - hh < 30 || y + hh > MAP_H - 2) return true;
   for (const [x0, y0, x1, y1] of SOLIDS) {
-    if (x + FOOT_HW > x0 && x - FOOT_HW < x1 && y + FOOT_HH > y0 && y - FOOT_HH < y1) return true;
-  }
-  for (const d of dummies) {
-    if (!d.dead && Math.hypot(d.x - x, (d.y - y) * 1.6) < 20) return true;
+    if (x + hw > x0 && x - hw < x1 && y + hh > y0 && y - hh < y1) return true;
   }
   return false;
 }
+function blocked(x, y) {
+  if (hitsWorld(x, y, 11, 6)) return true;
+  for (const d of dummies) if (!d.dead && Math.hypot(d.x - x, (d.y - y) * 1.6) < 20) return true;
+  return false;
+}
+// 带碰撞的移动（分轴滑动）
+function moveWith(o, dx, dy, test) {
+  if (!test(o.x + dx, o.y)) o.x += dx;
+  if (!test(o.x, o.y + dy)) o.y += dy;
+}
 
-// ---------- 实体 ----------
+// ---------- 状态 ----------
+let party, leader, trail, dummies, enemies, projectiles, particles, floaters, kills, spawnTimer, gameOver;
+
 function makeActor(key, x, y) {
-  return { key, x, y, dir: 'down', state: 'idle', frame: 0, t: 0, hitDone: false, moving: false };
+  return { key, x, y, dir: 'down', state: 'idle', frame: 0, t: 0, hitDone: false,
+    hp: CHARS[key].maxHp, maxHp: CHARS[key].maxHp, inv: 0, hurt: 0, kvx: 0, kvy: 0,
+    lastHit: 99, dead: false, revive: 0, aiCd: 0, aim: null };
 }
 
-const dummies = [
-  [835, 300], [600, 470], [1180, 470], [835, 680], [385, 700], [1400, 920],
-].map(([x, y]) => ({ x, y, hp: 100, maxHp: 100, flash: 0, shake: 0, dead: false, respawn: 0, fade: 1 }));
-
-const party = [makeActor('noah', 835, 470), makeActor('cecilia', 800, 470)];
-let leader = 0;
-const trail = []; // 领队走过的位置，跟随者沿此前进
-const projectiles = [];
-const particles = [];
-const floaters = [];
-
-function player() { return party[leader]; }
-function follower() { return party[1 - leader]; }
-
-function updateHud() {
-  const c = CHARS[player().key];
-  document.getElementById('who').innerHTML =
-    `<b style="color:${c.color}">${c.name}</b><br>${c.weapon}`;
+function reset() {
+  party = [makeActor('noah', 835, 470), makeActor('cecilia', 800, 470)];
+  leader = 0; trail = [];
+  dummies = [[835, 300], [385, 700]].map(([x, y]) => ({ dummy: true, x, y, hp: 100, maxHp: 100, flash: 0, shake: 0, dead: false, respawn: 0, fade: 1 }));
+  enemies = []; projectiles = []; particles = []; floaters = [];
+  kills = 0; spawnTimer = 1.5; gameOver = false;
+  document.getElementById('over').style.display = 'none';
+  for (let i = 0; i < 4; i++) spawnEnemy();
+  hudCache = '';
 }
 
-function swapLeader() {
-  leader = 1 - leader;
-  trail.length = 0;
-  const f = follower();
-  // 切换后原队长变成跟随者，站在原地
-  f.state = 'idle'; f.moving = false;
-  updateHud();
-  spawnSparkles(player().x, player().y - 30, CHARS[player().key].color, 14);
-}
-
-function startAttack(a, [ix, iy]) {
-  if (a.state === 'attack') return;
-  if (Math.abs(ix) > 0.1 || Math.abs(iy) > 0.1) a.dir = dirFrom(ix, iy, a.dir);
-  a.state = 'attack'; a.frame = 0; a.t = 0; a.hitDone = false;
-}
-
+const player = () => party[leader];
+const follower = () => party[1 - leader];
+const rand = (a, b) => a + Math.random() * (b - a);
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 function dirFrom(x, y, fallback) {
   if (Math.abs(x) < 0.01 && Math.abs(y) < 0.01) return fallback;
   return Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : (y > 0 ? 'down' : 'up');
 }
 
-function rand(a, b) { return a + Math.random() * (b - a); }
-
-function damage(d, amount, fromX, fromY) {
-  if (d.dead) return;
-  d.hp -= amount; d.flash = 0.15; d.shake = 0.25;
-  d.kx = Math.sign(d.x - fromX) || 0; d.ky = Math.sign(d.y - fromY) || 0;
-  floaters.push({ x: d.x + rand(-8, 8), y: d.y - 58, text: String(amount), t: 0, color: amount >= 20 ? '#ffcf5a' : '#fff' });
-  cam.shake = Math.max(cam.shake, 0.12);
-  if (d.hp <= 0) {
-    d.hp = 0; d.dead = true; d.respawn = 3; d.fade = 1;
-    spawnSparkles(d.x, d.y - 30, '#e8c57a', 24);
+// ---------- 敌人 ----------
+function randomRoadPoint() {
+  const r = Math.random();
+  if (r < 0.45) return [rand(30, 1640), rand(440, 495)];   // 横向大街
+  if (r < 0.85) return [rand(775, 895), rand(50, 890)];    // 纵向大街
+  return [rand(30, 1640), rand(912, 928)];                 // 底部小路
+}
+function spawnEnemy() {
+  const p = player();
+  for (let tries = 0; tries < 30; tries++) {
+    const [x, y] = randomRoadPoint();
+    if (Math.hypot(x - p.x, y - p.y) < 320 || hitsWorld(x, y, 14, 8)) continue;
+    const roll = Math.random();
+    const type = kills >= 6 && roll < 0.2 ? 'brute' : roll < 0.55 ? 'slime' : 'spitter';
+    const T = ENEMY_TYPES[type];
+    enemies.push({ type, x, y, hp: T.hp, maxHp: T.hp, state: 'wander', t: rand(0, 1), wx: 0, wy: 0,
+      vx: 0, vy: 0, flash: 0, face: 1, hop: rand(0, 6), lx: 0, ly: 0, hitDone: false, cd: rand(0.5, 1.5), fade: 1, spawnIn: 0.5 });
+    spawnSparkles(x, y - 10, T.light, 10);
+    return;
   }
 }
+
+function updateEnemy(e, dt) {
+  const T = ENEMY_TYPES[e.type];
+  e.flash = Math.max(0, e.flash - dt);
+  if (e.state === 'dying') { e.fade -= dt * 3; return; }
+  if (e.spawnIn > 0) { e.spawnIn -= dt; return; }
+  const p = player();
+  const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1;
+  const test = (x, y) => hitsWorld(x, y, T.w * 0.7, 6);
+  e.t -= dt; e.cd -= dt;
+  // 击退
+  if (Math.abs(e.vx) + Math.abs(e.vy) > 1) {
+    moveWith(e, e.vx * dt, e.vy * dt, test);
+    e.vx *= Math.pow(0.002, dt); e.vy *= Math.pow(0.002, dt);
+  }
+  const canSee = !gameOver && d < T.chase;
+  let mx = 0, my = 0, sp = T.speed;
+  switch (e.state) {
+    case 'wander':
+      if (e.t <= 0) {
+        const a = Math.random() * Math.PI * 2, go = Math.random() < 0.6;
+        e.wx = go ? Math.cos(a) : 0; e.wy = go ? Math.sin(a) : 0; e.t = rand(0.8, 2);
+      }
+      mx = e.wx; my = e.wy; sp *= 0.5;
+      if (canSee) e.state = 'chase';
+      break;
+    case 'chase':
+      if (!canSee || d > T.chase * 1.4) { e.state = 'wander'; e.t = 0; break; }
+      if (e.type === 'spitter') {
+        if (d > 190) { mx = dx / d; my = dy / d; }
+        else if (d < 110) { mx = -dx / d; my = -dy / d; sp *= 0.8; }
+        if (d < 240 && e.cd <= 0) { e.state = 'windup'; e.t = 0.5; }
+      } else {
+        mx = dx / d; my = dy / d;
+        if (d < (e.type === 'brute' ? 60 : 70) && e.cd <= 0) { e.state = 'windup'; e.t = e.type === 'brute' ? 0.6 : 0.42; }
+      }
+      break;
+    case 'windup': // 蓄力：原地压扁、闪红，给玩家反应时间
+      if (e.t <= 0) {
+        if (e.type === 'spitter') {
+          const a = Math.atan2(dy, dx);
+          projectiles.push({ team: 'enemy', x: e.x, y: e.y + 1, h: 12, vx: Math.cos(a) * 220, vy: Math.sin(a) * 220, life: 1.6, dmg: T.dmg, r: 7, color: '#b48bf0' });
+          e.state = 'recover'; e.t = 0.4; e.cd = rand(1.4, 2);
+        } else {
+          e.lx = dx / d; e.ly = dy / d; e.state = 'lunge'; e.t = 0.26; e.hitDone = false;
+        }
+      }
+      break;
+    case 'lunge': // 扑击
+      mx = e.lx; my = e.ly; sp = e.type === 'brute' ? 300 : 330;
+      if (!e.hitDone && !gameOver && Math.hypot(p.x - e.x, (p.y - e.y) * 1.3) < T.w + 12) {
+        e.hitDone = true; hurtPlayer(Math.round(rand(...T.dmg)), e.x, e.y);
+      }
+      if (e.t <= 0) { e.state = 'recover'; e.t = 0.6; e.cd = rand(1, 1.6); }
+      break;
+    case 'recover':
+      if (e.t <= 0) e.state = canSee ? 'chase' : 'wander';
+      break;
+  }
+  if (mx || my) {
+    const before = [e.x, e.y];
+    moveWith(e, mx * sp * dt, my * sp * dt, test);
+    if (e.state === 'wander' && e.x === before[0] && e.y === before[1]) e.t = 0; // 撞墙换方向
+    if (Math.abs(mx) > 0.1) e.face = mx > 0 ? 1 : -1;
+    e.hop += dt * (e.state === 'lunge' ? 4 : 9);
+  }
+  // 敌人之间互相推开
+  for (const o of enemies) {
+    if (o === e || o.state === 'dying') continue;
+    const ox = e.x - o.x, oy = e.y - o.y, od = Math.hypot(ox, oy);
+    const min = T.w + ENEMY_TYPES[o.type].w;
+    if (od > 0.01 && od < min) moveWith(e, ox / od * (min - od) * 0.5, oy / od * (min - od) * 0.5, test);
+  }
+}
+
+// ---------- 伤害 ----------
+function damageTarget(o, amount, fromX, fromY) {
+  if (o.dead || o.state === 'dying' || o.spawnIn > 0) return false;
+  o.hp -= amount; o.flash = 0.15;
+  floaters.push({ x: o.x + rand(-8, 8), y: o.y - (o.dummy ? 58 : 34), text: String(amount), t: 0, color: amount >= 20 ? '#ffcf5a' : '#fff' });
+  cam.shake = Math.max(cam.shake, 0.1);
+  if (o.dummy) {
+    o.shake = 0.25;
+    if (o.hp <= 0) { o.hp = 0; o.dead = true; o.respawn = 3; o.fade = 1; spawnSparkles(o.x, o.y - 30, '#e8c57a', 24); }
+    return true;
+  }
+  const a = Math.atan2(o.y - fromY, o.x - fromX), kb = o.type === 'brute' ? 120 : 260;
+  o.vx = Math.cos(a) * kb; o.vy = Math.sin(a) * kb;
+  if (o.state === 'windup' && o.type !== 'brute') { o.state = 'recover'; o.t = 0.35; } // 打断蓄力（岩石史莱姆除外）
+  if (o.hp <= 0) {
+    o.hp = 0; o.state = 'dying'; o.fade = 1; kills++;
+    spawnSparkles(o.x, o.y - 10, ENEMY_TYPES[o.type].body, 26);
+  }
+  return true;
+}
+
+function hurtPlayer(amount, fromX, fromY) {
+  const p = player();
+  if (p.inv > 0 || p.dead) return;
+  p.hp -= amount; p.inv = 0.9; p.hurt = 0.25; p.lastHit = 0;
+  const a = Math.atan2(p.y - fromY, p.x - fromX);
+  p.kvx = Math.cos(a) * 220; p.kvy = Math.sin(a) * 220;
+  floaters.push({ x: p.x, y: p.y - 70, text: '-' + amount, t: 0, color: '#ff6b6b' });
+  cam.shake = 0.25;
+  if (p.hp <= 0) {
+    p.hp = 0; p.dead = true; p.revive = 12; p.state = 'idle';
+    spawnSparkles(p.x, p.y - 30, '#ffffff', 20);
+    if (!follower().dead) swapLeader(true);
+    else { gameOver = true; document.getElementById('over').style.display = 'flex'; document.getElementById('kills').textContent = kills; }
+  }
+}
+
+function swapLeader(forced) {
+  if (!forced && (follower().dead || gameOver)) return;
+  leader = 1 - leader;
+  trail.length = 0;
+  const f = follower();
+  if (f.state !== 'attack') { f.state = 'idle'; }
+  player().inv = Math.max(player().inv, 0.6);
+  spawnSparkles(player().x, player().y - 30, CHARS[player().key].color, 14);
+}
+
+function startAttack(a, [ix, iy]) {
+  if (a.state === 'attack' || a.dead) return;
+  if (Math.abs(ix) > 0.1 || Math.abs(iy) > 0.1) a.dir = dirFrom(ix, iy, a.dir);
+  a.state = 'attack'; a.frame = 0; a.t = 0; a.hitDone = false;
+}
+
+function targets() { return [...dummies, ...enemies]; }
 
 function doHit(a) {
   const c = CHARS[a.key];
   const [dx, dy] = DIRV[a.dir];
   if (c.kind === 'melee') {
-    const hx = a.x + dx * 34, hy = a.y + dy * 28;
-    for (const d of dummies) {
-      if (Math.hypot(d.x - hx, (d.y - hy) * 1.2) < 42) damage(d, Math.round(rand(...c.dmg)), a.x, a.y);
+    const hx = a.x + dx * c.reach, hy = a.y + dy * 26;
+    let hit = false;
+    for (const o of targets()) {
+      if (Math.hypot(o.x - hx, (o.y - hy) * 1.2) < 44) hit = damageTarget(o, Math.round(rand(...c.dmg)), a.x, a.y) || hit;
     }
+    if (hit) spawnSparkles(hx, hy - 20, '#bfe6ff', 8);
   } else {
-    // 法杖顶端发射火球
+    // 火球：在朝向 40° 范围内自动瞄准最近的敌人
+    let ang = Math.atan2(dy, dx);
+    if (a.aim) ang = Math.atan2(a.aim.y - a.y, a.aim.x - a.x);
+    else {
+      let best = null, bd = c.reach;
+      for (const e of enemies) {
+        if (e.state === 'dying') continue;
+        const d = dist(a, e), ea = Math.atan2(e.y - a.y, e.x - a.x);
+        let diff = Math.abs(ea - ang); if (diff > Math.PI) diff = Math.PI * 2 - diff;
+        if (d < bd && diff < 0.7) { bd = d; best = ea; }
+      }
+      if (best !== null) ang = best;
+    }
     const ox = { down: 18, up: 14, left: -36, right: 36 }[a.dir];
-    const oy = { down: 2, up: -40, left: -26, right: -26 }[a.dir];
-    projectiles.push({ x: a.x + ox, y: a.y + 2 + (a.dir === 'up' ? -10 : 0), h: -oy + 2, vx: dx * 430, vy: dy * 430, life: 0.9, dmg: c.dmg });
+    const h = { down: 2, up: 42, left: 28, right: 28 }[a.dir];
+    projectiles.push({ team: 'player', x: a.x + ox, y: a.y + 2 - (a.dir === 'up' ? 10 : 0), h, vx: Math.cos(ang) * 430, vy: Math.sin(ang) * 430, life: 0.9, dmg: c.dmg, r: 14, color: '#ffb347' });
   }
+  a.aim = null;
 }
 
 function spawnSparkles(x, y, color, n) {
@@ -210,8 +359,8 @@ function spawnSparkles(x, y, color, n) {
   }
 }
 
-// ---------- 更新 ----------
-function updateActor(a, dt, ix, iy, isLeader) {
+// ---------- 角色更新 ----------
+function animate(a, dt, mx, my) {
   const c = CHARS[a.key];
   if (a.state === 'attack') {
     a.t += dt;
@@ -220,16 +369,9 @@ function updateActor(a, dt, ix, iy, isLeader) {
     if (a.frame >= 4) { a.state = 'idle'; a.frame = 0; a.t = 0; }
     return;
   }
-  const moving = Math.abs(ix) > 0.05 || Math.abs(iy) > 0.05;
-  if (moving) {
-    a.dir = dirFrom(ix, iy, a.dir);
-    if (isLeader) {
-      const sp = c.speed * dt;
-      const nx = a.x + ix * sp, ny = a.y + iy * sp;
-      if (!blocked(nx, a.y)) a.x = nx;
-      if (!blocked(a.x, ny)) a.y = ny;
-    }
-    a.state = 'walk';
+  if (Math.abs(mx) > 0.05 || Math.abs(my) > 0.05) {
+    a.dir = dirFrom(mx, my, a.dir);
+    if (a.state !== 'walk') { a.state = 'walk'; a.t = 0; }
     a.t += dt;
     a.frame = Math.floor(a.t * 8) % 4;
   } else {
@@ -237,60 +379,54 @@ function updateActor(a, dt, ix, iy, isLeader) {
   }
 }
 
+function tickVitals(a, dt) {
+  a.inv = Math.max(0, a.inv - dt); a.hurt = Math.max(0, a.hurt - dt); a.lastHit += dt;
+  if (a.dead) {
+    a.revive -= dt;
+    if (a.revive <= 0) { a.dead = false; a.hp = Math.round(a.maxHp * 0.5); spawnSparkles(a.x, a.y - 30, '#fff3c4', 18); }
+  } else if (a.lastHit > 4 && a.hp < a.maxHp) {
+    a.hp = Math.min(a.maxHp, a.hp + dt * 3); // 脱战回血
+  }
+}
+
 function update(dt) {
-  if (swapPressed) { swapPressed = false; swapLeader(); }
+  if (gameOver) {
+    if (restartPressed) reset();
+    restartPressed = attackPressed = swapPressed = false;
+  }
+  if (swapPressed) { swapPressed = false; swapLeader(false); }
+  restartPressed = false;
   const p = player();
-  const [ix, iy] = inputVector();
-  if (attackPressed) { attackPressed = false; startAttack(p, [ix, iy]); }
+  if (!gameOver) for (const a of party) tickVitals(a, dt);
+
+  let [ix, iy] = gameOver ? [0, 0] : inputVector();
+  if (attackPressed) { attackPressed = false; if (!gameOver) startAttack(p, [ix, iy]); }
   const px = p.x, py = p.y;
-  updateActor(p, dt, ix, iy, true);
+  // 被击退
+  if (Math.abs(p.kvx) + Math.abs(p.kvy) > 1) {
+    moveWith(p, p.kvx * dt, p.kvy * dt, blocked);
+    p.kvx *= Math.pow(0.001, dt); p.kvy *= Math.pow(0.001, dt);
+  }
+  if (p.state !== 'attack' && !gameOver) {
+    const sp = CHARS[p.key].speed * dt;
+    moveWith(p, ix * sp, iy * sp, blocked);
+  }
+  animate(p, dt, ix, iy);
   if (p.x !== px || p.y !== py) {
     trail.push([p.x, p.y]);
     if (trail.length > 400) trail.shift();
   }
 
-  // 跟随者：保持距离，沿着领队的足迹走
-  const f = follower();
-  if (f.state !== 'attack') {
-    const dist = Math.hypot(p.x - f.x, p.y - f.y);
-    if (dist > 46 && trail.length) {
-      let target = trail[0];
-      for (let i = trail.length - 1; i >= 0; i--) {
-        if (Math.hypot(trail[i][0] - p.x, trail[i][1] - p.y) >= 40) { target = trail[i]; break; }
-      }
-      const tx = target[0] - f.x, ty = target[1] - f.y, tl = Math.hypot(tx, ty);
-      if (tl > 1) {
-        const step = Math.min(tl, CHARS[f.key].speed * 1.15 * dt * (dist > 120 ? 1.8 : 1));
-        f.x += tx / tl * step; f.y += ty / tl * step;
-        updateActor(f, dt, tx / tl, ty / tl, false);
-      } else updateActor(f, dt, 0, 0, false);
-      // 丢弃跟随者已走过的足迹
-      while (trail.length > 1 && Math.hypot(trail[0][0] - f.x, trail[0][1] - f.y) < 4) trail.shift();
-    } else {
-      updateActor(f, dt, 0, 0, false);
-      if (f.state === 'idle' && dist < 60) f.dir = dirFrom(p.x - f.x, p.y - f.y, f.dir);
-    }
-  }
+  updateFollower(dt);
 
-  // 火球
-  for (const pr of projectiles) {
-    pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.life -= dt;
-    particles.push({ x: pr.x + rand(-3, 3), y: pr.y - pr.h + rand(-3, 3), vx: rand(-15, 15), vy: rand(-30, -5), life: 0.3, t: 0, color: Math.random() < 0.5 ? '#ffb347' : '#ff6a2a', r: rand(1.5, 3.5), flat: true });
-    for (const d of dummies) {
-      if (!d.dead && Math.hypot(d.x - pr.x, (d.y - pr.y) * 1.4) < 26) {
-        damage(d, Math.round(rand(...pr.dmg)), pr.x - pr.vx, pr.y - pr.vy);
-        pr.life = 0;
-        spawnSparkles(pr.x, pr.y - pr.h, '#ffa23a', 18);
-        break;
-      }
-    }
-    for (const [x0, y0, x1, y1] of SOLIDS) {
-      if (pr.life > 0 && pr.x > x0 && pr.x < x1 && pr.y > y0 + 10 && pr.y < y1 - 16) {
-        pr.life = 0; spawnSparkles(pr.x, pr.y - pr.h, '#ffa23a', 10);
-      }
-    }
-  }
-  for (let i = projectiles.length - 1; i >= 0; i--) if (projectiles[i].life <= 0) projectiles.splice(i, 1);
+  for (const e of enemies) updateEnemy(e, dt);
+  for (let i = enemies.length - 1; i >= 0; i--) if (enemies[i].state === 'dying' && enemies[i].fade <= 0) enemies.splice(i, 1);
+  spawnTimer -= dt;
+  const alive = enemies.filter(e => e.state !== 'dying').length;
+  const cap = Math.min(MAX_ENEMIES, 4 + Math.floor(kills / 5));
+  if (spawnTimer <= 0 && alive < cap) { spawnEnemy(); spawnTimer = rand(1.5, 3.5); }
+
+  updateProjectiles(dt);
 
   for (const pt of particles) { pt.t += dt; pt.x += pt.vx * dt; pt.y += pt.vy * dt; if (!pt.flat) pt.vy += 160 * dt; }
   for (let i = particles.length - 1; i >= 0; i--) if (particles[i].t >= particles[i].life) particles.splice(i, 1);
@@ -307,12 +443,89 @@ function update(dt) {
   }
   cam.shake = Math.max(0, cam.shake - dt);
 
-  // 相机跟随
   const vw = viewW / zoom, vh = viewH / zoom;
   const tx = vw >= MAP_W ? (MAP_W - vw) / 2 : Math.min(Math.max(p.x - vw / 2, 0), MAP_W - vw);
   const ty = vh >= MAP_H ? (MAP_H - vh) / 2 : Math.min(Math.max(p.y - 30 - vh / 2, 0), MAP_H - vh);
   const k = 1 - Math.exp(-dt * 8);
   cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k;
+  updateHud();
+}
+
+// 跟随者：沿领队足迹走；附近有敌人时自动出手
+function updateFollower(dt) {
+  const p = player(), f = follower();
+  f.aiCd -= dt;
+  if (f.state === 'attack') { animate(f, dt, 0, 0); return; }
+  if (!f.dead && f.aiCd <= 0) {
+    const c = CHARS[f.key];
+    let best = null, bd = c.kind === 'melee' ? 58 : 280;
+    for (const e of enemies) if (e.state !== 'dying' && e.spawnIn <= 0 && dist(f, e) < bd) { bd = dist(f, e); best = e; }
+    if (best) {
+      f.dir = dirFrom(best.x - f.x, best.y - f.y, f.dir);
+      f.aim = { x: best.x, y: best.y };
+      startAttack(f, [0, 0]);
+      f.aiCd = c.kind === 'melee' ? 0.8 : 1.3;
+      return;
+    }
+  }
+  const d = dist(p, f);
+  if (d > 46 && trail.length) {
+    let target = trail[0];
+    for (let i = trail.length - 1; i >= 0; i--) {
+      if (Math.hypot(trail[i][0] - p.x, trail[i][1] - p.y) >= 40) { target = trail[i]; break; }
+    }
+    const tx = target[0] - f.x, ty = target[1] - f.y, tl = Math.hypot(tx, ty);
+    if (tl > 1) {
+      const step = Math.min(tl, CHARS[f.key].speed * 1.15 * dt * (d > 120 ? 1.8 : 1));
+      f.x += tx / tl * step; f.y += ty / tl * step;
+      animate(f, dt, tx / tl, ty / tl);
+    } else animate(f, dt, 0, 0);
+    while (trail.length > 1 && Math.hypot(trail[0][0] - f.x, trail[0][1] - f.y) < 4) trail.shift();
+  } else {
+    animate(f, dt, 0, 0);
+    if (d < 60) f.dir = dirFrom(p.x - f.x, p.y - f.y, f.dir);
+  }
+}
+
+function updateProjectiles(dt) {
+  for (const pr of projectiles) {
+    pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.life -= dt;
+    const c2 = pr.team === 'player' ? ['#ffb347', '#ff6a2a'] : ['#c9a3ff', '#7d4fc9'];
+    particles.push({ x: pr.x + rand(-3, 3), y: pr.y - pr.h + rand(-3, 3), vx: rand(-15, 15), vy: rand(-30, -5), life: 0.3, t: 0, color: c2[Math.random() < 0.5 ? 0 : 1], r: rand(1.5, 3.5), flat: true });
+    if (pr.team === 'player') {
+      for (const o of targets()) {
+        if (Math.hypot(o.x - pr.x, (o.y - pr.y) * 1.4) < 26 && damageTarget(o, Math.round(rand(...pr.dmg)), pr.x - pr.vx, pr.y - pr.vy)) {
+          pr.life = 0; spawnSparkles(pr.x, pr.y - pr.h, '#ffa23a', 18); break;
+        }
+      }
+    } else {
+      const p = player();
+      if (!gameOver && Math.hypot(p.x - pr.x, (p.y - pr.y) * 1.4) < 18) {
+        hurtPlayer(Math.round(rand(...pr.dmg)), pr.x - pr.vx, pr.y - pr.vy);
+        pr.life = 0; spawnSparkles(pr.x, pr.y - pr.h, '#c9a3ff', 12);
+      }
+    }
+    for (const [x0, y0, x1, y1] of SOLIDS) {
+      if (pr.life > 0 && pr.x > x0 && pr.x < x1 && pr.y > y0 + 10 && pr.y < y1 - 16) {
+        pr.life = 0; spawnSparkles(pr.x, pr.y - pr.h, pr.color, 10);
+      }
+    }
+  }
+  for (let i = projectiles.length - 1; i >= 0; i--) if (projectiles[i].life <= 0) projectiles.splice(i, 1);
+}
+
+// ---------- HUD ----------
+let hudCache = '';
+function updateHud() {
+  const parts = party.map((a, i) => {
+    const c = CHARS[a.key], pct = Math.max(0, a.hp / a.maxHp * 100);
+    const status = a.dead ? `倒下 · ${Math.ceil(a.revive)} 秒后复活` : `${Math.ceil(a.hp)} / ${a.maxHp}`;
+    return `<div class="card pc${i === leader ? ' on' : ''}${a.dead ? ' down' : ''}">` +
+      `<b style="color:${c.color}">${c.name}</b><small>${c.weapon}</small>` +
+      `<div class="bar"><i style="width:${pct.toFixed(1)}%;background:${pct > 50 ? '#7ed957' : pct > 25 ? '#f2c94c' : '#eb5757'}"></i></div>` +
+      `<small>${status}</small></div>`;
+  }).join('') + `<div class="card kc">击败 <b>${kills}</b></div>`;
+  if (parts !== hudCache) { hudCache = parts; document.getElementById('hud').innerHTML = parts; }
 }
 
 // ---------- 绘制 ----------
@@ -323,21 +536,76 @@ function drawShadow(x, y, w) {
 
 function drawActor(a) {
   const c = CHARS[a.key];
-  const img = images[a.key + (a.state === 'attack' ? '_attack' : '_walk')];
-  const col = Math.min(a.frame, 3), row = ROW[a.dir];
+  let img, col;
+  if (a.state === 'attack') { img = images[a.key + '_attack']; col = Math.min(a.frame, 3); }
+  else if (a.state === 'walk') { img = images[a.key + '_walk']; col = a.frame; }
+  else if (images[a.key + '_idle']) { img = images[a.key + '_idle']; col = 0; }
+  else { img = images[a.key + '_attack']; col = c.idleCol; }
   const s = SPRITE_SCALE;
   drawShadow(a.x, a.y, 17);
   ctx.save();
+  if (a.dead) ctx.globalAlpha = 0.35;
+  else if (a.inv > 0 && a === player() && Math.floor(a.inv * 16) % 2) ctx.globalAlpha = 0.45;
   ctx.translate(a.x, a.y);
   if (a.dir === 'left') ctx.scale(-1, 1);
   ctx.imageSmoothingEnabled = true;
-  ctx.drawImage(img, col * CELL, row * CELL, CELL, CELL, -FOOT_X * s, -FOOT_Y * s, CELL * s, CELL * s);
+  if (a.hurt > 0) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-40deg) brightness(1.1)'; // 受伤泛红
+  ctx.drawImage(img, col * CELL, ROW[a.dir] * CELL, CELL, CELL, -FOOT_X * s, -FOOT_Y * s, CELL * s, CELL * s);
   ctx.restore();
-  if (a === player()) {
+  if (a === player() && !gameOver) {
     ctx.fillStyle = c.color;
     ctx.beginPath();
     const by = a.y - 66 + Math.sin(performance.now() / 250) * 2;
     ctx.moveTo(a.x - 5, by); ctx.lineTo(a.x + 5, by); ctx.lineTo(a.x, by + 6); ctx.closePath(); ctx.fill();
+  }
+}
+
+function drawEnemy(e) {
+  const T = ENEMY_TYPES[e.type];
+  const w = T.w;
+  let sx = 1, sy = 1, lift = 0;
+  if (e.state === 'windup') { const q = Math.sin(performance.now() / 40) * 0.05; sx = 1.25 + q; sy = 0.72 - q; }
+  else if (e.state === 'lunge') { sx = 0.85; sy = 1.2; lift = 8; }
+  else { const b = Math.abs(Math.sin(e.hop)); lift = b * 5; sx = 1 + (1 - b) * 0.08; sy = 1 - (1 - b) * 0.08; }
+  if (e.spawnIn > 0) { const k = 1 - e.spawnIn / 0.5; sx *= k; sy *= k; }
+  ctx.save();
+  ctx.globalAlpha = e.state === 'dying' ? Math.max(0, e.fade) : 1;
+  drawShadow(e.x, e.y, w * (1 - lift / 30));
+  ctx.translate(e.x, e.y - lift);
+  ctx.scale(sx * e.face, sy);
+  const h = w * 1.4;
+  const red = e.state === 'windup' && Math.floor(performance.now() / 90) % 2;
+  const body = e.flash > 0 ? '#ffffff' : red ? '#ff6b5b' : T.body;
+  // 身体
+  const g = ctx.createLinearGradient(0, -h, 0, 0);
+  g.addColorStop(0, e.flash > 0 ? '#fff' : T.light); g.addColorStop(0.45, body); g.addColorStop(1, e.flash > 0 ? '#fff' : T.dark);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(-w, 0);
+  ctx.bezierCurveTo(-w * 1.05, -h * 0.55, -w * 0.55, -h, 0, -h);
+  ctx.bezierCurveTo(w * 0.55, -h, w * 1.05, -h * 0.55, w, 0);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = T.dark; ctx.lineWidth = 1.5; ctx.stroke();
+  if (e.type === 'brute') { // 岩石斑块
+    ctx.fillStyle = T.dark;
+    ctx.beginPath(); ctx.arc(-w * 0.5, -h * 0.35, 3, 0, 7); ctx.arc(w * 0.55, -h * 0.25, 2.5, 0, 7); ctx.arc(-w * 0.1, -h * 0.8, 2, 0, 7); ctx.fill();
+  }
+  // 高光
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  ctx.beginPath(); ctx.ellipse(-w * 0.45, -h * 0.68, w * 0.16, w * 0.1, -0.6, 0, Math.PI * 2); ctx.fill();
+  // 眼睛
+  const angry = e.state !== 'wander';
+  ctx.fillStyle = '#2a1a12';
+  ctx.beginPath(); ctx.ellipse(w * 0.12, -h * 0.45, 2, 3, 0, 0, 7); ctx.ellipse(w * 0.55, -h * 0.45, 2, 3, 0, 0, 7); ctx.fill();
+  if (angry) {
+    ctx.strokeStyle = '#2a1a12'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(w * 0.0, -h * 0.62); ctx.lineTo(w * 0.28, -h * 0.55); ctx.moveTo(w * 0.7, -h * 0.62); ctx.lineTo(w * 0.42, -h * 0.55); ctx.stroke();
+  }
+  ctx.restore();
+  if (e.state !== 'dying' && e.hp < e.maxHp) {
+    const bw = w * 2;
+    ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(e.x - bw / 2 - 1, e.y - h - lift - 10, bw + 2, 5);
+    ctx.fillStyle = '#eb5757'; ctx.fillRect(e.x - bw / 2, e.y - h - lift - 9, bw * e.hp / e.maxHp, 3);
   }
 }
 
@@ -349,57 +617,50 @@ function drawDummy(d) {
   drawShadow(d.x, d.y, 15);
   ctx.translate(d.x + sh, d.y);
   if (d.dead) ctx.rotate((1 - d.fade) * 1.2);
-  // 木桩
   ctx.fillStyle = '#7a4d2a'; ctx.fillRect(-3, -40, 6, 40);
   ctx.fillStyle = '#5e3a1f'; ctx.fillRect(-3, -40, 2, 40);
-  // 横杆
   ctx.fillStyle = '#8a5a32'; ctx.fillRect(-18, -34, 36, 5);
-  // 稻草身体
   ctx.fillStyle = d.flash > 0 ? '#ffffff' : '#d9b45a';
   ctx.beginPath(); ctx.ellipse(0, -26, 11, 14, 0, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = '#8f6a28'; ctx.lineWidth = 1.5; ctx.stroke();
   ctx.strokeStyle = '#a8432f'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(-10, -22); ctx.lineTo(10, -22); ctx.stroke();
-  // 头
   ctx.fillStyle = d.flash > 0 ? '#ffffff' : '#e6c983';
   ctx.beginPath(); ctx.arc(0, -46, 8, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = '#8f6a28'; ctx.lineWidth = 1.5; ctx.stroke();
-  // 靶心
   ctx.strokeStyle = '#c23b2a'; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.arc(0, -46, 4, 0, Math.PI * 2); ctx.stroke();
-  ctx.fillStyle = '#c23b2a'; ctx.fillRect(-1, -47, 2, 2);
   ctx.restore();
-  // 血条
   if (!d.dead && d.hp < d.maxHp) {
     ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(d.x - 16, d.y - 64, 32, 5);
-    ctx.fillStyle = d.hp > 50 ? '#7ed957' : d.hp > 25 ? '#f2c94c' : '#eb5757';
-    ctx.fillRect(d.x - 15, d.y - 63, 30 * d.hp / d.maxHp, 3);
+    ctx.fillStyle = '#f2c94c'; ctx.fillRect(d.x - 15, d.y - 63, 30 * d.hp / d.maxHp, 3);
   }
 }
 
 function drawProjectile(pr) {
-  const x = pr.x, y = pr.y - pr.h;
-  drawShadow(pr.x, pr.y, 7);
-  const g = ctx.createRadialGradient(x, y, 0, x, y, 14);
-  g.addColorStop(0, 'rgba(255,255,220,1)');
-  g.addColorStop(0.35, 'rgba(255,190,70,0.95)');
-  g.addColorStop(1, 'rgba(255,90,20,0)');
+  const x = pr.x, y = pr.y - pr.h, r = pr.r;
+  drawShadow(pr.x, pr.y, r * 0.5);
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  if (pr.team === 'player') {
+    g.addColorStop(0, 'rgba(255,255,220,1)'); g.addColorStop(0.35, 'rgba(255,190,70,0.95)'); g.addColorStop(1, 'rgba(255,90,20,0)');
+  } else {
+    g.addColorStop(0, 'rgba(250,240,255,1)'); g.addColorStop(0.4, 'rgba(180,130,240,0.95)'); g.addColorStop(1, 'rgba(110,60,190,0)');
+  }
   ctx.fillStyle = g;
-  ctx.beginPath(); ctx.arc(x, y, 14, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
 }
 
 function render() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = '#1d1a17'; ctx.fillRect(0, 0, viewW, viewH);
   const sx = cam.shake > 0 ? rand(-2, 2) : 0, sy = cam.shake > 0 ? rand(-2, 2) : 0;
-  ctx.setTransform(dpr * zoom, 0, 0, dpr * zoom, -cam.x * dpr * zoom + sx * dpr, -cam.y * dpr * zoom + sy * dpr);
-
+  ctx.setTransform(dpr * zoom, 0, 0, dpr * zoom, (-cam.x + sx) * dpr * zoom, (-cam.y + sy) * dpr * zoom);
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(images.town, 0, 0);
 
-  // 按脚底 y 排序绘制
   const list = [];
   for (const d of dummies) list.push({ y: d.y, draw: () => drawDummy(d) });
+  for (const e of enemies) list.push({ y: e.y, draw: () => drawEnemy(e) });
   for (const a of party) list.push({ y: a.y, draw: () => drawActor(a) });
   for (const pr of projectiles) list.push({ y: pr.y, draw: () => drawProjectile(pr) });
   list.sort((a, b) => a.y - b.y);
@@ -411,7 +672,6 @@ function render() {
     ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
   }
   ctx.globalAlpha = 1;
-
   ctx.font = 'bold 13px system-ui, sans-serif';
   ctx.textAlign = 'center';
   for (const fl of floaters) {
@@ -420,6 +680,14 @@ function render() {
     ctx.strokeText(fl.text, fl.x, fl.y); ctx.fillStyle = fl.color; ctx.fillText(fl.text, fl.x, fl.y);
   }
   ctx.globalAlpha = 1;
+  // 低血量时屏幕边缘泛红
+  const p = player();
+  if (!p.dead && p.hp / p.maxHp < 0.3) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const g = ctx.createRadialGradient(viewW / 2, viewH / 2, Math.min(viewW, viewH) * 0.35, viewW / 2, viewH / 2, Math.max(viewW, viewH) * 0.75);
+    g.addColorStop(0, 'rgba(200,0,0,0)'); g.addColorStop(1, `rgba(200,0,0,${0.25 + Math.sin(performance.now() / 200) * 0.08})`);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, viewW, viewH);
+  }
 }
 
 // ---------- 主循环 ----------
@@ -434,7 +702,10 @@ function loop(now) {
 
 (async function start() {
   const list = { town: 'assets/town.webp' };
-  for (const [k, c] of Object.entries(CHARS)) { list[k + '_walk'] = c.walk; list[k + '_attack'] = c.attack; }
+  for (const [k, c] of Object.entries(CHARS)) {
+    list[k + '_walk'] = c.walk; list[k + '_attack'] = c.attack;
+    if (c.idleSheet) list[k + '_idle'] = c.idleSheet;
+  }
   try {
     await Promise.all(Object.entries(list).map(async ([k, src]) => { images[k] = await loadImage(src); }));
   } catch (e) {
@@ -442,11 +713,10 @@ function loop(now) {
     return;
   }
   document.getElementById('loading').remove();
-  updateHud();
+  reset();
   const p = player();
   cam.x = p.x - viewW / zoom / 2; cam.y = p.y - viewH / zoom / 2;
   requestAnimationFrame(t => { last = t; requestAnimationFrame(loop); });
 })();
 
-// 调试用：在控制台查看状态
-window.__game = { party, dummies, projectiles, get leader() { return leader; } };
+window.__game = { get party() { return party; }, get enemies() { return enemies; }, get leader() { return leader; }, get kills() { return kills; }, hurtPlayer };

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>小镇冒险</title>
-<meta name="claude:search" content="俯视角像素风小镇动作小游戏。玩家操控持短剑的诺亚或持法杖放火球的塞西莉亚，在有旅馆、市集、教堂、花园和铁匠铺的石板路小镇里走动，攻击训练木人并看到伤害数字。支持键盘和手机触屏摇杆，另一名角色会跟随队长。类似经典 RPG 的城镇地图与动作战斗原型。">
+<meta name="claude:search" content="俯视角像素风小镇动作小游戏。玩家操控持短剑的诺亚或持法杖放火球的塞西莉亚，在有旅馆、市集、教堂、花园和铁匠铺的石板路小镇里走动，与会追击、扑咬和吐毒弹的史莱姆战斗，也可以打训练木人。支持键盘和手机触屏摇杆，另一名角色会跟随队长。类似经典 RPG 的城镇地图与动作战斗原型。">
 <style>
   html, body { margin: 0; height: 100%; background: #1d1a17; overflow: hidden; touch-action: none; }
   canvas { display: block; width: 100vw; height: 100vh; }
@@ -14,7 +14,18 @@
     color: #fff8ec; pointer-events: none; user-select: none;
   }
   .card { background: rgba(40, 28, 20, .78); border: 2px solid #c98b4a; border-radius: 10px; padding: 8px 12px; }
-  #who b { font-size: 16px; }
+  #hud { align-items: flex-start; flex-wrap: wrap; right: 230px; }
+  .pc { width: 150px; opacity: .8; padding: 6px 10px; }
+  .pc.on { opacity: 1; border-color: #ffe3a8; box-shadow: 0 0 0 2px rgba(255,227,168,.35); }
+  .pc.down { filter: grayscale(1); }
+  .pc b { font-size: 15px; } .pc small { display: block; font-size: 12px; opacity: .9; }
+  .bar { height: 7px; background: rgba(0,0,0,.5); border-radius: 4px; margin: 4px 0 2px; overflow: hidden; }
+  .bar i { display: block; height: 100%; transition: width .15s; }
+  .kc { padding: 8px 12px; } .kc b { font-size: 18px; color: #ffcf5a; }
+  .touch #hud { right: 12px; }
+  #over { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    background: rgba(20, 10, 6, .65); color: #fff8ec; font: 16px system-ui, sans-serif; cursor: pointer; }
+  #over h2 { margin: 0; font-size: 40px; color: #ffcf5a; }
   #help { position: fixed; right: 12px; top: 12px; font: 13px/1.6 system-ui, sans-serif; color: #fff8ec; pointer-events: none; }
   #help kbd { background: #5b3c22; border-radius: 4px; padding: 0 5px; border: 1px solid #c98b4a; }
   #touch { display: none; }
@@ -33,12 +44,14 @@
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="hud"><div class="card" id="who"></div></div>
+<div id="hud"></div>
 <div id="help" class="card">
   <kbd>WASD</kbd>/<kbd>方向键</kbd> 移动<br>
   <kbd>J</kbd>/<kbd>空格</kbd> 攻击<br>
-  <kbd>Q</kbd>/<kbd>Tab</kbd> 切换角色
+  <kbd>Q</kbd>/<kbd>Tab</kbd> 切换角色<br>
+  史莱姆变红压扁 = 要扑过来了
 </div>
+<div id="over"><h2>全员倒下</h2><div>本局击败 <b id="kills">0</b> 只史莱姆</div><div>按 R 或点击屏幕重新开始</div></div>
 <div id="touch">
   <div id="stick"><div id="knob"></div></div>
   <div class="btn" id="atk">攻击</div>
