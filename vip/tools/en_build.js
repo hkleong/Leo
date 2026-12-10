@@ -23,6 +23,8 @@ const W = {
   "📲 开启手机通知": "📲 Turn on phone notices",
   "充值改成选配套：50 / 100 / 200 / 500 NN，每个都送 3%；付款后上传截图发送订单，管理员收到通知马上处理": "Top-up is now by package: 50 / 100 / 200 / 500 NN, each with a 3% gift; after paying, upload the screenshot to send the order, and the admin is notified right away",
   "新增充值配套 1000 NN，送 5%；百家乐、龙虎、21点换上新的加载画面，进桌时等路单出来才进入": "New top-up package: 1000 NN with a 5% gift; new loading screens for Baccarat, Dragon Tiger and Blackjack, and a table opens once its road is in",
+  "百家乐 1–6 桌、龙虎 1–2 桌改成 5–200，百家乐 7–8 桌、龙虎 3–4 桌改成 10–500，每局合计最多下注 1,000；21点增加到 4 张桌子（1–2 桌 5–200，3–4 桌 10–500）；百家乐、龙虎开牌后马上可以下一局下注，不再卡住等收牌": "Baccarat tables 1–6 and Dragon Tiger tables 1–2 are now 5–200, Baccarat tables 7–8 and Dragon Tiger tables 3–4 are now 10–500, at most 1,000 in all per hand; Blackjack now has 4 tables (1–2 at 5–200, 3–4 at 10–500); at Baccarat and Dragon Tiger you can bet on the next hand as soon as the result shows, no more waiting for the cards to be cleared",
+  "每局合计最多下注 ": "One hand takes at most ",
   "正在加载路单…": "Loading the roads…",
   "打开 app 时等大厅路单都出来才进入；百家乐、龙虎、21点的加载画面改成和老虎机一样的样式": "The app opens once every road in the lobby is in; the Baccarat, Dragon Tiger and Blackjack loading screens now look like the slot's",
   "充值配套格子统一大小，1000 NN 放在最上面并标上「推荐」": "Top-up packages are all the same size, with 1000 NN on top marked as recommended",
