@@ -81,7 +81,8 @@ service cloud.firestore {
         && wid is string && wid.size() > 0
         && !exists(wpath) && existsAfter(wpath)
         && getAfter(wpath).data.uid == uid
-        && request.resource.data.chips == resource.data.chips - getAfter(wpath).data.cc
+        // v2.1.14: the amount may have cents; the new balance is rounded to cents
+        && math.abs(request.resource.data.chips - (resource.data.chips - getAfter(wpath).data.cc)) < 0.006
         && request.resource.data.chips >= 0;
     }
     function isWin() {
@@ -299,11 +300,11 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['uid', 'pid', 'email', 'name', 'cc', 'phone', 'status', 'created'])
         && request.resource.data.status == 'pending'
-        && request.resource.data.cc is int && request.resource.data.cc > 0
+        && request.resource.data.cc is number && request.resource.data.cc >= 0.01
         && request.resource.data.phone is string && request.resource.data.phone.matches('^01[0-9]{8,9}$')
         && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('lastWd', '') == id
-        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.chips
-           == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.chips - request.resource.data.cc;
+        && math.abs(getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.chips
+           - (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.chips - request.resource.data.cc)) < 0.006;
       allow read: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
       allow update: if isAdmin();
     }
