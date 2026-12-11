@@ -45,7 +45,9 @@ const code = (c) => (c.k === "M" ? "M" + c.v : c.k);
 // the whole round for a bet of 1. rnd(n) gives an integer in [0, n).
 // cap (v2.1.1): once the round has won this much, the free spins still to come are dealt as spins that win nothing
 // (and give no more free spins), so what the player watches stops where the pay stops
-function playRound(mode, rnd, cap = Infinity) {
+// hard (v2.1.5): no spin may take the round past this; a spin that would is dealt again, so what the player
+// watches never adds up to more than the round pays
+function playRound(mode, rnd, cap = Infinity, hard = Infinity) {
   let table = mode === "ante" ? TABS.ante : TABS.base;
   const draw = () => { const k = pick(table, rnd); return k === "M" ? { k, v: THC.MULTS[+pick(TABS.mult, rnd)][0] } : { k }; };
   const spins = [];
@@ -66,18 +68,24 @@ function playRound(mode, rnd, cap = Infinity) {
       g = g.map((col) => { const keep = col.filter((x) => !ws.includes(x.k)), n = ROWS - keep.length, fresh = []; for (let i = 0; i < n; i++) { const d = draw(); fresh.push(d); out.push(code(d)); } return fresh.concat(keep); });
     }
     let msum = 0, stars = 0; g.forEach((col) => col.forEach((x) => { if (x.k === "M") msum += x.v; if (x.k === "S") stars++; }));
-    spins.push(out);
-    return { raw, msum, stars };
+    return { raw, msum, stars, out };
   }
-  const first = spin(mode === "buy" ? 4 : 0);
-  let win = first.raw * (first.raw && first.msum ? first.msum : 1), free = 0;
+  // deal a spin; if what it adds (gain) would take the round past hard, deal it again (a quiet spin after 500 tries)
+  function dealt(scatters, dead, gain, room) {
+    let r = spin(scatters, dead);
+    for (let t = 0; gain(r) > room && t < 500; t++) r = spin(scatters, dead || t >= 499);
+    spins.push(r.out);
+    return r;
+  }
+  const firstGain = (r) => r.raw * (r.raw && r.msum ? r.msum : 1) + (r.stars >= 4 ? THC.SCAT_PAY[Math.min(r.stars, 6)] : 0);
+  const first = dealt(mode === "buy" ? 4 : 0, false, firstGain, hard);
+  let win = firstGain(first), free = 0;
   if (first.stars >= 4) {
-    win += THC.SCAT_PAY[Math.min(first.stars, 6)];
     table = TABS.free;
     let left = THC.FS, acc = 0;
     while (left > 0) {
       left--;
-      const r = spin(0, win >= cap);
+      const r = dealt(0, win >= cap, (x) => x.raw * ((acc + (x.raw && x.msum ? x.msum : 0)) || 1), hard - win);
       if (r.raw && r.msum) acc += r.msum;
       win += r.raw * (acc || 1);
       if (r.stars >= 3) left += THC.FS_RE;
@@ -100,7 +108,7 @@ module.exports = function makeThor(db) {
     if (!STAKES.includes(bet)) throw new HttpsError("invalid-argument", "bet");
     if (!["spin", "ante", "buy"].includes(mode)) throw new HttpsError("invalid-argument", "mode");
     const price = cost(bet, mode);
-    const R = playRound(mode, rnd, MAX_WIN);
+    const R = playRound(mode, rnd, MAX_WIN, HARD_WIN);
     let total = r2(R.win * bet), capped = false;
     if (total > HARD_WIN * bet) { total = r2(HARD_WIN * bet); capped = true; }
     // the day's total and the cap are shared by every player: read them before the transaction, so many players
