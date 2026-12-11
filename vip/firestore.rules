@@ -270,7 +270,8 @@ service cloud.firestore {
     }
     // a player files an order after paying; only the admin confirms or rejects it
     match /orders/{id} {
-      allow create: if request.auth != null
+      // 充值已关闭：玩家不能再建立新订单（原条件保留在下面，重新开放时把 false && 拿掉）
+      allow create: if false && request.auth != null
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'pending'
         && request.resource.data.keys().hasOnly(['uid', 'pid', 'email', 'name', 'rm', 'ref', 'status', 'created', 'pack', 'shot', 'custom'])
@@ -296,7 +297,8 @@ service cloud.firestore {
     // v2.0.6: withdrawals to the player's TNG (withdrawals/{id}: uid, pid, email, name, cc, phone, status, created);
     // created together with taking the CC off the balance; the admin marks it done (paid) or rejected (and refunds)
     match /withdrawals/{id} {
-      allow create: if request.auth != null
+      // 提款已关闭：玩家不能再建立新提款（管理员仍可处理/退回之前待处理的提款）
+      allow create: if false && request.auth != null
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['uid', 'pid', 'email', 'name', 'cc', 'phone', 'status', 'created'])
         && request.resource.data.status == 'pending'
@@ -311,7 +313,7 @@ service cloud.firestore {
 
     // v2.0.4: the payment screenshot of an order (receipts/{orderId}: uid, data = JPEG data URL, at), sent with the order
     match /receipts/{id} {
-      allow create: if request.auth != null
+      allow create: if false && request.auth != null
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['uid', 'data', 'at'])
         && request.resource.data.data is string && request.resource.data.data.size() <= 950000
