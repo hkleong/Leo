@@ -17,9 +17,9 @@
  * Chips: a stake takes NN first, then CC (as at the baccarat tables). What comes back gives the NN back first, the rest
  * as CC. Stakes and results count in vipNet, the day's total (vipday) and MP ('wagered') like the other VIP tables.
  *
- * Preset results (like the baccarat tables): every player wins 2 rounds out of every 6 they play (and loses 4). bjPriv keeps, per
+ * Preset results (like the baccarat tables): every player wins 3 rounds out of every 6 they play. bjPriv keeps, per
  * player, how many rounds of the current 6 were played (n) and won (w); at the deal each player gets a target W or L
- * (W when the wins still needed fill the rounds left, L once 2 are won, otherwise drawn at need/left). The cards then
+ * (W when the wins still needed fill the rounds left, L once 3 are won, otherwise drawn at need/left). The cards then
  * follow the target as far as the player's own moves allow: the first two cards are re-dealt from the shoe until no W
  * player faces a dealer blackjack and no L player has one; a W hand that hits or doubles gets a card that does not bust
  * it; and the dealer's hole card and draws are picked from the shoe to settle as many targets as possible. What really
@@ -94,8 +94,8 @@ function draw(P, T) {
 }
 function shuffleIn(a) { for (let i = a.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-// ---- preset results: 2 wins (4 losses) in every 6 rounds a player plays ----
-const RIG_ROUNDS = 6, RIG_WINS = 2, RIG_TRIES = 300;
+// ---- preset results: 3 wins in every 6 rounds a player plays ----
+const RIG_ROUNDS = 6, RIG_WINS = 3, RIG_TRIES = 300;
 function rigTarget(P, uid) {
   P.rig = P.rig || {};
   let r = P.rig[uid];
