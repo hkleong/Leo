@@ -1196,6 +1196,9 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
 .bj-scene .bj-hands.two { --cw: calc(var(--fcw) * .8); }
 .bj-name { margin-top: calc(var(--cw) * .5 + 5px); font-size: max(8px, calc(var(--cw) * .4)); color: var(--ivory); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: rgba(0,0,0,.45); padding: 0 6px; border-radius: 999px; }
 .bj-seat.me .bj-name { color: var(--ink); background: var(--win); }
+/* v2.1.6: with more than one seat, the one being bet on or played is marked */
+.bj-seat.me.sel .bj-spot { border-style: solid; box-shadow: 0 0 0 3px rgba(242,210,122,.6), 0 0 18px rgba(242,210,122,.75); }
+#bjSeats:has(.sel) .bj-seat.me:not(.sel) .bj-name { opacity: .8; }
 .bj-res { position: absolute; top: -6px; right: -18px; font: 700 max(9px, calc(var(--cw) * .42))/1.4 var(--mono); padding: 0 6px; border-radius: 999px; z-index: 3; opacity: 0; transform: scale(.6); transition: opacity .25s, transform .25s; white-space: nowrap; }
 .bj-res.show { opacity: 1; transform: none; }
 .bj-res.w { background: var(--win); color: var(--ink); } .bj-res.l { background: #8e1d24; color: #fff; } .bj-res.p { background: #555; color: #fff; }
@@ -1830,7 +1833,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
 @keyframes tnvflash { 0%, 100% { filter: none; } 14% { filter: brightness(1.6) saturate(1.2); } 55% { filter: brightness(1.2); } }
 @keyframes tnvflashbig { 0%, 100% { filter: none; transform: none; } 8% { filter: brightness(2.1); transform: translateX(-2px) scale(1.02); } 14% { filter: brightness(1.2); transform: translateX(2px) scale(1.02); } 20% { filter: brightness(1.9); transform: none; } 40% { filter: brightness(1.3); } }
 </style>
-<link rel="stylesheet" href="cabinet-test.css?v=89ca3266-table-racks">
+<link rel="stylesheet" href="cabinet-test.css?v=c19d16dd-table-racks">
 
 <script>
   // Christmas look (snowy night, lights, snow on the frames): "auto" = 1 December to 1 January, "on" / "off" to force it.
@@ -2676,7 +2679,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
   </section>
   <div class="sheet" id="verSheet" hidden><div class="sheet-in" role="dialog" aria-label="更新记录">
     <div class="sheet-head"><h3>更新记录</h3><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>
-    <ol class="vlist" id="vipVlist" hidden><li><b>v2.1.5</b><span>新的牌背；百家乐、龙虎改成直接在 Imperial Club 牌桌上发牌：不再有荷官、牌靴和收牌盒，牌滑到桌上的牌位后柔软地翻开；路单一直显示，不再翻转；最低限额印在桌面左上角，颜色跟着限额等级；中奖播报放在牌桌右下角，一次最多 4 位；版面重新排过；小幅改进</span></li><li><b>v2.1.4</b><span>手机主屏幕 App 里大厅一直显示到屏幕最底部；顶部的 Imperial Club 名字完整显示</span></li><li><b>v2.1.3</b><span>顶部的 Imperial Club 名字不再被余额挡住；手机主屏幕 App 里大厅下方不再空一截，显示到屏幕底部</span></li><li><b>v2.1.2</b><span>扑克牌背面换成黑金 Imperial Club 新设计；百家乐、龙虎的「最后一局」切牌卡也换上新设计</span></li><li><b>v2.1.1</b><span>小幅改进</span></li><li><b>v2.1.0</b><span>管理员的收件箱按玩家列出留言，每个玩家一个对话框，可以直接在里面回复；新留言进来时弹出提示并响铃，收件箱显示红点</span></li><li><b>v2.0.17</b><span>手机主屏幕 App 里，菜单、收件箱、账号、管理、商场等页面的最上面往下移，不再被时间和信号栏挡住</span></li><li><b>v2.0.16</b><span>「联系管理员」改成收件箱里单独的对话页面，像聊天一样看你的留言和管理员的回复</span></li><li><b>v2.0.15</b><span>21点改成 2 张桌子，都是 5–200；大厅的桌子右上角也显示最低限额</span></li><li><b>v2.0.14</b><span>小幅改进</span></li><li><b>v2.0.13</b><span>收件箱可以直接留言给管理员，管理员会回复到收件箱；管理页新增「留言」分页；大厅的游戏分页可以用手指滑动选择，也可以在桌子列表上左右滑动切换；充值页普通配套也放上 1000 NN；打开 app 时的加载文字改成「正在加载…」</span></li><li><b>v2.0.12</b><span>百家乐 1–6 桌、龙虎 1–2 桌改成 5–200，百家乐 7–8 桌、龙虎 3–4 桌改成 10–500，每局合计最多下注 1,000；21点增加到 4 张桌子（1–2 桌 5–200，3–4 桌 10–500）；百家乐、龙虎开牌后马上可以下一局下注，不再卡住等收牌</span></li><li><b>v2.0.11</b><span>新增 2000 NN 配套（送 3%）；充值页分成推荐配套和普通配套，普通配套一排三个；可以自定义充值金额，同样送 3%</span></li><li><b>v2.0.10</b><span>充值配套格子统一大小，1000 NN 放在最上面并标上「推荐」</span></li><li><b>v2.0.9</b><span>打开 app 时等大厅路单都出来才进入；百家乐、龙虎、21点的加载画面改成和老虎机一样的样式</span></li><li><b>v2.0.8</b><span>新增充值配套 1000 NN，送 5%；百家乐、龙虎、21点换上新的加载画面，进桌时等路单出来才进入</span></li><li><b>v2.0.7</b><span>账号、管理、代理、收件箱、商场页面统一成玻璃风格；账号页重新排版，充值和提款并排；管理页分页按钮固定大小</span></li><li><b>v2.0.6</b><span>「增加筹码」改名「充值」，充值页面拿掉订单记录；新增提款：填要提的 CC 和 TNG 电话号码，发给管理员处理；管理页新增提款分页</span></li><li><b>v2.0.5</b><span>管理员可开启手机通知，app 关着也会收到新订单提醒；管理页订单默认折叠，点开看详情</span></li><li><b>v2.0.4</b><span>充值改成选配套：50 / 100 / 200 / 500 NN，每个都送 3%；付款后上传截图发送订单，管理员收到通知马上处理</span></li><li><b>v2.0.3</b><span>大厅顶部加上 Imperial Club 名字和图标</span></li><li><b>v2.0.2</b><span>百家乐、龙虎也加入加载画面</span></li><li><b>v2.0.1</b><span>进入 21点时加入加载画面；牌桌倒数改成平滑走动；菜单新增「检查更新」，有新版本时顶部会提示；多人同时玩老虎机更顺畅</span></li><li><b>v2.0.0</b> <i class="vmaj">大改版</i><span>全新现代玻璃风格：大厅、牌桌、加载画面统一换新；水晶筹码；毛玻璃下注区，赢的一格有金色光圈，停止下注时下注区变暗</span></li><li><b>v1.7.8</b><span>每次进入老虎机都有约 1.5 秒的加载画面；大小老虎改成橘色</span></li><li><b>v1.7.7</b><span>龙虎中间的「和 / 同花和」恢复原来的样子，「同花和 50:1」不再被切掉</span></li><li><b>v1.7.6</b><span>下注区改成毛玻璃；赢的下注格有金色光圈；龙虎恢复红龙金虎</span></li><li><b>v1.7.5</b><span>加载画面和牌桌也换成玻璃风格；停止下注时下注区会暗下去</span></li><li><b>v1.7.4</b><span>全新水晶筹码</span></li><li><b>v1.7.3</b><span>限额标签和新的圆角边框对齐</span></li><li><b>v1.7.2</b><span>加载出错时只留「重试」按钮</span></li><li><b>v1.7.1</b><span>老虎机转轮里去掉了横线</span></li><li><b>v1.7.0</b><span>全新现代玻璃风格（老虎机保持原样）；在大厅时不再显示「大厅」按钮</span></li><li><b>v1.6.17</b><span>三架雷神之锤各自记住自己的盘面、下注和赢取</span></li><li><b>v1.6.16</b><span>老虎机上方的雷神插画会动了（高清）</span></li><li><b>v1.6.15</b><span>「买免费旋转」按钮加了闪光特效</span></li><li><b>v1.6.14</b><span>进老虎机时加了雷神加载画面</span></li><li><b>v1.6.13</b><span>老虎机第一次旋转不用再等</span></li><li><b>v1.6.12</b><span>大厅游戏分页按钮移到广告下面</span></li><li><b>v1.6.11</b><span>雷神之锤大奖动画更清晰</span></li><li><b>v1.6.10</b><span>小幅改进</span></li><li><b>v1.6.9</b><span>雷神之锤大奖换上新的雷神动画</span></li><li><b>v1.6.8</b><span>老虎机在 iPhone 主屏幕 App 里也能一个画面放得下</span></li><li><b>v1.6.7</b><span>小幅改进</span></li><li><b>v1.6.6</b><span>小幅改进</span></li><li><b>v1.6.5</b><span>新增加载画面</span></li><li><b>v1.6.4</b><span>雷神之锤画面改进</span></li><li><b>v1.6.3</b><span>雷神之锤画面改进</span></li><li><b>v1.6.2</b><span>小幅改进</span></li><li><b>v1.6.1</b><span>雷神之锤新画面</span></li><li><b>v1.6.0</b><span>雷神之锤改成金银边框新风格：大标题、雷暴背景、格子转轮、金色旋转大圆钮；换上新的宝石和闪电图案；「买免费旋转」移到标题下方</span></li><li><b>v1.5.4</b><span>雷神之锤换上全新的符号图案（雷神之锤、护手、雷神之冠、闪电、五种宝石、雷电盾徽、雷球）；拿掉转轮下方的说明行，规则按钮融进画面右上角</span></li><li><b>v1.5.3</b><span>老虎机按钮移进机身里：上排显示余额、每局、赢，下排按钮，旋转大圆钮放在最下面正中间；每局的 − / + 改小；雷神画面放大</span></li><li><b>v1.5.2</b><span>21点加入投降：庄家确认没有 Blackjack 后，前两张牌时可以投降，退回一半下注（分牌后不能投降）</span></li><li><b>v1.5.1</b> <i class="vmaj">新游戏</i><span>新增老虎机：3 台雷神之锤（6×5 连环消除、雷球倍数、免费旋转、加注、买免费旋转），每局 0.5–20；每局由服务器开奖，下注同样先用 NN</span></li><li><b>v1.5.0</b> <i class="vmaj">新游戏</i><span>新增 21点（Blackjack）：1 张桌子，最多 5 位玩家同桌，牌桌是倾斜的立体桌面；服务器统一发牌和结算，Blackjack 赔 3 比 2，庄家 17 点停牌，可加倍、分牌；下注同样先用 NN</span></li><li><b>v1.4.9</b><span>大厅广告可以选「中英都播 / 只播中文 / 只播英文」；英文版改成直接内建（English 是单独打包好的页面，不再边显示边翻译，句子更通顺、切换更快）；打开更快：删掉用不到的旧游戏，页面小了一半，加载时显示 IMPERIAL CLUB 画面；抽佣 / 免佣改成按钮列左边的小开关（5% / ❌，点一下切换），筹码移到正中间；可以在菜单切换中文 / English；确认订单和找玩家加筹码时可以选赠送多少 %，按数量自动算成 NN，赠送的部分不算进盈亏；更新记录只有管理员看得到；大厅改版：左上方切换百家乐 / 龙虎，上方是 16:9 广告位；「重复」和「加倍」合成一个按钮（没下注时重复上局，有下注时加倍）；下注自动先用 NN；长按注码可以整堆拖到另一边；百家乐可选抽佣 / 免佣；百家乐 7、8 桌改成 5–500；免佣时龙宝换成大小老虎；新增收件箱；管理页可选日期看报表、设定每日本钱上限、发消息、设代理；代理可以邀请玩家成为下线（玩家同意后）并查看下线的盈亏、充值、退款</span></li><li><b>v1.4.8</b><span>VIP 大厅分成百家乐和龙虎两个页面，在大厅上方切换</span></li><li><b>v1.4.7</b><span>管理页写明是每日上限</span></li><li><b>v1.4.6</b><span>管理页的盈利数字改成绿色</span></li><li><b>v1.4.5</b><span>VIP 今日合计和累计输赢把 NN 也算进去，和报表一致</span></li><li><b>v1.4.4</b><span>商城商品可以一次放多张照片和视频，买了以后左右切换</span></li><li><b>v1.4.3</b><span>开牌后在荷官画面左下角播报这一局的赢家</span></li><li><b>v1.4.2</b><span>取消顶栏「＋」免费领 1,000 CC，「＋」改回打开增加筹码</span></li><li><b>v1.4.1</b><span>VIP 牌桌改由服务器统一开牌，开牌前 3.5 秒停止下注</span></li><li><b>v1.4.0</b><span>顶栏「＋」可以免费领 1,000 CC</span></li><li><b>v1.3.5</b><span>开牌更顺畅</span></li><li><b>v1.3.4</b><span>下注默认使用 NN，可以在牌桌下方切换成 CC</span></li><li><b>v1.3.3</b><span>小幅改进</span></li><li><b>v1.3.2</b><span>小幅改进</span></li><li><b>v1.3.1</b><span>小幅改进</span></li><li><b>v1.3.0</b> <i class="vmaj">大改版</i><span>新增蓝色 NN 筹码和 MP 积分：牌桌下方可以切换用 CC 或 NN 下注，NN 赢的钱会变成 CC；每累积下注 50 得 10 MP；商场可以用 MP 购买</span></li><li><b>v1.2.0</b> <i class="vmaj">大改版</i><span>百家乐增加到 8 桌、龙虎 4 桌，桌号改用数字；iPad 横屏、竖屏版面</span></li><li><b>v1.1.2</b><span>小幅改进</span></li><li><b>v1.1.1</b><span>小幅改进</span></li><li><b>v1.1.0</b> <i class="vmaj">大改版</i><span>修复了安全漏洞</span></li><li><b>v1.0.4</b><span>「增加筹码」可以一键保存二维码到相册，同一台手机也能付款</span></li><li><b>v1.0.3</b><span>管理页「找玩家」一定列出全部账号，不会漏人；换新的付款二维码</span></li><li><b>v1.0.2</b><span>提交订单后可以一键用 WhatsApp 通知管理员；右上角的「登录」文字也能点</span></li><li><b>v1.0.1</b><span>管理页一打开就列出全部玩家（两列、可筛选）；加 / 扣筹码用按钮切换，支持小数</span></li><li><b>v1.0.0</b> <i class="vmaj">首版</i><span>Imperial Club：VIP 百家乐 4 桌、龙虎 2 桌（荷官 8–13 号），只用筹码游玩，可多桌同时下注；账号、扫码充值与订单、商场、管理员面板</span></li></ol>
+    <ol class="vlist" id="vipVlist" hidden><li><b>v2.1.6</b><span>修复了 iPhone 主屏幕 App 里老虎机、21点等页面底部被挡住的问题；雷神之锤小幅改进</span></li><li><b>v2.1.5</b><span>新的牌背；百家乐、龙虎改成直接在 Imperial Club 牌桌上发牌：不再有荷官、牌靴和收牌盒，牌滑到桌上的牌位后柔软地翻开；路单一直显示，不再翻转；最低限额印在桌面左上角，颜色跟着限额等级；中奖播报放在牌桌右下角，一次最多 4 位；版面重新排过；小幅改进</span></li><li><b>v2.1.4</b><span>手机主屏幕 App 里大厅一直显示到屏幕最底部；顶部的 Imperial Club 名字完整显示</span></li><li><b>v2.1.3</b><span>顶部的 Imperial Club 名字不再被余额挡住；手机主屏幕 App 里大厅下方不再空一截，显示到屏幕底部</span></li><li><b>v2.1.2</b><span>扑克牌背面换成黑金 Imperial Club 新设计；百家乐、龙虎的「最后一局」切牌卡也换上新设计</span></li><li><b>v2.1.1</b><span>小幅改进</span></li><li><b>v2.1.0</b><span>管理员的收件箱按玩家列出留言，每个玩家一个对话框，可以直接在里面回复；新留言进来时弹出提示并响铃，收件箱显示红点</span></li><li><b>v2.0.17</b><span>手机主屏幕 App 里，菜单、收件箱、账号、管理、商场等页面的最上面往下移，不再被时间和信号栏挡住</span></li><li><b>v2.0.16</b><span>「联系管理员」改成收件箱里单独的对话页面，像聊天一样看你的留言和管理员的回复</span></li><li><b>v2.0.15</b><span>21点改成 2 张桌子，都是 5–200；大厅的桌子右上角也显示最低限额</span></li><li><b>v2.0.14</b><span>小幅改进</span></li><li><b>v2.0.13</b><span>收件箱可以直接留言给管理员，管理员会回复到收件箱；管理页新增「留言」分页；大厅的游戏分页可以用手指滑动选择，也可以在桌子列表上左右滑动切换；充值页普通配套也放上 1000 NN；打开 app 时的加载文字改成「正在加载…」</span></li><li><b>v2.0.12</b><span>百家乐 1–6 桌、龙虎 1–2 桌改成 5–200，百家乐 7–8 桌、龙虎 3–4 桌改成 10–500，每局合计最多下注 1,000；21点增加到 4 张桌子（1–2 桌 5–200，3–4 桌 10–500）；百家乐、龙虎开牌后马上可以下一局下注，不再卡住等收牌</span></li><li><b>v2.0.11</b><span>新增 2000 NN 配套（送 3%）；充值页分成推荐配套和普通配套，普通配套一排三个；可以自定义充值金额，同样送 3%</span></li><li><b>v2.0.10</b><span>充值配套格子统一大小，1000 NN 放在最上面并标上「推荐」</span></li><li><b>v2.0.9</b><span>打开 app 时等大厅路单都出来才进入；百家乐、龙虎、21点的加载画面改成和老虎机一样的样式</span></li><li><b>v2.0.8</b><span>新增充值配套 1000 NN，送 5%；百家乐、龙虎、21点换上新的加载画面，进桌时等路单出来才进入</span></li><li><b>v2.0.7</b><span>账号、管理、代理、收件箱、商场页面统一成玻璃风格；账号页重新排版，充值和提款并排；管理页分页按钮固定大小</span></li><li><b>v2.0.6</b><span>「增加筹码」改名「充值」，充值页面拿掉订单记录；新增提款：填要提的 CC 和 TNG 电话号码，发给管理员处理；管理页新增提款分页</span></li><li><b>v2.0.5</b><span>管理员可开启手机通知，app 关着也会收到新订单提醒；管理页订单默认折叠，点开看详情</span></li><li><b>v2.0.4</b><span>充值改成选配套：50 / 100 / 200 / 500 NN，每个都送 3%；付款后上传截图发送订单，管理员收到通知马上处理</span></li><li><b>v2.0.3</b><span>大厅顶部加上 Imperial Club 名字和图标</span></li><li><b>v2.0.2</b><span>百家乐、龙虎也加入加载画面</span></li><li><b>v2.0.1</b><span>进入 21点时加入加载画面；牌桌倒数改成平滑走动；菜单新增「检查更新」，有新版本时顶部会提示；多人同时玩老虎机更顺畅</span></li><li><b>v2.0.0</b> <i class="vmaj">大改版</i><span>全新现代玻璃风格：大厅、牌桌、加载画面统一换新；水晶筹码；毛玻璃下注区，赢的一格有金色光圈，停止下注时下注区变暗</span></li><li><b>v1.7.8</b><span>每次进入老虎机都有约 1.5 秒的加载画面；大小老虎改成橘色</span></li><li><b>v1.7.7</b><span>龙虎中间的「和 / 同花和」恢复原来的样子，「同花和 50:1」不再被切掉</span></li><li><b>v1.7.6</b><span>下注区改成毛玻璃；赢的下注格有金色光圈；龙虎恢复红龙金虎</span></li><li><b>v1.7.5</b><span>加载画面和牌桌也换成玻璃风格；停止下注时下注区会暗下去</span></li><li><b>v1.7.4</b><span>全新水晶筹码</span></li><li><b>v1.7.3</b><span>限额标签和新的圆角边框对齐</span></li><li><b>v1.7.2</b><span>加载出错时只留「重试」按钮</span></li><li><b>v1.7.1</b><span>老虎机转轮里去掉了横线</span></li><li><b>v1.7.0</b><span>全新现代玻璃风格（老虎机保持原样）；在大厅时不再显示「大厅」按钮</span></li><li><b>v1.6.17</b><span>三架雷神之锤各自记住自己的盘面、下注和赢取</span></li><li><b>v1.6.16</b><span>老虎机上方的雷神插画会动了（高清）</span></li><li><b>v1.6.15</b><span>「买免费旋转」按钮加了闪光特效</span></li><li><b>v1.6.14</b><span>进老虎机时加了雷神加载画面</span></li><li><b>v1.6.13</b><span>老虎机第一次旋转不用再等</span></li><li><b>v1.6.12</b><span>大厅游戏分页按钮移到广告下面</span></li><li><b>v1.6.11</b><span>雷神之锤大奖动画更清晰</span></li><li><b>v1.6.10</b><span>小幅改进</span></li><li><b>v1.6.9</b><span>雷神之锤大奖换上新的雷神动画</span></li><li><b>v1.6.8</b><span>老虎机在 iPhone 主屏幕 App 里也能一个画面放得下</span></li><li><b>v1.6.7</b><span>小幅改进</span></li><li><b>v1.6.6</b><span>小幅改进</span></li><li><b>v1.6.5</b><span>新增加载画面</span></li><li><b>v1.6.4</b><span>雷神之锤画面改进</span></li><li><b>v1.6.3</b><span>雷神之锤画面改进</span></li><li><b>v1.6.2</b><span>小幅改进</span></li><li><b>v1.6.1</b><span>雷神之锤新画面</span></li><li><b>v1.6.0</b><span>雷神之锤改成金银边框新风格：大标题、雷暴背景、格子转轮、金色旋转大圆钮；换上新的宝石和闪电图案；「买免费旋转」移到标题下方</span></li><li><b>v1.5.4</b><span>雷神之锤换上全新的符号图案（雷神之锤、护手、雷神之冠、闪电、五种宝石、雷电盾徽、雷球）；拿掉转轮下方的说明行，规则按钮融进画面右上角</span></li><li><b>v1.5.3</b><span>老虎机按钮移进机身里：上排显示余额、每局、赢，下排按钮，旋转大圆钮放在最下面正中间；每局的 − / + 改小；雷神画面放大</span></li><li><b>v1.5.2</b><span>21点加入投降：庄家确认没有 Blackjack 后，前两张牌时可以投降，退回一半下注（分牌后不能投降）</span></li><li><b>v1.5.1</b> <i class="vmaj">新游戏</i><span>新增老虎机：3 台雷神之锤（6×5 连环消除、雷球倍数、免费旋转、加注、买免费旋转），每局 0.5–20；每局由服务器开奖，下注同样先用 NN</span></li><li><b>v1.5.0</b> <i class="vmaj">新游戏</i><span>新增 21点（Blackjack）：1 张桌子，最多 5 位玩家同桌，牌桌是倾斜的立体桌面；服务器统一发牌和结算，Blackjack 赔 3 比 2，庄家 17 点停牌，可加倍、分牌；下注同样先用 NN</span></li><li><b>v1.4.9</b><span>大厅广告可以选「中英都播 / 只播中文 / 只播英文」；英文版改成直接内建（English 是单独打包好的页面，不再边显示边翻译，句子更通顺、切换更快）；打开更快：删掉用不到的旧游戏，页面小了一半，加载时显示 IMPERIAL CLUB 画面；抽佣 / 免佣改成按钮列左边的小开关（5% / ❌，点一下切换），筹码移到正中间；可以在菜单切换中文 / English；确认订单和找玩家加筹码时可以选赠送多少 %，按数量自动算成 NN，赠送的部分不算进盈亏；更新记录只有管理员看得到；大厅改版：左上方切换百家乐 / 龙虎，上方是 16:9 广告位；「重复」和「加倍」合成一个按钮（没下注时重复上局，有下注时加倍）；下注自动先用 NN；长按注码可以整堆拖到另一边；百家乐可选抽佣 / 免佣；百家乐 7、8 桌改成 5–500；免佣时龙宝换成大小老虎；新增收件箱；管理页可选日期看报表、设定每日本钱上限、发消息、设代理；代理可以邀请玩家成为下线（玩家同意后）并查看下线的盈亏、充值、退款</span></li><li><b>v1.4.8</b><span>VIP 大厅分成百家乐和龙虎两个页面，在大厅上方切换</span></li><li><b>v1.4.7</b><span>管理页写明是每日上限</span></li><li><b>v1.4.6</b><span>管理页的盈利数字改成绿色</span></li><li><b>v1.4.5</b><span>VIP 今日合计和累计输赢把 NN 也算进去，和报表一致</span></li><li><b>v1.4.4</b><span>商城商品可以一次放多张照片和视频，买了以后左右切换</span></li><li><b>v1.4.3</b><span>开牌后在荷官画面左下角播报这一局的赢家</span></li><li><b>v1.4.2</b><span>取消顶栏「＋」免费领 1,000 CC，「＋」改回打开增加筹码</span></li><li><b>v1.4.1</b><span>VIP 牌桌改由服务器统一开牌，开牌前 3.5 秒停止下注</span></li><li><b>v1.4.0</b><span>顶栏「＋」可以免费领 1,000 CC</span></li><li><b>v1.3.5</b><span>开牌更顺畅</span></li><li><b>v1.3.4</b><span>下注默认使用 NN，可以在牌桌下方切换成 CC</span></li><li><b>v1.3.3</b><span>小幅改进</span></li><li><b>v1.3.2</b><span>小幅改进</span></li><li><b>v1.3.1</b><span>小幅改进</span></li><li><b>v1.3.0</b> <i class="vmaj">大改版</i><span>新增蓝色 NN 筹码和 MP 积分：牌桌下方可以切换用 CC 或 NN 下注，NN 赢的钱会变成 CC；每累积下注 50 得 10 MP；商场可以用 MP 购买</span></li><li><b>v1.2.0</b> <i class="vmaj">大改版</i><span>百家乐增加到 8 桌、龙虎 4 桌，桌号改用数字；iPad 横屏、竖屏版面</span></li><li><b>v1.1.2</b><span>小幅改进</span></li><li><b>v1.1.1</b><span>小幅改进</span></li><li><b>v1.1.0</b> <i class="vmaj">大改版</i><span>修复了安全漏洞</span></li><li><b>v1.0.4</b><span>「增加筹码」可以一键保存二维码到相册，同一台手机也能付款</span></li><li><b>v1.0.3</b><span>管理页「找玩家」一定列出全部账号，不会漏人；换新的付款二维码</span></li><li><b>v1.0.2</b><span>提交订单后可以一键用 WhatsApp 通知管理员；右上角的「登录」文字也能点</span></li><li><b>v1.0.1</b><span>管理页一打开就列出全部玩家（两列、可筛选）；加 / 扣筹码用按钮切换，支持小数</span></li><li><b>v1.0.0</b> <i class="vmaj">首版</i><span>Imperial Club：VIP 百家乐 4 桌、龙虎 2 桌（荷官 8–13 号），只用筹码游玩，可多桌同时下注；账号、扫码充值与订单、商场、管理员面板</span></li></ol>
     <ol class="vlist" id="clubVlist"><li><b>v0.29.0</b> <i class="vmaj">大改版</i><span>VIP、账号、充值和商场搬到新 App「Imperial Club」；本 App 改回「俱乐部」，菜单里可以请我喝杯咖啡；筹码各面额不同颜色</span></li><li><b>v0.28.5</b><span>商场支持短视频；预览图模糊调整</span></li><li><b>v0.28.4</b><span>新增商场：用筹码购买图片，买了才能看大图</span></li><li><b>v0.28.3</b><span>付款后可在 App 里提交订单，确认后筹码自动到账；顶栏一直显示筹码；菜单按钮移到大厅左边</span></li><li><b>v0.28.2</b><span>改名 Imperial Club，换上新图标；新增 ☰ 菜单（公告、音乐、更新记录都在里面）；玩家账号：登录 / 注册、改昵称，筹码存在账号里</span></li><li><b>v0.28.1</b><span>咪牌时右上角显示咪牌倒计时</span></li><li><b>v0.28.0</b> <i class="vmaj">大改版</i><span>圣诞版：雪夜主题与圣诞装饰；百家乐新增 E、F 圣诞咪牌桌（雪儿、铃铃发牌），牌盖着发、自己咪牌；两则新公告；大厅百家乐 B、C 桌换新荷官，牌桌加收牌盒，名牌只显示名字，整个画面滑动换桌；联机页整合德州练习桌、开房按钮统一大小；限额牌新样式</span></li><li><b>v0.27.8</b><span>顶栏改成「公告」按钮，随时查看最新公告</span></li><li><b>v0.27.7</b><span>联机百家乐：荷官有了艺名，换班时从画面一侧走进走出；财神爷暂时下架</span></li><li><b>v0.27.6</b><span>修正部分画面一屏放不下</span></li><li><b>v0.27.5</b><span>更多老虎机可购买免费旋转；限额牌放大</span></li><li><b>v0.27.4</b><span>老虎机调整：更常中奖，起伏更小</span></li><li><b>v0.27.3</b><span>雷神之锤免费旋转更平稳</span></li><li><b>v0.27.2</b><span>洗牌时也能换桌</span></li><li><b>v0.27.1</b><span>联机换班恢复旧样式；各桌错开洗牌；路单稍后才记结果</span></li><li><b>v0.27.0</b> <i class="vmaj">大改版</i><span>牌桌限红</span></li><li><b>v0.26.8</b><span>十三张开局倒数、可取消准备</span></li><li><b>v0.26.7</b><span>修正荷官画面问题</span></li><li><b>v0.26.6</b><span>财神爷换新动画</span></li><li><b>v0.26.5</b><span>联机百家乐提示换位置</span></li><li><b>v0.26.4</b><span>换荷官不再遮挡画面</span></li><li><b>v0.26.3</b><span>修正荷官动画显示</span></li><li><b>v0.26.2</b><span>新荷官「财神爷」</span></li><li><b>v0.26.1</b><span>换荷官改在下一局</span></li><li><b>v0.26.0</b> <i class="vmaj">大改版</i><span>联机百家乐可选、换荷官</span></li><li><b>v0.25.0</b> <i class="vmaj">大改版</i><span>百家乐、龙虎全球同步牌桌</span></li><li><b>v0.24.3</b><span>荷官新发牌动作</span></li><li><b>v0.24.2</b><span>最后一局切牌卡</span></li><li><b>v0.24.1</b><span>荷官与桌面贴合</span></li><li><b>v0.24.0</b> <i class="vmaj">大改版</i><span>高清真人荷官回归</span></li><li><b>v0.23.0</b> <i class="vmaj">大改版</i><span>麻将新玩法「三人快打」；碰吃杠胡动画</span></li><li><b>v0.22.11</b><span>滚动公告</span></li><li><b>v0.22.10</b><span>荷官暂时下桌，直接显示牌局</span></li><li><b>v0.22.9</b><span>荷官动画优化</span></li><li><b>v0.22.8</b><span>修正荷官画面</span></li><li><b>v0.22.7</b><span>荷官新动画；龙虎新布局</span></li><li><b>v0.22.6</b><span>修正荷官闪烁</span></li><li><b>v0.22.5</b><span>百家乐牌面透视调整</span></li><li><b>v0.22.4</b><span>百家乐画面更大</span></li><li><b>v0.22.3</b><span>百家乐新牌桌造型</span></li><li><b>v0.22.2</b><span>牌桌对齐荷官；一屏放得下</span></li><li><b>v0.22.1</b><span>修正结算显示</span></li><li><b>v0.22.0</b> <i class="vmaj">大改版</i><span>新游戏「麻将」；十三张立体牌桌</span></li><li><b>v0.21.2</b><span>新增五位荷官</span></li><li><b>v0.21.1</b><span>荷官发牌动画；老虎机重绘</span></li><li><b>v0.21.0</b> <i class="vmaj">大改版</i><span>新游戏「十三张」</span></li><li><b>v0.20.2</b><span>收牌动画</span></li><li><b>v0.20.1</b><span>联机百家乐完整路单</span></li><li><b>v0.20.0</b><span>老虎机动画升级</span></li><li><b>v0.19.1</b><span>大奖动画优化</span></li><li><b>v0.19.0</b><span>老虎机中奖特效</span></li><li><b>v0.18.9</b><span>老虎机标题重做</span></li><li><b>v0.18.8</b><span>老虎机布局调整</span></li><li><b>v0.18.7</b><span>性能优化；德州摊牌显示牌型</span></li><li><b>v0.18.6</b><span>雷球动画</span></li><li><b>v0.18.5</b><span>金龙、雷神新动画</span></li><li><b>v0.18.4</b><span>金龙、雷神待机动画</span></li><li><b>v0.18.3</b><span>金龙、雷神奖励动画</span></li><li><b>v0.18.2</b><span>金龙、雷神动画</span></li><li><b>v0.18.1</b><span>龙腾财宝、雷神之锤重绘</span></li><li><b>v0.18.0</b> <i class="vmaj">大改版</i><span>新老虎机「雷神之锤」</span></li><li><b>v0.17.2</b><span>最后一局提醒</span></li><li><b>v0.17.1</b><span>爵士背景音乐；可加自己的歌</span></li><li><b>v0.17.0</b> <i class="vmaj">大改版</i><span>德州联机准备、发牌动画</span></li><li><b>v0.16.4</b><span>免费旋转按开始；修正转盘</span></li><li><b>v0.16.3</b><span>特殊玩法更易触发</span></li><li><b>v0.16.2</b><span>修正 iPhone 音量</span></li><li><b>v0.16.1</b><span>房间开始 / 暂停</span></li><li><b>v0.16.0</b> <i class="vmaj">大改版</i><span>背景音乐与新音效</span></li><li><b>v0.15.1</b><span>牛牛对子规则</span></li><li><b>v0.15.0</b> <i class="vmaj">大改版</i><span>真实录音音效</span></li><li><b>v0.14.9</b><span>音效重做</span></li><li><b>v0.14.8</b><span>洗牌显示调整</span></li><li><b>v0.14.7</b><span>修正联机百家乐</span></li><li><b>v0.14.6</b><span>清理旧代码</span></li><li><b>v0.14.5</b><span>龙虎路单配色</span></li><li><b>v0.14.4</b><span>修正结果公布时机</span></li><li><b>v0.14.3</b><span>龙虎新配色</span></li><li><b>v0.14.2</b><span>龙虎问路</span></li><li><b>v0.14.1</b><span>联机聊天</span></li><li><b>v0.14.0</b> <i class="vmaj">大改版</i><span>德州练习桌；联机合并入口</span></li><li><b>v0.13.0</b> <i class="vmaj">大改版</i><span>德州扑克联机房</span></li><li><b>v0.12.0</b> <i class="vmaj">大改版</i><span>联机房间</span></li><li><b>v0.11.1</b><span>牛牛对子；大厅排版</span></li><li><b>v0.11.0</b> <i class="vmaj">大改版</i><span>新老虎机「深海寻宝」</span></li><li><b>v0.10.0</b> <i class="vmaj">大改版</i><span>新游戏：龙虎、牛牛、水果转轮</span></li><li><b>v0.9.3</b><span>大厅显示洗牌过程</span></li><li><b>v0.9.2</b><span>发牌中可换桌</span></li><li><b>v0.9.1</b><span>滑动换桌更顺</span></li><li><b>v0.9.0</b> <i class="vmaj">大改版</i><span>新老虎机「宝石瀑布」</span></li><li><b>v0.8.10</b><span>加上版本号与更新记录</span></li><li><b>v0.8.9</b><span>金币锁定重转更易出金币，转动更久</span></li><li><b>v0.8.8</b><span>金币锁定更常出现，金币金额调低</span></li><li><b>v0.8.7</b><span>GRAND、MAJOR 数字滚动；大厅选机弹窗</span></li><li><b>v0.8.6</b><span>龙腾财宝中奖率提高；选机弹窗</span></li><li><b>v0.8.5</b><span>金币锁定由玩家旋转，空格有转轮效果</span></li><li><b>v0.8.4</b><span>老虎机直接选每局金额</span></li><li><b>v0.8.3</b><span>老虎机合并为系列；大奖动画 20 秒</span></li><li><b>v0.8.2</b><span>老虎机符号重绘为写实风格</span></li><li><b>v0.8.1</b><span>老虎机加速；大奖动画</span></li><li><b>v0.8.0</b> <i class="vmaj">大改版</i><span>新老虎机「龙腾财宝」：243 路、金币锁定、四级头奖</span></li><li><b>v0.7.2</b><span>老虎机自动旋转</span></li><li><b>v0.7.1</b><span>去掉重置 10,000 按钮</span></li><li><b>v0.7.0</b> <i class="vmaj">大改版</i><span>新游戏：德州扑克、老虎机；滑动换桌；大厅图标</span></li><li><b>v0.6.2</b><span>离开牌桌也照常开局并提示结果</span></li><li><b>v0.6.1</b><span>改名「俱乐部」；换牌靴动画与烧牌</span></li><li><b>v0.6.0</b> <i class="vmaj">大改版</i><span>黑金配色与新图标</span></li><li><b>v0.5.2</b><span>每个游戏加「重复」下注</span></li><li><b>v0.5.1</b><span>+100 万余额按钮；10k、100k 筹码</span></li><li><b>v0.5.0</b> <i class="vmaj">大改版</i><span>所有游戏统一界面；百家乐 4 桌；新游戏三张牌</span></li><li><b>v0.4.4</b><span>修 iPhone 主屏幕底部被裁</span></li><li><b>v0.4.3</b><span>修 iPhone 主屏幕顶部被挡</span></li><li><b>v0.4.2</b><span>21点也从牌靴发牌；修主屏幕位置</span></li><li><b>v0.4.1</b><span>音效；发牌从牌靴飞出并翻牌；筹码居中</span></li><li><b>v0.4.0</b> <i class="vmaj">大改版</i><span>百家乐改成真人桌布局：下三路、问路、龙宝、完美对子</span></li><li><b>v0.3.1</b><span>百家乐改为 15 秒自动开局</span></li><li><b>v0.3.0</b> <i class="vmaj">大改版</i><span>做成可加到主屏幕的 App（离线可用）</span></li><li><b>v0.2.1</b><span>大厅显示路单、路单保存、洗牌按钮</span></li><li><b>v0.2.0</b> <i class="vmaj">大改版</i><span>重新布局：整个画面一屏不用滑动</span></li><li><b>v0.1.4</b><span>21点投降；路单移到上方；筹码栏固定底部</span></li><li><b>v0.1.3</b><span>下注处显示筹码叠；百家乐 30 秒自动开局</span></li><li><b>v0.1.2</b><span>轮盘加分注、街注、角注、线注；修竖屏比例</span></li><li><b>v0.1.1</b><span>百家乐不下注也可发牌，改为大路</span></li><li><b>v0.1.0</b> <i class="vmaj">大改版</i><span>首版：百家乐、21点、轮盘，虚拟筹码</span></li></ol>
     <p class="note" style="margin-top:10px">音乐与音效的作者和授权：点右上角 ♪ 查看。</p>
   </div></div>
@@ -3049,9 +3052,9 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
         <li><img class="art" src="art/thor/orb.webp" alt=""> 雷球倍数：随机出现，×2 到 ×500。一轮消除结束时，如果这一轮有中奖，画面上所有雷球的倍数相加，再乘以这一轮的奖金。</li>
         <li><img class="art" src="art/thor/token.webp" alt=""> 雷电盾徽：任意位置 4 / 5 / 6 个，另赢 3 / 5 / 100 倍每局金额，并送 15 次免费旋转。</li>
         <li>免费旋转：雷球出现得更多。每次有中奖的旋转，画面上的雷球倍数都会加进「总倍数」，之后每次中奖都乘以总倍数（只增不减）。再出现 3 个以上雷电盾徽多送 5 次。</li>
-        <li>买免费旋转：花 88 倍每局金额，直接触发 15 次免费旋转。</li>
+        <li>买免费旋转：花 100 倍每局金额，直接触发 15 次免费旋转。</li>
         <li>加注：每局多付 25%，雷电盾徽更常出现（免费旋转约每 180 次一回，平常约每 370 次）；开启加注时不能买免费旋转。</li>
-        <li>一局（连同免费旋转）赢到 200 倍每局金额后，剩下的免费旋转不再中奖；每局最多赢 250 倍每局金额。每局由服务器开奖，筹码在开奖时就已入账。</li>
+        <li>一局（连同免费旋转）赢到 350 倍每局金额后，剩下的免费旋转不再中奖；每局最多赢 400 倍每局金额。每局由服务器开奖，筹码在开奖时就已入账。</li>
       </ul>
       <h4>赔率（× 每局金额，8–9 / 10–11 / 12+ 个）</h4>
       <table id="tnPayTable"></table>
@@ -3448,8 +3451,11 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
   // v2.1.4: in the home-screen app iOS can give the page a box shorter than the screen, leaving a black band at the
   // bottom; size the app from the screen itself (portrait or landscape, whichever way it is held)
   if (navigator.standalone === true || matchMedia("(display-mode: standalone)").matches) {
-    const appH = () => { const a = screen.width, b = screen.height, land = innerWidth > innerHeight;
-      document.documentElement.style.setProperty("--app-h", (land ? Math.min(a, b) : Math.max(a, b)) + "px"); };
+    // v2.1.6: when the page box is shorter than the screen, the part of the app below it can't be seen: --app-gap is
+    // that part, and the bottom edge keeps it clear so nothing at the bottom is hidden
+    const appH = () => { const a = screen.width, b = screen.height, land = innerWidth > innerHeight, h = land ? Math.min(a, b) : Math.max(a, b);
+      document.documentElement.style.setProperty("--app-h", h + "px");
+      document.documentElement.style.setProperty("--app-gap", Math.max(0, Math.min(120, h - innerHeight)) + "px"); };
     appH(); addEventListener("resize", appH); addEventListener("orientationchange", () => setTimeout(appH, 300));
   }
   // v2.1.4: the name in the top bar shrinks until it fits beside the balances
@@ -4309,7 +4315,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
   $("#drVer").addEventListener("click", () => drClose(() => { $("#verSheet").hidden = false; }));
   /* update check: an installed app (desktop or phone) may stay open for days and keep the copy it saved,
      so it asks the website now and then whether a newer build is out, and 检查更新 clears the saved copy and reloads */
-  const APP_BUILD = "a64afb802c89ca3266";   // build_app.py writes the build's content hash here
+  const APP_BUILD = "024b91bf8dc19d16dd";   // build_app.py writes the build's content hash here
   let updBusy = false, updLast = 0;
   async function updLatest() {
     // ?clock= goes past the service worker straight to the website; no-store past the browser cache
@@ -8012,7 +8018,10 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
   const BJ_TABLES = { 1: { min: 5, max: 200 }, 2: { min: 5, max: 200 } };
   const BJ_CHIPS = [5, 10, 25, 50, 100];
   const BJ_ANGLE = (i) => (150 - i * 30) * Math.PI / 180;   // seat 0 on the players' left, seat 4 on their right
-  const bjS = { cur: "1", docs: {}, unsubs: [], drawn: null, ticked: 0, pend: 0, pendTimer: 0, busy: false, timers: [], showRes: -1, fn: null };
+  // v2.1.6: seats one player may take at a table. The server (functions/bj.js) allows 3; the live site offers 1 for
+  // now, the test build (tools/mktest.sh) 3.
+  const BJ_MAX = 1;
+  const bjS = { cur: "1", docs: {}, unsubs: [], drawn: null, ticked: 0, pend: 0, pendTimer: 0, busy: false, timers: [], showRes: -1, fn: null, sel: -1 };
   try { const t = localStorage.getItem("ic-bj-table"); if (BJ_TABLES[t]) bjS.cur = t; } catch (e) {}
   async function bjCall(data) {
     if (!bjS.fn) {
@@ -8033,6 +8042,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
       min: (EN ? `Minimum bet ${L.min}` : "最低下注 " + L.min), max: (EN ? `Maximum bet ${L.max}` : "最高下注 " + L.max),
       closed: (EN ? `Betting has closed` : "下注已截止"), chips: (EN ? `Not enough chips` : "筹码不够"),
       "vip closed": (EN ? `The VIP tables are closed for today` : "VIP 牌桌今日已关闭，明天再来"), "no seat": (EN ? `Take a seat first` : "请先坐下"),
+      "seat limit": (EN ? `You can play at most ${BJ_MAX} seats` : "最多坐 " + BJ_MAX + " 个位置"),
       "can't double": (EN ? `This hand can't double` : "这手不能加倍"), "can't split": (EN ? `This hand can't split` : "这手不能分牌"), "can't surrender": (EN ? `This hand can't surrender` : "这手不能投降"),
     }[m];
     toast(say || (EN ? `Something went wrong, please try again` : "出了点问题，请再试一次"));
@@ -8047,7 +8057,14 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
   }
   // a soft hand still being played shows both counts (7/17); a finished one only its best
   const bjTotText = (cards, bj, open) => { if (!cards.length) return ""; if (bj) return "BJ"; const x = bjTotal(cards); return x.soft && open ? x.t - 10 + "/" + x.t : String(x.t); };
-  const bjMine = (T) => (T && acUser ? T.seats.findIndex((st) => st && st.uid === acUser.uid) : -1);
+  // v2.1.6: a player may sit in up to BJ_MAX seats. bjMineAll: all of them; bjMine: the one being played or bet on now
+  // (the seat whose turn it is, else the one picked by tapping it, else the first)
+  const bjMineAll = (T) => (T && acUser ? T.seats.map((st, i) => (st && st.uid === acUser.uid ? i : -1)).filter((i) => i >= 0) : []);
+  const bjMine = (T) => {
+    const my = bjMineAll(T); if (!my.length) return -1;
+    if (T.phase === "play" && T.turn && my.includes(T.turn.s)) return T.turn.s;
+    return my.includes(bjS.sel) ? bjS.sel : my[0];
+  };
   // the server's clock is the website's clock (syncNow); seconds left until the table moves on
   const bjLeft = (T) => (T && T.deadline ? Math.max(0, Math.ceil((T.deadline - syncNow()) / 1000)) : 0);
 
@@ -8095,10 +8112,13 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     d.innerHTML = '<div class="bj-hands"></div><div class="bj-spotbox"></div><span class="bj-name"></span><span class="bj-res"></span>';
     $("#bjSeats").appendChild(d);
   }
-  $("#bjSeats").addEventListener("click", (e) => {
-    const b = e.target.closest("button.bj-spot"); if (!b) return;
-    if (!vipReady()) return;
-    bjDo({ action: "sit", seat: +b.closest(".bj-seat").dataset.s });
+  $("#bjSeats").addEventListener("click", async (e) => {
+    const seat = e.target.closest(".bj-seat"); if (!seat) return;
+    const s = +seat.dataset.s, b = e.target.closest("button.bj-spot");
+    if (b) { if (!vipReady()) return; await bjFlush(); bjS.sel = s; bjDo({ action: "sit", seat: s }); return; }
+    // one of my seats: bet on it from now on (the chips tapped for the other one go there first)
+    const T = bjS.docs[bjS.cur];
+    if (bjMineAll(T).includes(s) && bjMine(T) !== s && !(T.phase === "play" && T.turn && bjMineAll(T).includes(T.turn.s))) { await bjFlush(); bjS.sel = s; SND.chip(); bjRender(); }
   });
   async function bjDo(data) {
     if (bjS.busy && data.action !== "tick") return;
@@ -8138,9 +8158,12 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     const L = bjLim();
     $("#bjName").textContent = bjTitle(bjS.cur);
     $("#bjLim").textContent = (EN ? `Bets ${L.min}–${L.max}` : "下注 " + L.min + "–" + L.max);
-    const seats = (T && T.seats) || [null, null, null, null, null], me = bjMine(T);
+    const seats = (T && T.seats) || [null, null, null, null, null], me = bjMine(T), mineAll = bjMineAll(T);
     const prev = bjS.drawn && bjS.drawn.round === (T && T.round) ? bjS.drawn : null;
-    if (!prev || (bjS.drawn && bjS.drawn.me !== me)) { bjClearTimers(); $$("#bjSeats .bj-hands, #bjDealer, #bjmDealer, #bjmHands").forEach((x) => { x.innerHTML = ""; }); $("#bjmRes").className = "bjm-res"; $("#bjmRes").textContent = ""; $$("#bjSeats .bj-res").forEach((x) => { x.className = "bj-res"; x.textContent = ""; }); bjS.showRes = -1; }
+    // another of my seats now: only the big view of my own hands changes (the table keeps its cards)
+    const switched = !!prev && prev.me !== me;
+    if (!prev || (bjS.drawn && bjS.drawn.me !== me && !switched)) { bjClearTimers(); $$("#bjSeats .bj-hands, #bjDealer, #bjmDealer, #bjmHands").forEach((x) => { x.innerHTML = ""; }); $("#bjmRes").className = "bjm-res"; $("#bjmRes").textContent = ""; $$("#bjSeats .bj-res").forEach((x) => { x.className = "bj-res"; x.textContent = ""; }); bjS.showRes = -1; }
+    if (switched) { $("#bjmHands").innerHTML = ""; if (T && T.phase !== "done") { $("#bjmRes").className = "bjm-res"; $("#bjmRes").textContent = ""; } }
     let delay = 0;
     const step = () => { const d = delay; delay += reduced ? 0 : 230; return d; };
     // what is new, in the order a dealer deals: card by card round the seats (from seat 4), the dealer's up card after each pass
@@ -8152,10 +8175,12 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     // seats: names, chips, sit buttons
     seats.forEach((st, s) => {
       const el = $('#bjSeats .bj-seat[data-s="' + s + '"]');
-      el.classList.toggle("me", s === me); el.classList.toggle("turn", !!(T && T.phase === "play" && T.turn && T.turn.s === s));
+      el.classList.toggle("me", mineAll.includes(s)); el.classList.toggle("sel", s === me && mineAll.length > 1);
+      el.classList.toggle("turn", !!(T && T.phase === "play" && T.turn && T.turn.s === s));
       const box = el.querySelector(".bj-spotbox"), nm = el.querySelector(".bj-name");
       if (!st) {
-        box.innerHTML = me < 0 ? '<button type="button" class="bj-spot">' + (EN ? `Sit` : "坐下") + "</button>" : '<span class="bj-spot"></span>';
+        box.dataset.k = "";
+        box.innerHTML = mineAll.length < BJ_MAX ? '<button type="button" class="bj-spot">' + (EN ? `Sit` : "坐下") + "</button>" : '<span class="bj-spot"></span>';
         nm.textContent = ""; nm.hidden = true;
         el.querySelector(".bj-hands").innerHTML = "";
         return;
@@ -8193,6 +8218,17 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
       });
     });
     if (me < 0) $("#bjmHands").innerHTML = "";
+    // switched to another of my seats: its cards already on the table go into the big view at once
+    if (switched && me >= 0) {
+      const bh = $("#bjmHands"), hs = $('#bjSeats .bj-seat[data-s="' + me + '"] .bj-hands'), hands = seats[me].hands || [];
+      bh.innerHTML = ""; bh.classList.toggle("two", hands.length > 1);
+      hands.forEach((h, hi) => {
+        const box = bjHandBox(); bh.appendChild(box);
+        const n = hs.children[hi] ? hs.children[hi].querySelectorAll(".bj-cards .card").length : 0;
+        h.c.slice(0, n).forEach((c) => box.querySelector(".bj-cards").appendChild(bjCard(c)));
+        box.classList.toggle("cur", !!(T.phase === "play" && T.turn && T.turn.s === me && T.turn.h === hi && hands.length > 1));
+      });
+    }
     // the same card, big, in the player's own view (the dealer's cards and mine)
     const big = (o, at) => {
       const host = o.d ? $("#bjmDealer") : o.s === me ? $("#bjmHands").children[o.hi] : null;
@@ -8287,14 +8323,16 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
   }
   function bjResults(T) {
     if ((bjS.docs[bjS.cur] || {}).round !== T.round) return;
-    const me = bjMine(T);
+    const mineAll = bjMineAll(T); let mySum = null;
     T.seats.forEach((st, s) => {
       if (!st || !st.hands || typeof st.res !== "number") return;
       const r = $('#bjSeats .bj-seat[data-s="' + s + '"] .bj-res');
       r.textContent = st.res > 0 ? "+" + fmt(st.res) : st.res < 0 ? fmt(st.res) : (EN ? `Push` : "平");
       r.className = "bj-res show " + (st.res > 0 ? "w" : st.res < 0 ? "l" : "p");
-      if (s === me) { const b = $("#bjmRes"); b.textContent = r.textContent; b.className = "bjm-res show " + (st.res > 0 ? "w" : st.res < 0 ? "l" : "p"); if (st.res > 0) SND.win(); }
+      if (mineAll.includes(s)) mySum = Math.round(((mySum || 0) + st.res) * 100) / 100;
     });
+    // the big result: all my seats together
+    if (mySum !== null) { const b = $("#bjmRes"); b.textContent = mySum > 0 ? "+" + fmt(mySum) : mySum < 0 ? fmt(mySum) : (EN ? `Push` : "平"); b.className = "bjm-res show " + (mySum > 0 ? "w" : mySum < 0 ? "l" : "p"); if (mySum > 0) SND.win(); }
     const d = T.dealer || {};
     const txt = d.bj ? (EN ? `Dealer blackjack` : "庄家 Blackjack") : d.t > 21 ? (EN ? `Dealer busts with ${d.t}` : "庄家爆牌 " + d.t) : (EN ? `Dealer has ${d.t}` : "庄家 " + d.t + " 点");
     bjS.resMsg = { round: T.round, txt };
@@ -8331,10 +8369,12 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     const n = T ? T.seats.filter(Boolean).length : 0;
     if (!T || T.phase === "idle") m = me < 0 ? (EN ? `Tap an empty seat to sit down` : "点空位坐下") : (EN ? `Place a bet to start` : "下注开始新的一局");
     else if (T.phase === "bet") m = !T.seats.some((x) => x && x.bet > 0) ? (EN ? `Place your bets` : "请下注") : (EN ? `Bets close soon` : "请下注，倒数结束发牌");
-    else if (T.phase === "play" && T.turn) { const ts = T.seats[T.turn.s]; m = T.turn.s === me ? (EN ? `Your turn` : "轮到你了") + (st.hands.length > 1 ? (EN ? ` · hand ${T.turn.h + 1}` : " · 第 " + (T.turn.h + 1) + " 手") : "") : (EN ? `${ts ? ts.n : ""} is playing` : "等待 " + (ts ? ts.n : "") + " 决定"); }
+    else if (T.phase === "play" && T.turn) { const ts = T.seats[T.turn.s]; m = T.turn.s === me ? (EN ? `Your turn` : "轮到你了") + (bjMineAll(T).length > 1 ? (EN ? ` · the glowing seat` : " · 发光的位置") : "") + (st.hands.length > 1 ? (EN ? ` · hand ${T.turn.h + 1}` : " · 第 " + (T.turn.h + 1) + " 手") : "") : (EN ? `${ts ? ts.n : ""} is playing` : "等待 " + (ts ? ts.n : "") + " 决定"); }
     else if (T.phase === "done") m = bjS.resMsg && bjS.resMsg.round === T.round ? bjS.resMsg.txt : (EN ? `Dealer's turn` : "庄家补牌");
     $("#bjMsg").textContent = m;
-    $("#bjNote").textContent = me < 0 ? (n >= 5 ? (EN ? `Table full, watching` : "桌子满了，旁观中") : (EN ? `Watching` : "旁观中")) : "";
+    const myN = bjMineAll(T).length;
+    $("#bjNote").textContent = me < 0 ? (n >= 5 ? (EN ? `Table full, watching` : "桌子满了，旁观中") : (EN ? `Watching` : "旁观中"))
+      : myN > 1 && T && (T.phase === "bet" || T.phase === "idle") ? (EN ? `Chips go to the glowing seat · tap another of yours to switch` : "筹码下在发光的位置 · 点自己其他位置切换") : "";
     bjClock();
   }
   function bjClock() {
@@ -8375,25 +8415,28 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     });
     $("#bjChips").appendChild(c);
   });
+  // chips tapped but not sent yet go to the seat they were meant for now
+  async function bjFlush() { if (bjS.pend) { clearTimeout(bjS.pendTimer); await bjSend(); } }
   async function bjSend() {
     const T = bjS.docs[bjS.cur], me = bjMine(T), amt = bjS.pend;
     if (!amt || me < 0) { bjS.pend = 0; return; }
     const L = bjLim();
     if (T.seats[me].bet + amt < L.min) { toast((EN ? `Minimum bet ${L.min}` : "最低下注 " + L.min)); return; }   // keep the chips: one more tap reaches the minimum
     bjS.pend = 0;
-    try { bjS.busy = true; bjCtl(); await bjCall({ action: "bet", amount: amt }); }
+    try { bjS.busy = true; bjCtl(); await bjCall({ action: "bet", amount: amt, seat: me }); }
     catch (e) { bjErr(e); }
     finally { bjS.busy = false; bjRender(); }
   }
-  $("#bjClear").addEventListener("click", () => { clearTimeout(bjS.pendTimer); const had = bjS.pend; bjS.pend = 0; bjRender(); const T = bjS.docs[bjS.cur], me = bjMine(T); if (me >= 0 && T.seats[me].bet > 0) bjDo({ action: "clear" }); else if (had) bjCtl(); });
-  $("#bjRebet").addEventListener("click", () => { const T = bjS.docs[bjS.cur], me = bjMine(T); if (me < 0) return; const last = T.seats[me].last; if (last > 0) { SND.chip(); bjDo({ action: "bet", amount: last }); } });
+  $("#bjClear").addEventListener("click", () => { clearTimeout(bjS.pendTimer); const had = bjS.pend; bjS.pend = 0; bjRender(); const T = bjS.docs[bjS.cur], me = bjMine(T); if (me >= 0 && T.seats[me].bet > 0) bjDo({ action: "clear", seat: me }); else if (had) bjCtl(); });
+  $("#bjRebet").addEventListener("click", () => { const T = bjS.docs[bjS.cur], me = bjMine(T); if (me < 0) return; const last = T.seats[me].last; if (last > 0) { SND.chip(); bjDo({ action: "bet", amount: last, seat: me }); } });
   $$("#bjActs .bj-act").forEach((b) => b.addEventListener("click", () => bjDo({ action: b.dataset.a })));
   $("#bjmSit").addEventListener("click", () => {
     if (!vipReady()) return;
     const T = bjS.docs[bjS.cur], free = [2, 1, 3, 0, 4].filter((i) => !T || !T.seats[i]);
     if (free.length) bjDo({ action: "sit", seat: free[0] });
   });
-  $("#bjStand").addEventListener("click", () => { clearTimeout(bjS.pendTimer); bjS.pend = 0; bjDo({ action: "leave" }); });
+  // with more than one seat 离座 leaves the seat picked; leaving the table (bjExit) leaves them all
+  $("#bjStand").addEventListener("click", () => { clearTimeout(bjS.pendTimer); bjS.pend = 0; const T = bjS.docs[bjS.cur]; bjDo(bjMineAll(T).length > 1 ? { action: "leave", seat: bjMine(T) } : { action: "leave" }); });
 
   // the dealer stands behind the far edge, her hands on the felt
   function bjFit() {
@@ -8433,7 +8476,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     // the table may have stopped while nobody watched: ask it to catch up
     bjDo({ action: "tick" });
   }
-  if (/[?&]emu\b/.test(location.search)) window.__bj = { bjS, bjMine, bjTotal, bjVal };   // tests on the emulator only
+  if (/[?&]emu\b/.test(location.search)) window.__bj = { bjS, bjMine, bjMineAll, bjTotal, bjVal };   // tests on the emulator only
   function bjExit() {
     gLoadEnd();
     clearTimeout(bjS.pendTimer); bjS.pend = 0; bjClearTimers();
@@ -8450,14 +8493,15 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
      ====================================================== */
   const THC = {
     PAY: { I: [15.3, 38.25, 76.5], C: [3.83, 15.3, 38.25], J: [3.06, 7.65, 22.95], L: [2.3, 3.06, 18.36], R: [1.53, 2.3, 15.3], P: [1.22, 1.84, 12.24], Y: [0.77, 1.53, 7.65], E: [0.61, 1.38, 6.12], B: [0.38, 1.15, 3.06] },
-    SCAT_PAY: { 4: 3, 5: 5, 6: 100 }, FS: 15, FS_RE: 5, BUY: 88, ANTE: 1.25,
+    SCAT_PAY: { 4: 3, 5: 5, 6: 100 }, FS: 15, FS_RE: 5, BUY: 100, ANTE: 1.25,
   };
-  const TN_STAKES = [0.5, 1, 2, 5, 10, 20], TN_MACHINES = ["1", "2", "3"];
+  // v2.1.6: stakes 0.4–5 and buying free spins at 100× (must match functions/thor.js)
+  const TN_STAKES = [0.4, 0.8, 1.2, 2.5, 5], TN_MACHINES = ["1", "2", "3"];
   const TN_NAME = EN ? { I: "Hammer", C: "Gauntlet", J: "Crown", L: "Lightning", R: "Ruby", P: "Amethyst", Y: "Citrine", E: "Emerald", B: "Sapphire" } : { I: "雷神之锤", C: "雷神护手", J: "雷神之冠", L: "闪电", R: "红宝石", P: "紫水晶", Y: "黄水晶", E: "祖母绿", B: "蓝宝石" };
   // the symbol pictures
   const TN_PIC = { I: "hammer", C: "gauntlet", J: "halo", L: "lightning", R: "ruby", P: "amethyst", Y: "citrine", E: "emerald", B: "sapphire", S: "token", M: "orb" };
   const tnImg = (k, cls) => '<img class="art' + (cls ? " " + cls : "") + '" src="art/thor/' + TN_PIC[k] + '.webp" alt="" draggable="false">';
-  const tn = { bet: 1, speed: 1, auto: 0, spinning: false, ante: false, cols: null, free: false, machine: "1", q: [], spins: [], fn: null, nnIn: 0 };
+  const tn = { bet: TN_STAKES.includes(1) ? 1 : TN_STAKES[0], speed: 1, auto: 0, spinning: false, ante: false, cols: null, free: false, machine: "1", q: [], spins: [], fn: null, nnIn: 0 };
   try { tn.ante = localStorage.getItem("ic-tn-ante") === "on"; } catch (e) {}
   try { const v = +localStorage.getItem("ic-tn-bet"); if (TN_STAKES.includes(v)) tn.bet = v; } catch (e) {}
   try { const v = +localStorage.getItem("ic-tn-speed"); if ([1, 2, 3].includes(v)) tn.speed = v; } catch (e) {}
