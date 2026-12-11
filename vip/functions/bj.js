@@ -3,6 +3,8 @@
  * Every phone watches bjTables/{t} (public: seats, bets, cards on the table, whose turn, the deadline). The shoe and the
  * dealer's hole card stay in bjPriv/{t}, which no phone can read. Phones only ask for things with bjAct:
  *   sit · leave · bet (adds chips to this round's bet) · clear · hit · stand · double · split · surrender · tick
+ * v2.1.6: one player may sit in up to MAX_SEATS seats. bet / clear / leave name the seat (data.seat); without one, bet and
+ * clear go to the player's first seat and leave leaves every seat. hit / stand / … act on the seat whose turn it is.
  * Every request runs in one transaction over the table, its private part and the accounts involved, so chips move only
  * here. Nothing runs on a timer: when a deadline passes, the next request (any phone at the table sends "tick") moves the
  * table on, and a request that comes too early changes nothing.
@@ -22,6 +24,7 @@ const crypto = require("crypto");
 // v2.0.12: four tables, 1–2 at 5–200, 3–4 at 10–500 (must match BJ_TABLES in vip/index.html)
 const TABLES = { "1": { min: 5, max: 200 }, "2": { min: 5, max: 200 }, "3": { min: 10, max: 500 }, "4": { min: 10, max: 500 } };
 const SEATS = 5;
+const MAX_SEATS = 3;      // v2.1.6: one player may play up to this many seats at a table
 const BET_TIME = 15000;      // betting stays open this long after the first chip goes down
 const ALL_IN = 4000;         // ... or this long once every seated player has bet
 const TURN_TIME = 15000;     // each decision; then the hand stands by itself
@@ -198,7 +201,7 @@ module.exports = function makeBj(db) {
       // accounts read in this transaction (all reads come before any write)
       const users = new Map();
       const readUser = async (id) => { if (!users.has(id)) { const s = await tx.get(db.doc("users/" + id)); users.set(id, { snap: s, d: s.exists ? { ...s.data() } : null, up: {}, plays: [] }); } return users.get(id); };
-      const mySeat = T.seats.findIndex((st) => st && st.uid === uid);
+      const mine = () => T.seats.map((st, i) => (st && st.uid === uid ? i : -1)).filter((i) => i >= 0);
       // results and stakes need the accounts of everyone involved: read them all now
       for (const st of T.seats) if (st) await readUser(st.uid);
       if (uid) await readUser(uid);
@@ -209,9 +212,12 @@ module.exports = function makeBj(db) {
       let dayDelta = 0;
 
       let pays = tick(T, P, now);
+      // the seat this request is about: the one it names if it is the player's, else the player's first
+      const want = Math.floor(+(req.data || {}).seat), my = mine();
+      const mySeat = my.includes(want) ? want : my.length ? my[0] : -1;
       const me = mySeat >= 0 ? T.seats[mySeat] : null;
-      const myTurn = () => T.phase === "play" && T.turn && T.turn.s === mySeat;
-      const takeStake = (amount, what) => {
+      const myTurn = () => T.phase === "play" && T.turn && T.seats[T.turn.s] && T.seats[T.turn.s].uid === uid;
+      const takeStake = (amount, what, s = mySeat) => {
         const u = users.get(uid);
         if (!u.d) throw new HttpsError("failed-precondition", "no account");
         const got = stake(u.d, amount);
@@ -219,16 +225,28 @@ module.exports = function makeBj(db) {
         u.up.vipNet = FieldValue.increment(-amount); u.up.wagered = FieldValue.increment(amount);
         dayDelta -= amount;
         u.plays.push({ game: "bj", table, kind: what, amount: -got.cc, nn: -got.nn });
-        T.seats[mySeat].nnIn = r2((T.seats[mySeat].nnIn || 0) + got.nn);
-        T.seats[mySeat].ccIn = r2((T.seats[mySeat].ccIn || 0) + got.cc);
+        T.seats[s].nnIn = r2((T.seats[s].nnIn || 0) + got.nn);
+        T.seats[s].ccIn = r2((T.seats[s].ccIn || 0) + got.cc);
+      };
+      // give a seat up: one with chips in play stays until the round is over, one with a bet not yet dealt gets it back
+      const leaveSeat = (s) => {
+        const st = T.seats[s];
+        if ((T.phase === "play" || T.phase === "done") && st.hands) { st.leaving = true; return; }
+        if (st.bet > 0) {
+          const u = users.get(uid); u.d.nn = r2((+u.d.nn || 0) + (st.nnIn || 0)); u.d.chips = r2((+u.d.chips || 0) + (st.ccIn || 0));
+          u.up.nn = u.d.nn; u.up.chips = u.d.chips; u.up.vipNet = FieldValue.increment(st.bet); u.up.wagered = FieldValue.increment(-st.bet); dayDelta += st.bet;
+          u.plays.push({ game: "bj", table, kind: "refund", amount: st.ccIn || 0, nn: st.nnIn || 0 });
+        }
+        T.seats[s] = null;
       };
 
       switch (action) {
         case "tick": break;
         case "sit": {
           const s = Math.floor(+req.data.seat);
-          if (mySeat >= 0) break;
+          if (T.seats[s] && T.seats[s].uid === uid) break;
           if (!(s >= 0 && s < SEATS) || T.seats[s]) throw new HttpsError("failed-precondition", "taken");
+          if (my.length >= MAX_SEATS) throw new HttpsError("failed-precondition", "seat limit");
           const u = users.get(uid).d;
           if (!u) throw new HttpsError("failed-precondition", "no account");
           T.seats[s] = { uid, n: String(u.name || "").slice(0, 20), p: String(u.pid || "").slice(0, 8), bet: 0, nnIn: 0, ccIn: 0, miss: 0, t: now };
@@ -238,21 +256,12 @@ module.exports = function makeBj(db) {
         }
         case "leave": {
           if (!me) break;
-          // a seat with chips in play stays until the round is over
-          if ((T.phase === "play" && me.hands) || (T.phase === "done" && me.hands)) {
-            me.leaving = true;
-            if (T.phase === "play" && T.turn) pays = advance(T, P, now) || pays;
-          }
-          else {
-            if (me.bet > 0) {   // betting not closed yet: the chips come back
-              const u = users.get(uid); u.d.nn = r2((+u.d.nn || 0) + (me.nnIn || 0)); u.d.chips = r2((+u.d.chips || 0) + (me.ccIn || 0));
-              u.up.nn = u.d.nn; u.up.chips = u.d.chips; u.up.vipNet = FieldValue.increment(me.bet); u.up.wagered = FieldValue.increment(-me.bet); dayDelta += me.bet;
-              u.plays.push({ game: "bj", table, kind: "refund", amount: me.ccIn || 0, nn: me.nnIn || 0 });
-            }
-            T.seats[mySeat] = null;
-            if (!T.seats.some(Boolean)) { T.phase = "idle"; T.deadline = 0; }
-            else if (T.phase === "bet" && !anyBet(T)) T.deadline = idleDeadline(T);
-          }
+          // the seat named, or every seat of the player's when none is named
+          (my.includes(want) ? [want] : my).forEach(leaveSeat);
+          // the hand being played was one of them: it stands and the turn moves on
+          if (T.phase === "play" && T.turn && T.seats[T.turn.s] && T.seats[T.turn.s].leaving) pays = advance(T, P, now) || pays;
+          if (!T.seats.some(Boolean)) { T.phase = "idle"; T.deadline = 0; }
+          else if (T.phase === "bet" && !anyBet(T)) T.deadline = idleDeadline(T);
           break;
         }
         case "bet": {
@@ -282,6 +291,7 @@ module.exports = function makeBj(db) {
         }
         case "hit": case "stand": case "double": case "split": case "surrender": {
           if (!myTurn()) throw new HttpsError("failed-precondition", "not your turn");
+          const ts = T.turn.s, me = T.seats[ts];   // the player's seat whose turn it is
           const h = me.hands[T.turn.h];
           const pair = h.c.length === 2 && val(h.c[0]) === val(h.c[1]);
           if (action === "hit") {
@@ -295,12 +305,12 @@ module.exports = function makeBj(db) {
           }
           else if (action === "double") {
             if (h.c.length !== 2 || h.ace) throw new HttpsError("failed-precondition", "can't double");
-            takeStake(h.b, "double");
+            takeStake(h.b, "double", ts);
             h.b *= 2; h.c.push(draw(P, T));
             h.st = total(h.c).t > 21 ? "bust" : "double";
           } else {
             if (!pair || me.hands.length > 1) throw new HttpsError("failed-precondition", "can't split");
-            takeStake(h.b, "split");
+            takeStake(h.b, "split", ts);
             const aces = h.c[0].r === "A";
             const a = { c: [h.c[0], draw(P, T)], b: h.b, st: "play" }, b = { c: [h.c[1], draw(P, T)], b: h.b, st: "play" };
             for (const x of [a, b]) { if (aces) { x.ace = true; x.st = "stand"; } else if (total(x.c).t === 21) x.st = "stand"; }
@@ -331,7 +341,8 @@ module.exports = function makeBj(db) {
         for (const pl of u.plays) tx.set(db.collection("users/" + id + "/plays").doc(), { ...pl, at: FieldValue.serverTimestamp() });
       }
       if (dayDelta) tx.set(db.doc("vipday/" + dayId(now)), { net: FieldValue.increment(dayDelta) }, { merge: true });
-      if (pays) T.wins = pays.filter((p) => p.net > 0).map((p) => ({ n: p.n, p: p.p, w: p.net }));
+      // the win feed: one line per player, all their seats together
+      if (pays) { const by = new Map(); for (const p of pays) { const x = by.get(p.uid) || { n: p.n, p: p.p, w: 0 }; x.w = r2(x.w + p.net); by.set(p.uid, x); } T.wins = [...by.values()].filter((x) => x.w > 0); }
       else if (T.phase !== "done") T.wins = [];
       tx.set(tRef(table), { ...T, at: FieldValue.serverTimestamp() });
       tx.set(pRef(table), { shoe: P.shoe || [], cut: P.cut || 0, hole: P.hole || null });
