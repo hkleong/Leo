@@ -16,6 +16,14 @@
  * already checked for blackjack).
  * Chips: a stake takes NN first, then CC (as at the baccarat tables). What comes back gives the NN back first, the rest
  * as CC. Stakes and results count in vipNet, the day's total (vipday) and MP ('wagered') like the other VIP tables.
+ *
+ * Preset results (like the baccarat tables): every player wins 3 rounds out of every 6 they play. bjPriv keeps, per
+ * player, how many rounds of the current 6 were played (n) and won (w); at the deal each player gets a target W or L
+ * (W when the wins still needed fill the rounds left, L once 3 are won, otherwise drawn at need/left). The cards then
+ * follow the target as far as the player's own moves allow: the first two cards are re-dealt from the shoe until no W
+ * player faces a dealer blackjack and no L player has one; a W hand that hits or doubles gets a card that does not bust
+ * it; and the dealer's hole card and draws are picked from the shoe to settle as many targets as possible. What really
+ * happened (total result of the round > 0 = a win) is what counts, so a missed target is made up in the rounds after.
  */
 const { HttpsError } = require("firebase-functions/v2/https");
 const { FieldValue } = require("firebase-admin/firestore");
@@ -84,6 +92,37 @@ function draw(P, T) {
   T.shoeLeft = P.shoe.length;
   return c;
 }
+function shuffleIn(a) { for (let i = a.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+// ---- preset results: 3 wins in every 6 rounds a player plays ----
+const RIG_ROUNDS = 6, RIG_WINS = 3, RIG_TRIES = 300;
+function rigTarget(P, uid) {
+  P.rig = P.rig || {};
+  let r = P.rig[uid];
+  if (!r || r.n >= RIG_ROUNDS) r = P.rig[uid] = { n: 0, w: 0 };
+  const need = RIG_WINS - r.w, left = RIG_ROUNDS - r.n;
+  if (need <= 0) return "L";
+  if (need >= left) return "W";
+  return crypto.randomInt(left) < need ? "W" : "L";
+}
+// a W hand that takes a card gets one that does not bust it, if the shoe has one
+function drawFor(P, T, h, tgt) {
+  if (tgt === "W") {
+    for (let i = P.shoe.length - 1; i >= 0; i--) {
+      if (total([...h.c, P.shoe[i]]).t <= 21) { const [c] = P.shoe.splice(i, 1); P.shoe.push(c); break; }
+    }
+  }
+  return draw(P, T);
+}
+// what a hand gets back against the dealer's cards d (stake included)
+function handBack(h, d) {
+  const dt = total(d).t, dBJ = isBJ(d), pt = total(h.c).t;
+  if (h.st === "sur") return h.b / 2;
+  if (h.st === "bj") return dBJ ? h.b : h.b * 2.5;
+  if (h.st === "bust" || dBJ) return 0;
+  if (dt > 21 || pt > dt) return h.b * 2;
+  return pt === dt ? h.b : 0;
+}
 
 module.exports = function makeBj(db) {
   const tRef = (t) => db.doc("bjTables/" + t), pRef = (t) => db.doc("bjPriv/" + t);
@@ -104,9 +143,22 @@ module.exports = function makeBj(db) {
     const live = [];
     for (let s = T.seats.length - 1; s >= 0; s--) { const st = T.seats[s]; if (st && st.bet > 0) { st.hands = [{ c: [], b: st.bet, st: "play" }]; live.push(st); } else if (st) st.hands = null; }
     T.dealer = { c: [] };
-    for (let k = 0; k < 2; k++) {
-      for (const st of live) st.hands[0].c.push(draw(P, T));
-      if (k === 0) T.dealer.c.push(draw(P, T)); else P.hole = draw(P, T);
+    // preset results: one target per player for the round
+    P.tgt = {};
+    for (const st of live) if (!P.tgt[st.uid]) P.tgt[st.uid] = rigTarget(P, st.uid);
+    const base = P.shoe.slice();
+    for (let tries = 0; ; tries++) {
+      P.shoe = base.slice();
+      if (tries) shuffleIn(P.shoe);
+      for (const st of live) st.hands[0].c = [];
+      T.dealer.c = [];
+      for (let k = 0; k < 2; k++) {
+        for (const st of live) st.hands[0].c.push(draw(P, T));
+        if (k === 0) T.dealer.c.push(draw(P, T)); else P.hole = draw(P, T);
+      }
+      const dBJ = isBJ([T.dealer.c[0], P.hole]);
+      const ok = live.every((st) => (P.tgt[st.uid] === "W" ? !dBJ : !isBJ(st.hands[0].c)));
+      if (ok || tries >= RIG_TRIES) break;
     }
     T.dealer.c.push({ r: "?", s: "?" });   // face down
     for (const st of live) if (isBJ(st.hands[0].c)) st.hands[0].st = "bj";
@@ -125,26 +177,48 @@ module.exports = function makeBj(db) {
   // the dealer's turn and the settlement; returns the account changes to write
   function finish(T, P, now) {
     T.turn = null;
-    const d = [T.dealer.c[0], P.hole];
-    P.hole = null;
+    let d = [T.dealer.c[0], P.hole];
     const hands = T.seats.filter((st) => st && st.hands).flatMap((st) => st.hands);
     const needDealer = hands.some((h) => h.st === "stand" || h.st === "double");
-    if (needDealer && !isBJ(d)) while (total(d).t < 17) d.push(draw(P, T));
+    // preset results: when the dealer has no blackjack, choose the hole card and the dealer's draws from the shoe so that
+    // as many players as possible (weighted by their stake) end the round the way their target says
+    const tg = P.tgt || {};
+    if (!isBJ(d) && Object.keys(tg).length) {
+      const up = T.dealer.c[0], peeked = val(up) >= 10;
+      const pool = [P.hole, ...P.shoe];
+      const score = (dc) => {
+        const by = new Map();
+        for (const st of T.seats) if (st && st.hands && tg[st.uid]) {
+          const net = st.hands.reduce((a, h) => a + handBack(h, dc) - h.b, 0);
+          const x = by.get(st.uid) || { net: 0, b: 0 }; x.net += net; x.b += st.hands.reduce((a, h) => a + h.b, 0); by.set(st.uid, x);
+        }
+        let sc = 0;
+        for (const [id, x] of by) if (tg[id] === "W" ? x.net > 0 : x.net < 0) sc += x.b;
+        return sc;
+      };
+      const maxSc = T.seats.filter((st) => st && st.hands && tg[st.uid]).reduce((a, st) => a + st.hands.reduce((b, h) => b + h.b, 0), 0);
+      let best = null;
+      for (let tries = 0; tries <= RIG_TRIES; tries++) {
+        const sh = pool.slice();
+        if (tries) shuffleIn(sh); else { sh.shift(); sh.push(P.hole); }   // try 0: the cards as they lie
+        const dc = [up, sh.pop()];
+        if (peeked && isBJ(dc)) continue;   // the dealer already looked: no blackjack under this card
+        if (needDealer && !isBJ(dc)) while (total(dc).t < 17) dc.push(sh.pop());
+        const sc = score(dc);
+        if (!best || sc > best.sc) best = { sc, dc, sh };
+        if (sc >= maxSc) break;
+      }
+      if (best) { d = best.dc; P.shoe = best.sh; T.shoeLeft = P.shoe.length; }
+      else if (needDealer) while (total(d).t < 17) d.push(draw(P, T));
+    } else if (needDealer && !isBJ(d)) while (total(d).t < 17) d.push(draw(P, T));
+    P.hole = null;
     T.dealer = { c: d, t: total(d).t, bj: isBJ(d) };
-    const dt = total(d).t, dBJ = isBJ(d), pays = [];
+    const pays = [];
     for (const st of T.seats) {
       if (!st || !st.hands) continue;
       let back = 0;
       for (const h of st.hands) {
-        const pt = total(h.c).t;
-        let r;   // what comes back for this hand, stake included
-        if (h.st === "sur") r = h.b / 2;
-        else if (h.st === "bj") r = dBJ ? h.b : h.b * 2.5;
-        else if (h.st === "bust") r = 0;
-        else if (dBJ) r = 0;
-        else if (dt > 21 || pt > dt) r = h.b * 2;
-        else if (pt === dt) r = h.b;
-        else r = 0;
+        const r = handBack(h, d);   // what comes back for this hand, stake included
         h.r = r2(r - h.b); back += r;
       }
       back = r2(back);
@@ -153,6 +227,12 @@ module.exports = function makeBj(db) {
       const nnBack = Math.min(st.nnIn || 0, back), ccBack = r2(back - nnBack);
       pays.push({ uid: st.uid, back, nnBack, ccBack, net: st.res, n: st.n, p: st.p });
     }
+    // preset results: count the round for every player in it (a win = more back than staked)
+    P.rig = P.rig || {};
+    const res = new Map();
+    for (const p of pays) res.set(p.uid, (res.get(p.uid) || 0) + p.net);
+    for (const [id, net] of res) { const r = P.rig[id] && P.rig[id].n < RIG_ROUNDS ? P.rig[id] : (P.rig[id] = { n: 0, w: 0 }); r.n++; if (net > 0) r.w++; }
+    P.tgt = {};
     T.phase = "done";
     T.deadline = now + DONE_TIME + Math.max(0, d.length - 2) * DEALER_CARD;
     return pays;
@@ -308,8 +388,9 @@ module.exports = function makeBj(db) {
           const ts = T.turn.s, me = T.seats[ts];   // the player's seat whose turn it is
           const h = me.hands[T.turn.h];
           const pair = h.c.length === 2 && val(h.c[0]) === val(h.c[1]);
+          const tgt = (P.tgt || {})[uid];
           if (action === "hit") {
-            h.c.push(draw(P, T));
+            h.c.push(drawFor(P, T, h, tgt));
             const t = total(h.c).t;
             if (t > 21) h.st = "bust"; else if (t === 21) h.st = "stand";
           } else if (action === "stand") h.st = "stand";
@@ -320,7 +401,7 @@ module.exports = function makeBj(db) {
           else if (action === "double") {
             if (h.c.length !== 2 || h.ace) throw new HttpsError("failed-precondition", "can't double");
             takeStake(h.b, "double", ts);
-            h.b *= 2; h.c.push(draw(P, T));
+            h.b *= 2; h.c.push(drawFor(P, T, h, tgt));
             h.st = total(h.c).t > 21 ? "bust" : "double";
           } else {
             if (!pair || me.hands.length > 1) throw new HttpsError("failed-precondition", "can't split");
@@ -362,7 +443,7 @@ module.exports = function makeBj(db) {
       if (pays) { const by = new Map(); for (const p of pays) { const x = by.get(p.uid) || { n: p.n, p: p.p, w: 0 }; x.w = r2(x.w + p.net); by.set(p.uid, x); } T.wins = [...by.values()].filter((x) => x.w > 0); }
       else if (T.phase !== "done") T.wins = [];
       tx.set(tRef(table), { ...T, at: FieldValue.serverTimestamp() });
-      tx.set(pRef(table), { shoe: P.shoe || [], cut: P.cut || 0, hole: P.hole || null });
+      tx.set(pRef(table), { shoe: P.shoe || [], cut: P.cut || 0, hole: P.hole || null, rig: P.rig || {}, tgt: P.tgt || {} });
       return { now };
     });
   };
