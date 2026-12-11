@@ -123,7 +123,6 @@ html.booting body { visibility: hidden; }
 @keyframes tnbZap { 0%, 62%, 100% { opacity: 1; transform: none; } 64% { opacity: .25; } 66% { opacity: 1; transform: scale(1.25); } 69% { opacity: .4; } 72% { opacity: 1; transform: none; } }
 @keyframes tnbStar { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 40% { opacity: 1; transform: scale(1.15) rotate(45deg); } 60% { opacity: .9; transform: scale(.9) rotate(70deg); } 80% { opacity: 0; transform: scale(.3) rotate(90deg); } }
 @media (prefers-reduced-motion: reduce) { #v-thor .cabinet .tn-banner .tn-buy, #v-thor .tn-buy .tnb-zap, #v-thor .tn-buy .tnb-spark { animation: none; } }
-  #drTopup, #drWithdraw, #acTopup, #acWithdraw, #addChips2, #paySheet, #wdSheet, .acp-btns { display: none !important; }
 </style>
 <script>
   (function (h) {
@@ -3300,9 +3299,6 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
       raf = requestAnimationFrame(frame);
     });
   }
-  // 充值和提款已关闭：入口全部隐藏，万一被打开也只显示提示
-  const CASH_OFF = true;
-  function cashOff() { if (typeof closePops === "function") try { closePops(); } catch (e) {} toast(EN ? "Top-up and withdrawal are closed" : "充值和提款功能已关闭"); }
   function toast(html) {
     const t = document.createElement("div"); t.className = "toast"; t.innerHTML = html;
     const box = document.getElementById("toasts"); box.appendChild(t);
@@ -4320,7 +4316,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
   // signed in from the page: say so, close it, and carry on where the player was going
   function acDone(t) {
     acSay(t, true);
-    setTimeout(() => { if (!acUser) return; acClose(); if (acAfter === "topup") cashOff(); acAfter = ""; }, 700);
+    setTimeout(() => { if (!acUser) return; acClose(); if (acAfter === "topup") $("#paySheet").hidden = false; acAfter = ""; }, 700);
   }
   async function acRun(btn, job) {
     btn.disabled = true; acSay((EN ? `Please wait…` : "请稍候…"), true);
@@ -4354,7 +4350,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
   $("#drVer").addEventListener("click", () => drClose(() => { $("#verSheet").hidden = false; }));
   /* update check: an installed app (desktop or phone) may stay open for days and keep the copy it saved,
      so it asks the website now and then whether a newer build is out, and 检查更新 clears the saved copy and reloads */
-  const APP_BUILD = "1a88618951775629b5";   // build_app.py writes the build's content hash here
+  const APP_BUILD = "d3da735917775629b5";   // build_app.py writes the build's content hash here
   let updBusy = false, updLast = 0;
   async function updLatest() {
     // ?clock= goes past the service worker straight to the website; no-store past the browser cache
@@ -4837,10 +4833,10 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     $("#drDonate").hidden = true; $("#drAcct").hidden = false;
     $("#drLogin").addEventListener("click", () => drClose(() => acOpen()));
     $("#drMe").addEventListener("click", () => drClose(() => acOpen()));
-    $("#drTopup").addEventListener("click", () => drClose(() => { cashOff(); }));
+    $("#drTopup").addEventListener("click", () => drClose(() => { $("#paySheet").hidden = false; }));
     $("#acBtn").addEventListener("click", () => acOpen());
     // (v1.4.2: the free 1,000 CC is gone; the + opens the payment sheet again)
-    $("#addChips2").addEventListener("click", () => { if (acUser) { closePops(); cashOff(); } else acOpen((EN ? `Sign in to add chips` : "登录后才能充值"), "topup"); });
+    $("#addChips2").addEventListener("click", () => { if (acUser) { closePops(); $("#paySheet").hidden = false; } else acOpen((EN ? `Sign in to add chips` : "登录后才能充值"), "topup"); });
     // the chip and the 登录 / balance text open the same thing as the +
     $("#chips2Box").addEventListener("click", (e) => { if (e.target.closest("#addChips2")) return; closePops(); acOpen(); });
     $("#acBack").addEventListener("click", acClose);
@@ -4862,7 +4858,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
       await FB.A.sendPasswordResetEmail(FB.auth, m); acSay((EN ? `A password reset email has been sent to ${m}` : "重设密码的邮件已发到 " + m), true);
     }));
     $("#acGoogle").addEventListener("click", (e) => acRun(e.currentTarget, async () => { await FB.A.signInWithPopup(FB.auth, new FB.A.GoogleAuthProvider()); acDone((EN ? `Signed in` : "已登录")); }));
-    $("#acTopup").addEventListener("click", () => { acClose(); cashOff(); });
+    $("#acTopup").addEventListener("click", () => { acClose(); $("#paySheet").hidden = false; });
     // change the nickname (the only thing a player may change on the account)
     const acEditName = (on) => { $("#acRename").hidden = !on; $("#acNameRow").hidden = on; if (on) { $("#acNameIn").value = acName(); $("#acNameIn").focus(); } };
     $("#acNameEdit").addEventListener("click", () => { acSay(""); acEditName(true); });
@@ -5015,7 +5011,6 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     const wdPhoneNorm = (v) => { let d = String(v || "").replace(/\D/g, ""); if (d.startsWith("60")) d = "0" + d.slice(2); return d; };
     const wdPhoneShow = (d) => d.length > 3 ? d.slice(0, 3) + "-" + d.slice(3, d.length - 4) + " " + d.slice(-4) : d;
     function wdOpen() {
-      return cashOff();
       if (!acUser) return acOpen((EN ? `Sign in to withdraw` : "登录后才能提款"));
       closePops();
       $("#wdForm").hidden = false; $("#wdDone").hidden = true; wdSay("");
@@ -5031,7 +5026,6 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     $("#wdAgain").addEventListener("click", () => { $("#wdSheet").hidden = true; });
     $("#wdForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (CASH_OFF) return cashOff();
       if (!acUser) return acOpen((EN ? `Sign in to withdraw` : "登录后才能提款"));
       // v2.1.14: cents allowed (two decimal places)
       const have = Math.floor(((acDoc && acDoc.chips) || 0) * 100 + 1e-6) / 100, cc = Math.floor(+$("#wdAmt").value * 100 + 1e-6) / 100, phone = wdPhoneNorm($("#wdPhone").value);
