@@ -1165,7 +1165,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 .bj-tot { font: 600 max(9px, calc(var(--cw) * .36))/1.5 var(--mono); background: rgba(0,0,0,.55); color: var(--ivory); padding: 0 7px; border-radius: 999px; min-height: 1.5em; }
 .bj-tot:empty { visibility: hidden; }
 .bj-tot.bust { background: #8e1d24; } .bj-tot.bj { background: var(--brass); color: var(--ink); }
-.bj-seat { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 3px; width: 19%; }
+.bj-seat { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 3px; width: 24%; }
 .bj-spot { position: relative; width: calc(var(--cw) * 1.5); aspect-ratio: 1; border-radius: 50%; border: 2px dashed rgba(242,210,122,.7); display: grid; place-items: center; background: rgba(0,0,0,.08); padding: 0; color: var(--win); font: 600 max(9px, calc(var(--cw) * .36))/1.1 var(--mono); }
 button.bj-spot { cursor: pointer; border-style: dashed; font-family: inherit; white-space: nowrap; overflow: hidden; font-size: max(9px, calc(var(--cw) * .42)); }
 button.bj-spot:hover { background: rgba(242,210,122,.12); }
@@ -1200,8 +1200,30 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
 .bjm-dh .bj-tot, .bjm-hands .bj-tot { font-size: 14px; padding: 1px 9px; }
 .bjm-main { --cw: clamp(34px, 7vh, 66px); flex: 1 1 auto; min-height: 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
 .bjm-hands { display: flex; gap: calc(var(--cw) * .4); align-items: flex-end; }
-.bjm-hands.two { --cw: clamp(28px, 5.6vh, 52px); }
+.bjm-ch.two { --cw: clamp(28px, 5.6vh, 52px); }
 .bjm-hands .bj-hand { gap: 4px; }
+/* v2.1.8: the big view holds one column per seat of mine; with several, each has its own bet and result under it */
+.bjm-col { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.bjm-ch { display: flex; gap: calc(var(--cw) * .4); align-items: flex-end; }
+.bjm-cbet, .bjm-cres { display: none; }
+.bjm-hands.multi { --cw: clamp(26px, 4.8vh, 44px); width: 100%; justify-content: space-around; gap: 4px; }
+.bjm-hands.multi .bjm-col { flex: 1 1 0; min-width: 0; padding: 8px 2px 10px; border-radius: 14px; border: 1.5px dashed rgba(242,210,122,.35); cursor: pointer; transition: border-color .2s, box-shadow .2s; }
+.bjm-hands.multi .bjm-ch.two { --cw: clamp(20px, 3.6vh, 32px); }
+.bjm-hands.multi .bjm-col.sel { border-style: solid; border-color: var(--win); box-shadow: 0 0 0 2px rgba(242,210,122,.35), 0 0 16px rgba(242,210,122,.45); }
+.bjm-hands.multi .bjm-col.turn { border-color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,.4), 0 0 16px rgba(255,255,255,.4); }
+.bjm-hands.multi .bjm-cbet { display: flex; align-items: center; gap: 6px; min-height: 26px; }
+.bjm-cbet .chip { width: 24px; height: 24px; font-size: 0; pointer-events: none; }
+.bjm-cbet b { font: 700 14px/1.4 var(--mono); color: var(--ink); background: linear-gradient(180deg, #ffe39a, #d4af37); padding: 0 8px; border-radius: 999px; }
+.bjm-cempty { font-size: 12px; letter-spacing: .1em; color: rgba(244,236,214,.55); }
+.bjm-hands.multi .bjm-cres { display: block; position: absolute; top: -8px; right: -2px; font: 700 13px/1.4 var(--mono); padding: 0 7px; border-radius: 999px; opacity: 0; transform: scale(.6); transition: opacity .25s, transform .25s; }
+.bjm-cres.show { opacity: 1; transform: none; }
+.bjm-cres.w { background: var(--win); color: var(--ink); } .bjm-cres.l { background: #8e1d24; color: #fff; } .bjm-cres.p { background: #555; color: #fff; }
+.bj-sync { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ivory); cursor: pointer; white-space: nowrap; }
+.bj-sync[hidden] { display: none; }
+.bj-sync input { appearance: none; -webkit-appearance: none; flex: none; width: 36px; height: 20px; margin: 0; border-radius: 999px; background: rgba(255,255,255,.22); position: relative; cursor: pointer; transition: background .2s; }
+.bj-sync input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.4); transition: left .2s; }
+.bj-sync input:checked { background: var(--win); }
+.bj-sync input:checked::after { left: 18px; }
 .bjm-hands .bj-hand.cur .bj-cards { filter: drop-shadow(0 0 8px rgba(255,255,255,.85)); }
 .bjm-bet { position: relative; width: clamp(70px, 10.5vh, 108px); aspect-ratio: 1; border-radius: 50%; border: 2px dashed rgba(242,210,122,.75); display: grid; place-items: center; flex: none;
   background: radial-gradient(circle, rgba(242,210,122,.10), rgba(0,0,0,.12) 70%); box-shadow: inset 0 0 18px rgba(0,0,0,.35); margin-bottom: 8px; }
@@ -2974,7 +2996,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
         <div class="bj-chips" id="bjChips"></div>
         <button type="button" class="bj-small" id="bjRebet"><i aria-hidden="true">↻</i><span>重复</span></button>
       </div>
-      <div class="bj-info"><span id="bjNote"></span><span class="bj-bal" id="bjBal"></span><button type="button" class="bj-small ghost" id="bjStand" hidden><i aria-hidden="true">⇠</i><span>离座</span></button></div>
+      <div class="bj-info"><label class="bj-sync" id="bjSyncBox" hidden><input type="checkbox" id="bjSync" checked><span>所有位置同时下注</span></label><span id="bjNote"></span><span class="bj-bal" id="bjBal"></span><button type="button" class="bj-small ghost" id="bjStand" hidden><i aria-hidden="true">⇠</i><span>离座</span></button></div>
     </div>
     </div>
   </section>
@@ -7090,11 +7112,13 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     const keys = game === "dt" ? ["dragon", "tiger", "tie", "suited", "dodd", "deven", "todd", "teven"] : ["player", "banker", "tie", "ppair", "bpair", "either", "perfect", ...(VIP.nc ? ["stiger", "btiger"] : ["pdragon", "bdragon"])];
     return keys.map((k) => { const l = spotLimit(game, tb, k); return l ? "<tr><td>" + SPOT_NAME[k] + "</td><td>" + fmt(l[0]) + "</td><td>" + fmt(l[1]) + "</td></tr>" : ""; }).join("");
   }
-  // lobby tile: the table minimum takes the top-right corner, the countdown moves down beside the stats
-  function lobbyMin(cdSel, min) {
+  // lobby tile: the table's limits (v2.1.8: min–max printed in the tier's colour, no plate) take the top-right corner,
+  // the countdown moves down beside the stats
+  const limPrint = (min, max) => '<span class="lim-tab corner-r lim-print" data-tier="' + min + '">' + fmt(min) + "–" + fmt(max) + "</span>";
+  function lobbyMin(cdSel, lim) {
     if (!LIMITS_ON) return;
     const cd = $(cdSel), tile = cd && cd.closest(".btile"); if (!tile || tile.querySelector(".lim-tab")) return;
-    tile.insertAdjacentHTML("beforeend", '<span class="lim-tab corner-r" data-tier="' + min + '">' + fmt(min) + "</span>");
+    tile.insertAdjacentHTML("beforeend", limPrint(lim[0], lim[1]));
     cd.classList.add("low"); tile.appendChild(cd);
   }
   // table scene: the minimum in the top-left corner (the dealer's name moves onto the felt)
@@ -7977,7 +8001,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
       drawGrid($("#lr" + i), $("#lrs" + i), place(bigEntries(tb.road), sameW), bigHTML, 8);
       const c = counts(tb.road);
       // until the first hand of a new shoe, the tile shows what was burned
-      lobbyMin("#lcd" + i, bacLimit(tb.vip ? vipTier(tb) : BAC_TIER[tb.name], "player")[0]);
+      lobbyMin("#lcd" + i, bacLimit(tb.vip ? vipTier(tb) : BAC_TIER[tb.name], "player"));
       $("#lst" + i).innerHTML = tb.shuffling ? (EN ? `<i class="burn">Changing shoe…</i>` : '<i class="burn">换牌靴中…</i>') : !tb.road.length && tb.burnNote
         ? '<i class="burn">' + tb.burnNote.replace((EN ? `New shoe · ` : "新牌靴 · "), (EN ? `New shoe · ` : "新牌靴 · ")).replace((EN ? ` · burn ` : " · 烧 "), (EN ? ` · burn <b>` : " · 烧 <b>")).replace((EN ? ` cards` : " 张"), (EN ? `</b> cards` : "</b> 张")) + "</i>"
         : (EN ? `<i class="P">Player ${c.P}</i><i class="B">Banker ${c.B}</i><i class="T">Tie ${c.T}</i><i>#${tb.road.length}${1}</i>${tb.squeeze ? (EN ? `<small class="bt-sq">Squeeze</small>` : '<small class="bt-sq">咪牌</small>') : ""}` : '<i class="P">闲 ' + c.P + '</i><i class="B">庄 ' + c.B + '</i><i class="T">和 ' + c.T + "</i><i>#" + (tb.road.length + 1) + "</i>" + (tb.squeeze ? (EN ? `<small class="bt-sq">Squeeze</small>` : '<small class="bt-sq">咪牌</small>') : ""));
@@ -7985,7 +8009,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     dtTables.forEach((tb, i) => {
       drawGrid($("#ldr" + i), $("#ldrs" + i), place(bigEntries(tb.road), sameW), bigHTML, 8);
       const c = counts(tb.road);
-      lobbyMin("#ldcd" + i, spotLimit("dt", tb, "dragon")[0]);
+      lobbyMin("#ldcd" + i, spotLimit("dt", tb, "dragon"));
       $("#ldst" + i).innerHTML = tb.shuffling ? (EN ? `<i class="burn">Changing shoe…</i>` : '<i class="burn">换牌靴中…</i>') : !tb.road.length && tb.burnNote
         ? '<i class="burn">' + tb.burnNote.replace((EN ? ` · burn ` : " · 烧 "), (EN ? ` · burn <b>` : " · 烧 <b>")).replace((EN ? ` cards` : " 张"), (EN ? `</b> cards` : "</b> 张")) + "</i>"
         : (EN ? `<i class="B">Dragon ${c.B}</i><i class="P">Tiger ${c.P}</i><i class="T">Tie ${c.T}</i><i>#${tb.road.length}${1}</i>` : '<i class="B">龙 ' + c.B + '</i><i class="P">虎 ' + c.P + '</i><i class="T">和 ' + c.T + "</i><i>#" + (tb.road.length + 1) + "</i>");
@@ -7999,14 +8023,18 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
      seats and the chips; every phone watches bjTables/{t} and draws what it says. The dealer's second card stays on
      the server until the players are done.
      ====================================================== */
-  // v2.0.15: two tables at 5–200 (functions/bj.js still knows 3 and 4, so a round there can finish and its players can leave)
-  const BJ_TABLES = { 1: { min: 5, max: 200 }, 2: { min: 5, max: 200 } };
+  // v2.1.8: six tables at 5–200, three seats each (must match TABLES / SEATS in functions/bj.js)
+  const BJ_TABLES = { 1: { min: 5, max: 200 }, 2: { min: 5, max: 200 }, 3: { min: 5, max: 200 }, 4: { min: 5, max: 200 }, 5: { min: 5, max: 200 }, 6: { min: 5, max: 200 } };
+  const BJ_SEATS = 3;
   const BJ_CHIPS = [5, 10, 25, 50, 100];
-  const BJ_ANGLE = (i) => (150 - i * 30) * Math.PI / 180;   // seat 0 on the players' left, seat 4 on their right
+  const BJ_ANGLE = (i) => (145 - i * 55) * Math.PI / 180;   // seat 0 on the players' left, the last seat on their right
+  const BJ_FREE = [1, 2, 0];   // where 坐下 puts a player: the middle first
   // v2.1.7: seats one player may take at a table (must match MAX_SEATS in functions/bj.js)
   const BJ_MAX = 3;
-  const bjS = { cur: "1", docs: {}, unsubs: [], drawn: null, ticked: 0, pend: 0, pendTimer: 0, busy: false, timers: [], showRes: -1, fn: null, sel: -1 };
+  const bjS = { cur: "1", docs: {}, unsubs: [], drawn: null, ticked: 0, pend: 0, pendTimer: 0, busy: false, timers: [], showRes: -1, fn: null, sel: -1, sync: true };
   try { const t = localStorage.getItem("ic-bj-table"); if (BJ_TABLES[t]) bjS.cur = t; } catch (e) {}
+  // v2.1.8: with several seats, a chip goes on all of them at once (the switch under the table; on unless turned off)
+  try { bjS.sync = localStorage.getItem("ic-bj-sync") !== "0"; } catch (e) {}
   async function bjCall(data) {
     if (!bjS.fn) {
       await fb();
@@ -8043,7 +8071,9 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
   const bjTotText = (cards, bj, open) => { if (!cards.length) return ""; if (bj) return "BJ"; const x = bjTotal(cards); return x.soft && open ? x.t - 10 + "/" + x.t : String(x.t); };
   // v2.1.6: a player may sit in up to BJ_MAX seats. bjMineAll: all of them; bjMine: the one being played or bet on now
   // (the seat whose turn it is, else the one picked by tapping it, else the first)
-  const bjMineAll = (T) => (T && acUser ? T.seats.map((st, i) => (st && st.uid === acUser.uid ? i : -1)).filter((i) => i >= 0) : []);
+  const bjMineAll = (T) => (T && acUser ? T.seats.map((st, i) => (st && st.uid === acUser.uid && i < BJ_SEATS ? i : -1)).filter((i) => i >= 0) : []);
+  // the seats a chip goes on: all of mine with the switch on, else the one picked
+  const bjTargets = (T) => { const my = bjMineAll(T); return bjS.sync && my.length > 1 ? my : my.includes(bjMine(T)) ? [bjMine(T)] : []; };
   const bjMine = (T) => {
     const my = bjMineAll(T); if (!my.length) return -1;
     if (T.phase === "play" && T.turn && my.includes(T.turn.s)) return T.turn.s;
@@ -8070,9 +8100,9 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     const L = BJ_TABLES[t], b = document.createElement("button");
     b.type = "button"; b.className = "btile vip bjtile"; b.dataset.t = t;
     b.innerHTML = '<span class="bt-head"><span class="bt-ico"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="10" width="20" height="28" rx="3" transform="rotate(-10 16 24)"/><rect x="21" y="9" width="21" height="30" rx="3" fill="currentColor" fill-opacity=".14"/><text x="31.5" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">' + t + "</text></svg></span><b>" + bjTitle(t) + '</b></span>' +
-      '<span class="bjt-felt">BLACKJACK</span><span class="bjt-seats">' + "<i></i>".repeat(5) + '</span><span class="bjt-st"></span>' +
+      '<span class="bjt-felt">BLACKJACK</span><span class="bjt-seats">' + "<i></i>".repeat(BJ_SEATS) + '</span><span class="bjt-st"></span>' +
       // v2.0.15: the table minimum in the top-right corner, as at the baccarat and dragon tiger tiles
-      '<span class="lim-tab corner-r" data-tier="' + L.min + '">' + fmt(L.min) + "</span>";
+      limPrint(L.min, L.max);
     b.setAttribute("aria-label", bjTitle(t) + (EN ? ` · bets ${L.min}–${L.max}` : " · 下注 " + L.min + "–" + L.max));
     b.addEventListener("click", () => { if (!vipReady()) return; bjS.cur = t; try { localStorage.setItem("ic-bj-table", t); } catch (e) {} go("bj"); });
     const box = $("#vipBj"); if (box) box.appendChild(b);
@@ -8081,15 +8111,15 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
   function bjLobby() {
     $$(".bjtile").forEach((b) => {
       const T = bjS.docs[b.dataset.t], seats = (T && T.seats) || [];
-      b.querySelectorAll(".bjt-seats i").forEach((x, i) => x.classList.toggle("on", !!seats[4 - i]));
-      const n = seats.filter(Boolean).length;
-      b.querySelector(".bjt-st").textContent = !n ? (EN ? `Empty table · sit down` : "空桌 · 欢迎入座") : n >= 5 ? (EN ? `Full` : "已满") : (EN ? `${n} of 5 seats taken` : n + " / 5 人");
+      b.querySelectorAll(".bjt-seats i").forEach((x, i) => x.classList.toggle("on", !!seats[BJ_SEATS - 1 - i]));
+      const n = seats.slice(0, BJ_SEATS).filter(Boolean).length;
+      b.querySelector(".bjt-st").textContent = !n ? (EN ? `Empty table · sit down` : "空桌 · 欢迎入座") : n >= BJ_SEATS ? (EN ? `Full` : "已满") : (EN ? `${n} of ${BJ_SEATS} seats taken` : n + " / " + BJ_SEATS + " 位");
     });
   }
 
-  // the table: build the five seats once, then fill them from the table document
+  // the table: build the seats once, then fill them from the table document
   const bjFelt = $("#bjFelt");
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < BJ_SEATS; i++) {
     const a = BJ_ANGLE(i), x = 50 + Math.cos(a) * 37, y = 6 + Math.sin(a) * 72;
     const d = document.createElement("div");
     d.className = "bj-seat"; d.dataset.s = i; d.style.left = x + "%"; d.style.top = y + "%";
@@ -8100,10 +8130,17 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     const seat = e.target.closest(".bj-seat"); if (!seat) return;
     const s = +seat.dataset.s, b = e.target.closest("button.bj-spot");
     if (b) { if (!vipReady()) return; await bjFlush(); bjS.sel = s; bjDo({ action: "sit", seat: s }); return; }
-    // one of my seats: bet on it from now on (the chips tapped for the other one go there first)
+    bjPick(s);
+  });
+  // one of my seats: bet on it from now on (the chips tapped for the other one go there first)
+  async function bjPick(s) {
     const T = bjS.docs[bjS.cur];
     if (bjMineAll(T).includes(s) && bjMine(T) !== s && !(T.phase === "play" && T.turn && bjMineAll(T).includes(T.turn.s))) { await bjFlush(); bjS.sel = s; SND.chip(); bjRender(); }
-  });
+  }
+  // v2.1.8: my seats side by side in the big view; tapping one picks it
+  $("#bjmHands").addEventListener("click", (e) => { const c = e.target.closest(".bjm-col"); if (c) bjPick(+c.dataset.s); });
+  // the big view's hand boxes for seat s (null when it is not shown there)
+  const bjBig = (s) => $('#bjmHands .bjm-col[data-s="' + s + '"] .bjm-ch');
   async function bjDo(data) {
     if (bjS.busy && data.action !== "tick") return;
     if (data.action !== "tick") bjS.busy = true;
@@ -8142,20 +8179,24 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     const L = bjLim();
     $("#bjName").textContent = bjTitle(bjS.cur);
     $("#bjLim").textContent = (EN ? `Bets ${L.min}–${L.max}` : "下注 " + L.min + "–" + L.max);
-    const seats = (T && T.seats) || [null, null, null, null, null], me = bjMine(T), mineAll = bjMineAll(T);
+    const seats = Array.from({ length: BJ_SEATS }, (_, i) => (T && T.seats && T.seats[i]) || null), me = bjMine(T), mineAll = bjMineAll(T);
     const prev = bjS.drawn && bjS.drawn.round === (T && T.round) ? bjS.drawn : null;
-    // another of my seats now: only the big view of my own hands changes (the table keeps its cards)
-    const switched = !!prev && prev.me !== me;
-    if (!prev || (bjS.drawn && bjS.drawn.me !== me && !switched)) { bjClearTimers(); $$("#bjSeats .bj-hands, #bjDealer, #bjmDealer, #bjmHands").forEach((x) => { x.innerHTML = ""; }); $("#bjmRes").className = "bjm-res"; $("#bjmRes").textContent = ""; $$("#bjSeats .bj-res").forEach((x) => { x.className = "bj-res"; x.textContent = ""; }); bjS.showRes = -1; }
-    if (switched) { $("#bjmHands").innerHTML = ""; if (T && T.phase !== "done") { $("#bjmRes").className = "bjm-res"; $("#bjmRes").textContent = ""; } }
+    // the big view shows my seat, or (v2.1.8) all my seats side by side; when that changes mid-round it is drawn again
+    // from the cards already on the table
+    const multi = mineAll.length > 1, cols = multi ? mineAll : me >= 0 ? [me] : [], lay = cols.join(",");
+    const switched = !!prev && prev.lay !== lay;
+    if (!prev) { bjClearTimers(); $$("#bjSeats .bj-hands, #bjDealer, #bjmDealer, #bjmHands").forEach((x) => { x.innerHTML = ""; }); $("#bjmRes").className = "bjm-res"; $("#bjmRes").textContent = ""; $$("#bjSeats .bj-res").forEach((x) => { x.className = "bj-res"; x.textContent = ""; }); bjS.showRes = -1; }
+    if (switched && T && T.phase !== "done") { $("#bjmRes").className = "bjm-res"; $("#bjmRes").textContent = ""; }
     let delay = 0;
     const step = () => { const d = delay; delay += reduced ? 0 : 230; return d; };
     // what is new, in the order a dealer deals: card by card round the seats (from seat 4), the dealer's up card after each pass
     const order = [];
     for (let k = 0; k < 12; k++) {
-      for (let s = 4; s >= 0; s--) { const st = seats[s]; if (!st || !st.hands) continue; st.hands.forEach((h, hi) => { if (h.c[k]) order.push({ s, hi, k, c: h.c[k] }); }); }
+      for (let s = BJ_SEATS - 1; s >= 0; s--) { const st = seats[s]; if (!st || !st.hands) continue; st.hands.forEach((h, hi) => { if (h.c[k]) order.push({ s, hi, k, c: h.c[k] }); }); }
       const dc = T && T.dealer && T.dealer.c; if (k < 2 && dc && dc[k]) order.push({ d: true, k, c: dc[k] });
     }
+    // chips tapped and not sent yet show on the seats they are for
+    const tg = bjTargets(T), pendOn = (s) => tg.includes(s);
     // seats: names, chips, sit buttons
     seats.forEach((st, s) => {
       const el = $('#bjSeats .bj-seat[data-s="' + s + '"]');
@@ -8170,7 +8211,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
         return;
       }
       nm.hidden = false; nm.textContent = (st.n || (EN ? `Player` : "玩家")) + (st.leaving ? " ↩" : "");
-      const bet = (st.hands ? st.hands.reduce((a, h) => a + h.b, 0) : st.bet) + (s === me ? bjS.pend : 0);
+      const bet = (st.hands ? st.hands.reduce((a, h) => a + h.b, 0) : st.bet) + (pendOn(s) ? bjS.pend : 0);
       const want = "spot" + bet;
       if (box.dataset.k !== want) {
         box.dataset.k = want;
@@ -8186,36 +8227,48 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
         hands.forEach(() => { const h = document.createElement("div"); h.className = "bj-hand"; h.innerHTML = '<div class="bj-cards"></div><span class="bj-tot"></span>'; hs.appendChild(h); });
         if (hands.length > 1) hands.forEach((h, hi) => { const cs = hs.children[hi].querySelector(".bj-cards"); cs.appendChild(bjCard(h.c[0])); });
       }
-      if (s === me) {
-        const bh = $("#bjmHands");
-        bh.classList.toggle("two", hands.length > 1);
-        if (bh.children.length !== hands.length) {
-          bh.innerHTML = "";
-          hands.forEach(() => bh.appendChild(bjHandBox()));
-          if (hands.length > 1) hands.forEach((h, hi) => bh.children[hi].querySelector(".bj-cards").appendChild(bjCard(h.c[0])));
-        }
-        hands.forEach((h, hi) => bh.children[hi].classList.toggle("cur", !!(T.phase === "play" && T.turn && T.turn.s === s && T.turn.h === hi && hands.length > 1)));
-      }
       hands.forEach((h, hi) => {
         const he = hs.children[hi];
         he.classList.toggle("cur", !!(T.phase === "play" && T.turn && T.turn.s === s && T.turn.h === hi && hands.length > 1));
       });
     });
-    if (me < 0) $("#bjmHands").innerHTML = "";
-    // switched to another of my seats: its cards already on the table go into the big view at once
-    if (switched && me >= 0) {
-      const bh = $("#bjmHands"), hs = $('#bjSeats .bj-seat[data-s="' + me + '"] .bj-hands'), hands = seats[me].hands || [];
-      bh.innerHTML = ""; bh.classList.toggle("two", hands.length > 1);
-      hands.forEach((h, hi) => {
-        const box = bjHandBox(); bh.appendChild(box);
-        const n = hs.children[hi] ? hs.children[hi].querySelectorAll(".bj-cards .card").length : 0;
-        h.c.slice(0, n).forEach((c) => box.querySelector(".bj-cards").appendChild(bjCard(c)));
-        box.classList.toggle("cur", !!(T.phase === "play" && T.turn && T.turn.s === me && T.turn.h === hi && hands.length > 1));
+    // the big view: one column per seat shown, built again (with the cards already on the table) when the seats change
+    const bh = $("#bjmHands");
+    bh.classList.toggle("multi", multi);
+    if (!prev || switched || bh.dataset.lay !== lay) {
+      bh.dataset.lay = lay; bh.innerHTML = "";
+      cols.forEach((s) => {
+        const col = document.createElement("div"); col.className = "bjm-col"; col.dataset.s = s;
+        col.innerHTML = '<div class="bjm-ch"></div><span class="bjm-cbet"></span><span class="bjm-cres"></span>';
+        bh.appendChild(col);
+        const hs = $('#bjSeats .bj-seat[data-s="' + s + '"] .bj-hands');
+        (seats[s].hands || []).forEach((h, hi) => {
+          const box = bjHandBox(); col.firstChild.appendChild(box);
+          const n = hs.children[hi] ? hs.children[hi].querySelectorAll(".bj-cards .card").length : 0;
+          h.c.slice(0, n).forEach((c) => box.querySelector(".bj-cards").appendChild(bjCard(c)));
+        });
       });
     }
+    cols.forEach((s) => {
+      const ch = bjBig(s), hands = seats[s].hands || [], col = ch.parentNode;
+      ch.classList.toggle("two", hands.length > 1);
+      if (ch.children.length !== hands.length) {
+        // a split: the two cards move into two hands
+        ch.innerHTML = "";
+        hands.forEach(() => ch.appendChild(bjHandBox()));
+        if (hands.length > 1) hands.forEach((h, hi) => ch.children[hi].querySelector(".bj-cards").appendChild(bjCard(h.c[0])));
+      }
+      hands.forEach((h, hi) => ch.children[hi].classList.toggle("cur", !!(T.phase === "play" && T.turn && T.turn.s === s && T.turn.h === hi && hands.length > 1)));
+      col.classList.toggle("sel", multi && s === me);
+      col.classList.toggle("turn", !!(T && T.phase === "play" && T.turn && T.turn.s === s));
+      // the bet under each column (with several seats; one seat has the big bet circle)
+      const bet = (hands.length ? hands.reduce((a, h) => a + h.b, 0) : seats[s].bet) + (pendOn(s) ? bjS.pend : 0), cb = col.querySelector(".bjm-cbet");
+      const k = "b" + bet;
+      if (cb.dataset.k !== k) { cb.dataset.k = k; const top = [...BJ_CHIPS].reverse().find((v) => v <= bet) || 10; cb.innerHTML = bet > 0 ? '<span class="chip" data-v="' + top + '"></span><b>' + fmt(bet) + "</b>" : '<span class="bjm-cempty">' + (EN ? `Bet` : "下注") + "</span>"; }
+    });
     // the same card, big, in the player's own view (the dealer's cards and mine)
     const big = (o, at) => {
-      const host = o.d ? $("#bjmDealer") : o.s === me ? $("#bjmHands").children[o.hi] : null;
+      const ch = o.d ? null : bjBig(o.s), host = o.d ? $("#bjmDealer") : ch ? ch.children[o.hi] : null;
       if (!host) return;
       if (o.d && !host.children.length) host.innerHTML = '<div class="bj-cards"></div><span class="bj-tot"></span>';
       const cs = host.querySelector(".bj-cards"), have = cs.children[o.k];
@@ -8265,7 +8318,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     // my bet, big
     const myBet = me >= 0 ? (seats[me].hands ? seats[me].hands.reduce((a, h) => a + h.b, 0) : seats[me].bet) + bjS.pend : 0;
     const bb = $("#bjmBet"), bk = me + ":" + myBet;
-    bb.hidden = me < 0;
+    bb.hidden = me < 0 || multi;
     bb.classList.toggle("open", me >= 0 && !!T && (T.phase === "bet" || T.phase === "idle"));
     if (bb.dataset.k !== bk) {
       const before = +(bb.dataset.n || 0);
@@ -8283,7 +8336,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
       bjS.showRes = T.round;
       bjLater(() => bjResults(T), delay + 450);
     }
-    bjS.drawn = { round: T && T.round, me };
+    bjS.drawn = { round: T && T.round, me, lay };
     bjLater(bjTotals, delay + 420);
     bjTotals();
     bjCtl();
@@ -8301,18 +8354,20 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
       tot.textContent = shown.length ? (bj && shown.length === cards.length ? "BJ" : bjTotText(shown, false, open)) : "";
       tot.className = "bj-tot" + (t > 21 ? " bust" : bj && shown.length === cards.length ? " bj" : "");
     };
-    const me = bjMine(T);
-    T.seats.forEach((st, s) => { if (!st || !st.hands) return; const hs = $('#bjSeats .bj-seat[data-s="' + s + '"] .bj-hands'); st.hands.forEach((h, hi) => { show(hs.children[hi], h.c, h.st === "bj", h.st === "play", h.st === "sur"); if (s === me) show($("#bjmHands").children[hi], h.c, h.st === "bj", h.st === "play", h.st === "sur"); }); });
+    T.seats.forEach((st, s) => { if (!st || !st.hands || s >= BJ_SEATS) return; const hs = $('#bjSeats .bj-seat[data-s="' + s + '"] .bj-hands'), ch = bjBig(s); st.hands.forEach((h, hi) => { show(hs.children[hi], h.c, h.st === "bj", h.st === "play", h.st === "sur"); if (ch) show(ch.children[hi], h.c, h.st === "bj", h.st === "play", h.st === "sur"); }); });
     const dc = (T.dealer && T.dealer.c) || []; show($("#bjDealer"), dc, !!T.dealer.bj, false); show($("#bjmDealer"), dc, !!T.dealer.bj, false);
   }
   function bjResults(T) {
     if ((bjS.docs[bjS.cur] || {}).round !== T.round) return;
     const mineAll = bjMineAll(T); let mySum = null;
     T.seats.forEach((st, s) => {
-      if (!st || !st.hands || typeof st.res !== "number") return;
+      if (!st || !st.hands || typeof st.res !== "number" || s >= BJ_SEATS) return;
       const r = $('#bjSeats .bj-seat[data-s="' + s + '"] .bj-res');
       r.textContent = st.res > 0 ? "+" + fmt(st.res) : st.res < 0 ? fmt(st.res) : (EN ? `Push` : "平");
       r.className = "bj-res show " + (st.res > 0 ? "w" : st.res < 0 ? "l" : "p");
+      // v2.1.8: each of my columns in the big view shows its own result too
+      const cr = $('#bjmHands.multi .bjm-col[data-s="' + s + '"] .bjm-cres');
+      if (cr) { cr.textContent = r.textContent; cr.className = r.className.replace("bj-res", "bjm-cres"); }
       if (mineAll.includes(s)) mySum = Math.round(((mySum || 0) + st.res) * 100) / 100;
     });
     // the big result: all my seats together
@@ -8331,7 +8386,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     $("#bjActs").hidden = !myTurn;
     $("#bjBetRow").hidden = !betting || myTurn;
     $("#bjStand").hidden = !st;
-    const free = T ? [2, 1, 3, 0, 4].filter((i) => !T.seats[i]) : [2];
+    const free = T ? BJ_FREE.filter((i) => !T.seats[i]) : [BJ_FREE[0]];
     $("#bjmSit").hidden = !!st || !free.length;
     if (myTurn) {
       const h = st.hands[T.turn.h], pair = h.c.length === 2 && bjVal(h.c[0]) === bjVal(h.c[1]);
@@ -8341,8 +8396,9 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
       $('#bjActs [data-a="surrender"]').disabled = bjS.busy || h.c.length !== 2 || st.hands.length > 1;
     }
     if (betting) {
-      $("#bjClear").disabled = bjS.busy || !(st.bet > 0 || bjS.pend);
-      $("#bjRebet").disabled = bjS.busy || !!(st.bet > 0 || bjS.pend) || !(st.last > 0);
+      const tg = bjTargets(T).map((i) => T.seats[i]);
+      $("#bjClear").disabled = bjS.busy || !(tg.some((x) => x.bet > 0) || bjS.pend);
+      $("#bjRebet").disabled = bjS.busy || !!(tg.some((x) => x.bet > 0) || bjS.pend) || !(st.last > 0);
       $$("#bjChips .chip").forEach((c) => { c.disabled = bjS.busy && false; });
     }
     // balance (NN first, then CC, the same as the other VIP tables)
@@ -8350,15 +8406,17 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     $("#bjBal").innerHTML = (nn ? "<i>NN " + fmt(nn) + "</i> · " : "") + "CC " + fmt(cc);
     // the line across the top of the table
     let m = "";
-    const n = T ? T.seats.filter(Boolean).length : 0;
+    const n = T ? T.seats.slice(0, BJ_SEATS).filter(Boolean).length : 0;
     if (!T || T.phase === "idle") m = me < 0 ? (EN ? `Tap an empty seat to sit down` : "点空位坐下") : (EN ? `Place a bet to start` : "下注开始新的一局");
     else if (T.phase === "bet") m = !T.seats.some((x) => x && x.bet > 0) ? (EN ? `Place your bets` : "请下注") : (EN ? `Bets close soon` : "请下注，倒数结束发牌");
     else if (T.phase === "play" && T.turn) { const ts = T.seats[T.turn.s]; m = T.turn.s === me ? (EN ? `Your turn` : "轮到你了") + (bjMineAll(T).length > 1 ? (EN ? ` · the glowing seat` : " · 发光的位置") : "") + (st.hands.length > 1 ? (EN ? ` · hand ${T.turn.h + 1}` : " · 第 " + (T.turn.h + 1) + " 手") : "") : (EN ? `${ts ? ts.n : ""} is playing` : "等待 " + (ts ? ts.n : "") + " 决定"); }
     else if (T.phase === "done") m = bjS.resMsg && bjS.resMsg.round === T.round ? bjS.resMsg.txt : (EN ? `Dealer's turn` : "庄家补牌");
     $("#bjMsg").textContent = m;
     const myN = bjMineAll(T).length;
-    $("#bjNote").textContent = me < 0 ? (n >= 5 ? (EN ? `Table full, watching` : "桌子满了，旁观中") : (EN ? `Watching` : "旁观中"))
-      : myN > 1 && T && (T.phase === "bet" || T.phase === "idle") ? (EN ? `Chips go to the glowing seat · tap another of yours to switch` : "筹码下在发光的位置 · 点自己其他位置切换") : "";
+    $("#bjSyncBox").hidden = myN < 2;
+    $("#bjSync").checked = bjS.sync;
+    $("#bjNote").textContent = me < 0 ? (n >= BJ_SEATS ? (EN ? `Table full, watching` : "桌子满了，旁观中") : (EN ? `Watching` : "旁观中"))
+      : myN > 1 && !bjS.sync && T && (T.phase === "bet" || T.phase === "idle") ? (EN ? `Tap a seat to bet on it` : "点位置切换下注") : "";
     bjClock();
   }
   function bjClock() {
@@ -8389,9 +8447,9 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     const c = document.createElement("button");
     c.type = "button"; c.className = "chip"; c.dataset.v = v; c.textContent = v; c.setAttribute("aria-label", (EN ? `Bet ${v}` : "下注 " + v));
     c.addEventListener("click", () => {
-      const T = bjS.docs[bjS.cur], me = bjMine(T); if (me < 0) return;
-      const st = T.seats[me], L = bjLim();
-      if (st.bet + bjS.pend + v > L.max) { toast((EN ? `Maximum bet ${L.max}` : "最高下注 " + L.max)); return; }
+      const T = bjS.docs[bjS.cur], tg = bjTargets(T); if (!tg.length) return;
+      const L = bjLim();
+      if (tg.some((i) => T.seats[i].bet + bjS.pend + v > L.max)) { toast((EN ? `Maximum bet ${L.max}` : "最高下注 " + L.max)); return; }
       bjS.pend += v; SND.chip(); bjRender();
       c.classList.remove("tap"); void c.offsetWidth; c.classList.add("tap"); setTimeout(() => c.classList.remove("tap"), 220);
       clearTimeout(bjS.pendTimer);
@@ -8402,21 +8460,23 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
   // chips tapped but not sent yet go to the seat they were meant for now
   async function bjFlush() { if (bjS.pend) { clearTimeout(bjS.pendTimer); await bjSend(); } }
   async function bjSend() {
-    const T = bjS.docs[bjS.cur], me = bjMine(T), amt = bjS.pend;
-    if (!amt || me < 0) { bjS.pend = 0; return; }
+    const T = bjS.docs[bjS.cur], me = bjMine(T), amt = bjS.pend, tg = bjTargets(T);
+    if (!amt || me < 0 || !tg.length) { bjS.pend = 0; return; }
     const L = bjLim();
-    if (T.seats[me].bet + amt < L.min) { toast((EN ? `Minimum bet ${L.min}` : "最低下注 " + L.min)); return; }   // keep the chips: one more tap reaches the minimum
+    if (tg.some((i) => T.seats[i].bet + amt < L.min)) { toast((EN ? `Minimum bet ${L.min}` : "最低下注 " + L.min)); return; }   // keep the chips: one more tap reaches the minimum
     bjS.pend = 0;
-    try { bjS.busy = true; bjCtl(); await bjCall({ action: "bet", amount: amt, seat: me }); }
+    try { bjS.busy = true; bjCtl(); await bjCall({ action: "bet", amount: amt, seat: me, all: tg.length > 1 }); }
     catch (e) { bjErr(e); }
     finally { bjS.busy = false; bjRender(); }
   }
-  $("#bjClear").addEventListener("click", () => { clearTimeout(bjS.pendTimer); const had = bjS.pend; bjS.pend = 0; bjRender(); const T = bjS.docs[bjS.cur], me = bjMine(T); if (me >= 0 && T.seats[me].bet > 0) bjDo({ action: "clear", seat: me }); else if (had) bjCtl(); });
-  $("#bjRebet").addEventListener("click", () => { const T = bjS.docs[bjS.cur], me = bjMine(T); if (me < 0) return; const last = T.seats[me].last; if (last > 0) { SND.chip(); bjDo({ action: "bet", amount: last, seat: me }); } });
+  $("#bjClear").addEventListener("click", () => { clearTimeout(bjS.pendTimer); const had = bjS.pend; bjS.pend = 0; bjRender(); const T = bjS.docs[bjS.cur], me = bjMine(T), tg = bjTargets(T); if (tg.some((i) => T.seats[i].bet > 0)) bjDo({ action: "clear", seat: me, all: tg.length > 1 }); else if (had) bjCtl(); });
+  $("#bjRebet").addEventListener("click", () => { const T = bjS.docs[bjS.cur], me = bjMine(T), tg = bjTargets(T); if (me < 0) return; const last = T.seats[me].last; if (last > 0) { SND.chip(); bjDo({ action: "bet", amount: last, seat: me, all: tg.length > 1 }); } });
+  // v2.1.8: the switch: one chip on all my seats, or only on the one picked
+  $("#bjSync").addEventListener("change", async (e) => { await bjFlush(); bjS.sync = e.target.checked; try { localStorage.setItem("ic-bj-sync", bjS.sync ? "1" : "0"); } catch (x) {} bjRender(); });
   $$("#bjActs .bj-act").forEach((b) => b.addEventListener("click", () => bjDo({ action: b.dataset.a })));
   $("#bjmSit").addEventListener("click", () => {
     if (!vipReady()) return;
-    const T = bjS.docs[bjS.cur], free = [2, 1, 3, 0, 4].filter((i) => !T || !T.seats[i]);
+    const T = bjS.docs[bjS.cur], free = BJ_FREE.filter((i) => !T || !T.seats[i]);
     if (free.length) bjDo({ action: "sit", seat: free[0] });
   });
   // with more than one seat 离座 leaves the seat picked; leaving the table (bjExit) leaves them all
