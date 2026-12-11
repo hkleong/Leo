@@ -22,14 +22,16 @@ const THC = {
   PAY: { I: [15.3, 38.25, 76.5], C: [3.83, 15.3, 38.25], J: [3.06, 7.65, 22.95], L: [2.3, 3.06, 18.36], R: [1.53, 2.3, 15.3], P: [1.22, 1.84, 12.24], Y: [0.77, 1.53, 7.65], E: [0.61, 1.38, 6.12], B: [0.38, 1.15, 3.06] },
   SCAT_PAY: { 4: 3, 5: 5, 6: 100 },
   MULTS: [[2, 300], [3, 200], [4, 120], [5, 90], [6, 60], [8, 40], [10, 30], [12, 18], [15, 12], [20, 8], [25, 5], [50, 1.5], [100, 0.5], [250, 0.1], [500, 0.02]],
-  FS: 15, FS_RE: 5, BUY: 88, ANTE: 1.25, ANTE_S: 1.24, FS_M: 10,
+  FS: 15, FS_RE: 5, BUY: 100, ANTE: 1.25, ANTE_S: 1.24, FS_M: 10,
 };
-const STAKES = [0.5, 1, 2, 5, 10, 20];
+// v2.1.6: stakes 0.4–5, buying free spins costs 100× the bet
+const STAKES = [0.4, 0.8, 1.2, 2.5, 5];
 const MACHINES = ["1", "2", "3"];
 // v2.0.0: the big 雷球 (×50 and up) come up less often, so the very big rounds are rarer
 // v2.1.1: once a round has won MAX_WIN× the bet, its remaining free spins win nothing; the spin that crosses it pays in
 // full. HARD_WIN is the most one round can ever pay.
-const MAX_WIN = 200, HARD_WIN = 250;
+// v2.1.6: 350× / 400× (was 200× / 250×)
+const MAX_WIN = 350, HARD_WIN = 400;
 const COLS = 6, ROWS = 5;
 const r2 = (x) => Math.round(x * 100) / 100;
 
