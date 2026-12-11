@@ -12,7 +12,7 @@ for a,b in R:
     assert s.count(a)==1,a; s=s.replace(a,b)
 s=re.sub(r'(俱乐部|版本) <b>(v[0-9.]+)</b>',r'\1 <b>\2 测试版</b>',s,count=1)
 # test-only replacements (beta changelog lines and the like): (old, new) pairs
-T=[('<ol class="vlist" id="vipVlist" hidden><li>','<ol class="vlist" id="vipVlist" hidden><li><b>v2.1.7 beta 1</b><span>21点改成 6 张桌子，都是 5–200，每张 3 个位置；坐了几个位置，下面就并排显示几个位置的牌和下注，点一下切换；新开关「所有位置同时下注」（默认打开）：下一注，自己的每个位置都下一样的金额；大厅右上角的限额不再用牌子，直接印上「最低–最高」，颜色跟限额等级</span></li><li>')]
+T=[]
 for a,b in T:
     assert s.count(a)==1,a; s=s.replace(a,b)
 import os
