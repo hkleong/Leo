@@ -72,6 +72,45 @@
   .sbtn svg { width: 18px; height: 18px; }
   #ver { margin-top: 10px; font-size: 12px; opacity: .7; text-align: center; min-height: 1.4em; }
   #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff8ec; font: 18px system-ui, sans-serif; }
+  .pc { width: 146px; }
+  .pc em { font-size: 10px; font-style: normal; color: #ffe1a3; }
+  .pc small { font-size: 10px; }
+  #gearBag { position: fixed; right: calc(64px + var(--sr)); top: calc(12px + var(--st)); height: 42px;
+    padding: 0 12px; font: bold 13px inherit; font-family: inherit; font-weight: 700; color: #ffe8bf;
+    background: rgba(40,28,20,.88); border: 1.5px solid #c98b4a; border-radius: 10px; cursor: pointer; }
+  #skillbar { position: fixed; right: calc(27px + var(--sr)); bottom: calc(23px + var(--sb)); display: flex; gap: 7px; }
+  .touch #skillbar { right: calc(103px + var(--sr)); bottom: calc(129px + var(--sb)); }
+  #skillbar button { width: 62px; height: 57px; display: grid; grid-template-rows: auto 1fr auto; place-items: center;
+    border-radius: 12px; border: 1.5px solid var(--skillColor,#d0a36e); color: var(--skillColor,#ffe9b9);
+    background: rgba(37,26,21,.91); box-shadow: 0 2px 8px #22160e80; cursor: pointer; }
+  .touch #skillbar button { width: 49px; height: 51px; grid-template-rows: 1fr auto; }
+  #skillbar button:disabled { opacity: .62; }
+  #skillbar b { font-size: 21px; line-height: 1; }
+  #skillbar kbd { font-size: 9px; }
+  .touch #skillbar kbd { display: none; }
+  #skillbar small { font-size: 9px; white-space: nowrap; }
+  #growth { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; background: #1b120eb8; }
+  #growth[hidden] { display: none; }
+  .growthPanel { width: min(438px, 86%); max-height: 90%; box-sizing: border-box; display: flex;
+    flex-direction: column; background: #372519; border: 2px solid #b78955; border-radius: 14px;
+    color: #fff2dc; box-shadow: 0 12px 30px #110c09b0; overflow: hidden; }
+  .growthPanel header { display:flex; align-items:center; justify-content:space-between; padding: 11px 15px; border-bottom: 1px solid #8b5e36; font-weight: 700; }
+  .growthPanel button { border-radius: 7px; border: 1px solid #b78955; background: #523823; color: #fff0cf; padding: 6px 9px; font: inherit; cursor:pointer; }
+  .growthPanel button:disabled { opacity: .55; cursor:default; }
+  .growthPanel button[aria-pressed="true"] { background: #ffd58f; color: #301b0c; font-weight: 700; }
+  #growthBody { padding: 10px 15px 14px; font-size: 13px; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; }
+  #growthBody nav { display: flex; gap: 7px; }
+  #growthBody h4 { margin: 12px 0 5px; color: #ffda9c; }
+  #growthBody small { opacity: .78; font-size: 11px; }
+  .growthSummary { line-height: 1.6; margin: 8px 0 0; }
+  .growthSummary span { margin-left: 6px; color: #b7e3ff; }
+  .equipSlots { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; }
+  .equipSlots > div, .equipItem { border: 1px solid #8b5e36; border-radius: 7px; padding: 6px 8px; background: #201711; }
+  .equipItem { display: flex; align-items:center; justify-content:space-between; gap: 8px; margin-top: 5px; }
+  .equipItem button { font-size: 12px; flex: none; }
+  .equipItem.rare b { color:#d2adff; }
+  .skillInfo p, .growthEmpty { margin: 4px 0 8px; line-height: 1.4; }
+  .skillInfo p b { color: #ffdfaa; }
 </style>
 </head>
 <body>
@@ -82,7 +121,8 @@
   <kbd>WASD</kbd>/<kbd>方向键</kbd> 移动<br>
   <kbd>J</kbd>/<kbd>空格</kbd> 攻击（自动瞄准附近怪物）<br>
   <kbd>K</kbd>/<kbd>Shift</kbd> 闪避（无敌）<br>
-  <kbd>Q</kbd>/<kbd>Tab</kbd> 切换角色
+  <kbd>Q</kbd>/<kbd>Tab</kbd> 切换角色<br>
+  <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 技能 · <kbd>I</kbd> 背包
 </div>
 <div id="over"><h2>全员倒下</h2><div>本局击败 <b id="kills">0</b> 只怪物</div><div>按 R 或点击屏幕重新开始</div></div>
 <div id="touch">
@@ -100,6 +140,18 @@
       <path d="M10 29a15 15 0 0 0 27 4"/><path d="M38 41v-9h-9"/></g></svg>
   </div>
 </div>
+<div id="skillbar" aria-label="角色技能">
+  <button id="skill0" type="button" disabled>1</button>
+  <button id="skill1" type="button" disabled>2</button>
+  <button id="skill2" type="button" disabled>3</button>
+</div>
+<button id="gearBag" type="button" aria-label="打开角色与背包">背包</button>
+<div id="growth" hidden>
+  <section class="growthPanel" role="dialog" aria-modal="true" aria-labelledby="growthTitle">
+    <header><span id="growthTitle">角色与背包</span><button id="growthClose" type="button" aria-label="关闭背包">×</button></header>
+    <div id="growthBody"></div>
+  </section>
+</div>
 <div id="gear" role="button" aria-label="设置">
   <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" fill="none" stroke="#ffe3a8" stroke-width="7" stroke-dasharray="6.5 5.28"/>
     <circle cx="24" cy="24" r="11" fill="none" stroke="#ffe3a8" stroke-width="5"/></svg>
@@ -115,6 +167,7 @@
 </div>
 <div id="loading">加载中…</div>
 </div>
+<script src="progression.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

@@ -3,7 +3,16 @@
 // 地图：img 为底图，walk 为可行走遮罩（白=可走，每像素对应底图 cell×cell 像素），
 // scale 为底图在世界中的放大倍数（让人物与房屋比例合适）。坐标都以底图像素写，乘 scale 为世界坐标。
 // enemy 为怪物可走遮罩（只在森林），spawnMinY 以下（底图像素）才刷怪。
+const LANTERN = 'assets/lantern_v2/';
 const MAPS = {
+  lantern: { tiles: Array.from({ length: 15 }, (_, i) => ({
+      src: LANTERN + 'tile-' + String(i + 1).padStart(2, '0') + '.webp',
+      x: (i % 3) * 1280, y: Math.floor(i / 3) * 720,
+    })), walk: LANTERN + 'walk.png', enemy: LANTERN + 'enemy.png',
+    w: 3840, h: 3600, cell: 4, scale: 1.2, start: [1920, 1380], dummies: [], spawnMinY: 2335,
+    canopy: { img: LANTERN + 'forest-canopy.webp', x: 640, y: 2160 },
+    cityRect: [200, 203, 3640, 1996], occluders: [] },
+
   world: { img: 'assets/world.webp', walk: 'assets/world_walk.png', enemy: 'assets/world_enemy.png',
     w: 2560, h: 2880, scale: 1.2, cell: 4, start: [1280, 1000],
     dummies: [[1180, 1000], [1380, 1000]], spawnMinY: 1450,
@@ -17,7 +26,7 @@ const MAPS = {
   town: { img: 'assets/town.webp', walk: 'assets/town_walk.png', w: 1672, h: 941, scale: 1, cell: 4,
     start: [835, 470], dummies: [[835, 300], [385, 700]], occluders: [] },
 };
-const MAP = MAPS[{ '#town': 'town', '#city': 'city' }[location.hash] || 'world']; // 地址加 #town / #city 可切回旧地图
+const MAP = MAPS[{ '#town': 'town', '#city': 'city', '#legacy': 'world' }[location.hash] || 'lantern'];
 const MAP_W = MAP.w * MAP.scale, MAP_H = MAP.h * MAP.scale;
 const WCELL = MAP.cell * MAP.scale; // 遮罩一格在世界里的边长
 let walkGrid = null, gridW = 0, gridH = 0, walkCells = [];
@@ -26,6 +35,18 @@ const CELL = 160;                 // 精灵表单元格尺寸
 const FOOT_X = 80, FOOT_Y = 148;  // 单元格内脚底锚点
 const SPRITE_SCALE = 0.45;        // 角色在地图上的缩放
 const ROW = { down: 0, right: 1, left: 1, up: 2 };
+const HEADINGS8 = ['right', 'downRight', 'down', 'downLeft', 'left', 'upLeft', 'up', 'upRight'];
+const DIAG_ROWS = { downRight: 0, downLeft: 0, upRight: 1, upLeft: 1 };
+const LEFT_HEADINGS = new Set(['left','upLeft','downLeft']);
+function heading8(x, y, previous) {
+  if (Math.hypot(x,y) <= 0.05) return previous;
+  const theta = Math.atan2(y,x);
+  const sector = (Math.round(theta * 4 / Math.PI) + 8) % 8;
+  const last = HEADINGS8.indexOf(previous);
+  // Hysteresis prevents the analog stick flickering near sector boundaries.
+  if (last >= 0 && sector !== last && Math.cos(theta-last*Math.PI/4) > Math.cos(Math.PI/7.2)) return previous;
+  return HEADINGS8[sector];
+}
 const DIRV = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
 
 // idle：静止站姿表，横向 3 格：正面 / 右侧 / 背面
@@ -68,6 +89,10 @@ const NPC_DEFS = [
     line: '南边森林有怪物出没，出城千万小心。' },
   { key: 'courier', name: '街头跑腿', at: [900, 733], face: 'right', mode: 'wander', line: '让一让！急件急件！' },
 ];
+const LANTERN_NPCS = {
+  blacksmith: [3305, 1203], shopkeeper: [910, 1398], innkeeper: [440, 982],
+  guard: [1920, 1870], courier: [1138, 1060],
+};
 const NPC_SCALE = 0.58;
 const CITY_RECT = [210, 190, 2356, 1185]; // 城内范围（底图像素），跑腿不会跑出城
 const MAX_ENEMIES = 12;
@@ -122,8 +147,10 @@ let attackPressed = false, swapPressed = false, restartPressed = false, rollPres
 const touchMove = { x: 0, y: 0 };
 window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
-  if (k === 'escape') { toggleSettings(); return; }
-  if (settingsOpen) return;
+  if (k === 'escape') { if (growthOpen) toggleGrowth(false); else toggleSettings(); return; }
+  if (k === 'i' && !e.repeat && (!settingsOpen || growthOpen)) { e.preventDefault(); toggleGrowth(); return; }
+  if (settingsOpen || growthOpen) return;
+  if (['1','2','3'].includes(k) && !e.repeat) { e.preventDefault(); skillPressed = Number(k) - 1; return; }
   if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'tab'].includes(k)) e.preventDefault();
   keys.add(k);
   if (e.repeat) return;
@@ -237,20 +264,27 @@ function blocked(x, y) {
 }
 // 带碰撞的移动（分轴滑动）
 function moveWith(o, dx, dy, test) {
-  if (!test(o.x + dx, o.y)) o.x += dx;
-  if (!test(o.x, o.y + dy)) o.y += dy;
+  const steps = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / (WCELL * .8)));
+  const sx = dx / steps, sy = dy / steps;
+  for (let i = 0; i < steps; i++) {
+    if (sx && !test(o.x + sx, o.y)) o.x += sx;
+    if (sy && !test(o.x, o.y + sy)) o.y += sy;
+  }
 }
 
 // ---------- 状态 ----------
 let party, leader, trail, dummies, enemies, projectiles, particles, floaters, kills, spawnTimer, gameOver, drops, coins, rings, npcs;
 const buffs = { power: 0, haste: 0 };
+let sigils = [];
 
 function makeActor(key, x, y) {
-  return { key, x, y, dir: 'down', state: 'idle', frame: 0, t: 0, hitDone: false,
+  const actor = { heading: 'down', gear: null, shield: 0, skillCd: [0, 0, 0], skillCast: -1, key, x, y, dir: 'down', state: 'idle', frame: 0, t: 0, hitDone: false,
     hp: CHARS[key].maxHp, maxHp: CHARS[key].maxHp, inv: 0, hurt: 0, kvx: 0, kvy: 0,
     lastHit: 99, dead: false, revive: 0, aiCd: 0, target: null,
     following: false, svx: 0, svy: 0, still: 1,
     roll: 0, rollCd: 0, rvx: 0, rvy: 0, ghosts: [], ghostT: 0 };
+  syncGrowth(actor, true);
+  return actor;
 }
 
 function reset() {
@@ -258,7 +292,8 @@ function reset() {
   party = [makeActor('noah', sx0, sy0), makeActor('cecilia', sx0 - 36, sy0)];
   leader = 0; trail = [];
   dummies = (ENABLE_DUMMIES ? MAP.dummies : []).map(([x, y]) => ({ dummy: true, x: x * MAP.scale, y: y * MAP.scale, hp: 100, maxHp: 100, flash: 0, shake: 0, dead: false, respawn: 0, fade: 1 }));
-  enemies = []; projectiles = []; particles = []; floaters = []; rings = [];
+  enemies = []; projectiles = []; particles = []; floaters = []; rings = []; sigils = [];
+  skillPressed = -1;
   npcs = MAP.canopy ? NPC_DEFS.map(makeNpc) : [];
   kills = 0; spawnTimer = 1.5; gameOver = false; drops = []; coins = 0; buffs.power = buffs.haste = 0;
   document.getElementById('over').style.display = 'none';
@@ -294,12 +329,14 @@ function nearestWalkable(x, y) { // 找离 (x, y) 最近的可走格子中心（
 }
 function makeNpc(def) {
   const k = MAP.scale;
-  const [x, y] = nearestWalkable(def.at[0] * k, def.at[1] * k);
+  const at = MAP.tiles ? LANTERN_NPCS[def.key] : def.at;
+  const [x, y] = nearestWalkable(at[0] * k, at[1] * k);
+  const path = MAP.tiles && def.key === 'guard' ? [[1920, 1870], [1920, 1930]] : def.path;
   return { def, x, y, dir: def.face, moving: false, animT: 0, t: rand(0, 2), wx: 0, wy: 0, pi: 1, wait: 0, talk: 0,
-    path: def.path ? def.path.map(([px, py]) => nearestWalkable(px * k, py * k)) : null };
+    path: path ? path.map(([px, py]) => nearestWalkable(px * k, py * k)) : null };
 }
 function inCity(x, y) {
-  const k = MAP.scale, [x0, y0, x1, y1] = CITY_RECT;
+  const k = MAP.scale, [x0, y0, x1, y1] = MAP.cityRect || CITY_RECT;
   return x > x0 * k && x < x1 * k && y > y0 * k && y < y1 * k;
 }
 function updateNpc(n, dt) {
@@ -369,6 +406,7 @@ function randomRoadPoint() { // 随机取一个森林刷怪格子的中心
   return [(i % gridW + 0.5) * WCELL, (Math.floor(i / gridW) + 0.5) * WCELL];
 }
 function spawnEnemy() {
+  if (!spawnCells.length) return;
   const p = player();
   for (let tries = 0; tries < 30; tries++) {
     const [x, y] = randomRoadPoint();
@@ -482,6 +520,7 @@ function damageTarget(o, amount, fromX, fromY) {
   if (o.state === 'windup' && !OT.heavy) { o.state = 'recover'; o.t = 0.35; } // 打断蓄力（石像魔除外）
   if (o.hp <= 0) {
     o.hp = 0; o.state = 'dying'; o.fade = 1; kills++;
+    awardGrowth(o);
     spawnDrops(o);
     spawnSparkles(o.x, o.y - 10, OT.color, 26);
   }
@@ -491,6 +530,7 @@ function damageTarget(o, amount, fromX, fromY) {
 function hurtPlayer(amount, fromX, fromY) {
   const p = player();
   if (p.inv > 0 || p.dead) return;
+  amount = Math.max(1, Math.round((amount - p.gear.def) * (p.shield > 0 ? 0.5 : 1)));
   p.hp -= amount; p.inv = 0.9; p.hurt = 0.25; p.lastHit = 0;
   const a = Math.atan2(p.y - fromY, p.x - fromX);
   p.kvx = Math.cos(a) * 220; p.kvy = Math.sin(a) * 220;
@@ -540,14 +580,20 @@ function startAttack(a, [ix, iy], target) {
   if (a.state === 'attack' || a.state === 'roll' || a.dead) return;
   const t = target || nearestEnemy(a, CHARS[a.key].aimRange);
   a.target = t;
+  a.skillCast = -1;
   if (!t && (Math.abs(ix) > 0.1 || Math.abs(iy) > 0.1)) a.dir = dirFrom(ix, iy, a.dir);
   a.state = 'attack'; a.frame = 0; a.t = 0; a.hitDone = false;
 }
 
-function rollDmg(r) { return Math.round(rand(...r) * (buffs.power > 0 ? 1.5 : 1)); }
+function rollDmg(r, owner) { return Math.round((rand(...r) + (owner?.gear.atk || 0)) * (buffs.power > 0 ? 1.5 : 1)); }
 function targets() { return [...dummies, ...enemies]; }
 
 function doHit(a) {
+  if (a.skillCast >= 0) {
+    executeSkill(a, a.skillCast);
+    a.skillCast = -1; a.target = null;
+    return;
+  }
   const c = CHARS[a.key];
   const [dx, dy] = DIRV[a.dir];
   const t = a.target && a.target.state !== 'dying' ? a.target : null; // 锁定目标（用它的当前位置）
@@ -559,13 +605,13 @@ function doHit(a) {
     const hx = a.x + cx * c.reach, hy = a.y + cy * 26;
     const hitSet = new Set();
     for (const o of targets()) {
-      if (Math.hypot(o.x - hx, (o.y - hy) * 1.2) < 44 && damageTarget(o, rollDmg(c.dmg), a.x, a.y)) hitSet.add(o);
+      if (Math.hypot(o.x - hx, (o.y - hy) * 1.2) < 44 && damageTarget(o, rollDmg(c.dmg, a), a.x, a.y)) hitSet.add(o);
     }
     if (hitSet.size) spawnSparkles(hx, hy - 20, '#bfe6ff', 8);
     // 剑气：穿透，近身已砍中的不再重复伤害
     const w = c.wave;
     const wx = a.x + cx * 18, wy = a.y + cy * 10 + 1, wl = lifeFor(w.speed, w.range / w.speed, wx, wy);
-    projectiles.push({ team: 'player', kind: 'wave', x: wx, y: wy, h: 24, ang, speed: w.speed, target: t,
+    projectiles.push({ team: 'player', owner: a, kind: 'wave', x: wx, y: wy, h: 24, ang, speed: w.speed, target: t,
       vx: cx * w.speed, vy: cy * w.speed, life: wl, maxLife: wl, dmg: w.dmg, r: 16, pierce: true, hitSet });
   } else {
     const ox = { down: 18, up: 14, left: -36, right: 36 }[a.dir];
@@ -573,7 +619,7 @@ function doHit(a) {
     // 火球从法杖所在位置（面朝方向）发出，再飞向目标
     const fx = a.x + ox, fy = a.y + 2 - (a.dir === 'up' ? 10 : 0);
     const fa = t ? Math.atan2(t.y - fy, t.x - fx) : ang;
-    projectiles.push({ team: 'player', x: fx, y: fy, h, speed: 430, target: t, vx: Math.cos(fa) * 430, vy: Math.sin(fa) * 430,
+    projectiles.push({ team: 'player', owner: a, x: fx, y: fy, h, speed: 430, target: t, vx: Math.cos(fa) * 430, vy: Math.sin(fa) * 430,
       life: lifeFor(430, 0.9, fx, fy), dmg: c.dmg, r: 14, color: '#ffb347' });
   }
   a.target = null;
@@ -595,9 +641,11 @@ function spawnDrops(e) {
   if (Math.random() < DROPS.heart.chance * (lowHp ? 1.8 : 1)) list.push('heart');
   if (Math.random() < DROPS.power.chance * (ENEMY_TYPES[e.type].heavy ? 3 : 1)) list.push('power');
   if (Math.random() < DROPS.haste.chance) list.push('haste');
+  const gear = chooseGearDrop(e);
+  if (gear) list.push('gear');
   for (const kind of list) {
     const a = Math.random() * Math.PI * 2, sp = rand(30, 80);
-    drops.push({ kind, x: e.x, y: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.6, z: 0, vz: rand(120, 170), age: 0, life: 15, t: rand(0, 6) });
+    drops.push({ kind, item: kind === 'gear' ? gear : null, x: e.x, y: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.6, z: 0, vz: rand(120, 170), age: 0, life: kind === 'gear' ? 120 : 15, t: rand(0, 6) });
   }
 }
 
@@ -628,6 +676,9 @@ function pickUp(d) {
     const heal = 30; p.hp = Math.min(p.maxHp, p.hp + heal);
     const f = follower(); if (!f.dead) f.hp = Math.min(f.maxHp, f.hp + 10);
     text = '+' + heal + ' HP'; color = '#ff7a8a';
+  } else if (d.kind === 'gear') {
+    if (!GROWTH.owned.includes(d.item)) GROWTH.owned.push(d.item);
+    text = '获得 ' + SHOP_GEAR[d.item].name; color = '#fbd77e'; saveGrowth();
   } else {
     buffs[d.kind] = DROPS[d.kind].buff;
     text = d.kind === 'power' ? '攻击力 ×1.5！' : '移动加速！'; color = d.kind === 'power' ? '#ff9a4a' : '#7ee0c8';
@@ -652,6 +703,11 @@ function drawDrop(d) {
     ctx.bezierCurveTo(-9, -1, -6, -9, 0, -4); ctx.bezierCurveTo(6, -9, 9, -1, 0, 6);
     ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#ffd0d8'; ctx.fillRect(-5, -5, 2, 2);
+  } else if (d.kind === 'gear') {
+    ctx.fillStyle = d.item && SHOP_GEAR[d.item].rarity === '稀有' ? '#ae85ff' : '#ffc963';
+    ctx.strokeStyle = '#4d3158'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-7, -4); ctx.lineTo(0, -9); ctx.lineTo(7, -4);
+    ctx.lineTo(6, 4); ctx.lineTo(0, 7); ctx.lineTo(-6, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
   } else {
     const glow = d.kind === 'power' ? '255,150,60' : '120,230,200';
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 12); g.addColorStop(0, `rgba(${glow},.55)`); g.addColorStop(1, `rgba(${glow},0)`);
@@ -682,7 +738,8 @@ function animate(a, dt, mx, my) {
     return;
   }
   if (Math.abs(mx) > 0.05 || Math.abs(my) > 0.05) {
-    a.dir = stickyDir(mx, my, a.dir);
+    a.heading = heading8(mx, my, a.heading);
+    a.dir = DIAG_ROWS[a.heading] !== undefined ? stickyDir(mx, my, a.dir) : a.heading;
     if (a.state !== 'walk') { a.state = 'walk'; a.t = 0; }
     a.t += dt;
     a.frame = Math.floor(a.t * 8) % 4;
@@ -692,6 +749,8 @@ function animate(a, dt, mx, my) {
 }
 
 function tickVitals(a, dt) {
+  a.shield = Math.max(0, a.shield - dt);
+  a.skillCd = a.skillCd.map(cd => Math.max(0, cd - dt));
   a.inv = Math.max(0, a.inv - dt); a.hurt = Math.max(0, a.hurt - dt); a.lastHit += dt;
   if (a.dead) {
     a.revive -= dt;
@@ -712,6 +771,7 @@ function update(dt) {
   if (!gameOver) for (const a of party) tickVitals(a, dt);
 
   let [ix, iy] = gameOver ? [0, 0] : inputVector();
+  if (skillPressed >= 0) { const i = skillPressed; skillPressed = -1; if (!gameOver) queueSkill(p, i); }
   if (attackPressed) { attackPressed = false; if (!gameOver) startAttack(p, [ix, iy]); }
   const px = p.x, py = p.y;
   // 被击退
@@ -729,11 +789,12 @@ function update(dt) {
     if (Math.random() < 0.5) particles.push({ x: p.x + rand(-6, 6), y: p.y, vx: rand(-15, 15), vy: rand(-20, -5), life: 0.35, t: 0, color: 'rgba(210,190,160,0.7)', r: rand(1.5, 3), flat: true });
     if (p.roll <= 0) { p.state = 'idle'; p.frame = 0; p.t = 0; }
   } else {
+    const beforeMoveX = p.x, beforeMoveY = p.y;
     if (p.state !== 'attack' && !gameOver) {
       const sp = CHARS[p.key].speed * (buffs.haste > 0 ? 1.35 : 1) * dt;
       moveWith(p, ix * sp, iy * sp, blocked);
     }
-    animate(p, dt, ix, iy);
+    animate(p, dt, (p.x-beforeMoveX)/dt, (p.y-beforeMoveY)/dt);
   }
   for (const a of party) {
     for (const gh of a.ghosts) gh.life -= dt;
@@ -742,8 +803,9 @@ function update(dt) {
   buffs.power = Math.max(0, buffs.power - dt); buffs.haste = Math.max(0, buffs.haste - dt);
   updateDrops(dt);
   if (p.x !== px || p.y !== py) {
-    trail.push([p.x, p.y]);
-    if (trail.length > 400) trail.shift();
+    const lastStep = trail[trail.length - 1];
+    if (!lastStep || Math.hypot(p.x - lastStep[0], p.y - lastStep[1]) >= 3) trail.push([p.x, p.y]);
+    if (trail.length > 900) trail.shift();
   }
 
   updateFollower(dt);
@@ -758,6 +820,7 @@ function update(dt) {
   const cap = Math.min(MAX_ENEMIES, 8 + Math.floor(kills / 5));
   if (ENABLE_ENEMIES && spawnTimer <= 0 && alive < cap) { spawnEnemy(); spawnTimer = rand(1.5, 3.5); }
 
+  updateSigils(dt);
   updateProjectiles(dt);
 
   for (const pt of particles) { pt.t += dt; pt.x += pt.vx * dt; pt.y += pt.vy * dt; if (!pt.flat) pt.vy += 160 * dt; }
@@ -800,18 +863,32 @@ function updateFollower(dt) {
   const d = dist(p, f);
   // 迟滞：离远了才开始跟，追到足迹目标点才停，避免在阈值附近反复走停
   if (!f.following && d > 52) f.following = true;
+  if (d <= 34) f.following = false;
   let mvx = 0, mvy = 0;
   if (f.following && trail.length) {
-    let target = trail[0];
-    for (let i = trail.length - 1; i >= 0; i--) {
-      if (Math.hypot(trail[i][0] - p.x, trail[i][1] - p.y) >= 40) { target = trail[i]; break; }
+    let target = [f.x, f.y];
+    let end = trail.length - 1;
+    while (end > 0 && Math.hypot(trail[end][0] - p.x, trail[end][1] - p.y) < 40) end--;
+    // Find a visible waypoint on the real path rather than cutting through roofs.
+    const clear = ([x, y]) => {
+      const n = Math.max(1, Math.ceil(Math.hypot(x-f.x, y-f.y) / (WCELL * .8)));
+      for (let j = 1; j <= n; j++) {
+        if (blocked(f.x + (x-f.x)*j/n, f.y + (y-f.y)*j/n)) return false;
+      }
+      return true;
+    };
+    for (let i = end; i >= 0; i--) {
+      if (Math.hypot(trail[i][0]-f.x, trail[i][1]-f.y) <= 4 && i < end) continue;
+      if (clear(trail[i])) { target = trail[i]; if (i > 0) trail.splice(0, i); break; }
     }
     const tx = target[0] - f.x, ty = target[1] - f.y, tl = Math.hypot(tx, ty);
     if (tl > 0.5) {
       const spd = CHARS[f.key].speed * (buffs.haste > 0 ? 1.35 : 1) * (d > 120 ? 2 : 1.2);
       const step = Math.min(tl, spd * dt);
       mvx = tx / tl * step; mvy = ty / tl * step;
-      f.x += mvx; f.y += mvy;
+      const fx = f.x, fy = f.y;
+      moveWith(f, mvx, mvy, blocked);
+      mvx = f.x - fx; mvy = f.y - fy;
     } else if (p.state !== 'walk' && p.state !== 'roll') f.following = false;
     while (trail.length > 1 && Math.hypot(trail[0][0] - f.x, trail[0][1] - f.y) < 4) trail.shift();
   } else if (!trail.length) f.following = false;
@@ -820,12 +897,16 @@ function updateFollower(dt) {
   f.svx += (mvx / dt - f.svx) * k; f.svy += (mvy / dt - f.svy) * k;
   f.still = Math.hypot(mvx, mvy) / dt > 12 ? 0 : f.still + dt;
   if (f.still < 0.18) {
-    f.dir = stickyDir(f.svx, f.svy, f.dir);
+    f.heading = heading8(f.svx, f.svy, f.heading);
+    f.dir = DIAG_ROWS[f.heading] !== undefined ? stickyDir(f.svx, f.svy, f.dir) : f.heading;
     if (f.state !== 'walk') { f.state = 'walk'; f.t = 0; }
     f.t += dt; f.frame = Math.floor(f.t * 8) % 4;
   } else {
     f.state = 'idle'; f.frame = 0; f.t = 0;
-    if (p.state === 'idle' && d < 80) f.dir = stickyDir(p.x - f.x, p.y - f.y, f.dir);
+    if (p.state === 'idle' && d < 80) {
+      f.dir = stickyDir(p.x - f.x, p.y - f.y, f.dir);
+      f.heading = heading8(p.x - f.x, p.y - f.y, f.heading);
+    }
   }
 }
 
@@ -846,7 +927,7 @@ function updateProjectiles(dt) {
     if (pr.team === 'player') {
       for (const o of targets()) {
         if (pr.pierce && pr.hitSet.has(o)) continue;
-        if (Math.hypot(o.x - pr.x, (o.y - pr.y) * 1.4) < (pr.pierce ? 30 : 26) && damageTarget(o, rollDmg(pr.dmg), pr.x - pr.vx, pr.y - pr.vy)) {
+        if (Math.hypot(o.x - pr.x, (o.y - pr.y) * 1.4) < (pr.pierce ? 30 : 26) && damageTarget(o, rollDmg(pr.dmg, pr.owner), pr.x - pr.vx, pr.y - pr.vy)) {
           if (pr.pierce) { pr.hitSet.add(o); spawnSparkles(o.x, o.y - 14, '#bfe6ff', 8); continue; }
           pr.life = 0; spawnSparkles(pr.x, pr.y - pr.h, '#ffa23a', 18); break;
         }
@@ -886,9 +967,10 @@ const WEAPON_ICONS = {
 function updateHud() {
   const parts = party.map((a, i) => {
     const c = CHARS[a.key], pct = Math.max(0, a.hp / a.maxHp * 100);
+    const level = growthLevel(a.key);
     const status = a.dead ? `倒下 ${Math.ceil(a.revive)}s` : `${Math.ceil(a.hp)}/${a.maxHp}`;
     return `<div class="card pc${i === leader ? ' on' : ''}${a.dead ? ' down' : ''}">` +
-      `<div class="row"><b style="color:${c.color}">${i === leader ? '<span class="lead">▶</span>' : ''}${c.name}</b><small>${status}</small></div>` +
+      `<div class="row"><b style="color:${c.color}">${i === leader ? '<span class="lead">▶</span>' : ''}${c.name} <em>Lv.${level.level}</em></b><small>${status}</small></div>` +
       `<div class="bar"><i style="width:${pct.toFixed(1)}%;background:${pct > 50 ? '#7ed957' : pct > 25 ? '#f2c94c' : '#eb5757'}"></i></div></div>`;
   }).join('');
   const mini = (ENABLE_ENEMIES ? `<div class="card">击败 <b>${kills}</b></div><div class="card">金币 <b>${coins}</b></div>` : '') +
@@ -897,6 +979,7 @@ function updateHud() {
   const html = parts + (mini ? `<div class="mini">${mini}</div>` : '');
   if (html !== hudCache) { hudCache = html; document.getElementById('hud').innerHTML = html; }
   // 攻击按钮显示当前队长的武器
+  updateSkillBar();
   const key = player().key;
   if (atkIconKey !== key) { atkIconKey = key; document.getElementById('atk').innerHTML = WEAPON_ICONS[key]; }
 }
@@ -910,24 +993,34 @@ function drawShadow(x, y, w) {
 function drawActor(a) {
   const c = CHARS[a.key];
   let img, sx, sy;
+  const heading = a.state === 'attack' || a.state === 'roll' ? a.dir : a.heading;
+  const diagonal = DIAG_ROWS[heading], flip = LEFT_HEADINGS.has(heading);
   if (a.state === 'attack') { img = images[a.key + '_attack']; sx = Math.min(a.frame, 3) * CELL; sy = ROW[a.dir] * CELL; }
-  else if (a.state === 'walk') { img = images[a.key + '_walk']; sx = a.frame * CELL; sy = ROW[a.dir] * CELL; }
-  else { img = images[a.key + '_idle']; sx = ROW[a.dir] * CELL; sy = 0; }
+  else if (diagonal !== undefined) { img = images[a.key + '_diag']; sx = (a.state === 'walk' ? a.frame : 1) * CELL; sy = diagonal * CELL; }
+  else if (a.state === 'walk') { img = images[a.key + '_walk']; sx = a.frame * CELL; sy = ROW[heading] * CELL; }
+  else { img = images[a.key + '_idle']; sx = ROW[heading] * CELL; sy = 0; }
   const s = SPRITE_SCALE;
   // 闪避残影
   for (const gh of a.ghosts) {
     ctx.save(); ctx.globalAlpha = gh.life * 1.5; ctx.translate(gh.x, gh.y);
-    if (a.dir === 'left') ctx.scale(-1, 1);
+    if (flip) ctx.scale(-1, 1);
     ctx.filter = 'brightness(1.8) opacity(0.5)';
     ctx.drawImage(img, sx, sy, CELL, CELL, -FOOT_X * s, -FOOT_Y * s, CELL * s, CELL * s);
     ctx.restore();
   }
   drawShadow(a.x, a.y, 17);
+  if (a.shield > 0 && !a.dead) {
+    ctx.save();
+    ctx.strokeStyle = '#81eaff'; ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.55 + Math.sin(performance.now() / 270) * 0.18;
+    ctx.beginPath(); ctx.ellipse(a.x, a.y - 26, 27, 32, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
   ctx.save();
   if (a.dead) ctx.globalAlpha = 0.35;
   else if (a.inv > 0 && a.state !== 'roll' && a === player() && Math.floor(a.inv * 16) % 2) ctx.globalAlpha = 0.45;
   ctx.translate(a.x, a.y);
-  if (a.dir === 'left') ctx.scale(-1, 1);
+  if (flip) ctx.scale(-1, 1);
   ctx.imageSmoothingEnabled = true;
   if (a.hurt > 0) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-40deg) brightness(1.1)'; // 受伤泛红
   ctx.drawImage(img, sx, sy, CELL, CELL, -FOOT_X * s, -FOOT_Y * s, CELL * s, CELL * s);
@@ -981,7 +1074,7 @@ let canopyCanvas = null, cctx = null, props = null;
 function drawCanopy(tf) {
   const C = MAP.canopy, img = images.canopy;
   if (!C || !img) return;
-  const k = MAP.scale, y0 = C.y * k, vw = viewW / zoom, vh = viewH / zoom;
+  const k = MAP.scale, x0 = (C.x || 0) * k, y0 = C.y * k, vw = viewW / zoom, vh = viewH / zoom;
   if (cam.y + vh < y0) return;
   if (!canopyCanvas || canopyCanvas.width !== canvas.width || canopyCanvas.height !== canvas.height) {
     canopyCanvas = document.createElement('canvas'); canopyCanvas.width = canvas.width; canopyCanvas.height = canvas.height;
@@ -989,10 +1082,10 @@ function drawCanopy(tf) {
   }
   cctx.setTransform(1, 0, 0, 1, 0, 0); cctx.clearRect(0, 0, canopyCanvas.width, canopyCanvas.height);
   cctx.setTransform(...tf); cctx.imageSmoothingEnabled = false;
-  const sx0 = Math.max(0, Math.floor(cam.x / k) - 2), sy0 = Math.max(0, Math.floor((cam.y - y0) / k) - 2);
-  const sx1 = Math.min(img.width, Math.ceil((cam.x + vw) / k) + 2), sy1 = Math.min(img.height, Math.ceil((cam.y + vh - y0) / k) + 2);
+  const sx0 = Math.max(0, Math.floor((cam.x - x0) / k) - 2), sy0 = Math.max(0, Math.floor((cam.y - y0) / k) - 2);
+  const sx1 = Math.min(img.width, Math.ceil((cam.x + vw - x0) / k) + 2), sy1 = Math.min(img.height, Math.ceil((cam.y + vh - y0) / k) + 2);
   if (sx1 <= sx0 || sy1 <= sy0) return;
-  cctx.drawImage(img, sx0, sy0, sx1 - sx0, sy1 - sy0, sx0 * k, y0 + sy0 * k, (sx1 - sx0) * k, (sy1 - sy0) * k);
+  cctx.drawImage(img, sx0, sy0, sx1 - sx0, sy1 - sy0, x0 + sx0 * k, y0 + sy0 * k, (sx1 - sx0) * k, (sy1 - sy0) * k);
   cctx.globalCompositeOperation = 'destination-out';
   const hole = (x, y, r, a) => {
     const g = cctx.createRadialGradient(x, y, r * 0.25, x, y, r);
@@ -1068,7 +1161,14 @@ function render() {
   const tf = [dpr * zoom, 0, 0, dpr * zoom, (-cam.x + sx) * dpr * zoom, (-cam.y + sy) * dpr * zoom];
   ctx.setTransform(...tf);
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(images.map, 0, 0, MAP_W, MAP_H);
+  if (MAP.tiles) {
+    const k = MAP.scale, right = cam.x + viewW / zoom, bottom = cam.y + viewH / zoom;
+    for (const [i, t] of MAP.tiles.entries()) {
+      const x = t.x * k, y = t.y * k, w = 1280 * k, h = 720 * k;
+      if (x+w < cam.x || y+h < cam.y || x > right || y > bottom) continue;
+      ctx.drawImage(images['tile' + i], x, y, w, h);
+    }
+  } else ctx.drawImage(images.map, 0, 0, MAP_W, MAP_H);
 
   const list = [];
   for (const d of dummies) list.push({ y: d.y, draw: () => drawDummy(d) });
@@ -1128,19 +1228,22 @@ let last = 0;
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000 || 0);
   last = now;
-  if (!settingsOpen) update(dt);
+  if (!settingsOpen && !growthOpen) update(dt);
   render();
   requestAnimationFrame(loop);
 }
 
 (async function start() {
-  const list = { map: MAP.img, walk: MAP.walk };
+  const list = { walk: MAP.walk };
+  if (MAP.tiles) MAP.tiles.forEach((t, i) => { list['tile' + i] = t.src; });
+  else list.map = MAP.img;
   if (MAP.enemy) list.enemy = MAP.enemy;
   if (MAP.canopy) list.canopy = MAP.canopy.img;
   if (MAP.props) list.props = MAP.props.img;
   for (const t of Object.values(ENEMY_TYPES)) list[t.sheet] = 'assets/' + t.sheet + '.png';
   for (const n of NPC_DEFS) list['npc_' + n.key] = 'assets/npc_' + n.key + '.png';
   for (const [k, c] of Object.entries(CHARS)) {
+    list[k + '_diag'] = 'assets/' + k + '_diag_v1.png';
     list[k + '_walk'] = c.walk; list[k + '_attack'] = c.attack;
     if (c.idleSheet) list[k + '_idle'] = c.idleSheet;
   }
@@ -1153,13 +1256,14 @@ function loop(now) {
   loadWalkGrid(images.walk, images.enemy);
   if (MAP.props) props = await fetch(MAP.props.json).then(r => r.json()).catch(() => null);
   document.getElementById('loading').remove();
+  setupGrowthUI();
   reset();
   const p = player();
   cam.x = p.x - viewW / zoom / 2; cam.y = p.y - viewH / zoom / 2;
   requestAnimationFrame(t => { last = t; requestAnimationFrame(loop); });
 })();
 
-window.__game = { get props() { return props; }, set props(v) { props = v; }, cam, get zoom() { return zoom; }, walkable, enemyWalkable, get npcs() { return npcs; }, spawnEnemy, get drops() { return drops; }, get coins() { return coins; }, buffs, get party() { return party; }, get enemies() { return enemies; }, get leader() { return leader; }, get kills() { return kills; }, hurtPlayer };
+window.__game = { get props() { return props; }, set props(v) { props = v; }, cam, get zoom() { return zoom; }, walkable, enemyWalkable, hitsWorld, get map() { return MAP; }, get npcs() { return npcs; }, spawnEnemy, get drops() { return drops; }, get coins() { return coins; }, buffs, get party() { return party; }, get enemies() { return enemies; }, get leader() { return leader; }, get kills() { return kills; }, hurtPlayer };
 
 // ---------- 设置 / 网页应用 ----------
 let settingsOpen = false;
@@ -1169,7 +1273,7 @@ function toggleSettings(open = !settingsOpen) {
   keys.clear(); touchMove.x = touchMove.y = 0;
   if (open) document.getElementById('ver').textContent = '版本 ' + APP_VERSION;
 }
-const APP_VERSION = '2026.12.10h';
+const APP_VERSION = '2026.12.11';
 document.getElementById('gear').addEventListener('click', () => toggleSettings(true));
 document.getElementById('closeSet').addEventListener('click', () => toggleSettings(false));
 document.getElementById('settings').addEventListener('click', e => { if (e.target.id === 'settings') toggleSettings(false); });
