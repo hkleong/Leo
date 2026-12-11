@@ -12,7 +12,7 @@ for a,b in R:
     assert s.count(a)==1,a; s=s.replace(a,b)
 s=re.sub(r'(俱乐部|版本) <b>(v[0-9.]+)</b>',r'\1 <b>\2 测试版</b>',s,count=1)
 # test-only replacements (beta changelog lines and the like): (old, new) pairs
-T=[('<ol class="vlist" id="vipVlist" hidden><li>','<ol class="vlist" id="vipVlist" hidden><li><b>v2.1.8 beta 1</b><span>手机主屏幕 App 里大厅下方不再被一截黑色挡住（页面仍然不能放大）</span></li><li>')]
+T=[]
 for a,b in T:
     assert s.count(a)==1,a; s=s.replace(a,b)
 import os
