@@ -13,7 +13,7 @@ for a,b in R:
 s=re.sub(r'(俱乐部|版本) <b>(v[0-9.]+)</b>',r'\1 <b>\2 测试版</b>',s,count=1)
 # v2.1.6 beta: the test site lets one player sit in up to 3 blackjack seats (the server allows it; live offers 1)
 T=[('const BJ_MAX = 1;','const BJ_MAX = 3;'),
-   ('<ol class="vlist" id="vipVlist" hidden><li>','<ol class="vlist" id="vipVlist" hidden><li><b>v2.1.6 beta 1</b><span>21点一个人最多可以坐 3 个位置：点空位再坐一个，点自己的位置切换要下注的那一个，轮到哪个位置就打哪个，赢输合起来显示</span></li><li>')]
+   ('<ol class="vlist" id="vipVlist" hidden><li>','<ol class="vlist" id="vipVlist" hidden><li><b>v2.1.6 beta 2</b><span>页面不能再用两指或双击放大；21点一个人最多可以坐 3 个位置：点空位再坐一个，点自己的位置切换要下注的那一个，轮到哪个位置就打哪个，赢输合起来显示</span></li><li>')]
 for a,b in T:
     assert s.count(a)==1,a; s=s.replace(a,b)
 import os

@@ -1,5 +1,16 @@
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>
+/* v2.1.7: the pages never zoom: no pinch, no double-tap zoom (iOS Safari ignores user-scalable=no, so stop its
+   gestures here as well). Double-tap zoom is off through touch-action, so quick taps (chips) all count. */
+(function () {
+  var stop = function (e) { e.preventDefault(); };
+  document.addEventListener("gesturestart", stop, { passive: false });
+  document.addEventListener("gesturechange", stop, { passive: false });
+  document.addEventListener("gestureend", stop, { passive: false });
+  document.addEventListener("touchmove", function (e) { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, { passive: false });
+})();
+</script>
 <title>俱乐部</title>
 <meta name="version" content="0.22.11">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -198,6 +209,8 @@ html.booting body { visibility: hidden; }
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
+html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* v2.1.7: no pinch / double-tap zoom */
+
 /* The app shell is pinned to the screen; the header and the bottom edge add the notch / home-bar insets themselves. */
 body {
   position: fixed; inset: 0; height: auto;
@@ -721,7 +734,7 @@ html.ios-app .toasts { top: calc(env(safe-area-inset-top, 0px) + 86px); }
 
 .chat-log .empty { align-self: center; margin: auto; font-size: 13px; color: var(--muted); }
 .chat-form { display: flex; gap: 8px; padding-top: 8px; border-top: 1px solid var(--brass-lo); }
-.chat-form input { flex: 1; min-width: 0; font: 15px/1.2 var(--body); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--brass-lo); background: rgba(0,0,0,.4); color: var(--ivory); }
+.chat-form input { flex: 1; min-width: 0; font: 16px/1.2 var(--body); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--brass-lo); background: rgba(0,0,0,.4); color: var(--ivory); }
 /* 德州扑克联机房 */
 
  
