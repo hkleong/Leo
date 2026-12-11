@@ -5,7 +5,8 @@
 const W = {
   "关闭充值和提款；大厅和21点牌桌注明这是模拟器、输赢由系统预设；21点每位玩家每 6 局赢 3 局": "Top-up and withdrawal are closed; the lobby and the blackjack tables say this is a simulator with preset results; blackjack: every player wins 3 rounds out of 6",
   "模拟器：筹码是虚拟的，不能充值，也不能兑换现金。百家乐、龙虎、21点的输赢由系统预设。": "Simulator: the chips are virtual and cannot be bought or cashed out. Results at baccarat, dragon tiger and blackjack are preset by the system.",
-  "模拟器：本桌输赢由系统预设，每位玩家每 6 局赢 3 局。": "Simulator: results at this table are preset; every player wins 3 rounds out of every 6.",
+  "模拟器：本桌输赢由系统预设，每位玩家每 6 局以输 4 局为目标。": "Simulator: results at this table are preset, with a target of 4 losses per 6 rounds for each player.",
+  "21点调整为每位玩家每 6 局以输 4 局为目标。": "Blackjack now targets 4 losses per 6 rounds for each player.",
   "账号、管理、代理、收件箱、商场页面统一成玻璃风格；账号页重新排版，充值和提款并排；管理页分页按钮固定大小": "The account, admin, agent, inbox and shop pages share the glass look; a new account page layout with Top up and Withdraw side by side; the admin tabs keep one size",
   "「增加筹码」改名「充值」，充值页面拿掉订单记录；新增提款：填要提的 CC 和 TNG 电话号码，发给管理员处理；管理页新增提款分页": "\"Add chips\" is now \"Top up\", and the order list is gone from the top-up page; new: withdraw — enter the CC and your TNG phone number and it goes to the admin; the admin page has a Withdrawals tab",
   "管理员核对后会马上到账": "The chips arrive as soon as the admin checks it",

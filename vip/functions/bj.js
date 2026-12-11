@@ -17,13 +17,13 @@
  * Chips: a stake takes NN first, then CC (as at the baccarat tables). What comes back gives the NN back first, the rest
  * as CC. Stakes and results count in vipNet, the day's total (vipday) and MP ('wagered') like the other VIP tables.
  *
- * Preset results (like the baccarat tables): every player wins 3 rounds out of every 6 they play. bjPriv keeps, per
- * player, how many rounds of the current 6 were played (n) and won (w); at the deal each player gets a target W or L
- * (W when the wins still needed fill the rounds left, L once 3 are won, otherwise drawn at need/left). The cards then
+ * Preset results target 4 losses per 6 rounds for each player at the table. bjPriv keeps, per player, how many rounds
+ * of the current 6 were played (n) and lost (l). The target is L when the losses still needed fill the rounds left,
+ * W once 4 are lost, and otherwise L with probability need/left. The cards then
  * follow the target as far as the player's own moves allow: the first two cards are re-dealt from the shoe until no W
  * player faces a dealer blackjack and no L player has one; a W hand that hits or doubles gets a card that does not bust
  * it; and the dealer's hole card and draws are picked from the shoe to settle as many targets as possible. What really
- * happened (total result of the round > 0 = a win) is what counts, so a missed target is made up in the rounds after.
+ * happened (net result below zero = a loss) is what counts toward the target in the remaining rounds.
  */
 const { HttpsError } = require("firebase-functions/v2/https");
 const { FieldValue } = require("firebase-admin/firestore");
@@ -94,16 +94,17 @@ function draw(P, T) {
 }
 function shuffleIn(a) { for (let i = a.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-// ---- preset results: 3 wins in every 6 rounds a player plays ----
-const RIG_ROUNDS = 6, RIG_WINS = 3, RIG_TRIES = 300;
+// ---- preset results: target 4 losses in every 6 rounds a player plays ----
+const RIG_ROUNDS = 6, RIG_LOSSES = 4, RIG_TRIES = 300;
 function rigTarget(P, uid) {
   P.rig = P.rig || {};
   let r = P.rig[uid];
-  if (!r || r.n >= RIG_ROUNDS) r = P.rig[uid] = { n: 0, w: 0 };
-  const need = RIG_WINS - r.w, left = RIG_ROUNDS - r.n;
-  if (need <= 0) return "L";
-  if (need >= left) return "W";
-  return crypto.randomInt(left) < need ? "W" : "L";
+  // Start a new cycle for old records, which tracked wins but did not distinguish losses from pushes.
+  if (r?.l === undefined || r.n >= RIG_ROUNDS) r = P.rig[uid] = { n: 0, l: 0 };
+  const need = RIG_LOSSES - r.l, left = RIG_ROUNDS - r.n;
+  if (need <= 0) return "W";
+  if (need >= left) return "L";
+  return crypto.randomInt(left) < need ? "L" : "W";
 }
 // a W hand that takes a card gets one that does not bust it, if the shoe has one
 function drawFor(P, T, h, tgt) {
@@ -227,11 +228,15 @@ module.exports = function makeBj(db) {
       const nnBack = Math.min(st.nnIn || 0, back), ccBack = r2(back - nnBack);
       pays.push({ uid: st.uid, back, nnBack, ccBack, net: st.res, n: st.n, p: st.p });
     }
-    // preset results: count the round for every player in it (a win = more back than staked)
-    P.rig = P.rig || {};
+    // Count one round per player across all their seats. A push plays a round without counting as a loss.
     const res = new Map();
     for (const p of pays) res.set(p.uid, (res.get(p.uid) || 0) + p.net);
-    for (const [id, net] of res) { const r = P.rig[id] && P.rig[id].n < RIG_ROUNDS ? P.rig[id] : (P.rig[id] = { n: 0, w: 0 }); r.n++; if (net > 0) r.w++; }
+    for (const [id, net] of res) {
+      const r = P.rig?.[id];
+      if (r?.l === undefined) continue; // A round already dealt before the rule changed belongs to the old cycle.
+      r.n++;
+      if (net < 0) r.l++;
+    }
     P.tgt = {};
     T.phase = "done";
     T.deadline = now + DONE_TIME + Math.max(0, d.length - 2) * DEALER_CARD;
