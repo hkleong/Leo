@@ -1,0 +1,347 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // the club's own Google account manages every player's chips
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'imperial26club@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+    // a login only for putting items in the shop (can't touch chips, orders or players)
+    function isUploader() { return request.auth != null && request.auth.uid == 'jYfJvnQMk4PM05rJLzUPUY3X4Bo1'; }
+    function isMe(uid) { return request.auth != null && request.auth.uid == uid; }
+    // a purchase: chips go down by exactly the item's price, and the item is recorded as owned in the same write
+    function isPurchase(uid) {
+      let id = request.resource.data.lastBuy;
+      let item = get(/databases/$(database)/documents/items/$(id)).data;
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['chips', 'lastBuy'])
+        && item.active == true && item.get('price', 0) is int && item.get('price', 0) > 0
+        && request.resource.data.chips == resource.data.chips - item.price
+        && request.resource.data.chips >= 0
+        && !exists(/databases/$(database)/documents/users/$(uid)/owned/$(id))
+        && existsAfter(/databases/$(database)/documents/users/$(uid)/owned/$(id));
+    }
+    // MP (points): 10 for every 50 staked (CC or NN), counted from 'wagered'; spending raises 'mpSpent'
+    function mpEarned(d) { return int(d.get('wagered', 0) / 50) * 10 + d.get('mpBonus', 0); }
+    function isMPPurchase(uid) {
+      let id = request.resource.data.lastBuy;
+      let item = get(/databases/$(database)/documents/items/$(id)).data;
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mpSpent', 'lastBuy'])
+        && item.active == true && item.get('mp', 0) is int && item.get('mp', 0) > 0
+        && request.resource.data.mpSpent == resource.data.get('mpSpent', 0) + item.mp
+        && mpEarned(resource.data) - request.resource.data.mpSpent >= 0
+        && !exists(/databases/$(database)/documents/users/$(uid)/owned/$(id))
+        && existsAfter(/databases/$(database)/documents/users/$(uid)/owned/$(id));
+    }
+    // VIP tables, settled on the phone, inside these limits:
+    //  - a stake only takes chips away (at most 600 at once) and is remembered in 'staked';
+    //  - a win must use up stakes ('staked' goes down) and may pay at most 201 times what it uses, at most 2,500,
+    //    and no sooner than 15 seconds after the last win;
+    //  - all players together may win at most 20,000 a day (Malaysian time) from the house; after that no new stakes
+    //    (wins already on their way may still land, up to 25,000); 'vipday/{day}' keeps the count;
+    //  - 'vipNet' keeps each player's running VIP result, for the admin's list.
+    function dayId() { return string(int((request.time.toMillis() + 28800000) / 86400000)); }
+    function dayPath() { return /databases/$(database)/documents/vipday/$(dayId()); }
+    function dayNet() { return exists(dayPath()) ? get(dayPath()).data.net : 0; }
+    // v1.4.9: the day's cap (本钱) is set by the admin in config/vip.dayCap; 20,000 until then
+    function capPath() { return /databases/$(database)/documents/config/vip; }
+    function dayCap() { return exists(capPath()) ? get(capPath()).data.get('dayCap', 20000) : 20000; }
+    function dayMoved(delta) { return existsAfter(dayPath()) && getAfter(dayPath()).data.net == dayNet() + delta; }
+    function isStake() {
+      let before = resource.data;
+      let after = request.resource.data;
+      let x = before.chips - after.chips;
+      return after.diff(before).affectedKeys().hasOnly(['chips', 'staked', 'vipNet', 'wagered'])
+        && after.chips is number && x > 0 && x <= 1000 && after.chips >= 0
+        && after.staked == before.get('staked', 0) + x
+        && after.vipNet == before.get('vipNet', 0) - x
+        && after.get('wagered', 0) in [before.get('wagered', 0), before.get('wagered', 0) + x]
+        && dayNet() < dayCap() && dayMoved(-x);
+    }
+    // NN (blue chips, given by the admin): a stake takes NN only, kept in 'nnStaked'; it counts towards MP
+    function isNNStake() {
+      let before = resource.data;
+      let after = request.resource.data;
+      let x = before.get('nn', 0) - after.nn;
+      return after.diff(before).affectedKeys().hasOnly(['nn', 'nnStaked', 'wagered', 'vipNet'])
+        && after.nn is number && x > 0 && x <= 1000 && after.nn >= 0
+        && after.nnStaked == before.get('nnStaked', 0) + x
+        && after.wagered == before.get('wagered', 0) + x
+        && dayNet() < dayCap()
+        // v1.4.5: the NN stake counts as a loss in vipNet and the day's total, like CC (older apps leave both alone)
+        && ((after.get('vipNet', 0) == before.get('vipNet', 0) - x && dayMoved(-x))
+            || (after.get('vipNet', 0) == before.get('vipNet', 0)));
+    }
+    // a win pays CC (at most 201 times the CC stakes it uses, 200 times the NN stakes) and gives back NN stakes as NN
+    // v2.0.6: a withdrawal: the CC leaves the balance in the same write that creates withdrawals/{lastWd} for exactly that much
+    function isWithdraw(uid) {
+      let wid = request.resource.data.get('lastWd', '');
+      let wpath = /databases/$(database)/documents/withdrawals/$(wid);
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['chips', 'lastWd'])
+        && wid is string && wid.size() > 0
+        && !exists(wpath) && existsAfter(wpath)
+        && getAfter(wpath).data.uid == uid
+        // v2.1.14: the amount may have cents; the new balance is rounded to cents
+        && math.abs(request.resource.data.chips - (resource.data.chips - getAfter(wpath).data.cc)) < 0.006
+        && request.resource.data.chips >= 0;
+    }
+    function isWin() {
+      let before = resource.data;
+      let after = request.resource.data;
+      let w = after.chips - before.chips;
+      let r = after.get('nn', 0) - before.get('nn', 0);
+      let used = before.get('staked', 0) - after.get('staked', 0);
+      let usedNN = before.get('nnStaked', 0) - after.get('nnStaked', 0);
+      return after.diff(before).affectedKeys().hasOnly(['chips', 'lastWin', 'staked', 'vipNet', 'nn', 'nnStaked'])
+        && after.chips is number && w >= 0 && w <= 5000 && r >= 0 && (w > 0 || r > 0)
+        && after.get('staked', 0) is number && after.get('staked', 0) >= 0 && used >= 0
+        && after.get('nnStaked', 0) is number && after.get('nnStaked', 0) >= 0 && usedNN >= 0
+        && used + usedNN > 0 && w <= used * 201 + usedNN * 200 && r <= usedNN
+        // v1.4.5: NN stakes coming back count too (w + r); older apps count the CC only (w)
+        && (after.vipNet == before.get('vipNet', 0) + w + r || after.vipNet == before.get('vipNet', 0) + w)
+        && after.lastWin == request.time
+        && (!('lastWin' in before) || request.time > before.lastWin + duration.value(15, 's'))
+        && dayNet() < dayCap() + 5000 && (dayMoved(w + r) || dayMoved(w));
+    }
+
+    // v1.4.9 agents: the admin marks a player as agent (agent: true). An agent invites a player by ID (invites/{id});
+    // the player becomes the agent's downline (upline: the agent's uid) only by accepting. An agent may then read their
+    // downlines' account, plays, ledger and orders — nothing else, and nothing once they are no longer an agent.
+    function myUser() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isAgent() { return request.auth != null && myUser().get('agent', false) == true; }
+    function isMyDownline(uid) { return isAgent() && get(/databases/$(database)/documents/users/$(uid)).data.get('upline', '') == request.auth.uid; }
+    function invitePath(id) { return /databases/$(database)/documents/invites/$(id); }
+    // accepting: upline = the inviting agent, invite = that invite (pending, to this player's ID); only while the player has no agent
+    function isJoin() {
+      let before = resource.data;
+      let after = request.resource.data;
+      let inv = get(invitePath(after.invite)).data;
+      return after.diff(before).affectedKeys().hasOnly(['upline', 'invite'])
+        && before.get('upline', '') == ''
+        && inv.toPid == before.pid && inv.from == after.upline && inv.status == 'pending'
+        && get(/databases/$(database)/documents/users/$(after.upline)).data.get('agent', false) == true
+        && getAfter(invitePath(after.invite)).data.status == 'accepted';
+    }
+
+    match /users/{uid} {
+      allow get: if isMe(uid) || isAdmin() || (isAgent() && resource.data.get('upline', '') == request.auth.uid);
+      allow list: if isAdmin() || (isAgent() && resource.data.upline == request.auth.uid);
+      // a new player starts with 0 chips and can't pick another email
+      allow create: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['email', 'name', 'pid', 'chips', 'created'])
+        && request.resource.data.chips == 0
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.pid is string && request.resource.data.pid.size() == 6;
+      // players may change their name, or spend chips in the shop; anything else only the admin
+      allow update: if (isMe(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']))
+        || (isMe(uid) && (isPurchase(uid) || isMPPurchase(uid)))
+        || (isMe(uid) && (isStake() || isNNStake() || isWin()))
+        || (isMe(uid) && isJoin())
+        || (isMe(uid) && isWithdraw(uid))
+        || (isAdmin() && request.resource.data.chips is number && request.resource.data.chips >= 0
+            && request.resource.data.get('nn', 0) is number && request.resource.data.get('nn', 0) >= 0);
+      allow delete: if isAdmin();
+
+      // every chip change the admin makes is written here too
+      match /ledger/{entry} {
+        allow read: if isMe(uid) || isAdmin() || isMyDownline(uid);
+        allow create: if isAdmin();
+      }
+      // every VIP stake and win, for the admin to look through
+      match /plays/{entry} {
+        allow read: if isMe(uid) || isAdmin() || isMyDownline(uid);
+        allow create: if isMe(uid)
+          && request.resource.data.keys().hasOnly(['game', 'table', 'kind', 'amount', 'nn', 'at'])
+          && request.resource.data.amount is number;
+      }
+      // what the player bought; created only together with paying for it
+      match /owned/{itemId} {
+        allow read: if isMe(uid) || isAdmin();
+        allow create: if isMe(uid)
+          && request.resource.data.keys().hasOnly(['at', 'price', 'title', 'cur'])
+          && getAfter(/databases/$(database)/documents/users/$(uid)).data.lastBuy == itemId
+          && ((get(/databases/$(database)/documents/items/$(itemId)).data.get('price', 0) > 0
+               && getAfter(/databases/$(database)/documents/users/$(uid)).data.chips
+               == get(/databases/$(database)/documents/users/$(uid)).data.chips - get(/databases/$(database)/documents/items/$(itemId)).data.get('price', 0))
+             || (get(/databases/$(database)/documents/items/$(itemId)).data.get('mp', 0) > 0
+               && getAfter(/databases/$(database)/documents/users/$(uid)).data.get('mpSpent', 0)
+               == get(/databases/$(database)/documents/users/$(uid)).data.get('mpSpent', 0) + get(/databases/$(database)/documents/items/$(itemId)).data.get('mp', 0)));
+        allow delete: if isAdmin();
+      }
+    }
+
+    // the day's VIP total: moved only together with the caller's own chips, by the same amount; the admin may reset it
+    match /vipday/{day} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null && day == dayId()
+        && request.resource.data.keys().hasOnly(['net'])
+        && request.resource.data.net is number
+        // the day's total moves with the caller's CC (and, since v1.4.5, NN) in the same write
+        && (request.resource.data.net - (resource == null ? 0 : resource.data.net)
+           == getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.chips
+            - get(/databases/$(database)/documents/users/$(request.auth.uid)).data.chips
+          || request.resource.data.net - (resource == null ? 0 : resource.data.net)
+           == getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.chips
+            - get(/databases/$(database)/documents/users/$(request.auth.uid)).data.chips
+            + getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('nn', 0)
+            - get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('nn', 0));
+      allow write: if isAdmin();
+    }
+
+    // v1.4: what a player staked on each main side of one VIP hand (a = 闲/龙, b = 庄/虎, t = 和) and their nickname (n), for the
+    // server that decides the hand and lists its winners.
+    // Written only together with the stake itself: the two sides together can't be more than the CC + NN this same write
+    // takes off the account, so nobody can claim a bet they did not make. Nobody reads these but the server.
+    match /vipBets/{round}/b/{uid} {
+      allow create: if isMe(uid)
+        // v1.4.9: p = player ID (for the dealer's congratulations), nc = 免佣
+        && request.resource.data.keys().hasOnly(['a', 'b', 't', 'n', 'p', 'nc', 'cur', 'at'])
+        && request.resource.data.get('p', '') is string && request.resource.data.get('p', '').size() <= 8
+        && request.resource.data.get('nc', false) is bool
+        && request.resource.data.a is number && request.resource.data.b is number && request.resource.data.get('t', 0) is number
+        && request.resource.data.a >= 0 && request.resource.data.b >= 0 && request.resource.data.get('t', 0) >= 0
+        && request.resource.data.get('n', '') is string && request.resource.data.get('n', '').size() <= 20
+        && request.resource.data.at == request.time
+        && request.resource.data.a + request.resource.data.b + request.resource.data.get('t', 0)
+           <= (getAfter(/databases/$(database)/documents/users/$(uid)).data.get('staked', 0) - get(/databases/$(database)/documents/users/$(uid)).data.get('staked', 0))
+            + (getAfter(/databases/$(database)/documents/users/$(uid)).data.get('nnStaked', 0) - get(/databases/$(database)/documents/users/$(uid)).data.get('nnStaked', 0));
+    }
+
+    // v1.5.0: blackjack tables — every signed-in phone watches them; only the server (bjAct) changes them.
+    // The shoe and the dealer's hole card (bjPriv) are for the server alone.
+    match /bjTables/{t} {
+      allow read: if request.auth != null;
+    }
+    // v1.4.9: settings the admin changes (config/vip: dayCap); every signed-in phone reads them
+    match /config/{id} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+    // v1.4.9: messages from the admin. To everyone: notices/{id}; to one player: users/{uid}/inbox/{id}.
+    // A player may only mark their own message as read.
+    match /notices/{id} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+    // a player's own "read up to" mark for the notices to everyone
+    match /users/{uid}/meta/{doc} {
+      allow read: if isMe(uid) || isAdmin();
+      allow write: if isMe(uid) && doc == 'inbox' && request.resource.data.keys().hasOnly(['seen']) && request.resource.data.seen is timestamp;
+    }
+    match /users/{uid}/inbox/{id} {
+      allow read: if isMe(uid) || isAdmin();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (isMe(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']) && request.resource.data.read == true);
+    }
+
+    // an agent's invitation to a player (by player ID); the player answers it, the agent may take it back
+    match /invites/{id} {
+      allow create: if isAgent()
+        && request.resource.data.keys().hasOnly(['from', 'fromName', 'fromPid', 'toPid', 'status', 'at'])
+        && request.resource.data.from == request.auth.uid && request.resource.data.status == 'pending'
+        && request.resource.data.toPid is string && request.resource.data.toPid.size() == 6 && request.resource.data.toPid != myUser().pid
+        && request.resource.data.fromName is string && request.resource.data.fromName.size() <= 20
+        && request.resource.data.fromPid == myUser().pid
+        && request.resource.data.at == request.time;
+      allow read: if isAdmin() || (request.auth != null && (resource.data.from == request.auth.uid || resource.data.toPid == myUser().pid));
+      allow update: if isAdmin()
+        || (request.auth != null && resource.data.toPid == myUser().pid && resource.data.status == 'pending'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'doneAt'])
+            && request.resource.data.status in ['accepted', 'declined'] && request.resource.data.doneAt == request.time
+            // accepting only together with joining (the player's upline set to this agent in the same write)
+            && (request.resource.data.status == 'declined' || getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('upline', '') == resource.data.from))
+        || (request.auth != null && resource.data.from == request.auth.uid && resource.data.status == 'pending'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'doneAt'])
+            && request.resource.data.status == 'cancelled');
+      allow delete: if isAdmin();
+    }
+
+    // v2.0.13: a player writes to the admin from the inbox (support/{id}); the admin answers in the player's inbox
+    match /support/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'pid', 'name', 'text', 'at', 'done'])
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+        && request.resource.data.name is string && request.resource.data.name.size() <= 20
+        && request.resource.data.pid is string && request.resource.data.pid.size() <= 12
+        && request.resource.data.at == request.time && request.resource.data.done == false;
+      allow read: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+    // a player files an order after paying; only the admin confirms or rejects it
+    match /orders/{id} {
+      // 充值已关闭：玩家不能再建立新订单（原条件保留在下面，重新开放时把 false && 拿掉）
+      allow create: if false && request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['uid', 'pid', 'email', 'name', 'rm', 'ref', 'status', 'created', 'pack', 'shot', 'custom'])
+        && request.resource.data.rm is number && request.resource.data.rm > 0 && request.resource.data.rm <= 100000
+        && request.resource.data.ref is string && request.resource.data.ref.size() <= 60
+        // v2.0.4: an NN package (50/100/200/500, 1000 since v2.0.8, 2000 since v2.0.11) is paid at RM 1 per NN;
+        // v2.0.11: or an amount of the player's own (custom: true), whole ringgit from 10 to 50,000
+        && (!('pack' in request.resource.data) || (request.resource.data.rm == request.resource.data.pack
+          && (request.resource.data.pack in [50, 100, 200, 500, 1000, 2000]
+            || (request.resource.data.get('custom', false) == true && request.resource.data.pack is int
+                && request.resource.data.pack >= 10 && request.resource.data.pack <= 50000))))
+        && (!('custom' in request.resource.data) || (request.resource.data.custom == true && 'pack' in request.resource.data))
+        && (!('shot' in request.resource.data) || request.resource.data.shot is bool);
+      allow read: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid) || isMyDownline(resource.data.uid);
+      allow update: if isAdmin();
+    }
+
+    // v2.0.5: the admin's phones for push notices (pushTokens/{fcmToken}: uid, at, ua, test); the server sends them
+    match /pushTokens/{token} {
+      allow read, write: if isAdmin();
+    }
+
+    // v2.0.6: withdrawals to the player's TNG (withdrawals/{id}: uid, pid, email, name, cc, phone, status, created);
+    // created together with taking the CC off the balance; the admin marks it done (paid) or rejected (and refunds)
+    match /withdrawals/{id} {
+      // 提款已关闭：玩家不能再建立新提款（管理员仍可处理/退回之前待处理的提款）
+      allow create: if false && request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'pid', 'email', 'name', 'cc', 'phone', 'status', 'created'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.cc is number && request.resource.data.cc >= 0.01
+        && request.resource.data.phone is string && request.resource.data.phone.matches('^01[0-9]{8,9}$')
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('lastWd', '') == id
+        && math.abs(getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.chips
+           - (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.chips - request.resource.data.cc)) < 0.006;
+      allow read: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow update: if isAdmin();
+    }
+
+    // v2.0.4: the payment screenshot of an order (receipts/{orderId}: uid, data = JPEG data URL, at), sent with the order
+    match /receipts/{id} {
+      allow create: if false && request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'data', 'at'])
+        && request.resource.data.data is string && request.resource.data.data.size() <= 950000
+        && getAfter(/databases/$(database)/documents/orders/$(id)).data.uid == request.auth.uid;
+      allow read: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    // v1.4.9: the lobby's ad banner (ads/{id}: kind, data, order, active, at); everyone sees them, the admin manages them
+    match /ads/{id} {
+      allow read: if true;
+      allow write: if isAdmin() || isUploader();
+    }
+    // shop items: anyone may browse (title, price, preview); only the admin adds or edits them
+    match /items/{id} {
+      allow read: if true;
+      // a price in CC ('price'), in MP ('mp'), or both; at least one
+      allow write: if (isAdmin() || isUploader())
+        && (request.resource == null || (
+          (!('price' in request.resource.data) || (request.resource.data.price is int && request.resource.data.price > 0))
+          && (!('mp' in request.resource.data) || (request.resource.data.mp is int && request.resource.data.mp > 0))
+          && ('price' in request.resource.data || 'mp' in request.resource.data)));
+      // the full picture: only for people who bought it
+      match /full/{doc} {
+        allow read: if isAdmin() || isUploader()
+          || (request.auth != null && exists(/databases/$(database)/documents/users/$(request.auth.uid)/owned/$(id)));
+        allow write: if isAdmin() || isUploader();
+      }
+    }
+  }
+}

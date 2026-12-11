@@ -1,0 +1,68 @@
+# Publishes Imperial Club's live app (docs/vip on the Pages branch) to Firebase Hosting: https://imperial-club.web.app
+# Runs by hand (Actions → Run workflow) after each 上线, or when this file changes.
+# Uses the same secret as the functions workflow: IMPERIAL_FIREBASE_SA (a service account key of imperialclub-53433).
+# The first run also creates the Hosting site "imperial-club" and lets sign-in work on the new address.
+name: Imperial Club hosting
+on:
+  push:
+    branches: [claude/trusting-johnson-mb093l]
+    paths: [".github/workflows/imperial-hosting.yml"]
+  workflow_dispatch:
+concurrency: imperial-hosting
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      PROJECT: imperialclub-53433
+      SITE: imperial-club
+    steps:
+      - name: The live app (Pages branch, docs/vip)
+        uses: actions/checkout@v4
+        with: { ref: claude/nice-mayer-kj72ni, sparse-checkout: docs/vip }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Service account key
+        env: { SA: "${{ secrets.IMPERIAL_FIREBASE_SA }}" }
+        run: |
+          if [ -z "$SA" ]; then echo "::error::Add the IMPERIAL_FIREBASE_SA secret first"; exit 1; fi
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+      - name: Hosting config
+        run: |
+          mkdir -p site && cp -r docs/vip/. site/public/
+          cat > site/firebase.json <<EOF
+          { "hosting": { "site": "$SITE", "public": "public", "cleanUrls": false,
+            "headers": [
+              { "source": "**/*.@(html|js|webmanifest)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+              { "source": "**/*.@(webp|png|jpg|mp3|m4a|mp4|woff2|otf)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] }
+            ] } }
+          EOF
+          du -sh site/public
+      - name: Create the site (first run only)
+        working-directory: site
+        env: { GOOGLE_APPLICATION_CREDENTIALS: "${{ runner.temp }}/sa.json" }
+        run: |
+          if npx --yes firebase-tools@latest hosting:sites:list --project "$PROJECT" --json | grep -q "/sites/$SITE\""; then echo "site exists"
+          else npx --yes firebase-tools@latest hosting:sites:create "$SITE" --project "$PROJECT" --non-interactive 2>&1 | tee create.log || grep -q "already exists" create.log; fi
+      - name: Deploy
+        working-directory: site
+        env: { GOOGLE_APPLICATION_CREDENTIALS: "${{ runner.temp }}/sa.json" }
+        run: npx --yes firebase-tools@latest deploy --only "hosting:$SITE" --project "$PROJECT" --non-interactive --force
+      - name: Allow sign-in on the new address
+        env: { GOOGLE_APPLICATION_CREDENTIALS: "${{ runner.temp }}/sa.json" }
+        run: |
+          npm install --no-save --no-audit --no-fund google-auth-library@9 >/dev/null
+          node - <<'EOF'
+          const { GoogleAuth } = require("google-auth-library");
+          (async () => {
+            const c = await new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform"] }).getClient();
+            const url = "https://identitytoolkit.googleapis.com/admin/v2/projects/" + process.env.PROJECT + "/config";
+            const cfg = (await c.request({ url })).data, have = cfg.authorizedDomains || [];
+            const want = [process.env.SITE + ".web.app", process.env.SITE + ".firebaseapp.com"].filter((d) => !have.includes(d));
+            if (!want.length) return console.log("sign-in domains already set:", have.join(", "));
+            await c.request({ url: url + "?updateMask=authorizedDomains", method: "PATCH", data: { authorizedDomains: [...have, ...want] } });
+            console.log("added sign-in domains:", want.join(", "));
+          })().catch((e) => { console.log("::warning::Could not add the sign-in domain (add it in Firebase → Authentication → Settings → Authorized domains):", e.message); });
+          EOF
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
