@@ -1656,6 +1656,12 @@ html.ios-app .vip-maint, html.ios-app .upd-bar { margin-top: 34px; }
    which left an empty band at the bottom; size the app from the full screen instead */
 html.ios-app body { bottom: auto; height: 100vh; height: var(--app-h, 100lvh); }
 @media (display-mode: standalone) { body { bottom: auto; height: 100vh; height: var(--app-h, 100lvh); } }
+/* v2.1.11: the real fix for the band at the bottom of the iPhone home-screen app (WebKit bug 301108, iOS 26): with the
+   black-translucent status bar iOS starts the app with a page box short by the status bar's height and draws nothing
+   below it, fixed elements included. A root as tall as the screen (100vh reads the full screen there) makes iOS grow
+   the box to the whole screen a moment after launch; the body (fixed, inset 0) then reaches the bottom by itself. */
+html.ios-app { height: 100vh; min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px))); }
+@media (display-mode: standalone) { html { height: 100vh; min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px))); } }
 /* v2.1.6: the part of the app below the page box can't be seen (--app-gap, set by script): keep the bottom clear of it */
 html.ios-app body { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--app-gap, 0px)); }
 @media (display-mode: standalone) { body { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--app-gap, 0px)); } }
