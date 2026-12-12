@@ -290,11 +290,28 @@ exports.linkNotice = onDocumentUpdated({
     declined: "代理已拒绝你的申请，你仍是该代理的下线。",
     removed: "代理已解除与你的下线关系。"
   }[kind];
-  try {
-    await ref.create({ title: "代理关系", body, kind, player, read: false, at: event.data.after.updateTime });
-  } catch (e) {
-    if (e.code !== 6) throw e; // Retried event already delivered.
-  }
+  const at = event.data.after.updateTime;
+  const notice = { title: "代理关系", body, kind, player, read: false, at };
+  const agentInbox = db.collection("users").doc(before.upline).collection("inbox");
+  const request = agentInbox.doc("leave-" + event.params.uid);
+  await db.runTransaction(async tx => {
+    const pending = await tx.get(request);
+    // Older events can arrive after a decision or after a new request.
+    if (kind === "request") {
+      const current = await tx.get(event.data.after.ref);
+      if (!current.get("leaveRequested") || current.get("upline") !== before.upline ||
+          current.get("invite") !== after.invite) return;
+      if (!pending.exists || pending.get("at") < at) tx.set(request, notice);
+      return;
+    }
+    const result = await tx.get(ref);
+    if (result.exists) return;
+    const previous = await tx.get(agentInbox.where("kind", "==", "request").where("player", "==", player));
+    for (const doc of previous.docs) {
+      if (doc.get("at") <= at) tx.delete(doc.ref);
+    }
+    tx.create(ref, notice);
+  });
 });
 
 exports.agentMessage = onCall({ region: "asia-southeast1" }, async (req) => {
@@ -320,6 +337,29 @@ exports.agentMessage = onCall({ region: "asia-southeast1" }, async (req) => {
         title: (sent ? "发给 " : "来自 ") + contact, contact, sent, player, agent, invite,
         kind: "agentMessage", body: text.trim(), read: sent, at: FieldValue.serverTimestamp()
       });
+    }
+  });
+  return { ok: true };
+});
+
+// Older clients left event-specific request notices in the agent's inbox.
+exports.clearResolvedRequests = onCall({ region: "asia-southeast1" }, async req => {
+  const uid = req.auth?.uid;
+  if (!uid) throw new HttpsError("unauthenticated", "Sign in");
+  const users = db.collection("users");
+  const inbox = users.doc(uid).collection("inbox");
+  await db.runTransaction(async tx => {
+    const requests = await tx.get(inbox.where("kind", "==", "request"));
+    const legacy = requests.docs.filter(d => d.id.startsWith("link-"));
+    if (!legacy.length) return;
+    const players = await tx.get(users.where("upline", "==", uid));
+    const pending = new Set(players.docs.filter(d => d.get("leaveRequested")).map(d => d.get("pid")));
+    const current = new Set(requests.docs.filter(d => d.id.startsWith("leave-")).map(d => d.get("player")));
+    legacy.sort((a, b) => b.get("at").toMillis() - a.get("at").toMillis());
+    for (const doc of legacy) {
+      const pid = doc.get("player");
+      if (!pending.has(pid) || current.has(pid)) tx.delete(doc.ref);
+      else current.add(pid);
     }
   });
   return { ok: true };
