@@ -123,7 +123,23 @@ service cloud.firestore {
         && getAfter(invitePath(after.invite)).data.status == 'accepted';
     }
 
+    function canChangeLink(uid) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let changed = after.diff(before).affectedKeys();
+      return before.get('upline', '') != '' && (
+        (isMe(uid) && changed.hasOnly(['leaveRequested'])
+          && !before.get('leaveRequested', false) && after.get('leaveRequested', false) == true)
+        || (request.auth != null && before.upline == request.auth.uid && isAgent()
+          && ((changed.hasOnly(['leaveRequested']) && before.get('leaveRequested', false)
+                && !('leaveRequested' in after))
+            || (changed.hasOnly(['upline', 'invite', 'leaveRequested'])
+                && !after.keys().hasAny(['upline', 'invite', 'leaveRequested']))))
+      );
+    }
+
     match /users/{uid} {
+      allow update: if canChangeLink(uid);
       allow get: if isMe(uid) || isAdmin() || (isAgent() && resource.data.get('upline', '') == request.auth.uid);
       allow list: if isAdmin() || (isAgent() && resource.data.upline == request.auth.uid);
       // a new player starts with 0 chips and can't pick another email
