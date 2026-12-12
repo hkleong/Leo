@@ -20,9 +20,9 @@
  * Preset results target 4 losses per 6 rounds for each player at the table. bjPriv keeps, per player, how many rounds
  * of the current 6 were played (n) and lost (l). The target is L when the losses still needed fill the rounds left,
  * W once 4 are lost, and otherwise L with probability need/left. The cards then
- * follow the target as far as the player's own moves allow: the first two cards are re-dealt from the shoe until no W
- * player faces a dealer blackjack and no L player has one; a W hand that hits or doubles gets a card that does not bust
- * it; and the dealer's hole card and draws are picked from the shoe to settle as many targets as possible. What really
+ * follow the target as far as the player's own moves allow: the opening deal avoids dealer blackjack for W players
+ * and totals of 18 or higher for L players. W hits and doubles avoid a bust if possible. L draws skip 18 through 21.
+ * The dealer's hole card and draws are picked from the shoe to settle as many targets as possible. What really
  * happened (net result below zero = a loss) is what counts toward the target in the remaining rounds.
  */
 const { HttpsError } = require("firebase-functions/v2/https");
@@ -92,10 +92,16 @@ function draw(P, T) {
   T.shoeLeft = P.shoe.length;
   return c;
 }
+function replaceShoe(P, T, now) {
+  const shoe = newShoe();
+  P.shoe = shoe.cards;
+  P.cut = shoe.cut;
+  T.shuffled = now;
+}
 function shuffleIn(a) { for (let i = a.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 // ---- preset results: target 4 losses in every 6 rounds a player plays ----
-const RIG_ROUNDS = 6, RIG_LOSSES = 4, RIG_TRIES = 300;
+const RIG_ROUNDS = 6, RIG_LOSSES = 4, RIG_TRIES = 300, LOSS_MAX = 17;
 function rigTarget(P, uid) {
   P.rig = P.rig || {};
   let r = P.rig[uid];
@@ -106,13 +112,19 @@ function rigTarget(P, uid) {
   if (need >= left) return "L";
   return crypto.randomInt(left) < need ? "L" : "W";
 }
-// a W hand that takes a card gets one that does not bust it, if the shoe has one
-function drawFor(P, T, h, tgt) {
-  if (tgt === "W") {
-    for (let i = P.shoe.length - 1; i >= 0; i--) {
-      if (total([...h.c, P.shoe[i]]).t <= 21) { const [c] = P.shoe.splice(i, 1); P.shoe.push(c); break; }
-    }
+function drawFor(P, T, h, tgt, now) {
+  if (tgt !== "W" && tgt !== "L") return draw(P, T);
+  const fits = (c) => {
+    const t = total([...h.c, c]).t;
+    return tgt === "W" ? t <= 21 : t <= LOSS_MAX || t > 21;
+  };
+  let i = P.shoe.findLastIndex(fits);
+  // A depleted shoe may have no card that keeps the loss hand under the cap or busts it.
+  if (i < 0 && tgt === "L") {
+    replaceShoe(P, T, now);
+    i = P.shoe.findLastIndex(fits);
   }
+  if (i >= 0) P.shoe.push(P.shoe.splice(i, 1)[0]);
   return draw(P, T);
 }
 // what a hand gets back against the dealer's cards d (stake included)
@@ -140,15 +152,20 @@ module.exports = function makeBj(db) {
 
   // deal the round: two cards to every hand with a bet and to the dealer (the hole card stays private)
   function deal(T, P, now) {
-    if (!P.shoe || !P.shoe.length || P.shoe.length < P.cut) { const s = newShoe(); P.shoe = s.cards; P.cut = s.cut; T.shuffled = now; }
+    if (!P.shoe || !P.shoe.length || P.shoe.length < P.cut) replaceShoe(P, T, now);
     const live = [];
     for (let s = T.seats.length - 1; s >= 0; s--) { const st = T.seats[s]; if (st && st.bet > 0) { st.hands = [{ c: [], b: st.bet, st: "play" }]; live.push(st); } else if (st) st.hands = null; }
     T.dealer = { c: [] };
     // preset results: one target per player for the round
     P.tgt = {};
     for (const st of live) if (!P.tgt[st.uid]) P.tgt[st.uid] = rigTarget(P, st.uid);
-    const base = P.shoe.slice();
+    let base = P.shoe.slice();
     for (let tries = 0; ; tries++) {
+      if (tries === RIG_TRIES) {
+        replaceShoe(P, T, now);
+        base = P.shoe.slice();
+        tries = 0;
+      }
       P.shoe = base.slice();
       if (tries) shuffleIn(P.shoe);
       for (const st of live) st.hands[0].c = [];
@@ -158,8 +175,8 @@ module.exports = function makeBj(db) {
         if (k === 0) T.dealer.c.push(draw(P, T)); else P.hole = draw(P, T);
       }
       const dBJ = isBJ([T.dealer.c[0], P.hole]);
-      const ok = live.every((st) => (P.tgt[st.uid] === "W" ? !dBJ : !isBJ(st.hands[0].c)));
-      if (ok || tries >= RIG_TRIES) break;
+      const ok = live.every((st) => (P.tgt[st.uid] === "W" ? !dBJ : total(st.hands[0].c).t <= LOSS_MAX));
+      if (ok) break;
     }
     T.dealer.c.push({ r: "?", s: "?" });   // face down
     for (const st of live) if (isBJ(st.hands[0].c)) st.hands[0].st = "bj";
@@ -395,7 +412,7 @@ module.exports = function makeBj(db) {
           const pair = h.c.length === 2 && val(h.c[0]) === val(h.c[1]);
           const tgt = (P.tgt || {})[uid];
           if (action === "hit") {
-            h.c.push(drawFor(P, T, h, tgt));
+            h.c.push(drawFor(P, T, h, tgt, now));
             const t = total(h.c).t;
             if (t > 21) h.st = "bust"; else if (t === 21) h.st = "stand";
           } else if (action === "stand") h.st = "stand";
@@ -406,13 +423,14 @@ module.exports = function makeBj(db) {
           else if (action === "double") {
             if (h.c.length !== 2 || h.ace) throw new HttpsError("failed-precondition", "can't double");
             takeStake(h.b, "double", ts);
-            h.b *= 2; h.c.push(drawFor(P, T, h, tgt));
+            h.b *= 2; h.c.push(drawFor(P, T, h, tgt, now));
             h.st = total(h.c).t > 21 ? "bust" : "double";
           } else {
             if (!pair || me.hands.length > 1) throw new HttpsError("failed-precondition", "can't split");
             takeStake(h.b, "split", ts);
             const aces = h.c[0].r === "A";
-            const a = { c: [h.c[0], draw(P, T)], b: h.b, st: "play" }, b = { c: [h.c[1], draw(P, T)], b: h.b, st: "play" };
+            const [a, b] = h.c.map((c) => ({ c: [c], b: h.b, st: "play" }));
+            for (const x of [a, b]) x.c.push(tgt === "L" ? drawFor(P, T, x, tgt, now) : draw(P, T));
             for (const x of [a, b]) { if (aces) { x.ace = true; x.st = "stand"; } else if (total(x.c).t === 21) x.st = "stand"; }
             me.hands = [a, b];
           }
