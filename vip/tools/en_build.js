@@ -153,7 +153,6 @@ const W = {
 "清除":"Clear",
 "离座":"Leave seat",
 "所有位置同时下注":"Same bet on all my seats",
-"模拟筹码 · 输赢预设":"Virtual chips · Preset results",
 "坐下":"Sit down",
 "玩家在收件箱同意后就会成为你的下线":"The player becomes your downline after accepting in their inbox",
 "点一下屏幕任何地方就会开始播放":"Tap anywhere on the screen to start playing",
