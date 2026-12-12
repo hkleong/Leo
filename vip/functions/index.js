@@ -270,3 +270,57 @@ exports.orderPush = onDocumentCreated({ document: "orders/{id}", region: "asia-s
 exports.pushTest = onDocumentWritten({ document: "pushTokens/{token}", region: "asia-southeast1", memory: "256MiB", maxInstances: 2 }, push.onTokenWrite);
 exports.wdPush = onDocumentCreated({ document: "withdrawals/{id}", region: "asia-southeast1", memory: "256MiB", maxInstances: 5 }, push.onWithdraw);
 exports.supportPush = onDocumentCreated({ document: "support/{id}", region: "asia-southeast1", memory: "256MiB", maxInstances: 5 }, push.onSupport);
+
+const { onDocumentUpdated } = require("firebase-functions/v2/firestore");
+exports.linkNotice = onDocumentUpdated({
+  document: "users/{uid}", region: "asia-southeast1", retry: true
+}, async (event) => {
+  const before = event.data.before.data(), after = event.data.after.data();
+  if (!before.upline) return;
+  let kind;
+  if (!after.upline) kind = before.leaveRequested ? "approved" : "removed";
+  else if (after.upline !== before.upline || !!before.leaveRequested === !!after.leaveRequested) return;
+  else kind = after.leaveRequested ? "request" : "declined";
+  const recipient = kind === "request" ? before.upline : event.params.uid;
+  const ref = db.collection("users").doc(recipient).collection("inbox").doc("link-" + event.id);
+  const player = String(before.pid || "");
+  const body = {
+    request: "玩家 " + player + " 申请解除下线关系，请到代理中心处理。",
+    approved: "代理已同意你的申请，代理关系已解除。",
+    declined: "代理已拒绝你的申请，你仍是该代理的下线。",
+    removed: "代理已解除与你的下线关系。"
+  }[kind];
+  try {
+    await ref.create({ title: "代理关系", body, kind, player, read: false, at: event.data.after.updateTime });
+  } catch (e) {
+    if (e.code !== 6) throw e; // Retried event already delivered.
+  }
+});
+
+exports.agentMessage = onCall({ region: "asia-southeast1" }, async (req) => {
+  const uid = req.auth?.uid;
+  if (!uid) throw new HttpsError("unauthenticated", "Sign in");
+  const { player, agent, invite, text } = req.data || {};
+  if (![player, agent].every(id => typeof id === "string" && id && !id.includes("/")) ||
+      player === agent || ![player, agent].includes(uid) ||
+      typeof text !== "string" || !text.trim() || text.length > 1000) {
+    throw new HttpsError("invalid-argument", "Invalid message");
+  }
+  const users = db.collection("users");
+  const id = users.doc().id;
+  await db.runTransaction(async tx => {
+    const [p, a] = await tx.getAll(users.doc(player), users.doc(agent));
+    if (!a.get("agent") || p.get("upline") !== agent || (p.get("invite") || "") !== invite) {
+      throw new HttpsError("permission-denied", "Inactive link");
+    }
+    for (const [owner, peer] of [[p, a], [a, p]]) {
+      const sent = owner.id === uid;
+      const contact = String(peer.get("name") || "") + " · " + (peer.get("pid") || "");
+      tx.create(owner.ref.collection("inbox").doc(id), {
+        title: (sent ? "发给 " : "来自 ") + contact, contact, sent, player, agent, invite,
+        kind: "agentMessage", body: text.trim(), read: sent, at: FieldValue.serverTimestamp()
+      });
+    }
+  });
+  return { ok: true };
+});
