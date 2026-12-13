@@ -47,10 +47,12 @@ shutil.copy(os.path.join(HERE, "cabinet-test.css"), out)
 shutil.copy(os.path.join(HERE, "admin.html"), out)
 for f in os.listdir(os.path.join(HERE, "icons")):
     shutil.copy(os.path.join(HERE, "icons", f), os.path.join(out, "icons", f))
-# shared artwork from 俱乐部, then Imperial Club's own pictures on top
-shutil.copytree(os.path.join(CASINO, "art"), os.path.join(out, "art"), dirs_exist_ok=True)
-if os.path.isdir(os.path.join(HERE, "art")):
-    shutil.copytree(os.path.join(HERE, "art"), os.path.join(out, "art"), dirs_exist_ok=True)
+# Both card tables use FeltScene. Keep legacy animation sheets in the shared source only.
+skip_dealers = shutil.ignore_patterns("baccarat-dealers", "dealers-v2", "dealers-v3")
+for root in (CASINO, HERE):
+    art = os.path.join(root, "art")
+    if os.path.isdir(art):
+        shutil.copytree(art, os.path.join(out, "art"), dirs_exist_ok=True, ignore=skip_dealers)
 os.makedirs(os.path.join(out, "music"), exist_ok=True)
 for f in os.listdir(os.path.join(CASINO, "music")):
     shutil.copy(os.path.join(CASINO, "music", f), os.path.join(out, "music", f))
