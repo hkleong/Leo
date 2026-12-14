@@ -3,6 +3,18 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+  "正在加载赛博夜城": "Loading Cyber Night City",
+  "五列三行盘面": "Board of 5 columns and 3 rows",
+  "6 颗能量核心锁定重转 · 中间横线从左到右": "6 energy cores lock and respin · the middle row, left to right",
+  "赛博夜城规则": "Cyber Night City rules",
+  "5 × 3 · 中间横线 · 能量核心锁定重转": "5 × 3 · middle row · energy cores hold and respin",
+  "平常旋转只看中间一行：从最左一格开始，连续 3 格以上相同就中奖；遇到不同的图案就断，只算最长的一段。": "A normal spin reads only the middle row: 3 or more of the same picture in a row from the leftmost cell win; a different picture ends the run, and only the longest run pays.",
+  "能量核心不算在横线上，但每颗都带一个奖金（0.5、1、2、3、5、10 或 25 倍每局金额）。": "Energy cores don't count on the row, but each one carries a prize (0.5, 1, 2, 3, 5, 10 or 25 × the bet).",
+  "锁定重转：一局出现 6 颗或以上能量核心，核心全部锁住，其余格子重转，送 3 次重转。每出现新的核心，重转次数回到 3 次。": "Hold and respin: 6 or more energy cores in one spin lock in place and the other cells respin, with 3 respins. Each new core sets the respins back to 3.",
+  "一整行 5 格都锁上核心，另赢 8 倍每局金额（每行只算一次）。": "A whole row of 5 locked cores wins another 8 × the bet (once per row).",
+  "15 格全部锁满或重转次数用完时结束，赢所有核心的奖金加上整行奖金。": "It ends when all 15 cells are locked or the respins run out, paying every core's prize plus the row prizes.",
+  "中间横线赔率（× 每局金额，3 / 4 / 5 连）": "Middle row pays (× the bet, 3 / 4 / 5 in a row)",
+  "赛博夜城": "Cyber Night City",
   "播放大奖动画": "Play the big win",
   "进入埃及日蚀时加入加载画面；转轮转动时图案不再模糊": "A loading screen when entering Egypt Eclipse; the pictures no longer blur while the reels spin",
   "正在加载埃及日蚀": "Loading Egypt Eclipse",

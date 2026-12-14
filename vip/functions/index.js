@@ -266,6 +266,8 @@ exports.thorSpin = onCall({ region: "asia-southeast1", memory: "256MiB", timeout
 // v2.3.0: 埃及日蚀 slot (see egypt.js)
 const eclipseSpin = require("./egypt.js")(db);
 exports.eclipseSpin = onCall({ region: "asia-southeast1", memory: "256MiB", timeoutSeconds: 30, maxInstances: 20 }, eclipseSpin);
+const cyberSpin = require("./cyber.js")(db);   // v2.4.0: 赛博夜城, in place of 埃及日蚀 3
+exports.cyberSpin = onCall({ region: "asia-southeast1", memory: "256MiB", timeoutSeconds: 30, maxInstances: 20 }, cyberSpin);
 // v2.0.5: push notices to the admin's phones for new top-up orders
 const { onDocumentCreated, onDocumentWritten } = require("firebase-functions/v2/firestore");
 const push = require("./push.js")(db);
