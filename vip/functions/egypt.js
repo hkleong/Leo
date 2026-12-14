@@ -7,11 +7,14 @@
  *
  * Game: 6 columns × 5 rows, 7 fixed lines, paid left to right from the first column. A 圣甲虫 (scarab) can land only in
  * columns 2–5; any column with one turns wholly into 日蚀百搭 (wild) before the lines are read, once however many
- * scarabs it holds. Each line pays its longest run (3–6) once. No tumbles, no free spins, no multipliers.
- * The table below was set (by simulation) to return what 雷神之锤 returns on its normal spin; one round pays at most
- * HARD_WIN× the bet, as on 雷神之锤.
+ * scarabs it holds. Each line pays its longest run (3–6) once. No tumbles, no multipliers.
+ * v2.3.2: 3+ scarabs anywhere give FS free spins; a column that turns wild stays wild for the rest of them (new scarabs
+ * add more). Once a round has won MAX_WIN× the bet its free spins stop; no spin takes it past HARD_WIN× (it is dealt
+ * again, as on 雷神之锤). The table below was set (exact sums for the base game, simulation for the free spins) to
+ * return what 雷神之锤 returns on its normal spin.
  *
- * On the wire: board = 5 strings (rows, top first) of 6 letters (columns, left first):
+ * On the wire: spins = boards in the order played (the paid spin, then each free spin); a board = 5 strings (rows,
+ * top first) of 6 letters (columns, left first):
  * E 荷鲁斯之眼 · A 翡翠生命之钥 · R 红宝石太阳徽 · O 方尖碑 · M 紫晶簇 · S 圣甲虫.
  */
 const { HttpsError } = require("firebase-functions/v2/https");
@@ -21,14 +24,15 @@ const crypto = require("crypto");
 const COLS = 6, ROWS = 5;
 const EGC = {
   // × the bet (the whole stake of the spin) for a run of 3 / 4 / 5 / 6 on one line
-  PAY: { E: [1.45, 4.35, 14.5, 58], A: [1.05, 3.1, 10, 42.5], R: [0.8, 2.5, 8.5, 33], O: [0.7, 2.05, 7, 27], M: [0.55, 1.65, 5.5, 21.5] },
+  PAY: { E: [1.1, 3.35, 11, 45], A: [0.8, 2.4, 7.5, 33], R: [0.65, 1.95, 6.5, 25.5], O: [0.55, 1.6, 5.5, 21], M: [0.45, 1.3, 4.5, 16.5] },
   // weights of one cell: the five pictures alike; the scarab only in columns 2–5
   W: { E: 99, A: 99, R: 99, O: 99, M: 99 }, S: 6,
   LINES: [[2, 2, 2, 2, 2, 2], [1, 1, 1, 1, 1, 1], [3, 3, 3, 3, 3, 3], [0, 0, 0, 0, 0, 0], [4, 4, 4, 4, 4, 4], [0, 1, 2, 3, 2, 1], [4, 3, 2, 1, 2, 3]],
+  FS: 6, TRIG: 3,
 };
 const STAKES = [0.4, 0.8, 1.2, 2.5, 5];
 const MACHINES = ["1", "2", "3"];
-const HARD_WIN = 400;
+const MAX_WIN = 350, HARD_WIN = 400;
 const r2 = (x) => Math.round(x * 100) / 100;
 
 // rnd(n) gives an integer in [0, n)
@@ -41,10 +45,12 @@ function deal(rnd) {
   };
   return Array.from({ length: ROWS }, () => Array.from({ length: COLS }, (_, c) => cell(c)).join(""));
 }
-// the board (5 strings) → { wild: columns turned wild, wins: [{ line, k, n }], win: × the bet }
-function resolve(board) {
-  const wild = [];
-  for (let c = 1; c < COLS - 1; c++) if (board.some((row) => row[c] === "S")) wild.push(c);
+// the board (5 strings) and the columns already wild → { wild: columns wild now, scarabs, wins: [{ line, k, n, p }], win: × the bet }
+function resolve(board, sticky = []) {
+  const wild = sticky.slice();
+  for (let c = 1; c < COLS - 1; c++) if (!wild.includes(c) && board.some((row) => row[c] === "S")) wild.push(c);
+  wild.sort((a, b) => a - b);
+  const scarabs = board.reduce((a, row) => a + [...row].filter((x) => x === "S").length, 0);
   const at = (r, c) => (wild.includes(c) ? "W" : board[r][c]);
   const wins = []; let win = 0;
   EGC.LINES.forEach((rows, line) => {
@@ -52,13 +58,32 @@ function resolve(board) {
     while (n < COLS) { const t = at(rows[n], n); if (t !== k && t !== "W") break; n++; }
     if (n >= 3) { const p = EGC.PAY[k][n - 3]; wins.push({ line, k, n, p }); win += p; }
   });
-  return { wild, wins, win: r2(win) };
+  return { wild, scarabs, wins, win: r2(win) };
 }
-// a whole round for a bet of 1; a board that would pay past HARD_WIN is dealt again (as 雷神之锤 does)
-function playRound(rnd) {
-  let board = deal(rnd), R = resolve(board);
-  for (let t = 0; R.win > HARD_WIN && t < 500; t++) { board = deal(rnd); R = resolve(board); }
-  return { board, ...R };
+// a whole round for a bet of 1. A spin that would take the round past HARD_WIN is dealt again (as 雷神之锤 does);
+// if 500 deals all would, it pays only what is left and the round is capped.
+function playRound(rnd, qa) {
+  const spins = [];
+  let capped = false;
+  const dealt = (sticky, room) => {
+    let board = deal(rnd), R = resolve(board, sticky);
+    for (let t = 0; R.win > room && t < 500; t++) { board = deal(rnd); R = resolve(board, sticky); }
+    if (R.win > room) { R.win = r2(room); capped = true; }
+    spins.push(board);
+    return R;
+  };
+  let first = dealt([], HARD_WIN);
+  // tests on the emulator only: a paid spin that starts free spins
+  if (qa === "fs") { spins.length = 0; let b = deal(rnd); b = b.map((row, r) => (r < 3 ? row.slice(0, r + 1) + "S" + row.slice(r + 2) : row)); first = resolve(b, []); spins.push(b); }
+  let win = first.win, free = 0;
+  if (first.scarabs >= EGC.TRIG) {
+    let sticky = first.wild;
+    while (free < EGC.FS && win < MAX_WIN && !capped) {
+      const R = dealt(sticky, HARD_WIN - win);
+      win = r2(win + R.win); sticky = R.wild; free++;
+    }
+  }
+  return { spins, win: Math.min(win, HARD_WIN), free, capped };
 }
 
 module.exports = function makeEgypt(db) {
@@ -72,7 +97,7 @@ module.exports = function makeEgypt(db) {
     if (!MACHINES.includes(machine)) throw new HttpsError("invalid-argument", "machine");
     if (!STAKES.includes(bet)) throw new HttpsError("invalid-argument", "bet");
     const price = bet;
-    const R = playRound(rnd);
+    const R = playRound(rnd, process.env.FUNCTIONS_EMULATOR === "true" ? d.qa : undefined);
     const total = r2(Math.min(R.win, HARD_WIN) * bet);
     const now = Date.now(), dRef = db.doc("vipday/" + dayId(now));
     const [ds, cs] = await Promise.all([dRef.get(), db.doc("config/vip").get()]);
@@ -96,7 +121,7 @@ module.exports = function makeEgypt(db) {
       tx.set(plays.doc(), { game: "egypt", table: machine, kind: "spin", amount: -ccIn, nn: -nnIn, at });
       if (total > 0) tx.set(plays.doc(), { game: "egypt", table: machine, kind: "win", amount: ccBack, nn: nnBack, at });
       tx.set(dRef, { net: FieldValue.increment(r2(total - price)) }, { merge: true });
-      return { board: R.board, total, cost: price, nn, chips };
+      return { spins: R.spins, board: R.spins[0], free: R.free, capped: R.capped, total, cost: price, nn, chips };
     });
   };
 };

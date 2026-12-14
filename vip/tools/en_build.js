@@ -3,6 +3,11 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+  "埃及日蚀新增免费旋转：一局 3 只以上圣甲虫送 6 次，百搭列整轮保留；差一只圣甲虫时后面的转轮放慢发光；几条线中奖时一条一条亮出并显示各赢多少；新的埃及大奖画面": "Egypt Eclipse gets free spins: 3+ scarabs give 6, and wild columns stay for all of them; with one scarab to go the remaining reels slow down and glow; winning lines light one at a time with what each wins; a new Egyptian big-win screen",
+  "日蚀百搭可以代替任何图案。几条线同时中奖时，会一条一条亮出来，再一起显示。": "The eclipse wild stands for any picture. When several lines win they light one at a time, then all together.",
+  "免费旋转：一局出现 3 只或以上圣甲虫，送 6 次免费旋转。免费旋转里，已经变成百搭的列整轮保留，新的圣甲虫再展开的列也会保留下去。": "Free spins: 3 or more scarabs in one spin give 6 free spins. During them, columns that turned wild stay wild, and columns opened by new scarabs stay too.",
+  "一局（连同免费旋转）赢到 350 倍每局金额后，免费旋转提前结束；每局最多赢 400 倍每局金额。每局由服务器开奖，筹码在开奖时就已入账。": "Once a round (with its free spins) has won 350 × the bet the free spins end early; one round wins at most 400 × the bet. Every round is drawn by the server and the chips are booked when it is drawn.",
+  "6 × 5 · 7 条线 · 圣甲虫展开百搭 · 免费旋转": "6 × 5 · 7 lines · expanding scarab wilds · free spins",
   "埃及日蚀转轮会真的转动，一列一列从左到右停下": "Egypt Eclipse reels now really spin and stop column by column, left to right",
   "新增老虎机：3 台埃及日蚀（6×5、7 条线，圣甲虫展开整列日蚀百搭），每局 0.4–5；每局由服务器开奖，下注同样先用 NN": "New slot: 3 Egypt Eclipse machines (6×5, 7 lines, scarabs open whole columns of eclipse wilds), 0.4–5 a spin; every round is drawn by the server, and bets use NN first as usual",
   "圣甲虫展开整列日蚀百搭 · 7 条线从左到右": "Scarabs open whole columns of eclipse wilds · 7 lines, left to right",
