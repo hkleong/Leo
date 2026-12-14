@@ -3,6 +3,19 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+  "新增老虎机：3 台埃及日蚀（6×5、7 条线，圣甲虫展开整列日蚀百搭），每局 0.4–5；每局由服务器开奖，下注同样先用 NN": "New slot: 3 Egypt Eclipse machines (6×5, 7 lines, scarabs open whole columns of eclipse wilds), 0.4–5 a spin; every round is drawn by the server, and bets use NN first as usual",
+  "圣甲虫展开整列日蚀百搭 · 7 条线从左到右": "Scarabs open whole columns of eclipse wilds · 7 lines, left to right",
+  "六列五行盘面": "Board of 6 columns and 5 rows",
+  "埃及日蚀规则": "Egypt Eclipse rules",
+  "6 × 5 · 7 条线 · 圣甲虫展开百搭": "6 × 5 · 7 lines · expanding scarab wilds",
+  "7 条固定线路（上下 5 条横线、V 形、拱形）。每条线从最左一列开始，连续 3 格以上相同就中奖；遇到不同的图案就断，不跳格。": "7 fixed lines (5 straight rows, a V and an arch). Each line starts at the leftmost column and wins with 3 or more of a kind in a row; a different picture ends it, no skipping.",
+  "每条线只算最长的一段（6 连不会再拆成 3 连、4 连）。几条线同时中奖，奖金相加。": "Each line pays only its longest run (6 in a row is not also paid as 3 or 4). Wins on several lines add up.",
+  "圣甲虫只出现在第 2–5 列。停盘后它展翼，整列 5 格变成": "The scarab lands only in columns 2–5. When the reels stop it opens its wings and all 5 cells of its column turn into",
+  "日蚀百搭（同一列有几只都只展开一次，几列可以同时展开），再判线。": "eclipse wilds (a column opens once however many scarabs it holds; several columns can open at once), then the lines are read.",
+  "日蚀百搭可以代替任何图案。没有连环消除、没有倍数、没有免费旋转。": "The eclipse wild stands for any picture. No tumbles, no multipliers, no free spins.",
+  "每局最多赢 400 倍每局金额。每局由服务器开奖，筹码在开奖时就已入账。": "One round wins at most 400 × the bet. Every round is drawn by the server and the chips are booked when it is drawn.",
+  "赔率（× 每局金额，3 / 4 / 5 / 6 连）": "Pays (× the bet, 3 / 4 / 5 / 6 in a row)",
+  "埃及日蚀": "Egypt Eclipse",
   "账号、管理、代理、收件箱、商场页面统一成玻璃风格；账号页重新排版，充值和提款并排；管理页分页按钮固定大小": "The account, admin, agent, inbox and shop pages share the glass look; a new account page layout with Top up and Withdraw side by side; the admin tabs keep one size",
   "「增加筹码」改名「充值」，充值页面拿掉订单记录；新增提款：填要提的 CC 和 TNG 电话号码，发给管理员处理；管理页新增提款分页": "\"Add chips\" is now \"Top up\", and the order list is gone from the top-up page; new: withdraw — enter the CC and your TNG phone number and it goes to the admin; the admin page has a Withdrawals tab",
   "管理员核对后会马上到账": "The chips arrive as soon as the admin checks it",

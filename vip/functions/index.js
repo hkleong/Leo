@@ -263,6 +263,9 @@ const bjAct = require("./bj.js")(db);
 exports.bjAct = onCall({ region: "asia-southeast1", memory: "256MiB", timeoutSeconds: 30, maxInstances: 20 }, bjAct);
 const thorSpin = require("./thor.js")(db);
 exports.thorSpin = onCall({ region: "asia-southeast1", memory: "256MiB", timeoutSeconds: 30, maxInstances: 20 }, thorSpin);
+// v2.3.0: 埃及日蚀 slot (see egypt.js)
+const eclipseSpin = require("./egypt.js")(db);
+exports.eclipseSpin = onCall({ region: "asia-southeast1", memory: "256MiB", timeoutSeconds: 30, maxInstances: 20 }, eclipseSpin);
 // v2.0.5: push notices to the admin's phones for new top-up orders
 const { onDocumentCreated, onDocumentWritten } = require("firebase-functions/v2/firestore");
 const push = require("./push.js")(db);
