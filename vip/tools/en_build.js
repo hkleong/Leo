@@ -27,7 +27,7 @@ const W = {
   "免费旋转里出现 3 个或以上火符，再加 5 次。打开的神门和消除次数一转接一转累计（从全部关上开始）；有中奖的那一转，倍数加进累计倍数，之后每一转的奖金都乘累计倍数。": "In free spins 3 or more fire talismans add 5 more. Open gates and the tumble count carry on from spin to spin (starting all shut); on a spin that wins, its multipliers join the running multiplier, and every win from then on is multiplied by it.",
   "赔率（× 每局金额，8–9 / 10–11 / 12 个以上）": "Pays (× the bet, 8–9 / 10–11 / 12 or more)",
   "赔率（× 每局金额，9–10 / 11–12 / 13 个以上）": "Pays (× the bet, 9–10 / 11–12 / 13 or more)",
-  "天穹钟塔、赤曜神坛：「已解锁」移到顶部画面上方，去掉下面的提示文字": "Sky Clocktower and Crimson Solstice: the unlock count now sits above the top picture, and the line of hints under it is gone",
+  "天穹钟塔、赤曜神坛：「已解锁」移到名字画面和转轮之间，去掉下面的提示文字；转轮在手机上放大；赤曜神坛边框重做": "Sky Clocktower and Crimson Solstice: the unlock count now sits between the title picture and the board, and the line of hints under it is gone; bigger boards on phones; a new frame for Crimson Solstice",
   "新增两台老虎机：天穹钟塔和赤曜神坛，并排放在大厅（6×5 加顶部六扇门，同一图案够数量就消除掉落，连续消除逐扇开门，倍数和免费旋转），每局 0.4–5，有加载画面和大奖动画；天穹钟塔顶替埃及日蚀 2 号机": "New slots: Sky Clocktower and Crimson Solstice, side by side in the lobby (6×5 with six doors on top; enough of one picture tumbles away, tumbles open the doors one by one, multipliers and free spins), 0.4–5 a spin, with loading screens and big-win animations; Sky Clocktower takes the place of Egypt Eclipse 2",
   "正在加载赛博夜城": "Loading Cyber Night City",
   "五列三行盘面": "Board of 5 columns and 3 rows",
