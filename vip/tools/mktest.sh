@@ -14,13 +14,17 @@ if os.environ.get('QA'):
 # (v2.4.0: the same button at 赛博夜城 plays its clip)
 a='html.on-egypt #hdrTnSet::after { background-image: url("art/egypt/settings.svg"); }'
 assert s.count(a)==1
-s=s.replace(a,a+'\nhtml:not(.on-egypt):not(.on-cyber) #egBwTest { display: none !important; }\nhtml.on-egypt #egBwTest::after, html.on-cyber #egBwTest::after { inset: 31% 27% 31% 35%; background: linear-gradient(160deg, #f5ddb4, #ddb983); clip-path: polygon(0 0, 100% 50%, 0 100%); }')
+s=s.replace(a,a+'\nhtml:not(.on-egypt):not(.on-cyber):not(.czon) #egBwTest { display: none !important; }\nhtml.on-egypt #egBwTest::after, html.on-cyber #egBwTest::after, html.czon #egBwTest::after { inset: 31% 27% 31% 35%; background: linear-gradient(160deg, #f5ddb4, #ddb983); clip-path: polygon(0 0, 100% 50%, 0 100%); }')
 a='<button class="iconbtn hdr-tn" id="hdrTnRules"'
 assert s.count(a)==1
 s=s.replace(a,'<button class="iconbtn hdr-tn" id="egBwTest" type="button" aria-label="播放大奖动画" title="播放大奖动画">▶</button>\n      '+a)
 a='  $("#egSpin").addEventListener("click", () => { if (!eg.auto && !eg.spinning) egRound(); });'
 assert s.count(a)==1
-s=s.replace(a,a+'\n  $("#egBwTest").addEventListener("click", () => { if (!$("#bigwin").hidden) return; if (S.view === "cyber") { if (!cy.spinning && !cy.auto) bigWin(r2(cy.bet * 300), cy.bet, cy.speed, "", "cyber"); return; } if (eg.spinning || eg.auto) return; bigWin(r2(eg.bet * 300), eg.bet, eg.speed, "", "egypt"); });')
+s=s.replace(a,a+'\n  $("#egBwTest").addEventListener("click", () => { if (!$("#bigwin").hidden) return; if (S.view === "cyber") { if (!cy.spinning && !cy.auto) bigWin(r2(cy.bet * 300), cy.bet, cy.speed, "", "cyber"); return; } if (CZM[S.view]) { CZM[S.view].bigTest(); return; } if (eg.spinning || eg.auto) return; bigWin(r2(eg.bet * 300), eg.bet, eg.speed, "", "egypt"); });')
+# v2.5.0 (test build only): ?demo plays 天穹钟塔 and 赤曜神坛 with rounds dealt on the phone, no money and no sign-in (for
+# screenshots); ?demo=fs starts free spins, ?demo=big adds multipliers in them; the ▶ button plays their big-win clips too
+a='  const CZ_DEMO = false;'
+assert s.count(a)==1; s=s.replace(a,'  const CZ_DEMO = /[?&]demo\\b/.test(location.search);')
 open(p,'w').write(s)
 PY
 # the English page follows the test build
