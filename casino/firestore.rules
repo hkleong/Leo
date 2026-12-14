@@ -1,0 +1,47 @@
+rules_version = '2';
+// 俱乐部 (Firebase project impcsn-708d0). Paste this into Firestore → Rules and publish.
+// Replace ADMIN_EMAIL below with the admin's Google address first (kept out of this public file).
+//  - users/{uid} = { name, email, bank, t, chips, created }: each player reads and writes only their own account;
+//    the balance is play money (the + button adds 1,000,000 any time), so only its shape is checked.
+//  - chips: the admin hands them out (every change has a line in users/{uid}/ledger); a player's phone also moves
+//    them when winning or losing in a chip room (there is no server to check that, so chips have no cash value);
+//  - avatar: a small picture (data URL) the player sets; the admin may only clear it.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'ADMIN_EMAIL'
+        && request.auth.token.email_verified == true;
+    }
+    match /users/{uid} {
+      function mine() { return request.auth != null && request.auth.uid == uid; }
+      function ok(d) {
+        return d.keys().hasOnly(['name', 'email', 'bank', 't', 'chips', 'created', 'avatar'])
+          && d.bank is number && d.bank >= 0 && d.bank < 1000000000000000
+          && d.t is number
+          && d.name is string && d.name.size() > 0 && d.name.size() <= 20
+          && d.email is string && d.email.size() <= 200
+          && (!('avatar' in d) || (d.avatar is string && d.avatar.size() <= 60000))
+          && (!('chips' in d) || (d.chips is number && d.chips >= 0 && d.chips < 1000000000000000));
+      }
+      allow read: if mine() || isAdmin();
+      allow create: if mine() && ok(request.resource.data) && request.resource.data.get('chips', 0) == 0;
+      allow update: if (mine() && ok(request.resource.data))
+                    || (isAdmin()
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['chips'])
+                        && request.resource.data.chips is number && request.resource.data.chips >= 0)
+                    || (isAdmin()
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatar'])
+                        && request.resource.data.avatar == '');
+      allow delete: if false;
+      match /ledger/{id} {
+        allow read: if mine() || isAdmin();
+        allow create: if isAdmin();
+        allow update, delete: if false;
+      }
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
