@@ -3,6 +3,7 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+  "播放大奖动画": "Play the big win",
   "进入埃及日蚀时加入加载画面；转轮转动时图案不再模糊": "A loading screen when entering Egypt Eclipse; the pictures no longer blur while the reels spin",
   "正在加载埃及日蚀": "Loading Egypt Eclipse",
   "埃及日蚀新增免费旋转：一局 3 只以上圣甲虫送 6 次，百搭列整轮保留；差一只圣甲虫时后面的转轮放慢发光；几条线中奖时一条一条亮出并显示各赢多少；新的埃及大奖画面": "Egypt Eclipse gets free spins: 3+ scarabs give 6, and wild columns stay for all of them; with one scarab to go the remaining reels slow down and glow; winning lines light one at a time with what each wins; a new Egyptian big-win screen",

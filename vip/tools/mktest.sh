@@ -10,6 +10,16 @@ import os
 if os.environ.get('QA'):
     a='  const dtScene = new FeltScene("dt", ["D", "T"], cards => cards[0].r);'
     assert s.count(a)==1; s=s.replace(a,a+'\n  window.__qa = { sqPips: typeof sqPips === "function" ? sqPips : null };')
+# test build only (Leo, 2026-12-14): a play button beside 埃及日蚀's rules button shows the big-win clip, no money involved
+a='html.on-egypt #hdrTnSet::after { background-image: url("art/egypt/settings.svg"); }'
+assert s.count(a)==1
+s=s.replace(a,a+'\nhtml:not(.on-egypt) #egBwTest { display: none !important; }\nhtml.on-egypt #egBwTest::after { inset: 31% 27% 31% 35%; background: linear-gradient(160deg, #f5ddb4, #ddb983); clip-path: polygon(0 0, 100% 50%, 0 100%); }')
+a='<button class="iconbtn hdr-tn" id="hdrTnRules"'
+assert s.count(a)==1
+s=s.replace(a,'<button class="iconbtn hdr-tn" id="egBwTest" type="button" aria-label="播放大奖动画" title="播放大奖动画">▶</button>\n      '+a)
+a='  $("#egSpin").addEventListener("click", () => { if (!eg.auto && !eg.spinning) egRound(); });'
+assert s.count(a)==1
+s=s.replace(a,a+'\n  $("#egBwTest").addEventListener("click", () => { if (eg.spinning || eg.auto || !$("#bigwin").hidden) return; bigWin(r2(eg.bet * 300), eg.bet, eg.speed, "", "egypt"); });')
 open(p,'w').write(s)
 PY
 # the English page follows the test build
