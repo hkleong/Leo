@@ -2209,7 +2209,7 @@ html[lang="en"] .czv .cz-title { font-size: var(--czt, clamp(20px, 6.6cqw, 36px)
 .czv .cz-pop.cz-show { animation: czPop 1.6s ease-out forwards; }
 @keyframes czPop { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); } 25% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -60%) scale(1); } }
 /* 已解锁 n / 6, and in free spins the spins left and the running multiplier */
-.czv .cz-prog { position: relative; z-index: 3; margin: -20px auto 6px; filter: drop-shadow(0 2px 5px #000c); width: min(92%, 380px); height: clamp(26px, 7.4cqw, 34px); display: grid; place-items: center; font: 650 clamp(13px, 3.9cqw, 18px)/1 "Noto Serif CJK SC", "Noto Serif SC", "Songti SC", serif; letter-spacing: .08em; color: #f7e2bb; }
+.czv .cz-prog { position: relative; z-index: 3; margin: calc(-1 * clamp(26px, 7.4cqw, 34px) - 6px) auto 6px; filter: drop-shadow(0 2px 5px #000c); width: min(92%, 380px); height: clamp(26px, 7.4cqw, 34px); display: grid; place-items: center; font: 650 clamp(13px, 3.9cqw, 18px)/1 "Noto Serif CJK SC", "Noto Serif SC", "Songti SC", serif; letter-spacing: .08em; color: #f7e2bb; }
 .czsky .cz-prog { background: url("art/sky/unlock-progress-frame.svg") center / 100% 100% no-repeat; }
 .czcrim .cz-prog { border: 1px solid transparent; border-radius: 6px; background: linear-gradient(#1c100c, #120907) padding-box, var(--shell) border-box; width: min(64%, 260px); }
 .czv .cz-prog b { font-family: var(--mono); color: #fff3c4; }
@@ -2234,6 +2234,13 @@ html[lang="en"] .czv .cz-title { font-size: var(--czt, clamp(20px, 6.6cqw, 36px)
 .czv .cz-win { display: grid; place-items: center; height: clamp(32px, 9cqw, 42px); border-radius: 999px; padding: 0 8px; font: 700 clamp(15px, 4.6cqw, 22px)/1 var(--mono); color: #fff3c4; font-variant-numeric: tabular-nums; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .czv .cz-key { height: clamp(32px, 9cqw, 42px); width: 86%; justify-self: center; border-radius: 999px; }
 .czv .cz-key small { display: block; font-size: 10px; font-weight: 500; opacity: .85; }
+.czv .cz-ctl { margin: auto 2.5% 2px; padding: 4px 3%; }
+.czv .cz-col { gap: 4px; }
+.czv .cz-col > small { font-size: clamp(11px, 3cqw, 14px); }
+.czv .cz-amt, .czv .cz-win, .czv .cz-key { height: clamp(28px, 7.6cqw, 34px); }
+.czv .cz-gb { font-size: clamp(12px, 3.5cqw, 16px); }
+.czv .cz-amt .cz-gb { font-size: clamp(14px, 4.2cqw, 19px); }
+.czv .cz-count, .czv .cz-win { font-size: clamp(13px, 3.8cqw, 18px); }
 .czv .cz-key.cz-on { color: #ffe6a6; box-shadow: inset 0 0 0 1px var(--cz-hot), 0 2px 4px #0008; }
 .czv .cz-autowrap { position: relative; display: grid; }
 .czv .cz-autopop { left: 0; right: auto; }
@@ -10513,9 +10520,19 @@ html[lang="en"] .cz-load .czl-title { font-size: clamp(26px, 8.4vw, 40px); lette
     // size the cells from what is left on this screen: the board grows until the controls reach the bottom
     function fit() {
       if (app.hidden) return;
-      // the title picture keeps its full height and the board keeps its full width; on a short screen the page scrolls
+      // the title picture keeps its size; the board starts at full width and gives way only as far as needed to fit one screen
       ["--czh", "--czk", "--czt"].forEach((v) => app.style.removeProperty(v));
-      app.style.setProperty("--cc", Math.max(34, Math.min(92, Math.floor((app.clientWidth * .97 - 22) / 6))) + "px");
+      const m = app.closest("main"), ctl = q(".cz-ctl");
+      const room = () => ctl.getBoundingClientRect().top - wrap.getBoundingClientRect().bottom - 4 - Math.max(0, m.scrollHeight - m.clientHeight);
+      let cc = Math.max(34, Math.min(92, Math.floor((app.clientWidth * .97 - 22) / 6)));
+      app.style.setProperty("--cc", cc + "px");
+      for (let k = 0; k < 8; k++) {
+        const r = room();
+        if (r >= 0) break;
+        const want = Math.max(34, Math.floor(cc + r / 6.4));
+        if (want === cc) break;
+        cc = want; app.style.setProperty("--cc", cc + "px");
+      }
     }
     addEventListener("resize", () => { if (S.view === game) requestAnimationFrame(fit); });
     addEventListener("orientationchange", () => setTimeout(() => { if (S.view === game) fit(); }, 300));
