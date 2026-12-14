@@ -57,7 +57,9 @@ const menu = async (h, id) => { await hide(h); await h.click('#menuBtn'); await 
   await h.evaluate(() => { location.hash = 'vip'; }); await h.waitForTimeout(700);
   await h.click('.vip-tabs [data-vt="slot"]'); await h.waitForTimeout(600);
   await h.screenshot({ path: QA + 'eg_lobby.png' });
-  await h.click('.egtile[data-eg="2"]'); await h.waitForTimeout(1500);
+  await h.click('.egtile[data-eg="2"]'); await h.waitForTimeout(500);
+  log('loading shown', await h.evaluate(() => !document.querySelector('#egLoad').hidden)); await h.screenshot({ path: QA + 'eg_load.png' });
+  await h.waitForTimeout(2200); log('loading gone', await h.evaluate(() => document.querySelector('#egLoad').hidden));
   await h.screenshot({ path: QA + 'eg_machine.png' });
   log('machine', await h.textContent('#egNo'), 'chips2', await h.textContent('#chips2'));
   const ow = await h.evaluate(() => [document.documentElement.scrollWidth, innerWidth, document.querySelector('main').scrollHeight, document.querySelector('main').clientHeight]);
