@@ -2166,6 +2166,179 @@ html[lang="en"] .cy-load .cyl-title { font-size: clamp(28px, 9vw, 42px); letter-
 .bigwin[data-theme="cyber"] .bw-amt { margin-top: 6px; font-size: clamp(30px, min(10vw, 6.8vh), 76px); -webkit-text-stroke: 1px #1a0a2a; paint-order: stroke fill; filter: drop-shadow(0 0 2px #000) drop-shadow(0 3px 6px #000c); }
 .bigwin[data-theme="cyber"] .bw-skip { margin-top: 10px; color: rgba(255,255,255,.8); text-shadow: 0 1px 3px #000, 0 0 6px #000; }
 .bigwin[data-theme="cyber"] canvas.bw-coins { -webkit-mask-image: linear-gradient(180deg, transparent 57%, #000 69%); mask-image: linear-gradient(180deg, transparent 57%, #000 69%); }
+/* ---- v2.5.0: 天穹钟塔 (art/sky) and 赤曜神坛 (art/crimson): two machines on one 6 × 5 tumbling board with six doors on top;
+   the designers' pictures sit in frames, words and buttons made in CSS / HTML; .czv is the shared look, .czsky / .czcrim the colours ---- */
+.czv { --cc: 54px; padding: 0 0 max(6px, env(safe-area-inset-bottom, 0px)); gap: 0; }
+.czv.czsky { --cz-bg: linear-gradient(160deg, #10141d 0%, #07090d 50%, #11131a 100%); --cz-cell: radial-gradient(ellipse at 46% 40%, #23252b 0%, #17181c 60%, #101114 100%); --cz-hot: #ffd98c; --cz-glow: #ffbf5e88; --cz-ink: #f5dfbe; --cz-soft: #c8b28e; --cz-line: #6d5434; --cz-shade: #0a0d14; }
+.czv.czcrim { --cz-bg: radial-gradient(120% 60% at 50% 100%, #3a120a 0%, #170807 55%, #0c0606 100%); --cz-cell: radial-gradient(ellipse at 46% 40%, #2a1a16 0%, #1b1110 60%, #120b0a 100%); --cz-hot: #ffcf7a; --cz-glow: #ff7a3a88; --cz-ink: #f9e1b8; --cz-soft: #d9b38c; --cz-line: #7a4a2a; --cz-shade: #160806; }
+.czv { background: var(--cz-bg); }
+.czv .cz-app { --shell: linear-gradient(138deg, #fff0c5, #ab774e 20%, #805839 45%, #d9ac77 69%, #f1d3a7); flex: 1 0 auto; position: relative; width: 100%; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; align-items: stretch; color: var(--cz-ink); container-type: inline-size; }
+.czv .cz-hero { position: relative; isolation: isolate; overflow: hidden; height: var(--czh, clamp(104px, 36cqw, 190px)); min-height: 72px; background: var(--cz-shade); border-bottom: 1px solid #ffe3a377; }
+.czv .cz-vid { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; }
+.czsky .cz-vid { object-position: 60% 50%; background: #0a0d14 url("art/sky/hero-poster.webp") 60% 50% / cover no-repeat; }
+.czcrim .cz-vid { object-position: 66% 40%; background: #160806 url("art/crimson/hero-poster.webp") 66% 40% / cover no-repeat; }
+.czv .cz-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, #05060ab0 0%, #0a0a1040 46%, transparent 66%), linear-gradient(0deg, #0b0a0a90, transparent 26%); }
+.czv[data-fx="win"] .cz-vid { animation: czFlash .9s ease-out 2; }
+@keyframes czFlash { 0%, 100% { filter: none; } 30% { filter: brightness(1.35) saturate(1.2); } }
+.czv .cz-heading { position: absolute; left: 5%; top: 50%; transform: translateY(-50%); width: 56%; z-index: 2; display: grid; justify-items: center; }
+.czv .cz-title { margin: 0; white-space: nowrap; font: 900 clamp(30px, 11cqw, 58px)/1.05 "Noto Serif CJK SC", "Noto Serif SC", "Songti SC", "STSong", serif; letter-spacing: .02em; color: #f9d69e; filter: drop-shadow(0 .045em 0 #8e552c) drop-shadow(0 .1em 2px #120806); }
+@supports ((background-clip: text) or (-webkit-background-clip: text)) { .czv .cz-title { background: linear-gradient(#fff8d7 9%, #fce1ad 39%, #bd874c 80%, #fde0a8); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; } }
+html[lang="en"] .czv .cz-title { font-size: clamp(20px, 6.6cqw, 36px); letter-spacing: 0; }
+.czv .cz-title { font-size: var(--czt, clamp(30px, 11cqw, 58px)); }
+html[lang="en"] .czv .cz-title { font-size: var(--czt, clamp(20px, 6.6cqw, 36px)); }
+.czv .cz-sub { display: block; margin-top: .2em; white-space: nowrap; font: 700 clamp(8px, 2.5cqw, 13px)/1 var(--sans, system-ui); letter-spacing: .3em; color: #f3d6a4; text-shadow: 0 1px 2px #000; }
+.czv .cz-rule { display: block; width: 92%; height: auto; margin-top: .3em; }
+/* the board: the six doors on top, the 6 × 5 cells under them, in a black-gold frame */
+.czv .cz-frame { position: relative; border: 1px solid transparent; border-radius: 12px; background: linear-gradient(135deg, #1a181b, #100f11 58%, #141316) padding-box, var(--shell) border-box; box-shadow: inset 0 1px #ffdd9950, 0 4px 12px #0008; }
+.czcrim .cz-frame { background: linear-gradient(135deg, #1e1311, #120c0b 58%, #1a110f) padding-box, var(--shell) border-box; }
+.czv .cz-boardwrap { margin-top: 2px; align-self: center; width: calc(var(--cc) * 6 + 22px); max-width: 97%; padding: 6px; isolation: isolate; }
+.czv .cz-corner { position: absolute; z-index: 4; width: clamp(22px, 7cqw, 38px); height: auto; pointer-events: none; user-select: none; }
+.czv .cz-c-tl { left: -3px; top: -3px; } .czv .cz-c-tr { right: -3px; top: -3px; transform: scaleX(-1); }
+.czv .cz-c-bl { left: -3px; bottom: -3px; transform: scaleY(-1); } .czv .cz-c-br { right: -3px; bottom: -3px; transform: scale(-1, -1); }
+.czv .cz-doors { position: relative; z-index: 2; clip-path: inset(-2px); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; padding: 0 0 5px; margin-bottom: 4px; border-bottom: 1px solid var(--cz-line); }
+.czsky .cz-doors { padding-top: calc(var(--cc) * .3); }
+.czv .cz-door { position: relative; aspect-ratio: 1; display: grid; place-items: center; background: center bottom / 100% auto no-repeat; }
+.czsky .cz-door { background-image: url("art/sky/chamber-closed.webp"); }
+.czsky .cz-door.cz-open { background-image: url("art/sky/chamber-open.webp"); }
+.czcrim .cz-door { background-image: url("art/crimson/gate-closed.webp"); background-size: 100% 100%; }
+.czcrim .cz-door.cz-open { background-image: url("art/crimson/gate-open.webp"); }
+.czv .cz-door .cz-sym { width: 64%; height: 64%; margin-top: 4%; }
+.czcrim .cz-door .cz-sym { margin-top: 18%; width: 58%; height: 58%; }
+.czv .cz-in { position: absolute; inset: 0; display: grid; place-items: center; }
+.czv .cz-door:not(.cz-open) .cz-in { visibility: hidden; }
+.czv .cz-door.cz-unlock { animation: czUnlock .7s ease-out; }
+@keyframes czUnlock { 0% { filter: brightness(2.4) drop-shadow(0 0 10px var(--cz-hot)); transform: scale(1.08); } 100% { filter: none; transform: none; } }
+.czv .cz-board { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; clip-path: inset(-2px); }
+.czv .cz-cell { position: relative; aspect-ratio: 1; display: grid; place-items: center; border-radius: 7px; overflow: visible; background: var(--cz-cell); box-shadow: inset 0 0 0 1px #ffe3a326, inset 0 1px 6px #0009; }
+.czcrim .cz-cell { border-radius: 3px; box-shadow: inset 0 0 0 1px #e0a86a33, inset 0 1px 6px #000a; }
+.czv .cz-sym { display: block; width: 84%; height: 84%; object-fit: contain; pointer-events: none; user-select: none; }
+.czv .cz-mv { position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); z-index: 2; padding: 0 5px; border-radius: 6px; white-space: nowrap; pointer-events: none; font: 800 clamp(10px, 3.2cqw, 15px)/1.2 var(--mono); color: #fff3c4; background: #1a1009d0; box-shadow: 0 0 0 1px #e9b56c99; text-shadow: 0 1px #000; }
+.czv .cz-cell.cz-won, .czv .cz-door.cz-won { z-index: 3; }
+.czv .cz-won .cz-sym { animation: czPulse .8s ease-in-out infinite; filter: drop-shadow(0 0 6px var(--cz-hot)); }
+.czv .cz-cell.cz-won { box-shadow: inset 0 0 0 2px var(--cz-hot), inset 0 0 16px var(--cz-glow); }
+@keyframes czPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+.czv .cz-gone .cz-in { animation: czGone var(--d, 260ms) ease-in forwards; }
+@keyframes czGone { to { transform: scale(.2); opacity: 0; filter: brightness(2.5); } }
+.czv .cz-lit .cz-sym { filter: drop-shadow(0 0 8px var(--cz-hot)) brightness(1.15); animation: czPulse .8s ease-in-out infinite; }
+.czv .cz-cell.cz-lit { box-shadow: inset 0 0 0 2px #ffe6a6, inset 0 0 18px var(--cz-glow); }
+.czv .cz-board.cz-dim .cz-cell:not(.cz-won):not(.cz-lit) .cz-sym, .czv .cz-boardwrap.cz-dim .cz-door:not(.cz-won):not(.cz-lit) .cz-sym { opacity: .38; filter: saturate(.6); transition: opacity .25s; }
+.czv .cz-board.cz-out .cz-in, .czv .cz-doors.cz-out .cz-in { animation: czOut var(--d, 300ms) ease-in forwards; }
+@keyframes czOut { to { transform: translateY(80%); opacity: 0; } }
+.czv .cz-tag { position: absolute; z-index: 6; transform: translate(-50%, -50%); padding: 3px 9px; border-radius: 999px; white-space: nowrap; pointer-events: none; font: 800 13px/1.15 var(--mono); color: #1e130b; background: linear-gradient(160deg, #c99861, #fee2a0 49%, #c7945d); border: 1px solid #fff0bf; box-shadow: 0 2px 8px #000c; animation: czTag .3s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes czTag { from { transform: translate(-50%, -50%) scale(.5); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+.czv .cz-banner { position: absolute; inset: 0; z-index: 7; display: grid; place-content: center; justify-items: center; gap: 6px; padding: 0 10px; text-align: center; cursor: pointer; border-radius: 11px; }
+.czsky .cz-banner { background: radial-gradient(ellipse at 50% 50%, #1a2238ee, #06080ee6 75%); }
+.czcrim .cz-banner { background: radial-gradient(ellipse at 50% 50%, #3a140cee, #0c0505e6 75%); }
+.czv .cz-banner b { font: 900 clamp(26px, 9cqw, 44px)/1.1 "Noto Serif CJK SC", "Noto Serif SC", "Songti SC", serif; color: #fce1ad; text-shadow: 0 2px 0 #8e552c, 0 0 18px var(--cz-glow); }
+.czv .cz-banner span { font-size: clamp(12px, 3.6cqw, 16px); color: #fff0cc; }
+.czv .cz-banner.cz-popin { animation: czPopIn .45s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes czPopIn { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+.czv .cz-pop { position: absolute; left: 50%; top: 56%; z-index: 5; transform: translate(-50%, -50%) scale(.6); opacity: 0; pointer-events: none; padding: 6px 18px; border-radius: 999px; white-space: nowrap; font: 800 clamp(20px, 7cqw, 34px)/1.1 var(--mono); color: #fff3c4; background: radial-gradient(#22170ff0, #0b0806dd); border: 1px solid #dab17a; box-shadow: 0 0 18px var(--cz-glow); text-shadow: 0 2px 3px #000; }
+.czv .cz-pop.cz-show { animation: czPop 1.6s ease-out forwards; }
+@keyframes czPop { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); } 25% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -60%) scale(1); } }
+/* 已解锁 n / 6, and in free spins the spins left and the running multiplier */
+.czv .cz-prog { position: relative; z-index: 3; margin: calc(-1 * clamp(26px, 7.4cqw, 34px) - 6px) auto 6px; filter: drop-shadow(0 2px 5px #000c); width: min(92%, 380px); height: clamp(26px, 7.4cqw, 34px); display: grid; place-items: center; font: 650 clamp(13px, 3.9cqw, 18px)/1 "Noto Serif CJK SC", "Noto Serif SC", "Songti SC", serif; letter-spacing: .08em; color: #f7e2bb; }
+.czsky .cz-prog { background: url("art/sky/unlock-progress-frame.svg") center / 100% 100% no-repeat; }
+.czcrim .cz-prog { border: 1px solid transparent; border-radius: 6px; background: linear-gradient(#1c100c, #120907) padding-box, var(--shell) border-box; width: min(64%, 260px); }
+.czv .cz-prog b { font-family: var(--mono); color: #fff3c4; }
+.czv .cz-prog > span { white-space: nowrap; }
+.czcrim.cz-fs-on .cz-prog { width: min(92%, 380px); }
+.czv .cz-prog.cz-up { animation: czPopIn .45s ease-out; }
+.czv .cz-fs { display: none; margin-left: .7em; padding-left: .7em; border-left: 1px solid #e9c48a66; color: #ffe6a6; }
+.czv.cz-fs-on .cz-fs { display: inline; }
+/* controls: stake and auto on the left, the spin key in the middle, the win and the speed on the right */
+.czv .cz-ctl { margin: auto 2.5% 4px; display: grid; grid-template-columns: minmax(0, 1fr) var(--czk, clamp(110px, 36cqw, 180px)) minmax(0, 1fr); gap: 2.3%; align-items: center; padding: 8px 3%; }
+.czv .cz-col { display: grid; gap: 6px; min-width: 0; text-align: center; }
+.czv .cz-col > small { font-size: clamp(12px, 3.6cqw, 17px); color: #f1dfb9; letter-spacing: .1em; }
+.czv .cz-gb, .czv .cz-win { color: #f9e1b8; border: 1px solid transparent; border-radius: 8px; background: linear-gradient(160deg, #302a28, #121114 55%, #1a1717) padding-box, var(--shell) border-box; box-shadow: inset 0 0 10px #fff1bf0f, 0 2px 4px #0008; }
+.czv .cz-gb { display: grid; place-items: center; min-width: 0; padding: 0; cursor: pointer; font: 650 clamp(14px, 4.2cqw, 20px)/1 var(--sans, system-ui); }
+.czv .cz-gb:active:not(:disabled) { filter: brightness(1.25); }
+.czv .cz-gb:disabled, .czv .cz-count:disabled { opacity: .4; }
+.czv .cz-amt { display: grid; grid-template-columns: 26% minmax(0, 1fr) 26%; height: clamp(32px, 9cqw, 42px); padding: 2px; border-radius: 999px; border: 1px solid transparent; background: linear-gradient(#141215, #141215) padding-box, var(--shell) border-box; }
+.czv .cz-amt .cz-gb { border-radius: 999px; font-size: clamp(16px, 5cqw, 24px); }
+.czv .cz-betwrap { position: static; display: grid; min-width: 0; }
+.czv .cz-count { margin: 0 3px; padding: 0; border: 0; background: none; color: #f9e1b8; font: 650 clamp(15px, 4.6cqw, 22px)/1 var(--mono); font-variant-numeric: tabular-nums; cursor: pointer; }
+.czv .cz-betpop { bottom: calc(100% + 10px); }
+.czv .cz-win { display: grid; place-items: center; height: clamp(32px, 9cqw, 42px); border-radius: 999px; padding: 0 8px; font: 700 clamp(15px, 4.6cqw, 22px)/1 var(--mono); color: #fff3c4; font-variant-numeric: tabular-nums; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.czv .cz-key { height: clamp(32px, 9cqw, 42px); width: 86%; justify-self: center; border-radius: 999px; }
+.czv .cz-key small { display: block; font-size: 10px; font-weight: 500; opacity: .85; }
+.czv .cz-ctl { margin: auto 2.5% 2px; padding: 4px 3%; }
+.czv .cz-col { gap: 4px; }
+.czv .cz-col > small { font-size: clamp(11px, 3cqw, 14px); }
+.czv .cz-amt, .czv .cz-win, .czv .cz-key { height: clamp(28px, 7.6cqw, 34px); }
+.czv .cz-gb { font-size: clamp(12px, 3.5cqw, 16px); }
+.czv .cz-amt .cz-gb { font-size: clamp(14px, 4.2cqw, 19px); }
+.czv .cz-count, .czv .cz-win { font-size: clamp(13px, 3.8cqw, 18px); }
+.czv .cz-key.cz-on { color: #ffe6a6; box-shadow: inset 0 0 0 1px var(--cz-hot), 0 2px 4px #0008; }
+.czv .cz-autowrap { position: relative; display: grid; }
+.czv .cz-autopop { left: 0; right: auto; }
+.czv .cz-spin { position: relative; width: 100%; aspect-ratio: 700 / 490; padding: 0; border: 0; cursor: pointer; display: grid; place-items: center; background: transparent center / contain no-repeat; color: #fff3d0; -webkit-tap-highlight-color: transparent; }
+.czsky .cz-spin { background-image: url("art/sky/spin-normal.webp"); }
+.czsky .cz-spin:active:not(:disabled), .czsky .cz-spin.cz-press:not(:disabled), .czsky .cz-spin.cz-bonus { background-image: url("art/sky/spin-pressed.webp"); }
+.czcrim .cz-spin { aspect-ratio: 480 / 320; background-image: url("art/crimson/seal-normal.webp"); }
+.czcrim .cz-spin:active:not(:disabled), .czcrim .cz-spin.cz-press:not(:disabled), .czcrim .cz-spin.cz-bonus { background-image: url("art/crimson/seal-pressed.webp"); }
+.czv .cz-spincap { display: grid; justify-items: center; font: 900 clamp(20px, 7cqw, 34px)/1 "Noto Serif CJK SC", "Noto Serif SC", "Songti SC", serif; letter-spacing: .06em; filter: drop-shadow(0 2px 1px #000); }
+.czsky .cz-spincap { transform: translate(0, .1em); color: #fbe7bd; }
+.czcrim .cz-spincap { transform: translate(0, .45em); color: #ffe6a6; font-size: clamp(18px, 6.2cqw, 30px); }
+.czv .cz-spincap small { font: 600 clamp(10px, 2.8cqw, 13px)/1.25 var(--mono); letter-spacing: 0; color: #fff0cc; }
+.czv .cz-spin.cz-bonus .cz-spincap { font-size: clamp(15px, 5cqw, 24px); }
+.czv .cz-spin:disabled { cursor: default; }
+.czv .cz-spin:disabled:not(.cz-bonus) { filter: saturate(.7) brightness(.8); }
+.czv .cz-spin:focus-visible { outline: 2px solid var(--cz-hot); outline-offset: 2px; }
+.czv .sheet .art { width: 26px; height: 26px; vertical-align: middle; object-fit: contain; }
+@media (prefers-reduced-motion: reduce) { .czv *, .czv *::after { animation: none !important; } }
+/* the top bar at these machines, in black and gold (as at 赛博夜城) */
+html.czon .hdr-tn { display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 9px; color: transparent; border: 1px solid transparent; background: linear-gradient(160deg, #302a28, #121114 55%, #1a1717) padding-box, linear-gradient(138deg, #fff0c5, #ab774e 20%, #805839 45%, #d9ac77 69%, #f1d3a7) border-box; box-shadow: inset 0 0 7px #fff1bf18, 0 2px 5px #000a; position: relative; font-size: 0; }
+html.czon .hdr-tn svg { visibility: hidden; }
+html.czon .hdr-tn::after, html.czon .menubtn::after { content: ""; position: absolute; inset: 20%; background: center / contain no-repeat; }
+html.czon #hdrTnRules::after { background-image: url("art/cyber/info.svg"); }
+html.czon #hdrTnSet::after { background-image: url("art/cyber/settings.svg"); }
+html.czon .menubtn { position: relative; border-radius: 9px; border: 1px solid transparent; color: transparent; background: linear-gradient(160deg, #302a28, #121114 55%, #1a1717) padding-box, linear-gradient(138deg, #fff0c5, #ab774e 20%, #805839 45%, #d9ac77 69%, #f1d3a7) border-box; box-shadow: inset 0 0 7px #fff1bf18, 0 2px 5px #000a; }
+html.czon .menubtn svg { visibility: hidden; }
+html.czon .menubtn::after { background-image: url("art/cyber/menu.svg"); }
+html.czon .top { background: linear-gradient(140deg, #1f1d20, #100e12); border-bottom: 1px solid #ffe3a3; box-shadow: 0 1px 0 #fff0b733; }
+html.czon .homebtn { border: 1px solid #fff0bf; border-radius: 999px; color: #1e130b; font-weight: 800; background: linear-gradient(160deg, #3a281b, #c99861 24%, #fee2a0 49%, #c7945d 66%, #906443); box-shadow: inset 0 0 7px #fce9b6, 0 1px 12px #fbac4e2b; }
+html.czon .bank { gap: 5px; }
+html.czon #mp2Box, html.czon .musbtn { display: none !important; }
+@media (max-width: 400px) { html.czon #addChips2 { display: none; } html.czon .hdr-tn { width: 30px; height: 30px; } html.czon .chips2 { padding-left: 4px; margin-left: 0; } html.czon .top-in { gap: 6px; } }
+@media (max-width: 340px) { html.czon .homebtn span { display: none; } html.czon .homebtn { padding: 6px 9px; } }
+/* the lobby tiles, side by side */
+.czt-sky .tnt-art { background: url("art/sky/backdrop.webp") 58% 40% / cover no-repeat, #0a0d14; border-color: #d6b27a; }
+.czt-crim .tnt-art { background: url("art/crimson/zhu-rong.webp") 104% 0% / auto 132% no-repeat, url("art/crimson/hero-poster.webp") 30% 50% / cover no-repeat, #160806; border-color: #d98a4a; }
+/* the loading screens (the same as the other machines') */
+.cz-load .tnl-art { border-color: #dab17a; animation: czlGlow 1.6s ease-in-out infinite alternate; }
+.cz-load.czl-sky { background: radial-gradient(80% 60% at 50% 40%, #1c2640, #06080e 75%); }
+.cz-load.czl-sky .tnl-art { background: url("art/sky/backdrop.webp") 58% 40% / cover no-repeat, #0a0d14; }
+.cz-load.czl-crim { background: radial-gradient(80% 60% at 50% 40%, #4a170c, #0c0505 75%); }
+.cz-load.czl-crim .tnl-art { background: url("art/crimson/hero-poster.webp") 40% 40% / cover no-repeat, #160806; }
+.cz-load .czl-pic { position: absolute; right: -2%; bottom: -8%; height: 118%; width: auto; }
+.cz-load .czl-bell { right: 6%; bottom: 8%; height: 70%; animation: czlSwing 1.8s ease-in-out infinite alternate; transform-origin: 50% 8%; }
+.cz-load .czl-title { font: 900 clamp(34px, 11vw, 52px)/1.05 "Noto Serif CJK SC", "Noto Serif SC", "Songti SC", "STSong", serif; letter-spacing: .02em; color: #f9d69e; filter: drop-shadow(0 .045em 0 #8e552c) drop-shadow(0 .1em 3px #000c); }
+@supports ((background-clip: text) or (-webkit-background-clip: text)) { .cz-load .czl-title { background: linear-gradient(#fff8d7 9%, #fce1ad 39%, #bd874c 80%, #fde0a8); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; } }
+html[lang="en"] .cz-load .czl-title { font-size: clamp(26px, 8.4vw, 40px); letter-spacing: 0; }
+.cz-load .czl-rule { width: 70%; height: auto; margin-top: -8px; }
+.cz-load .tnl-bar { background: #0b0908; box-shadow: inset 0 1px 3px #000c, 0 0 0 1px #dab17a, 0 0 0 3px #0d0b0a; }
+.cz-load.czl-sky .tnl-bar i { background: linear-gradient(90deg, #8a5a2a, #e9b56c 45%, #fff0c5 80%, #9fd8ff); }
+.cz-load.czl-crim .tnl-bar i { background: linear-gradient(90deg, #8a1c0c, #ff5a2a 40%, #ffb84a 80%, #fff3c4); }
+.cz-load .tnl-row { color: #f1dfb9; }
+@keyframes czlGlow { from { box-shadow: 0 0 0 4px #0d0b0a, 0 0 14px rgba(255,190,110,.3); } to { box-shadow: 0 0 0 4px #0d0b0a, 0 0 32px rgba(255,170,80,.6); } }
+@keyframes czlSwing { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+@media (prefers-reduced-motion: reduce) { .cz-load .tnl-art, .cz-load .czl-bell { animation: none; } }
+/* the big win: the tower bell rings / 祝融 raises the fire talisman, behind the count */
+.bigwin[data-theme="sky"] { background: radial-gradient(70% 45% at 50% 34%, rgba(255,200,120,.25), rgba(5,6,12,.6) 75%), linear-gradient(180deg, rgba(5,6,12,.35), rgba(5,6,12,.82)), url("art/sky/backdrop.webp") 58% 50% / cover no-repeat, #06080e; }
+.bigwin[data-theme="crimson"] { background: radial-gradient(70% 45% at 50% 34%, rgba(255,110,40,.3), rgba(12,4,3,.6) 75%), linear-gradient(180deg, rgba(12,4,3,.35), rgba(12,4,3,.82)), url("art/crimson/hero-poster.webp") 40% 50% / cover no-repeat, #0c0505; }
+.bigwin[data-theme="sky"] .bw-hero, .bigwin[data-theme="crimson"] .bw-hero { display: flex; position: absolute; inset: 0; overflow: hidden; justify-content: center; align-items: stretch; pointer-events: none; }
+.bigwin[data-theme="sky"] .bw-hero::after, .bigwin[data-theme="crimson"] .bw-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 46%; background: linear-gradient(180deg, transparent, rgba(8,6,6,.4) 38%, rgba(8,6,6,.72)); }
+.bigwin[data-theme="sky"] .bw-in, .bigwin[data-theme="crimson"] .bw-in { z-index: 2; top: 64%; gap: 2px; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.bigwin[data-theme="sky"] .bw-t { font-size: clamp(32px, min(11vw, 7.2vh), 84px); filter: drop-shadow(0 3px 0 #6b4a1e) drop-shadow(0 0 14px rgba(255,200,110,.7)); }
+.bigwin[data-theme="crimson"] .bw-t { font-size: clamp(32px, min(11vw, 7.2vh), 84px); filter: drop-shadow(0 3px 0 #7a1c0c) drop-shadow(0 0 14px rgba(255,100,40,.75)); }
+.bigwin[data-theme="sky"] .bw-e, .bigwin[data-theme="crimson"] .bw-e { font-size: clamp(12px, min(3.8vw, 2.5vh), 26px); text-shadow: 0 0 3px #000, 0 2px 5px #000; }
+.bigwin[data-theme="sky"] .bw-amt, .bigwin[data-theme="crimson"] .bw-amt { margin-top: 6px; font-size: clamp(30px, min(10vw, 6.8vh), 76px); -webkit-text-stroke: 1px #1a0a06; paint-order: stroke fill; filter: drop-shadow(0 0 2px #000) drop-shadow(0 3px 6px #000c); }
+.bigwin[data-theme="sky"] .bw-skip, .bigwin[data-theme="crimson"] .bw-skip { margin-top: 10px; color: rgba(255,255,255,.8); text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+.bigwin[data-theme="sky"] canvas.bw-coins, .bigwin[data-theme="crimson"] canvas.bw-coins { -webkit-mask-image: linear-gradient(180deg, transparent 57%, #000 69%); mask-image: linear-gradient(180deg, transparent 57%, #000 69%); }
+.czcrim .cz-boardwrap { padding: 5px; border: 2px solid transparent; border-radius: 4px; background: linear-gradient(135deg, #1e1311, #120c0b 58%, #1a110f) padding-box, var(--shell) border-box; box-shadow: 0 0 0 1px #2a170b, 0 4px 14px #000a, 0 0 15px #ff882a29; }
+.czcrim .cz-doors { margin: -5px -5px 5px; padding: 5px; background: linear-gradient(#311a0d, #120b08); border-bottom: 2px solid #c38442; }
+.czcrim .cz-cell { box-shadow: inset 0 0 0 1px #895620, inset 0 1px 6px #000a; }
 </style>
 <link rel="stylesheet" href="cabinet-test.css?v=eecec1d2-table-racks">
 
@@ -2673,6 +2846,8 @@ html[lang="en"] .cy-load .cyl-title { font-size: clamp(28px, 9vw, 42px); letter-
 <div class="tn-load g-load" id="gLoad" hidden role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tnl-in"><span class="tnl-art gl-art"><img class="gl-img" id="glImg" alt="" width="1280" height="720" decoding="async"></span><div class="tnl-bar"><i id="glFill"></i></div><div class="tnl-row"><span>Loading…</span><b id="glPct">0%</b></div></div></div>
 <div class="tn-load eg-load" id="egLoad" hidden role="progressbar" aria-label="Loading Egypt Eclipse" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tnl-in"><span class="tnl-art egl-art" aria-hidden="true"><img class="egl-ecl" src="art/egypt/eclipse-overlay.webp" alt="" draggable="false"><img class="egl-anubis" src="art/egypt/anubis-guardian.webp" alt="" draggable="false"><i class="egl-shine"></i></span><b class="egl-title">Egypt Eclipse</b><img class="egl-rule" src="art/egypt/title-underline.svg" alt="" draggable="false"><div class="tnl-bar"><i class="sl-fill"></i></div><div class="tnl-row"><span>Loading…</span><b class="sl-pct">0%</b></div></div></div>
 <div class="tn-load cy-load" id="cyLoad" hidden role="progressbar" aria-label="Loading Cyber Night City" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tnl-in"><span class="tnl-art cyl-art" aria-hidden="true"><img class="cyl-guard" src="art/cyber/cyber-guardian.webp" alt="" draggable="false"><i class="cyl-scan"></i></span><b class="cyl-title">Cyber Night City</b><img class="cyl-rule" src="art/cyber/title-underline.svg" alt="" draggable="false"><div class="tnl-bar"><i class="sl-fill"></i></div><div class="tnl-row"><span>Loading…</span><b class="sl-pct">0%</b></div></div></div>
+<div class="tn-load cz-load czl-sky" id="czLoadSky" hidden role="progressbar" aria-label="Loading Sky Clocktower" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tnl-in"><span class="tnl-art" aria-hidden="true"><img class="czl-pic czl-bell" src="art/sky/bell-scatter.webp" alt="" draggable="false"></span><b class="czl-title">Sky Clocktower</b><img class="czl-rule" src="art/sky/title-underline.svg" alt="" draggable="false"><div class="tnl-bar"><i class="sl-fill"></i></div><div class="tnl-row"><span>Loading…</span><b class="sl-pct">0%</b></div></div></div>
+<div class="tn-load cz-load czl-crim" id="czLoadCrim" hidden role="progressbar" aria-label="Loading Crimson Solstice" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tnl-in"><span class="tnl-art" aria-hidden="true"><img class="czl-pic" src="art/crimson/zhu-rong.webp" alt="" draggable="false"></span><b class="czl-title">Crimson Solstice</b><img class="czl-rule" src="art/crimson/underline.svg" alt="" draggable="false"><div class="tnl-bar"><i class="sl-fill"></i></div><div class="tnl-row"><span>Loading…</span><b class="sl-pct">0%</b></div></div></div>
 <div class="tn-load" id="tnLoad" hidden role="progressbar" aria-label="Loading Thunder God" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tnl-in"><span class="tnl-art" aria-hidden="true"><i class="tnl-zap"></i></span><img class="tnl-title" src="art/thor-ui/title-zh.webp" alt="Thor's Hammer" width="800" height="210"><div class="tnl-bar"><i id="tnlFill"></i></div><div class="tnl-row"><span>Loading…</span><b id="tnlPct">0%</b></div></div></div>
 <main>
   <!-- Lobby -->
@@ -3018,7 +3193,7 @@ html[lang="en"] .cy-load .cyl-title { font-size: clamp(28px, 9vw, 42px); letter-
   </section>
   <div class="sheet" id="verSheet" hidden><div class="sheet-in" role="dialog" aria-label="Change log">
     <div class="sheet-head"><h3>Change log</h3><button class="iconbtn" type="button" data-close aria-label="Close">×</button></div>
-    <ol class="vlist" id="vipVlist" hidden><li><b>v2.4.1</b><span>赛博夜城：去掉转轮右下角多出来的圈和中间的错位；顶部画面和大奖动画在手机上正常播放，大奖动画最后一帧留到结束</span></li><li><b>v2.4.0</b> <i class="vmaj">新游戏</i><span>新增老虎机：赛博夜城（5×3，中间横线 3 连以上中奖，6 颗以上能量核心锁定重转，整行锁满另有奖金），每局 0.4–5，有加载画面和大奖动画；顶替埃及日蚀 3 号机，现在埃及日蚀有 2 台</span></li><li><b>v2.3.6</b><span>埃及日蚀赢钱时黑日发光的效果回来了</span></li><li><b>v2.3.5</b><span>埃及日蚀机器顶部换成会动的神庙日蚀画面</span></li><li><b>v2.3.4</b><span>埃及日蚀大奖画面换上阿努比斯动画：日蚀光环亮起，他张开双手</span></li><li><b>v2.3.3</b><span>进入埃及日蚀时加入加载画面；转轮转动时图案不再模糊</span></li><li><b>v2.3.2</b><span>埃及日蚀新增免费旋转：一局 3 只以上圣甲虫送 6 次，百搭列整轮保留；差一只圣甲虫时后面的转轮放慢发光；几条线中奖时一条一条亮出并显示各赢多少；新的埃及大奖画面</span></li><li><b>v2.3.1</b><span>埃及日蚀转轮会真的转动，一列一列从左到右停下</span></li><li><b>v2.3.0</b> <i class="vmaj">新游戏</i><span>新增老虎机：3 台埃及日蚀（6×5、7 条线，圣甲虫展开整列日蚀百搭），每局 0.4–5；每局由服务器开奖，下注同样先用 NN</span></li><li><b>v2.2.1</b></li><li><b>v2.2.0</b></li><li><b>v2.1.24</b></li><li><b>v2.1.23</b></li><li><b>v2.1.22</b></li><li><b>v2.1.21</b></li><li><b>v2.1.20</b></li><li><b>v2.1.19</b></li><li><b>v2.1.18</b></li><li><b>v2.1.17</b></li><li><b>v2.1.16</b><span>小幅改进</span></li><li><b>v2.1.15</b><span>关闭充值和提款</span></li><li><b>v2.1.14</b><span>提款金额可以有小数（最多两位，例如 100.50），「全部」也会连小数一起提</span></li><li><b>v2.1.13</b><span>点充值自定义金额、提款金额等输入框时，页面不再自动放大</span></li><li><b>v2.1.12</b><span>21点：庄家的牌全部发完、结果出来以后，余额才增加、才提示赢了多少（下注扣的筹码还是马上扣）</span></li><li><b>v2.1.11</b><span>再修手机主屏幕 App 底部被一截黑色挡住的问题：打开后画面会延伸到屏幕最底部</span></li><li><b>v2.1.10</b><span>修复了21点有时按了按钮画面不动的问题：按下后马上显示新的牌；网络不稳或 App 从后台回来时，牌桌也会自动跟上</span></li><li><b>v2.1.9</b><span>修复了手机主屏幕 App 里大厅下方被一截黑色挡住的问题（页面仍然不能放大）</span></li><li><b>v2.1.8</b><span>21点改成 6 张桌子，都是 5–200，每张 3 个位置；坐了几个位置，下面就并排显示几个位置的牌和下注，点一下切换；新开关「所有位置同时下注」（默认打开）：下一注，自己的每个位置都下一样的金额；大厅右上角的限额不再用牌子，直接印上「最低–最高」，颜色跟限额等级</span></li><li><b>v2.1.7</b><span>页面不能再用两指或双击放大；21点一个人最多可以坐 3 个位置：点空位再坐一个，点自己的位置切换要下注的那一个，轮到哪个位置就打哪个，赢输合起来显示</span></li><li><b>v2.1.6</b><span>修复了 iPhone 主屏幕 App 里老虎机、21点等页面底部被挡住的问题；雷神之锤小幅改进</span></li><li><b>v2.1.5</b><span>新的牌背；百家乐、龙虎改成直接在 Imperial Club 牌桌上发牌：不再有荷官、牌靴和收牌盒，牌滑到桌上的牌位后柔软地翻开；路单一直显示，不再翻转；最低限额印在桌面左上角，颜色跟着限额等级；中奖播报放在牌桌右下角，一次最多 4 位；版面重新排过；小幅改进</span></li><li><b>v2.1.4</b><span>手机主屏幕 App 里大厅一直显示到屏幕最底部；顶部的 Imperial Club 名字完整显示</span></li><li><b>v2.1.3</b><span>顶部的 Imperial Club 名字不再被余额挡住；手机主屏幕 App 里大厅下方不再空一截，显示到屏幕底部</span></li><li><b>v2.1.2</b><span>扑克牌背面换成黑金 Imperial Club 新设计；百家乐、龙虎的「最后一局」切牌卡也换上新设计</span></li><li><b>v2.1.1</b><span>小幅改进</span></li><li><b>v2.1.0</b><span>管理员的收件箱按玩家列出留言，每个玩家一个对话框，可以直接在里面回复；新留言进来时弹出提示并响铃，收件箱显示红点</span></li><li><b>v2.0.17</b><span>手机主屏幕 App 里，菜单、收件箱、账号、管理、商场等页面的最上面往下移，不再被时间和信号栏挡住</span></li><li><b>v2.0.16</b><span>「联系管理员」改成收件箱里单独的对话页面，像聊天一样看你的留言和管理员的回复</span></li><li><b>v2.0.15</b><span>21点改成 2 张桌子，都是 5–200；大厅的桌子右上角也显示最低限额</span></li><li><b>v2.0.14</b><span>小幅改进</span></li><li><b>v2.0.13</b><span>收件箱可以直接留言给管理员，管理员会回复到收件箱；管理页新增「留言」分页；大厅的游戏分页可以用手指滑动选择，也可以在桌子列表上左右滑动切换；充值页普通配套也放上 1000 NN；打开 app 时的加载文字改成「正在加载…」</span></li><li><b>v2.0.12</b><span>百家乐 1–6 桌、龙虎 1–2 桌改成 5–200，百家乐 7–8 桌、龙虎 3–4 桌改成 10–500，每局合计最多下注 1,000；21点增加到 4 张桌子（1–2 桌 5–200，3–4 桌 10–500）；百家乐、龙虎开牌后马上可以下一局下注，不再卡住等收牌</span></li><li><b>v2.0.11</b><span>新增 2000 NN 配套（送 3%）；充值页分成推荐配套和普通配套，普通配套一排三个；可以自定义充值金额，同样送 3%</span></li><li><b>v2.0.10</b><span>充值配套格子统一大小，1000 NN 放在最上面并标上「推荐」</span></li><li><b>v2.0.9</b><span>打开 app 时等大厅路单都出来才进入；百家乐、龙虎、21点的加载画面改成和老虎机一样的样式</span></li><li><b>v2.0.8</b><span>新增充值配套 1000 NN，送 5%；百家乐、龙虎、21点换上新的加载画面，进桌时等路单出来才进入</span></li><li><b>v2.0.7</b><span>账号、管理、代理、收件箱、商场页面统一成玻璃风格；账号页重新排版，充值和提款并排；管理页分页按钮固定大小</span></li><li><b>v2.0.6</b><span>「增加筹码」改名「充值」，充值页面拿掉订单记录；新增提款：填要提的 CC 和 TNG 电话号码，发给管理员处理；管理页新增提款分页</span></li><li><b>v2.0.5</b><span>管理员可开启手机通知，app 关着也会收到新订单提醒；管理页订单默认折叠，点开看详情</span></li><li><b>v2.0.4</b><span>充值改成选配套：50 / 100 / 200 / 500 NN，每个都送 3%；付款后上传截图发送订单，管理员收到通知马上处理</span></li><li><b>v2.0.3</b><span>大厅顶部加上 Imperial Club 名字和图标</span></li><li><b>v2.0.2</b><span>百家乐、龙虎也加入加载画面</span></li><li><b>v2.0.1</b><span>进入 21点时加入加载画面；牌桌倒数改成平滑走动；菜单新增「检查更新」，有新版本时顶部会提示；多人同时玩老虎机更顺畅</span></li><li><b>v2.0.0</b> <i class="vmaj">大改版</i><span>全新现代玻璃风格：大厅、牌桌、加载画面统一换新；水晶筹码；毛玻璃下注区，赢的一格有金色光圈，停止下注时下注区变暗</span></li><li><b>v1.7.8</b><span>每次进入老虎机都有约 1.5 秒的加载画面；大小老虎改成橘色</span></li><li><b>v1.7.7</b><span>龙虎中间的「和 / 同花和」恢复原来的样子，「同花和 50:1」不再被切掉</span></li><li><b>v1.7.6</b><span>下注区改成毛玻璃；赢的下注格有金色光圈；龙虎恢复红龙金虎</span></li><li><b>v1.7.5</b><span>加载画面和牌桌也换成玻璃风格；停止下注时下注区会暗下去</span></li><li><b>v1.7.4</b><span>全新水晶筹码</span></li><li><b>v1.7.3</b><span>限额标签和新的圆角边框对齐</span></li><li><b>v1.7.2</b><span>加载出错时只留「重试」按钮</span></li><li><b>v1.7.1</b><span>老虎机转轮里去掉了横线</span></li><li><b>v1.7.0</b><span>全新现代玻璃风格（老虎机保持原样）；在大厅时不再显示「大厅」按钮</span></li><li><b>v1.6.17</b><span>三架雷神之锤各自记住自己的盘面、下注和赢取</span></li><li><b>v1.6.16</b><span>老虎机上方的雷神插画会动了（高清）</span></li><li><b>v1.6.15</b><span>「买免费旋转」按钮加了闪光特效</span></li><li><b>v1.6.14</b><span>进老虎机时加了雷神加载画面</span></li><li><b>v1.6.13</b><span>老虎机第一次旋转不用再等</span></li><li><b>v1.6.12</b><span>大厅游戏分页按钮移到广告下面</span></li><li><b>v1.6.11</b><span>雷神之锤大奖动画更清晰</span></li><li><b>v1.6.10</b><span>小幅改进</span></li><li><b>v1.6.9</b><span>雷神之锤大奖换上新的雷神动画</span></li><li><b>v1.6.8</b><span>老虎机在 iPhone 主屏幕 App 里也能一个画面放得下</span></li><li><b>v1.6.7</b><span>小幅改进</span></li><li><b>v1.6.6</b><span>小幅改进</span></li><li><b>v1.6.5</b><span>新增加载画面</span></li><li><b>v1.6.4</b><span>雷神之锤画面改进</span></li><li><b>v1.6.3</b><span>雷神之锤画面改进</span></li><li><b>v1.6.2</b><span>小幅改进</span></li><li><b>v1.6.1</b><span>雷神之锤新画面</span></li><li><b>v1.6.0</b><span>雷神之锤改成金银边框新风格：大标题、雷暴背景、格子转轮、金色旋转大圆钮；换上新的宝石和闪电图案；「买免费旋转」移到标题下方</span></li><li><b>v1.5.4</b><span>雷神之锤换上全新的符号图案（雷神之锤、护手、雷神之冠、闪电、五种宝石、雷电盾徽、雷球）；拿掉转轮下方的说明行，规则按钮融进画面右上角</span></li><li><b>v1.5.3</b><span>老虎机按钮移进机身里：上排显示余额、每局、赢，下排按钮，旋转大圆钮放在最下面正中间；每局的 − / + 改小；雷神画面放大</span></li><li><b>v1.5.2</b><span>21点加入投降：庄家确认没有 Blackjack 后，前两张牌时可以投降，退回一半下注（分牌后不能投降）</span></li><li><b>v1.5.1</b> <i class="vmaj">新游戏</i><span>新增老虎机：3 台雷神之锤（6×5 连环消除、雷球倍数、免费旋转、加注、买免费旋转），每局 0.5–20；每局由服务器开奖，下注同样先用 NN</span></li><li><b>v1.5.0</b> <i class="vmaj">新游戏</i><span>新增 21点（Blackjack）：1 张桌子，最多 5 位玩家同桌，牌桌是倾斜的立体桌面；服务器统一发牌和结算，Blackjack 赔 3 比 2，庄家 17 点停牌，可加倍、分牌；下注同样先用 NN</span></li><li><b>v1.4.9</b><span>大厅广告可以选「中英都播 / 只播中文 / 只播英文」；英文版改成直接内建（English 是单独打包好的页面，不再边显示边翻译，句子更通顺、切换更快）；打开更快：删掉用不到的旧游戏，页面小了一半，加载时显示 IMPERIAL CLUB 画面；抽佣 / 免佣改成按钮列左边的小开关（5% / ❌，点一下切换），筹码移到正中间；可以在菜单切换中文 / English；确认订单和找玩家加筹码时可以选赠送多少 %，按数量自动算成 NN，赠送的部分不算进盈亏；更新记录只有管理员看得到；大厅改版：左上方切换百家乐 / 龙虎，上方是 16:9 广告位；「重复」和「加倍」合成一个按钮（没下注时重复上局，有下注时加倍）；下注自动先用 NN；长按注码可以整堆拖到另一边；百家乐可选抽佣 / 免佣；百家乐 7、8 桌改成 5–500；免佣时龙宝换成大小老虎；新增收件箱；管理页可选日期看报表、设定每日本钱上限、发消息、设代理；代理可以邀请玩家成为下线（玩家同意后）并查看下线的盈亏、充值、退款</span></li><li><b>v1.4.8</b><span>VIP 大厅分成百家乐和龙虎两个页面，在大厅上方切换</span></li><li><b>v1.4.7</b><span>管理页写明是每日上限</span></li><li><b>v1.4.6</b><span>管理页的盈利数字改成绿色</span></li><li><b>v1.4.5</b><span>VIP 今日合计和累计输赢把 NN 也算进去，和报表一致</span></li><li><b>v1.4.4</b><span>商城商品可以一次放多张照片和视频，买了以后左右切换</span></li><li><b>v1.4.3</b><span>开牌后在荷官画面左下角播报这一局的赢家</span></li><li><b>v1.4.2</b><span>取消顶栏「＋」免费领 1,000 CC，「＋」改回打开增加筹码</span></li><li><b>v1.4.1</b><span>VIP 牌桌改由服务器统一开牌，开牌前 3.5 秒停止下注</span></li><li><b>v1.4.0</b><span>顶栏「＋」可以免费领 1,000 CC</span></li><li><b>v1.3.5</b><span>开牌更顺畅</span></li><li><b>v1.3.4</b><span>下注默认使用 NN，可以在牌桌下方切换成 CC</span></li><li><b>v1.3.3</b><span>小幅改进</span></li><li><b>v1.3.2</b><span>小幅改进</span></li><li><b>v1.3.1</b><span>小幅改进</span></li><li><b>v1.3.0</b> <i class="vmaj">大改版</i><span>新增蓝色 NN 筹码和 MP 积分：牌桌下方可以切换用 CC 或 NN 下注，NN 赢的钱会变成 CC；每累积下注 50 得 10 MP；商场可以用 MP 购买</span></li><li><b>v1.2.0</b> <i class="vmaj">大改版</i><span>百家乐增加到 8 桌、龙虎 4 桌，桌号改用数字；iPad 横屏、竖屏版面</span></li><li><b>v1.1.2</b><span>小幅改进</span></li><li><b>v1.1.1</b><span>小幅改进</span></li><li><b>v1.1.0</b> <i class="vmaj">大改版</i><span>修复了安全漏洞</span></li><li><b>v1.0.4</b><span>「增加筹码」可以一键保存二维码到相册，同一台手机也能付款</span></li><li><b>v1.0.3</b><span>管理页「找玩家」一定列出全部账号，不会漏人；换新的付款二维码</span></li><li><b>v1.0.2</b><span>提交订单后可以一键用 WhatsApp 通知管理员；右上角的「登录」文字也能点</span></li><li><b>v1.0.1</b><span>管理页一打开就列出全部玩家（两列、可筛选）；加 / 扣筹码用按钮切换，支持小数</span></li><li><b>v1.0.0</b> <i class="vmaj">首版</i><span>Imperial Club：VIP 百家乐 4 桌、龙虎 2 桌（荷官 8–13 号），只用筹码游玩，可多桌同时下注；账号、扫码充值与订单、商场、管理员面板</span></li></ol>
+    <ol class="vlist" id="vipVlist" hidden><li><b>v2.5.1</b><span>天穹钟塔、赤曜神坛：「已解锁」叠在名字画面下沿，去掉下面的提示文字；转轮在手机上放大；赤曜神坛边框重做</span></li><li><b>v2.5.0</b> <i class="vmaj">新游戏</i><span>新增两台老虎机：天穹钟塔和赤曜神坛，并排放在大厅（6×5 加顶部六扇门，同一图案够数量就消除掉落，连续消除逐扇开门，倍数和免费旋转），每局 0.4–5，有加载画面和大奖动画；天穹钟塔顶替埃及日蚀 2 号机</span></li><li><b>v2.4.1</b><span>赛博夜城：去掉转轮右下角多出来的圈和中间的错位；顶部画面和大奖动画在手机上正常播放，大奖动画最后一帧留到结束</span></li><li><b>v2.4.0</b> <i class="vmaj">新游戏</i><span>新增老虎机：赛博夜城（5×3，中间横线 3 连以上中奖，6 颗以上能量核心锁定重转，整行锁满另有奖金），每局 0.4–5，有加载画面和大奖动画；顶替埃及日蚀 3 号机，现在埃及日蚀有 2 台</span></li><li><b>v2.3.6</b><span>埃及日蚀赢钱时黑日发光的效果回来了</span></li><li><b>v2.3.5</b><span>埃及日蚀机器顶部换成会动的神庙日蚀画面</span></li><li><b>v2.3.4</b><span>埃及日蚀大奖画面换上阿努比斯动画：日蚀光环亮起，他张开双手</span></li><li><b>v2.3.3</b><span>进入埃及日蚀时加入加载画面；转轮转动时图案不再模糊</span></li><li><b>v2.3.2</b><span>埃及日蚀新增免费旋转：一局 3 只以上圣甲虫送 6 次，百搭列整轮保留；差一只圣甲虫时后面的转轮放慢发光；几条线中奖时一条一条亮出并显示各赢多少；新的埃及大奖画面</span></li><li><b>v2.3.1</b><span>埃及日蚀转轮会真的转动，一列一列从左到右停下</span></li><li><b>v2.3.0</b> <i class="vmaj">新游戏</i><span>新增老虎机：3 台埃及日蚀（6×5、7 条线，圣甲虫展开整列日蚀百搭），每局 0.4–5；每局由服务器开奖，下注同样先用 NN</span></li><li><b>v2.2.1</b></li><li><b>v2.2.0</b></li><li><b>v2.1.24</b></li><li><b>v2.1.23</b></li><li><b>v2.1.22</b></li><li><b>v2.1.21</b></li><li><b>v2.1.20</b></li><li><b>v2.1.19</b></li><li><b>v2.1.18</b></li><li><b>v2.1.17</b></li><li><b>v2.1.16</b><span>小幅改进</span></li><li><b>v2.1.15</b><span>关闭充值和提款</span></li><li><b>v2.1.14</b><span>提款金额可以有小数（最多两位，例如 100.50），「全部」也会连小数一起提</span></li><li><b>v2.1.13</b><span>点充值自定义金额、提款金额等输入框时，页面不再自动放大</span></li><li><b>v2.1.12</b><span>21点：庄家的牌全部发完、结果出来以后，余额才增加、才提示赢了多少（下注扣的筹码还是马上扣）</span></li><li><b>v2.1.11</b><span>再修手机主屏幕 App 底部被一截黑色挡住的问题：打开后画面会延伸到屏幕最底部</span></li><li><b>v2.1.10</b><span>修复了21点有时按了按钮画面不动的问题：按下后马上显示新的牌；网络不稳或 App 从后台回来时，牌桌也会自动跟上</span></li><li><b>v2.1.9</b><span>修复了手机主屏幕 App 里大厅下方被一截黑色挡住的问题（页面仍然不能放大）</span></li><li><b>v2.1.8</b><span>21点改成 6 张桌子，都是 5–200，每张 3 个位置；坐了几个位置，下面就并排显示几个位置的牌和下注，点一下切换；新开关「所有位置同时下注」（默认打开）：下一注，自己的每个位置都下一样的金额；大厅右上角的限额不再用牌子，直接印上「最低–最高」，颜色跟限额等级</span></li><li><b>v2.1.7</b><span>页面不能再用两指或双击放大；21点一个人最多可以坐 3 个位置：点空位再坐一个，点自己的位置切换要下注的那一个，轮到哪个位置就打哪个，赢输合起来显示</span></li><li><b>v2.1.6</b><span>修复了 iPhone 主屏幕 App 里老虎机、21点等页面底部被挡住的问题；雷神之锤小幅改进</span></li><li><b>v2.1.5</b><span>新的牌背；百家乐、龙虎改成直接在 Imperial Club 牌桌上发牌：不再有荷官、牌靴和收牌盒，牌滑到桌上的牌位后柔软地翻开；路单一直显示，不再翻转；最低限额印在桌面左上角，颜色跟着限额等级；中奖播报放在牌桌右下角，一次最多 4 位；版面重新排过；小幅改进</span></li><li><b>v2.1.4</b><span>手机主屏幕 App 里大厅一直显示到屏幕最底部；顶部的 Imperial Club 名字完整显示</span></li><li><b>v2.1.3</b><span>顶部的 Imperial Club 名字不再被余额挡住；手机主屏幕 App 里大厅下方不再空一截，显示到屏幕底部</span></li><li><b>v2.1.2</b><span>扑克牌背面换成黑金 Imperial Club 新设计；百家乐、龙虎的「最后一局」切牌卡也换上新设计</span></li><li><b>v2.1.1</b><span>小幅改进</span></li><li><b>v2.1.0</b><span>管理员的收件箱按玩家列出留言，每个玩家一个对话框，可以直接在里面回复；新留言进来时弹出提示并响铃，收件箱显示红点</span></li><li><b>v2.0.17</b><span>手机主屏幕 App 里，菜单、收件箱、账号、管理、商场等页面的最上面往下移，不再被时间和信号栏挡住</span></li><li><b>v2.0.16</b><span>「联系管理员」改成收件箱里单独的对话页面，像聊天一样看你的留言和管理员的回复</span></li><li><b>v2.0.15</b><span>21点改成 2 张桌子，都是 5–200；大厅的桌子右上角也显示最低限额</span></li><li><b>v2.0.14</b><span>小幅改进</span></li><li><b>v2.0.13</b><span>收件箱可以直接留言给管理员，管理员会回复到收件箱；管理页新增「留言」分页；大厅的游戏分页可以用手指滑动选择，也可以在桌子列表上左右滑动切换；充值页普通配套也放上 1000 NN；打开 app 时的加载文字改成「正在加载…」</span></li><li><b>v2.0.12</b><span>百家乐 1–6 桌、龙虎 1–2 桌改成 5–200，百家乐 7–8 桌、龙虎 3–4 桌改成 10–500，每局合计最多下注 1,000；21点增加到 4 张桌子（1–2 桌 5–200，3–4 桌 10–500）；百家乐、龙虎开牌后马上可以下一局下注，不再卡住等收牌</span></li><li><b>v2.0.11</b><span>新增 2000 NN 配套（送 3%）；充值页分成推荐配套和普通配套，普通配套一排三个；可以自定义充值金额，同样送 3%</span></li><li><b>v2.0.10</b><span>充值配套格子统一大小，1000 NN 放在最上面并标上「推荐」</span></li><li><b>v2.0.9</b><span>打开 app 时等大厅路单都出来才进入；百家乐、龙虎、21点的加载画面改成和老虎机一样的样式</span></li><li><b>v2.0.8</b><span>新增充值配套 1000 NN，送 5%；百家乐、龙虎、21点换上新的加载画面，进桌时等路单出来才进入</span></li><li><b>v2.0.7</b><span>账号、管理、代理、收件箱、商场页面统一成玻璃风格；账号页重新排版，充值和提款并排；管理页分页按钮固定大小</span></li><li><b>v2.0.6</b><span>「增加筹码」改名「充值」，充值页面拿掉订单记录；新增提款：填要提的 CC 和 TNG 电话号码，发给管理员处理；管理页新增提款分页</span></li><li><b>v2.0.5</b><span>管理员可开启手机通知，app 关着也会收到新订单提醒；管理页订单默认折叠，点开看详情</span></li><li><b>v2.0.4</b><span>充值改成选配套：50 / 100 / 200 / 500 NN，每个都送 3%；付款后上传截图发送订单，管理员收到通知马上处理</span></li><li><b>v2.0.3</b><span>大厅顶部加上 Imperial Club 名字和图标</span></li><li><b>v2.0.2</b><span>百家乐、龙虎也加入加载画面</span></li><li><b>v2.0.1</b><span>进入 21点时加入加载画面；牌桌倒数改成平滑走动；菜单新增「检查更新」，有新版本时顶部会提示；多人同时玩老虎机更顺畅</span></li><li><b>v2.0.0</b> <i class="vmaj">大改版</i><span>全新现代玻璃风格：大厅、牌桌、加载画面统一换新；水晶筹码；毛玻璃下注区，赢的一格有金色光圈，停止下注时下注区变暗</span></li><li><b>v1.7.8</b><span>每次进入老虎机都有约 1.5 秒的加载画面；大小老虎改成橘色</span></li><li><b>v1.7.7</b><span>龙虎中间的「和 / 同花和」恢复原来的样子，「同花和 50:1」不再被切掉</span></li><li><b>v1.7.6</b><span>下注区改成毛玻璃；赢的下注格有金色光圈；龙虎恢复红龙金虎</span></li><li><b>v1.7.5</b><span>加载画面和牌桌也换成玻璃风格；停止下注时下注区会暗下去</span></li><li><b>v1.7.4</b><span>全新水晶筹码</span></li><li><b>v1.7.3</b><span>限额标签和新的圆角边框对齐</span></li><li><b>v1.7.2</b><span>加载出错时只留「重试」按钮</span></li><li><b>v1.7.1</b><span>老虎机转轮里去掉了横线</span></li><li><b>v1.7.0</b><span>全新现代玻璃风格（老虎机保持原样）；在大厅时不再显示「大厅」按钮</span></li><li><b>v1.6.17</b><span>三架雷神之锤各自记住自己的盘面、下注和赢取</span></li><li><b>v1.6.16</b><span>老虎机上方的雷神插画会动了（高清）</span></li><li><b>v1.6.15</b><span>「买免费旋转」按钮加了闪光特效</span></li><li><b>v1.6.14</b><span>进老虎机时加了雷神加载画面</span></li><li><b>v1.6.13</b><span>老虎机第一次旋转不用再等</span></li><li><b>v1.6.12</b><span>大厅游戏分页按钮移到广告下面</span></li><li><b>v1.6.11</b><span>雷神之锤大奖动画更清晰</span></li><li><b>v1.6.10</b><span>小幅改进</span></li><li><b>v1.6.9</b><span>雷神之锤大奖换上新的雷神动画</span></li><li><b>v1.6.8</b><span>老虎机在 iPhone 主屏幕 App 里也能一个画面放得下</span></li><li><b>v1.6.7</b><span>小幅改进</span></li><li><b>v1.6.6</b><span>小幅改进</span></li><li><b>v1.6.5</b><span>新增加载画面</span></li><li><b>v1.6.4</b><span>雷神之锤画面改进</span></li><li><b>v1.6.3</b><span>雷神之锤画面改进</span></li><li><b>v1.6.2</b><span>小幅改进</span></li><li><b>v1.6.1</b><span>雷神之锤新画面</span></li><li><b>v1.6.0</b><span>雷神之锤改成金银边框新风格：大标题、雷暴背景、格子转轮、金色旋转大圆钮；换上新的宝石和闪电图案；「买免费旋转」移到标题下方</span></li><li><b>v1.5.4</b><span>雷神之锤换上全新的符号图案（雷神之锤、护手、雷神之冠、闪电、五种宝石、雷电盾徽、雷球）；拿掉转轮下方的说明行，规则按钮融进画面右上角</span></li><li><b>v1.5.3</b><span>老虎机按钮移进机身里：上排显示余额、每局、赢，下排按钮，旋转大圆钮放在最下面正中间；每局的 − / + 改小；雷神画面放大</span></li><li><b>v1.5.2</b><span>21点加入投降：庄家确认没有 Blackjack 后，前两张牌时可以投降，退回一半下注（分牌后不能投降）</span></li><li><b>v1.5.1</b> <i class="vmaj">新游戏</i><span>新增老虎机：3 台雷神之锤（6×5 连环消除、雷球倍数、免费旋转、加注、买免费旋转），每局 0.5–20；每局由服务器开奖，下注同样先用 NN</span></li><li><b>v1.5.0</b> <i class="vmaj">新游戏</i><span>新增 21点（Blackjack）：1 张桌子，最多 5 位玩家同桌，牌桌是倾斜的立体桌面；服务器统一发牌和结算，Blackjack 赔 3 比 2，庄家 17 点停牌，可加倍、分牌；下注同样先用 NN</span></li><li><b>v1.4.9</b><span>大厅广告可以选「中英都播 / 只播中文 / 只播英文」；英文版改成直接内建（English 是单独打包好的页面，不再边显示边翻译，句子更通顺、切换更快）；打开更快：删掉用不到的旧游戏，页面小了一半，加载时显示 IMPERIAL CLUB 画面；抽佣 / 免佣改成按钮列左边的小开关（5% / ❌，点一下切换），筹码移到正中间；可以在菜单切换中文 / English；确认订单和找玩家加筹码时可以选赠送多少 %，按数量自动算成 NN，赠送的部分不算进盈亏；更新记录只有管理员看得到；大厅改版：左上方切换百家乐 / 龙虎，上方是 16:9 广告位；「重复」和「加倍」合成一个按钮（没下注时重复上局，有下注时加倍）；下注自动先用 NN；长按注码可以整堆拖到另一边；百家乐可选抽佣 / 免佣；百家乐 7、8 桌改成 5–500；免佣时龙宝换成大小老虎；新增收件箱；管理页可选日期看报表、设定每日本钱上限、发消息、设代理；代理可以邀请玩家成为下线（玩家同意后）并查看下线的盈亏、充值、退款</span></li><li><b>v1.4.8</b><span>VIP 大厅分成百家乐和龙虎两个页面，在大厅上方切换</span></li><li><b>v1.4.7</b><span>管理页写明是每日上限</span></li><li><b>v1.4.6</b><span>管理页的盈利数字改成绿色</span></li><li><b>v1.4.5</b><span>VIP 今日合计和累计输赢把 NN 也算进去，和报表一致</span></li><li><b>v1.4.4</b><span>商城商品可以一次放多张照片和视频，买了以后左右切换</span></li><li><b>v1.4.3</b><span>开牌后在荷官画面左下角播报这一局的赢家</span></li><li><b>v1.4.2</b><span>取消顶栏「＋」免费领 1,000 CC，「＋」改回打开增加筹码</span></li><li><b>v1.4.1</b><span>VIP 牌桌改由服务器统一开牌，开牌前 3.5 秒停止下注</span></li><li><b>v1.4.0</b><span>顶栏「＋」可以免费领 1,000 CC</span></li><li><b>v1.3.5</b><span>开牌更顺畅</span></li><li><b>v1.3.4</b><span>下注默认使用 NN，可以在牌桌下方切换成 CC</span></li><li><b>v1.3.3</b><span>小幅改进</span></li><li><b>v1.3.2</b><span>小幅改进</span></li><li><b>v1.3.1</b><span>小幅改进</span></li><li><b>v1.3.0</b> <i class="vmaj">大改版</i><span>新增蓝色 NN 筹码和 MP 积分：牌桌下方可以切换用 CC 或 NN 下注，NN 赢的钱会变成 CC；每累积下注 50 得 10 MP；商场可以用 MP 购买</span></li><li><b>v1.2.0</b> <i class="vmaj">大改版</i><span>百家乐增加到 8 桌、龙虎 4 桌，桌号改用数字；iPad 横屏、竖屏版面</span></li><li><b>v1.1.2</b><span>小幅改进</span></li><li><b>v1.1.1</b><span>小幅改进</span></li><li><b>v1.1.0</b> <i class="vmaj">大改版</i><span>修复了安全漏洞</span></li><li><b>v1.0.4</b><span>「增加筹码」可以一键保存二维码到相册，同一台手机也能付款</span></li><li><b>v1.0.3</b><span>管理页「找玩家」一定列出全部账号，不会漏人；换新的付款二维码</span></li><li><b>v1.0.2</b><span>提交订单后可以一键用 WhatsApp 通知管理员；右上角的「登录」文字也能点</span></li><li><b>v1.0.1</b><span>管理页一打开就列出全部玩家（两列、可筛选）；加 / 扣筹码用按钮切换，支持小数</span></li><li><b>v1.0.0</b> <i class="vmaj">首版</i><span>Imperial Club：VIP 百家乐 4 桌、龙虎 2 桌（荷官 8–13 号），只用筹码游玩，可多桌同时下注；账号、扫码充值与订单、商场、管理员面板</span></li></ol>
     <ol class="vlist" id="clubVlist"><li><b>v0.29.0</b> <i class="vmaj">大改版</i><span>VIP、账号、充值和商场搬到新 App「Imperial Club」；本 App 改回「俱乐部」，菜单里可以请我喝杯咖啡；筹码各面额不同颜色</span></li><li><b>v0.28.5</b><span>商场支持短视频；预览图模糊调整</span></li><li><b>v0.28.4</b><span>新增商场：用筹码购买图片，买了才能看大图</span></li><li><b>v0.28.3</b><span>付款后可在 App 里提交订单，确认后筹码自动到账；顶栏一直显示筹码；菜单按钮移到大厅左边</span></li><li><b>v0.28.2</b><span>改名 Imperial Club，换上新图标；新增 ☰ 菜单（公告、音乐、更新记录都在里面）；玩家账号：登录 / 注册、改昵称，筹码存在账号里</span></li><li><b>v0.28.1</b><span>咪牌时右上角显示咪牌倒计时</span></li><li><b>v0.28.0</b> <i class="vmaj">大改版</i><span>圣诞版：雪夜主题与圣诞装饰；百家乐新增 E、F 圣诞咪牌桌（雪儿、铃铃发牌），牌盖着发、自己咪牌；两则新公告；大厅百家乐 B、C 桌换新荷官，牌桌加收牌盒，名牌只显示名字，整个画面滑动换桌；联机页整合德州练习桌、开房按钮统一大小；限额牌新样式</span></li><li><b>v0.27.8</b><span>顶栏改成「公告」按钮，随时查看最新公告</span></li><li><b>v0.27.7</b><span>联机百家乐：荷官有了艺名，换班时从画面一侧走进走出；财神爷暂时下架</span></li><li><b>v0.27.6</b><span>修正部分画面一屏放不下</span></li><li><b>v0.27.5</b><span>更多老虎机可购买免费旋转；限额牌放大</span></li><li><b>v0.27.4</b><span>老虎机调整：更常中奖，起伏更小</span></li><li><b>v0.27.3</b><span>雷神之锤免费旋转更平稳</span></li><li><b>v0.27.2</b><span>洗牌时也能换桌</span></li><li><b>v0.27.1</b><span>联机换班恢复旧样式；各桌错开洗牌；路单稍后才记结果</span></li><li><b>v0.27.0</b> <i class="vmaj">大改版</i><span>牌桌限红</span></li><li><b>v0.26.8</b><span>十三张开局倒数、可取消准备</span></li><li><b>v0.26.7</b><span>修正荷官画面问题</span></li><li><b>v0.26.6</b><span>财神爷换新动画</span></li><li><b>v0.26.5</b><span>联机百家乐提示换位置</span></li><li><b>v0.26.4</b><span>换荷官不再遮挡画面</span></li><li><b>v0.26.3</b><span>修正荷官动画显示</span></li><li><b>v0.26.2</b><span>新荷官「财神爷」</span></li><li><b>v0.26.1</b><span>换荷官改在下一局</span></li><li><b>v0.26.0</b> <i class="vmaj">大改版</i><span>联机百家乐可选、换荷官</span></li><li><b>v0.25.0</b> <i class="vmaj">大改版</i><span>百家乐、龙虎全球同步牌桌</span></li><li><b>v0.24.3</b><span>荷官新发牌动作</span></li><li><b>v0.24.2</b><span>最后一局切牌卡</span></li><li><b>v0.24.1</b><span>荷官与桌面贴合</span></li><li><b>v0.24.0</b> <i class="vmaj">大改版</i><span>高清真人荷官回归</span></li><li><b>v0.23.0</b> <i class="vmaj">大改版</i><span>麻将新玩法「三人快打」；碰吃杠胡动画</span></li><li><b>v0.22.11</b><span>滚动公告</span></li><li><b>v0.22.10</b><span>荷官暂时下桌，直接显示牌局</span></li><li><b>v0.22.9</b><span>荷官动画优化</span></li><li><b>v0.22.8</b><span>修正荷官画面</span></li><li><b>v0.22.7</b><span>荷官新动画；龙虎新布局</span></li><li><b>v0.22.6</b><span>修正荷官闪烁</span></li><li><b>v0.22.5</b><span>百家乐牌面透视调整</span></li><li><b>v0.22.4</b><span>百家乐画面更大</span></li><li><b>v0.22.3</b><span>百家乐新牌桌造型</span></li><li><b>v0.22.2</b><span>牌桌对齐荷官；一屏放得下</span></li><li><b>v0.22.1</b><span>修正结算显示</span></li><li><b>v0.22.0</b> <i class="vmaj">大改版</i><span>新游戏「麻将」；十三张立体牌桌</span></li><li><b>v0.21.2</b><span>新增五位荷官</span></li><li><b>v0.21.1</b><span>荷官发牌动画；老虎机重绘</span></li><li><b>v0.21.0</b> <i class="vmaj">大改版</i><span>新游戏「十三张」</span></li><li><b>v0.20.2</b><span>收牌动画</span></li><li><b>v0.20.1</b><span>联机百家乐完整路单</span></li><li><b>v0.20.0</b><span>老虎机动画升级</span></li><li><b>v0.19.1</b><span>大奖动画优化</span></li><li><b>v0.19.0</b><span>老虎机中奖特效</span></li><li><b>v0.18.9</b><span>老虎机标题重做</span></li><li><b>v0.18.8</b><span>老虎机布局调整</span></li><li><b>v0.18.7</b><span>性能优化；德州摊牌显示牌型</span></li><li><b>v0.18.6</b><span>雷球动画</span></li><li><b>v0.18.5</b><span>金龙、雷神新动画</span></li><li><b>v0.18.4</b><span>金龙、雷神待机动画</span></li><li><b>v0.18.3</b><span>金龙、雷神奖励动画</span></li><li><b>v0.18.2</b><span>金龙、雷神动画</span></li><li><b>v0.18.1</b><span>龙腾财宝、雷神之锤重绘</span></li><li><b>v0.18.0</b> <i class="vmaj">大改版</i><span>新老虎机「雷神之锤」</span></li><li><b>v0.17.2</b><span>最后一局提醒</span></li><li><b>v0.17.1</b><span>爵士背景音乐；可加自己的歌</span></li><li><b>v0.17.0</b> <i class="vmaj">大改版</i><span>德州联机准备、发牌动画</span></li><li><b>v0.16.4</b><span>免费旋转按开始；修正转盘</span></li><li><b>v0.16.3</b><span>特殊玩法更易触发</span></li><li><b>v0.16.2</b><span>修正 iPhone 音量</span></li><li><b>v0.16.1</b><span>房间开始 / 暂停</span></li><li><b>v0.16.0</b> <i class="vmaj">大改版</i><span>背景音乐与新音效</span></li><li><b>v0.15.1</b><span>牛牛对子规则</span></li><li><b>v0.15.0</b> <i class="vmaj">大改版</i><span>真实录音音效</span></li><li><b>v0.14.9</b><span>音效重做</span></li><li><b>v0.14.8</b><span>洗牌显示调整</span></li><li><b>v0.14.7</b><span>修正联机百家乐</span></li><li><b>v0.14.6</b><span>清理旧代码</span></li><li><b>v0.14.5</b><span>龙虎路单配色</span></li><li><b>v0.14.4</b><span>修正结果公布时机</span></li><li><b>v0.14.3</b><span>龙虎新配色</span></li><li><b>v0.14.2</b><span>龙虎问路</span></li><li><b>v0.14.1</b><span>联机聊天</span></li><li><b>v0.14.0</b> <i class="vmaj">大改版</i><span>德州练习桌；联机合并入口</span></li><li><b>v0.13.0</b> <i class="vmaj">大改版</i><span>德州扑克联机房</span></li><li><b>v0.12.0</b> <i class="vmaj">大改版</i><span>联机房间</span></li><li><b>v0.11.1</b><span>牛牛对子；大厅排版</span></li><li><b>v0.11.0</b> <i class="vmaj">大改版</i><span>新老虎机「深海寻宝」</span></li><li><b>v0.10.0</b> <i class="vmaj">大改版</i><span>新游戏：龙虎、牛牛、水果转轮</span></li><li><b>v0.9.3</b><span>大厅显示洗牌过程</span></li><li><b>v0.9.2</b><span>发牌中可换桌</span></li><li><b>v0.9.1</b><span>滑动换桌更顺</span></li><li><b>v0.9.0</b> <i class="vmaj">大改版</i><span>新老虎机「宝石瀑布」</span></li><li><b>v0.8.10</b><span>加上版本号与更新记录</span></li><li><b>v0.8.9</b><span>金币锁定重转更易出金币，转动更久</span></li><li><b>v0.8.8</b><span>金币锁定更常出现，金币金额调低</span></li><li><b>v0.8.7</b><span>GRAND、MAJOR 数字滚动；大厅选机弹窗</span></li><li><b>v0.8.6</b><span>龙腾财宝中奖率提高；选机弹窗</span></li><li><b>v0.8.5</b><span>金币锁定由玩家旋转，空格有转轮效果</span></li><li><b>v0.8.4</b><span>老虎机直接选每局金额</span></li><li><b>v0.8.3</b><span>老虎机合并为系列；大奖动画 20 秒</span></li><li><b>v0.8.2</b><span>老虎机符号重绘为写实风格</span></li><li><b>v0.8.1</b><span>老虎机加速；大奖动画</span></li><li><b>v0.8.0</b> <i class="vmaj">大改版</i><span>新老虎机「龙腾财宝」：243 路、金币锁定、四级头奖</span></li><li><b>v0.7.2</b><span>老虎机自动旋转</span></li><li><b>v0.7.1</b><span>去掉重置 10,000 按钮</span></li><li><b>v0.7.0</b> <i class="vmaj">大改版</i><span>新游戏：德州扑克、老虎机；滑动换桌；大厅图标</span></li><li><b>v0.6.2</b><span>离开牌桌也照常开局并提示结果</span></li><li><b>v0.6.1</b><span>改名「俱乐部」；换牌靴动画与烧牌</span></li><li><b>v0.6.0</b> <i class="vmaj">大改版</i><span>黑金配色与新图标</span></li><li><b>v0.5.2</b><span>每个游戏加「重复」下注</span></li><li><b>v0.5.1</b><span>+100 万余额按钮；10k、100k 筹码</span></li><li><b>v0.5.0</b> <i class="vmaj">大改版</i><span>所有游戏统一界面；百家乐 4 桌；新游戏三张牌</span></li><li><b>v0.4.4</b><span>修 iPhone 主屏幕底部被裁</span></li><li><b>v0.4.3</b><span>修 iPhone 主屏幕顶部被挡</span></li><li><b>v0.4.2</b><span>21点也从牌靴发牌；修主屏幕位置</span></li><li><b>v0.4.1</b><span>音效；发牌从牌靴飞出并翻牌；筹码居中</span></li><li><b>v0.4.0</b> <i class="vmaj">大改版</i><span>百家乐改成真人桌布局：下三路、问路、龙宝、完美对子</span></li><li><b>v0.3.1</b><span>百家乐改为 15 秒自动开局</span></li><li><b>v0.3.0</b> <i class="vmaj">大改版</i><span>做成可加到主屏幕的 App（离线可用）</span></li><li><b>v0.2.1</b><span>大厅显示路单、路单保存、洗牌按钮</span></li><li><b>v0.2.0</b> <i class="vmaj">大改版</i><span>重新布局：整个画面一屏不用滑动</span></li><li><b>v0.1.4</b><span>21点投降；路单移到上方；筹码栏固定底部</span></li><li><b>v0.1.3</b><span>下注处显示筹码叠；百家乐 30 秒自动开局</span></li><li><b>v0.1.2</b><span>轮盘加分注、街注、角注、线注；修竖屏比例</span></li><li><b>v0.1.1</b><span>百家乐不下注也可发牌，改为大路</span></li><li><b>v0.1.0</b> <i class="vmaj">大改版</i><span>首版：百家乐、21点、轮盘，虚拟筹码</span></li></ol>
     <p class="note" style="margin-top:10px">Music and sound credits and licences: tap the top right ♪ View.</p>
   </div></div>
@@ -3474,6 +3649,106 @@ html[lang="en"] .cy-load .cyl-title { font-size: clamp(28px, 9vw, 42px); letter-
       <table id="cyPayTable"></table>
     </div></div>
   </section>
+  <section id="v-sky" class="czv czsky" hidden>
+    <div class="cz-app">
+      <div class="cz-hero" aria-hidden="true">
+        <video class="cz-vid" src="art/sky/hero.mp4" poster="art/sky/hero-poster.webp" autoplay muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
+        <span class="cz-shade"></span>
+        <div class="cz-heading"><h2 class="cz-title">Sky Clocktower</h2><img class="cz-rule" src="art/sky/title-underline.svg" alt="" draggable="false"></div>
+      </div>
+      <div class="cz-prog"><span>Unlocked <b class="cz-n">0</b> / 6</span><span class="cz-fs"></span></div>
+      <div class="cz-frame cz-boardwrap">
+        <img class="cz-corner cz-c-tl" src="art/sky/frame-corner.svg" alt="" aria-hidden="true" draggable="false"><img class="cz-corner cz-c-tr" src="art/sky/frame-corner.svg" alt="" aria-hidden="true" draggable="false"><img class="cz-corner cz-c-bl" src="art/sky/frame-corner.svg" alt="" aria-hidden="true" draggable="false"><img class="cz-corner cz-c-br" src="art/sky/frame-corner.svg" alt="" aria-hidden="true" draggable="false"><div class="cz-doors" aria-hidden="true"></div>
+        <div class="cz-board" role="img" aria-label="Board of 6 columns and 5 rows, with six doors on top"></div>
+        <div class="cz-pop" aria-live="polite"></div>
+        <div class="cz-banner" hidden></div>
+      </div>
+      <div class="cz-frame cz-ctl">
+        <div class="cz-col">
+          <small>Bet</small>
+          <div class="cz-amt"><button class="cz-gb" type="button" data-step="-1" aria-label="Lower bet">−</button><span class="cz-betwrap"><button class="cz-count" type="button" aria-expanded="false">1</button><span class="bb-pop cz-betpop" hidden></span></span><button class="cz-gb" type="button" data-step="1" aria-label="Raise bet">+</button></div>
+          <span class="cz-autowrap">
+            <button class="cz-gb cz-key cz-auto" type="button" aria-expanded="false">Auto</button>
+            <span class="autopop cz-autopop" hidden>
+              <span class="note">Auto spin</span>
+              <button type="button" data-n="10">10 times</button><button type="button" data-n="25">25 times</button><button type="button" data-n="50">50 times</button><button type="button" data-n="100">100 times</button><button type="button" data-n="0">Until stopped</button>
+            </span>
+          </span>
+        </div>
+        <button class="cz-spin" type="button" aria-label="Spin"><span class="cz-spincap">Spin</span></button>
+        <div class="cz-col">
+          <small>Win</small>
+          <output class="cz-win">0</output>
+          <button class="cz-gb cz-key cz-speed" type="button" title="Spin speed" aria-label="Spin speed">1×</button>
+        </div>
+      </div>
+    </div>
+    <div class="sheet" id="rules-sk" hidden><div class="sheet-in" role="dialog" aria-label="Sky Clocktower rules">
+      <div class="sheet-head"><h3>Sky Clocktower</h3><span class="note">6 × 5 · six doors on top · tumbles · free spins</span><button class="iconbtn" type="button" data-close aria-label="Close">×</button></div>
+      <h4>How to win</h4>
+      <ul>
+        <li>The board has 6 columns and 5 rows and no lines: 8 or more of one picture anywhere on it win, and more of them pay more.</li>
+        <li>Every winning picture goes, the ones above fall down, new pictures fill the gaps and the board is counted again, until nothing wins.</li>
+        <li>Above each column is a chamber. The 1st, 4th, 7th, 10th, 13th and 16th tumble of a spin opens the next one, left to right; an open chamber gives its column a sixth cell that counts from then on. Closed chambers don't count. Every paid spin starts with all of them shut.</li>
+        <li><img class="art" src="art/sky/astrolabe-multiplier.webp" alt=""> Astrolabes carry a multiplier from ×2 to ×100 and count only on a spin that wins: all the multipliers on the board add up and multiply that spin's win.</li>
+        <li><img class="art" src="art/sky/bell-scatter.webp" alt=""> Tower bells: 4 or more in one spin give 10 free spins and win 3 × (4 bells), 5 × (5) or 100 × (6 or more) the bet.</li>
+        <li>In free spins 3 or more tower bells add 5 more. Open chambers and the tumble count carry on from spin to spin (starting all shut); on a spin that wins, its multipliers join the running multiplier, and every win from then on is multiplied by it.</li>
+        <li>One round wins at most 400 × the bet. Every round is drawn by the server and the chips are booked when it is drawn.</li>
+      </ul>
+      <h4>Pays (× the bet, 8–9 / 10–11 / 12 or more)</h4>
+      <table class="cz-pt"></table>
+    </div></div>
+  </section>
+  <section id="v-crimson" class="czv czcrim" hidden>
+    <div class="cz-app">
+      <div class="cz-hero" aria-hidden="true">
+        <video class="cz-vid" src="art/crimson/hero.mp4" poster="art/crimson/hero-poster.webp" autoplay muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
+        <span class="cz-shade"></span>
+        <div class="cz-heading"><h2 class="cz-title">Crimson Solstice</h2><small class="cz-sub">CRIMSON SOLSTICE</small><img class="cz-rule" src="art/crimson/underline.svg" alt="" draggable="false"></div>
+      </div>
+      <div class="cz-prog"><span>Unlocked <b class="cz-n">0</b> / 6</span><span class="cz-fs"></span></div>
+      <div class="cz-frame cz-boardwrap">
+        <div class="cz-doors" aria-hidden="true"></div>
+        <div class="cz-board" role="img" aria-label="Board of 6 columns and 5 rows, with six doors on top"></div>
+        <div class="cz-pop" aria-live="polite"></div>
+        <div class="cz-banner" hidden></div>
+      </div>
+      <div class="cz-frame cz-ctl">
+        <div class="cz-col">
+          <small>Bet</small>
+          <div class="cz-amt"><button class="cz-gb" type="button" data-step="-1" aria-label="Lower bet">−</button><span class="cz-betwrap"><button class="cz-count" type="button" aria-expanded="false">1</button><span class="bb-pop cz-betpop" hidden></span></span><button class="cz-gb" type="button" data-step="1" aria-label="Raise bet">+</button></div>
+          <span class="cz-autowrap">
+            <button class="cz-gb cz-key cz-auto" type="button" aria-expanded="false">Auto</button>
+            <span class="autopop cz-autopop" hidden>
+              <span class="note">Auto spin</span>
+              <button type="button" data-n="10">10 times</button><button type="button" data-n="25">25 times</button><button type="button" data-n="50">50 times</button><button type="button" data-n="100">100 times</button><button type="button" data-n="0">Until stopped</button>
+            </span>
+          </span>
+        </div>
+        <button class="cz-spin" type="button" aria-label="Spin"><span class="cz-spincap">Spin</span></button>
+        <div class="cz-col">
+          <small>Win</small>
+          <output class="cz-win">0</output>
+          <button class="cz-gb cz-key cz-speed" type="button" title="Spin speed" aria-label="Spin speed">1×</button>
+        </div>
+      </div>
+    </div>
+    <div class="sheet" id="rules-cs" hidden><div class="sheet-in" role="dialog" aria-label="Crimson Solstice rules">
+      <div class="sheet-head"><h3>Crimson Solstice</h3><span class="note">6 × 5 · six doors on top · tumbles · free spins</span><button class="iconbtn" type="button" data-close aria-label="Close">×</button></div>
+      <h4>How to win</h4>
+      <ul>
+        <li>The board has 6 columns and 5 rows and no lines: 9 or more of one picture anywhere on it win, and more of them pay more.</li>
+        <li>Every winning picture goes, the ones above fall down, new pictures fill the gaps and the board is counted again, until nothing wins.</li>
+        <li>Above each column is a gate. The 1st, 4th, 7th, 10th, 13th and 16th tumble of a spin opens the next one, left to right; an open gate gives its column a sixth cell that counts from then on. Closed gates don't count. Every paid spin starts with all of them shut.</li>
+        <li><img class="art" src="art/crimson/thunder-drum.webp" alt=""> Thunder drums carry a multiplier from ×2 to ×100 and count only on a spin that wins: all the multipliers on the board add up and multiply that spin's win.</li>
+        <li><img class="art" src="art/crimson/fire-talisman.webp" alt=""> Fire talismans: 4 or more in one spin give 10 free spins and win 3 × (4 talismans), 5 × (5) or 100 × (6 or more) the bet.</li>
+        <li>In free spins 3 or more fire talismans add 5 more. Open gates and the tumble count carry on from spin to spin (starting all shut); on a spin that wins, its multipliers join the running multiplier, and every win from then on is multiplied by it.</li>
+        <li>One round wins at most 400 × the bet. Every round is drawn by the server and the chips are booked when it is drawn.</li>
+      </ul>
+      <h4>Pays (× the bet, 9–10 / 11–12 / 13 or more)</h4>
+      <table class="cz-pt"></table>
+    </div></div>
+  </section>
 </main>
 
 <script>
@@ -3509,7 +3784,9 @@ html[lang="en"] .cy-load .cyl-title { font-size: clamp(28px, 9vw, 42px); letter-
   const BW_CLIPS = {
     thor: { a: "art/thor-win/hd-strike.mp4", i: "art/thor-win/hd-idle.mp4", still: "art/thor-win/hd-still.webp", zap: [2.1, 2.6] },   // the rings at his hands, then the lightning (v1.6.9 clip, first 1 s cut)
     egypt: { a: "art/egypt/win.mp4", i: null, still: "art/egypt/win-still.webp", zap: [] },
-    cyber: { a: "art/cyber/win.mp4", i: null, still: "art/cyber/win-still.webp", zap: [], wd: true },   // v2.4.0: plays once, never loops; v2.4.1: its last frame stays to the end, like 埃及日蚀
+    cyber: { a: "art/cyber/win.mp4", i: null, still: "art/cyber/win-still.webp", zap: [], wd: true },
+    sky: { a: "art/sky/win.mp4", i: null, still: "art/sky/win-still.webp", zap: [], wd: true },   // v2.5.0: the tower bell swings and rings, once; its last frame stays
+    crimson: { a: "art/crimson/win.mp4", i: null, still: "art/crimson/win-still.webp", zap: [], wd: true },   // v2.5.0: 祝融 raises the fire talisman, once; its last frame stays   // v2.4.0: plays once, never loops; v2.4.1: its last frame stays to the end, like 埃及日蚀
   };
   const bwhs = {};
   function bwHero(theme) {
@@ -3589,7 +3866,7 @@ html[lang="en"] .cy-load .cyl-title { font-size: clamp(28px, 9vw, 42px); letter-
     return new Promise((resolve) => {
       const ov = $("#bigwin"), cv = ov.querySelector("canvas.bw-coins"), g = cv.getContext("2d"), amtEl = ov.querySelector(".bw-amt");
       ov.dataset.character = character || ""; ov.dataset.theme = theme || character || "";
-      const hero = ov.dataset.theme === "thor" || ov.dataset.theme === "egypt" || ov.dataset.theme === "cyber";   // v1.6.4: Thor (v2.3.4: and Anubis) fills the screen behind; the words and the money stay in the bottom third
+      const hero = ["thor", "egypt", "cyber", "sky", "crimson"].includes(ov.dataset.theme);   // v1.6.4: Thor (v2.3.4: and Anubis) fills the screen behind; the words and the money stay in the bottom third
       const heroT = ov.dataset.theme;
       const sprite = ov.querySelector(".bw-character .slot-sprite");
       sprite.className = character ? "slot-sprite " + character : "slot-sprite";
@@ -4158,7 +4435,8 @@ html[lang="en"] .cy-load .cyl-title { font-size: clamp(28px, 9vw, 42px); letter-
   }
 
   /* ---------- Navigation and sheets ---------- */
-  const VIEWS = ["lobby", "vip", "baccarat", "dt", "bj", "thor", "egypt", "cyber"];
+  const VIEWS = ["lobby", "vip", "baccarat", "dt", "bj", "thor", "egypt", "cyber", "sky", "crimson"];
+  const CZM = {};   // v2.5.0: 天穹钟塔 and 赤曜神坛 (filled in further down)
   const MACHINES = [], MACHINE_NAME = {};
 
   /* ---------- scrolling announcement (shown until closed; a new text shows again) ---------- */
@@ -4244,13 +4522,14 @@ html[lang="en"] .cy-load .cyl-title { font-size: clamp(28px, 9vw, 42px); letter-
     if (v === "vip" && S.view === "dt") vipTab("dt");
     if (v === "vip" && S.view === "baccarat") vipTab("bac");
     if (v === "vip" && S.view === "bj") vipTab("bj");
-    if (v === "vip" && (S.view === "thor" || S.view === "egypt" || S.view === "cyber")) vipTab("slot");
+    if (v === "vip" && (S.view === "thor" || S.view === "egypt" || S.view === "cyber" || CZM[S.view])) vipTab("slot");
     if (!VIEWS.includes(v)) v = "lobby";
-    if (APP_VIP && !["vip", "baccarat", "dt", "bj", "thor", "egypt", "cyber"].includes(v)) v = "vip";
-    if ((v === "bj" || v === "thor" || v === "egypt" || v === "cyber") && !APP_VIP) v = "lobby";
+    if (APP_VIP && !["vip", "baccarat", "dt", "bj", "thor", "egypt", "cyber", "sky", "crimson"].includes(v)) v = "vip";
+    if ((v === "bj" || v === "thor" || v === "egypt" || v === "cyber" || v === "sky" || v === "crimson") && !APP_VIP) v = "lobby";
     if (S.view === "thor" && v !== "thor" && typeof tnExit === "function") tnExit();
     if (S.view === "egypt" && v !== "egypt" && typeof egExit === "function") egExit();
     if (S.view === "cyber" && v !== "cyber" && typeof cyExit === "function") cyExit();
+    if (CZM[S.view] && v !== S.view) CZM[S.view].exit();
     if (S.view === "bj" && v !== "bj" && typeof bjExit === "function") bjExit();
     const prevView = S.view;
     if (prevView !== v && (prevView === "baccarat" || prevView === "dt") && typeof gLoadEnd === "function") gLoadEnd();
@@ -4260,12 +4539,17 @@ html[lang="en"] .cy-load .cyl-title { font-size: clamp(28px, 9vw, 42px); letter-
     document.documentElement.classList.toggle("on-thor", v === "thor");
     document.documentElement.classList.toggle("on-egypt", v === "egypt");
     document.documentElement.classList.toggle("on-cyber", v === "cyber");
-    { const ib = $("#hdrTnRules"); if (ib) ib.dataset.rules = v === "egypt" ? "rules-eg" : v === "cyber" ? "rules-cy" : "rules-tn"; }
-    if ((v === "thor" || v === "egypt" || v === "cyber") && APP_VIP) bwHero(v).load();
+    document.documentElement.classList.toggle("on-sky", v === "sky");
+    document.documentElement.classList.toggle("on-crimson", v === "crimson");
+    document.documentElement.classList.toggle("czon", v === "sky" || v === "crimson");
+    { const ib = $("#hdrTnRules"); if (ib) ib.dataset.rules = v === "egypt" ? "rules-eg" : v === "cyber" ? "rules-cy" : v === "sky" ? "rules-sk" : v === "crimson" ? "rules-cs" : "rules-tn"; }
+    if ((v === "thor" || v === "egypt" || v === "cyber" || v === "sky" || v === "crimson") && APP_VIP) bwHero(v).load();
     { const ev = $("#v-egypt .eg-vid"); if (ev) { if (v === "egypt") { ev.muted = true; const pp = ev.play(); if (pp && pp.catch) pp.catch(() => {}); } else ev.pause(); } }
     { const cv = $("#v-cyber .cy-vid"); if (cv) { if (v === "cyber") { cv.muted = true; const pp = cv.play(); if (pp && pp.catch) pp.catch(() => {}); } else cv.pause(); } }   // v2.4.0: the same for 赛博夜城   // v2.3.5: the top clip plays only at the machine   // fetch the big-win clips while the player is at the machine
+    ["sky", "crimson"].forEach((g) => { const zv = $("#v-" + g + " .cz-vid"); if (zv) { if (v === g) { zv.muted = true; const pp = zv.play(); if (pp && pp.catch) pp.catch(() => {}); } else zv.pause(); } });   // v2.5.0: the same for 天穹钟塔 and 赤曜神坛
     VIEWS.forEach((x) => { $("#v-" + x).hidden = x !== v; });
     if (v === "cyber") { const cv = $("#v-cyber .cy-vid"); [60, 700, 1800].forEach((ms) => setTimeout(() => { if (S.view === "cyber" && cv.paused) { cv.muted = true; const pp = cv.play(); if (pp && pp.catch) pp.catch(() => {}); } }, ms)); }   // v2.4.1: a play() asked while the machine was still hidden can be dropped: ask again once it shows
+    if (CZM[v]) { const zv = $("#v-" + v + " .cz-vid"); [60, 700, 1800].forEach((ms) => setTimeout(() => { if (S.view === v && zv.paused) { zv.muted = true; const pp = zv.play(); if (pp && pp.catch) pp.catch(() => {}); } }, ms)); }
     const navKey = MACHINES.includes(v) ? "slotseries" : ["room", "proom"].includes(v) ? "online" : v;
     $$(".nav button").forEach((b) => b.setAttribute("aria-current", b.dataset.go === navKey ? "true" : "false"));
     $(".homebtn").setAttribute("aria-current", String(v === (APP_VIP ? "vip" : "lobby")));
@@ -4290,6 +4574,7 @@ html[lang="en"] .cy-load .cyl-title { font-size: clamp(28px, 9vw, 42px); letter-
     if (v === "thor" && typeof tnEnter === "function") tnEnter();
     if (v === "egypt" && typeof egEnter === "function") egEnter();
     if (v === "cyber" && typeof cyEnter === "function") cyEnter();
+    if (CZM[v]) CZM[v].enter();
     if (v === "lobby" || v === "vip") renderLobby();
     // small chips at the VIP tables, the usual ones everywhere else
     chipRack((v === "baccarat" && bac.vip) || (v === "dt" && dt.vip) ? "vip" : "bank");
@@ -4561,7 +4846,7 @@ html[lang="en"] .cy-load .cyl-title { font-size: clamp(28px, 9vw, 42px); letter-
   $("#drVer").addEventListener("click", () => drClose(() => { $("#verSheet").hidden = false; }));
   /* update check: an installed app (desktop or phone) may stay open for days and keep the copy it saved,
      so it asks the website now and then whether a newer build is out, and 检查更新 clears the saved copy and reloads */
-  const APP_BUILD = "4b72253959eecec1d2";   // build_app.py writes the build's content hash here
+  const APP_BUILD = "54f51f83d8eecec1d2";   // build_app.py writes the build's content hash here
   let updBusy = false, updLast = 0;
   async function updLatest() {
     // ?clock= goes past the service worker straight to the website; no-store past the browser cache
@@ -9117,7 +9402,7 @@ html[lang="en"] .cy-load .cyl-title { font-size: clamp(28px, 9vw, 42px); letter-
     LINES: [[2, 2, 2, 2, 2, 2], [1, 1, 1, 1, 1, 1], [3, 3, 3, 3, 3, 3], [0, 0, 0, 0, 0, 0], [4, 4, 4, 4, 4, 4], [0, 1, 2, 3, 2, 1], [4, 3, 2, 1, 2, 3]],
     FS: 6, TRIG: 3,   // v2.3.2: 3+ scarabs give 6 free spins; wild columns stay wild through them
   };
-  const EG_STAKES = [0.4, 0.8, 1.2, 2.5, 5], EG_MACHINES = ["1", "2"];
+  const EG_STAKES = [0.4, 0.8, 1.2, 2.5, 5], EG_MACHINES = ["1"];   // v2.5.0: machine 2 made way for 天穹钟塔 (the server still takes 2, for pages not yet updated)
   const EG_PIC = { E: "eye-of-horus", A: "jade-ankh", R: "ruby-sun", O: "obelisk", M: "amethyst", S: "scarab-closed", W: "eclipse-wild" };
   const EG_NAME = EN ? { E: "Eye of Horus", A: "Jade Ankh", R: "Ruby Sun", O: "Obelisk", M: "Amethyst", S: "Scarab", W: "Eclipse Wild" } : { E: "荷鲁斯之眼", A: "翡翠生命之钥", R: "红宝石太阳徽", O: "方尖碑", M: "紫晶簇", S: "圣甲虫", W: "日蚀百搭" };
   const egSrc = (k) => "art/egypt/" + EG_PIC[k] + ".webp";
@@ -9840,6 +10125,473 @@ html[lang="en"] .cy-load .cyl-title { font-size: clamp(28px, 9vw, 42px); letter-
   }
   function cyExit() { if (cy.auto > 0) cy.auto = 0; cyLoadEnd(); if (!cy.spinning) cyKeep(); }
   if (/[?&]emu\b/.test(location.search)) window.__cy = { cy, cyLine, CYC };   // tests on the emulator only
+
+  /* ======================================================
+     天穹钟塔 / 赤曜神坛 (v2.5.0) — one machine each, side by side after 埃及日蚀 1 (天穹钟塔 in place of 埃及日蚀 2). Both
+     play the same 6 × 5 tumbling board with six doors on top. The server (Cloud Function cascadeSpin, functions/cascade.js)
+     takes the stake, deals the whole round and pays it in one go; it sends back every picture in the order it was dealt
+     and this page replays the round with the same engine (the code between the ENGINE markers is copied from
+     functions/cascade.js as it is): the board drops in → each tumble lights its winners, they go, the rest fall and new
+     ones drop in, a door opens on the 1st, 4th, 7th, 10th, 13th and 16th tumble → the multipliers add up → 4+ scatters
+     start the free spins.
+     ====================================================== */
+  /* ENGINE BEGIN (copied into index.html) */
+  const CCG = {
+    sky: {
+      // A 怀表 · B 望远镜 · C 罗盘 · D 沙漏 · E 红宝石 · F 欧泊 · G 齿轮 · S 塔铃 · M 星盘
+      N: [8, 10, 12],
+      W: { A: 9, B: 10, C: 11, D: 12, E: 13, F: 14, G: 15, S: 1.48, M: 1 },
+      FW: { A: 9, B: 10, C: 11, D: 12, E: 13, F: 14, G: 15, S: 1.4, M: 2 },
+      PAY: { A: [0.72, 1.81, 3.62], B: [0.36, 0.88, 2.19], C: [0.21, 0.44, 1.08], D: [0.15, 0.29, 0.72], E: [0.09, 0.21, 0.54], F: [0.05, 0.15, 0.36], G: [0.05, 0.09, 0.21] },
+      MV: [[2, 300], [3, 200], [4, 120], [5, 90], [6, 60], [8, 40], [10, 30], [12, 18], [15, 12], [20, 8], [25, 5], [50, 1.5], [100, 0.5]],
+    },
+    crimson: {
+      // A 风火轮 · B 三尖枪 · C 元宝 · D 红金法杖 · E 翡翠如意 · F 仙桃 · S 火符 · M 雷鼓
+      N: [9, 11, 13],
+      W: { A: 11, B: 12, C: 12.5, D: 13, E: 13.5, F: 14, S: 1.35, M: 1 },
+      FW: { A: 11, B: 12, C: 12.5, D: 13, E: 13.5, F: 14, S: 1.4, M: 2 },
+      PAY: { A: [0.99, 2.45, 4.91], B: [0.48, 1.24, 2.96], C: [0.26, 0.65, 1.56], D: [0.16, 0.4, 1.02], E: [0.11, 0.26, 0.65], F: [0.08, 0.16, 0.4] },
+      MV: [[2, 300], [3, 200], [4, 120], [5, 90], [6, 60], [8, 40], [10, 30], [12, 18], [15, 12], [20, 8], [25, 5], [50, 1.5], [100, 0.5]],
+    },
+  };
+  const CC_RULE = { COLS: 6, ROWS: 5, UNLOCK: [1, 4, 7, 10, 13, 16], FS: 10, FS_RE: 5, TRIG: 4, RE: 3, SCAT: { 4: 3, 5: 5, 6: 100 } };
+  const ccOpened = (drops) => CC_RULE.UNLOCK.filter((t) => drops >= t).length;
+  // G.N: how many of a picture pay its first, second and third prize
+  const ccPay = (G, k, n) => { const p = G.PAY[k], N = G.N; if (!p || n < N[0]) return 0; return n >= N[2] ? p[2] : n >= N[1] ? p[1] : p[0]; };
+  const ccMult = (code) => (code[0] === "M" ? +code.slice(1) || 0 : 0);
+  // one spin. draw() gives the next code; st = { opened, drops } (the doors as the spin starts; a paid spin starts at 0).
+  // Returns the steps to show: start = the first board, tumbles = [{ wins: {k: [n, pay]}, gone: [[col, row]…],
+  // opened, board }]; raw = the pays added up (× the bet, before multipliers); msum = the multipliers on the last board;
+  // scat = scatters on the last board (they never leave, so it is the most the spin showed).
+  function ccSpin(G, draw, st) {
+    const R = CC_RULE;
+    let opened = st.opened, drops = st.drops;
+    let cols = Array.from({ length: R.COLS }, (_, c) => Array.from({ length: R.ROWS + (c < opened ? 1 : 0) }, () => draw()));
+    const start = cols.map((c) => c.slice()), tumbles = [];
+    let raw = 0;
+    for (let guard = 0; guard < 200; guard++) {
+      const cnt = {};
+      cols.forEach((col) => col.forEach((x) => { if (G.PAY[x]) cnt[x] = (cnt[x] || 0) + 1; }));
+      const wins = {};
+      let w = 0;
+      for (const k of Object.keys(cnt).sort()) { const p = ccPay(G, k, cnt[k]); if (p) { wins[k] = [cnt[k], p]; w += p; } }
+      if (!w) break;
+      raw += w; drops++;
+      const was = opened; opened = ccOpened(drops);
+      const gone = [];
+      cols = cols.map((col, c) => {
+        const keep = [];
+        col.forEach((x, r) => { if (wins[x]) gone.push([c, r]); else keep.push(x); });
+        const want = R.ROWS + (c < opened ? 1 : 0);
+        while (keep.length < want) keep.push(draw());
+        return keep;
+      });
+      tumbles.push({ wins, gone, opened, newDoors: opened - was, board: cols.map((c) => c.slice()) });
+    }
+    let msum = 0, scat = 0;
+    cols.forEach((col) => col.forEach((x) => { msum += ccMult(x); if (x === "S") scat++; }));
+    return { start, tumbles, raw, msum, scat, opened, drops };
+  }
+  // a whole round from a list of spins' draws (or from a dealer): returns every spin's steps and the win (× the bet)
+  function ccRound(G, dealer) {
+    const out = [];
+    const first = ccSpin(G, dealer(0, false), { opened: 0, drops: 0 });
+    let win = first.raw * (first.raw && first.msum ? first.msum : 1);
+    const sp = first.scat >= CC_RULE.TRIG ? CC_RULE.SCAT[Math.min(first.scat, 6)] : 0;
+    win += sp;
+    out.push({ ...first, spinWin: win, scatPay: sp, acc: 0 });
+    let free = 0;
+    if (first.scat >= CC_RULE.TRIG) {
+      let left = CC_RULE.FS, acc = 0, st = { opened: 0, drops: 0 };
+      for (let i = 1; left > 0 && i < 500; i++) {
+        left--;
+        const draw = dealer(i, true);
+        if (!draw) break;
+        const s = ccSpin(G, draw, st);
+        st = { opened: s.opened, drops: s.drops };
+        if (s.raw && s.msum) acc += s.msum;
+        const sw = s.raw * (acc || 1);
+        win += sw;
+        const more = s.scat >= CC_RULE.RE ? CC_RULE.FS_RE : 0;
+        left += more;
+        free++;
+        out.push({ ...s, spinWin: sw, acc, more, left });
+      }
+    }
+    return { spins: out, win: Math.round(win * 100) / 100, free };
+  }
+  /* ENGINE END */
+  const CZ_DEMO = false;   // the test build turns this on with ?demo (rounds dealt on the phone, no money, no sign-in: for screenshots)
+  const CZ_STAKES = [0.4, 0.8, 1.2, 2.5, 5], CZ_CAP = 400;
+  const CZ_GAMES = {
+    sky: {
+      name: EN ? `Sky Clocktower` : "天穹钟塔", art: "art/sky/", load: "#czLoadSky", tile: "czt-sky", door: EN ? `chamber` : "钟室",
+      pic: { A: "pocket-watch", B: "telescope", C: "compass", D: "hourglass", E: "ruby", F: "opal", G: "gear", S: "bell-scatter", M: "astrolabe-multiplier" },
+      nm: EN ? { A: "Pocket Watch", B: "Telescope", C: "Compass", D: "Hourglass", E: "Ruby", F: "Opal", G: "Gear", S: "Tower Bell", M: "Astrolabe" } : { A: "怀表", B: "望远镜", C: "罗盘", D: "沙漏", E: "红宝石", F: "欧泊", G: "齿轮", S: "塔铃", M: "星盘" },
+      more: ["chamber-closed", "chamber-open", "spin-normal", "spin-pressed", "hero-poster", "backdrop"], svg: ["title-underline", "frame-corner", "unlock-progress-frame"],
+    },
+    crimson: {
+      name: EN ? `Crimson Solstice` : "赤曜神坛", art: "art/crimson/", load: "#czLoadCrim", tile: "czt-crim", door: EN ? `gate` : "神门",
+      pic: { A: "wind-fire-wheels", B: "three-prong-spear", C: "gold-ingot", D: "ruyi-staff", E: "jade-ruyi", F: "peach", S: "fire-talisman", M: "thunder-drum" },
+      nm: EN ? { A: "Wind-Fire Wheels", B: "Three-Pointed Spear", C: "Gold Ingot", D: "Red-Gold Staff", E: "Jade Ruyi", F: "Peach of Immortality", S: "Fire Talisman", M: "Thunder Drum" } : { A: "风火轮", B: "三尖枪", C: "元宝", D: "红金法杖", E: "翡翠如意", F: "仙桃", S: "火符", M: "雷鼓" },
+      more: ["gate-closed", "gate-open", "seal-normal", "seal-pressed", "hero-poster", "zhu-rong"], svg: ["frame", "underline"],
+    },
+  };
+  const czCode = (x) => typeof x === "string" && /^(?:[A-GS]|M\d{1,3})$/.test(x);
+  // the test build's rounds (?demo): dealt here like the server deals them; ?demo=fs starts free spins, ?demo=big adds multipliers
+  function czDemoDeal(game, bet) {
+    const G = CCG[game], qa = (location.search.match(/[?&]demo=(fs|big)\b/) || [])[1];
+    const pick = (w) => { const ks = Object.keys(w); let x = Math.random() * ks.reduce((a, k) => a + w[k], 0); for (const k of ks) if ((x -= w[k]) < 0) return k; return ks[0]; };
+    const mw = Object.fromEntries(G.MV.map((m) => [m[0], m[1]]));
+    for (let t = 0; ; t++) {
+      const lists = []; let force = qa ? 4 : 0;
+      const R = ccRound(G, (i, free) => {
+        const L = (lists[i] = []); let n = 0;
+        return () => {
+          let k = i === 0 && force > 0 && n < 30 && n % 7 === 3 ? (force--, "S") : pick(free ? G.FW : G.W);
+          if (qa === "big" && free && k !== "S" && Math.random() < 1 / 6) k = "M";
+          n++; const code = k === "M" ? "M" + pick(mw) : k; L.push(code); return code;
+        };
+      });
+      if (R.win <= CZ_CAP || t > 200) return { spins: lists, total: r2(Math.min(R.win, CZ_CAP) * bet), cost: bet, capped: R.win > CZ_CAP };
+    }
+  }
+  function czMachine(game) {
+    const C = CZ_GAMES[game], G = CCG[game], app = $("#v-" + game), q = (s) => app.querySelector(s);
+    const st = { bet: CZ_STAKES[0], speed: 1, auto: 0, spinning: false, nnIn: 0, paid: 0, cols: null, opened: 0, lives: 0, fs: false };
+    const KEY = "ic-cz-" + game;
+    try { const v = +localStorage.getItem(KEY + "-speed"); if ([1, 2, 3].includes(v)) st.speed = v; } catch (e) {}
+    const T = (ms) => (reduced ? Math.min(ms, 60) : ms / st.speed);
+    const src = (k) => C.art + C.pic[k[0]] + ".webp";
+    const have = () => { const d = acShow || acDoc; return d ? Math.max(0, +d.chips || 0) + Math.max(0, +d.nn || 0) : 0; };
+    const board = q(".cz-board"), doorRow = q(".cz-doors"), wrap = q(".cz-boardwrap"), msgEl = document.createElement("p"), winEl = q(".cz-win");
+    // cells[c][r]: column c (left to right), r 0–4 the board from the bottom up, r 5 the door above the column
+    const cells = Array.from({ length: CC_RULE.COLS }, () => []);
+    const mk = (cls) => {
+      const el = document.createElement("div"); el.className = cls;
+      const inn = document.createElement("span"); inn.className = "cz-in";
+      const img = document.createElement("img"); img.className = "cz-sym"; img.alt = ""; img.draggable = false;
+      const mv = document.createElement("span"); mv.className = "cz-mv"; mv.hidden = true;
+      inn.append(img, mv); el.appendChild(inn); return { el, inn, img, mv, k: null };
+    };
+    for (let r = CC_RULE.ROWS - 1; r >= 0; r--) for (let c = 0; c < CC_RULE.COLS; c++) { const x = mk("cz-cell"); board.appendChild(x.el); cells[c][r] = x; }
+    for (let c = 0; c < CC_RULE.COLS; c++) { const x = mk("cz-door"); doorRow.appendChild(x.el); cells[c][CC_RULE.ROWS] = x; }
+    const all = () => cells.flat();
+    function put(x, k) {
+      x.k = k || null;
+      if (!k) { x.img.removeAttribute("src"); x.img.alt = ""; x.mv.hidden = true; return; }
+      x.img.src = src(k); x.img.alt = C.nm[k[0]];
+      const m = ccMult(k); x.mv.hidden = !m; if (m) x.mv.textContent = "×" + m;
+    }
+    function setDoors(n, fresh) {
+      for (let c = 0; c < CC_RULE.COLS; c++) {
+        const d = cells[c][CC_RULE.ROWS].el, was = d.classList.contains("cz-open");
+        d.classList.toggle("cz-open", c < n);
+        if (fresh && c < n && !was && !reduced) { d.classList.remove("cz-unlock"); void d.offsetWidth; d.classList.add("cz-unlock"); }
+      }
+      st.opened = n; q(".cz-n").textContent = n;
+      if (fresh) { const p = q(".cz-prog"); p.classList.remove("cz-up"); void p.offsetWidth; p.classList.add("cz-up"); }
+    }
+    function clearWins() {
+      wrap.classList.remove("cz-dim");
+      all().forEach(({ el }) => el.classList.remove("cz-won", "cz-lit", "cz-gone"));
+      app.querySelectorAll(".cz-tag").forEach((e) => e.remove());
+    }
+    function paint(cols, opened) {
+      st.cols = cols.map((c) => c.slice()); clearWins(); setDoors(opened, false);
+      for (let c = 0; c < CC_RULE.COLS; c++) for (let r = 0; r <= CC_RULE.ROWS; r++) put(cells[c][r], cols[c][r]);
+    }
+    const pitch = () => Math.max(10, cells[0][0].el.getBoundingClientRect().top - cells[0][1].el.getBoundingClientRect().top);
+    function fall(x, rows, delay) {
+      if (reduced || !(rows > 0) || !x.inn.animate) return;
+      x.inn.animate([{ transform: "translateY(" + -(pitch() * rows) + "px)", opacity: 0.4 }, { transform: "none", opacity: 1 }], { duration: T(240 + rows * 45), delay: T(delay), easing: "cubic-bezier(.35, 1.3, .55, 1)", fill: "backwards" });
+    }
+    // a new board: the old pictures drop away, the new ones fall in column by column
+    async function dropOut() {
+      if (reduced) return;
+      clearWins(); board.classList.add("cz-out"); doorRow.classList.add("cz-out");
+      await sleep(T(240));
+    }
+    async function dropIn(cols, opened) {
+      board.classList.remove("cz-out"); doorRow.classList.remove("cz-out");
+      paint(cols, opened);
+      for (let c = 0; c < CC_RULE.COLS; c++) for (let r = 0; r < cols[c].length; r++) fall(cells[c][r], CC_RULE.ROWS + 1, c * 70 + r * 22);
+      SND.deal(); await sleep(T(560 + CC_RULE.COLS * 70));
+    }
+    function tag(x, text) {
+      const a = x.el.getBoundingClientRect(), w = wrap.getBoundingClientRect(), t = document.createElement("span");
+      t.className = "cz-tag"; t.textContent = text;
+      t.style.left = (a.left - w.left + a.width / 2) + "px"; t.style.top = (a.top - w.top + a.height / 2) + "px";
+      wrap.appendChild(t);
+    }
+    // one tumble: the winners light up with what they pay, go, the doors open, the rest fall and new pictures drop in
+    async function tumble(tb) {
+      const prev = st.cols, out = new Set(tb.gone.map(([c, r]) => c * 10 + r));
+      wrap.classList.add("cz-dim");
+      tb.gone.forEach(([c, r]) => cells[c][r].el.classList.add("cz-won"));
+      for (const k of Object.keys(tb.wins)) {
+        const mine = tb.gone.filter(([c, r]) => prev[c][r] === k).sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+        if (mine.length) tag(cells[mine[0][0]][mine[0][1]], C.nm[k] + " " + tb.wins[k][0] + " · +" + fmt(r2(tb.wins[k][1] * st.bet)));
+      }
+      SND.chip(); await sleep(T(st.auto ? 650 : 900));
+      tb.gone.forEach(([c, r]) => cells[c][r].el.classList.add("cz-gone"));
+      await sleep(T(280));
+      clearWins();
+      if (tb.newDoors > 0) { setDoors(tb.opened, true); SND.flip(); msg(msgEl, (EN ? `A ${C.door} opens · ${tb.opened} / 6` : "打开一扇" + C.door + " · " + tb.opened + " / 6")); await sleep(T(420)); }
+      for (let c = 0; c < CC_RULE.COLS; c++) {
+        const kept = []; prev[c].forEach((k, r) => { if (!out.has(c * 10 + r)) kept.push(r); });
+        const now = tb.board[c], fresh = now.length - kept.length;
+        for (let r = 0; r <= CC_RULE.ROWS; r++) {
+          const x = cells[c][r]; put(x, now[r]);
+          if (r >= now.length) continue;
+          fall(x, r < kept.length ? kept[r] - r : fresh, r < kept.length ? 0 : 60 + (r - kept.length) * 40);
+        }
+      }
+      st.cols = tb.board.map((c) => c.slice());
+      SND.deal(); await sleep(T(520));
+    }
+    function lightAll(k) { let n = 0; for (let c = 0; c < CC_RULE.COLS; c++) for (let r = 0; r <= CC_RULE.ROWS; r++) { const x = cells[c][r]; if (x.k && x.k[0] === k && (r < CC_RULE.ROWS || c < st.opened)) { x.el.classList.add("cz-lit"); n++; } } if (n) wrap.classList.add("cz-dim"); return n; }
+    const banner = (big, small) => { const b = q(".cz-banner"); b.innerHTML = "<b>" + big + "</b>" + (small ? "<span>" + small + "</span>" : ""); b.hidden = false; b.classList.remove("cz-popin"); void b.offsetWidth; b.classList.add("cz-popin"); };
+    function bannerWait(ms) {
+      return new Promise((res) => {
+        const b = q(".cz-banner"); let done = false;
+        const end = () => { if (done) return; done = true; b.removeEventListener("click", end); b.hidden = true; res(); };
+        b.addEventListener("click", end); setTimeout(end, T(ms));
+      });
+    }
+    function pop(text) { const p = q(".cz-pop"); p.textContent = text; p.classList.remove("cz-show"); void p.offsetWidth; p.classList.add("cz-show"); }
+    function add(a) {
+      if (!(a > 0)) return;
+      if (acShow) {
+        const nnBack = Math.min(st.nnIn, a); st.nnIn = r2(st.nnIn - nnBack);
+        acShow.nn = r2((+acShow.nn || 0) + nnBack); acShow.chips = r2((+acShow.chips || 0) + a - nnBack);
+        acRender();
+        const c2 = $("#chips2"); if (c2) { c2.classList.remove("bump"); void c2.offsetWidth; c2.classList.add("bump"); }
+      }
+      st.paid = r2(st.paid + a); winEl.textContent = fmt(st.paid);
+    }
+    function fsLine(left, acc) { q(".cz-fs").textContent = (EN ? `Free spins ${left} left` : "免费旋转 剩 " + left + " 次") + (acc ? " · ×" + acc : ""); }
+    function render() {
+      const busy = st.spinning || st.auto > 0, i = CZ_STAKES.indexOf(st.bet), cnt = q(".cz-count");
+      cnt.textContent = fmt(st.bet); cnt.disabled = busy;
+      q('.cz-amt [data-step="-1"]').disabled = busy || i <= 0;
+      q('.cz-amt [data-step="1"]').disabled = busy || i >= CZ_STAKES.length - 1;
+      app.querySelectorAll(".cz-betpop button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.v === st.bet)));
+      const sp = q(".cz-spin");
+      sp.disabled = busy; sp.classList.toggle("cz-bonus", st.fs);
+      q(".cz-spincap").innerHTML = st.fs ? (EN ? `Free` : "免费") + "<small>" + (EN ? `${st.lives} left` : "剩 " + st.lives + " 次") + "</small>" : (EN ? `Spin` : "旋转") + "<small>" + fmt(st.bet) + "</small>";
+      const ab = q(".cz-auto");
+      ab.classList.toggle("cz-on", st.auto > 0);
+      ab.innerHTML = st.auto > 0 ? (EN ? `Stop` : "停止") + (st.auto === Infinity ? "" : "<small>" + (EN ? `${st.auto} left` : "剩 " + st.auto) + "</small>") : (EN ? `Auto` : "自动");
+      ab.disabled = !st.auto && st.spinning;
+      const sb = q(".cz-speed"); sb.textContent = st.speed + "×"; sb.classList.toggle("cz-on", st.speed > 1);
+    }
+    function warn(t) { msg(msgEl, '<span class="l">' + t + "</span>"); toast(t); }
+    function err(e) {
+      const m = String((e && e.message) || e);
+      const say = { chips: (EN ? `Not enough chips` : "筹码不够"), "vip closed": (EN ? `The VIP tables are closed for today` : "VIP 牌桌今日已关闭，明天再来"), unauthenticated: (EN ? `Please sign in` : "请先登录"), "sign in": (EN ? `Please sign in` : "请先登录") }[m];
+      warn(say || (EN ? `Something went wrong, the spin didn't happen. Please try again` : "出了点问题，这次没有旋转，请再试一次"));
+      if (!say) console.warn("cascadeSpin", e);
+    }
+    const randCols = () => Array.from({ length: CC_RULE.COLS }, () => Array.from({ length: CC_RULE.ROWS }, () => Object.keys(G.PAY)[rand(Object.keys(G.PAY).length)]));
+    // one spin of the replay: the board drops in, its tumbles play, the multipliers and scatters light up
+    async function playSpin(s, opened0, free, acc, first) {
+      if (!first) await dropOut();
+      await dropIn(s.start, opened0);
+      let raw = 0;
+      for (const tb of s.tumbles) {
+        await tumble(tb);
+        raw = r2(raw + Object.values(tb.wins).reduce((a, w) => a + w[1], 0));
+        msg(msgEl, (EN ? `Tumble ${s.tumbles.indexOf(tb) + 1} · +` : "第 " + (s.tumbles.indexOf(tb) + 1) + " 次消除 · +") + fmt(r2(raw * st.bet)));
+      }
+      if (s.raw && s.msum) {
+        lightAll("M"); SND.win();
+        pop(free ? (EN ? `Multiplier ×${acc}` : "累计倍数 ×" + acc) : "×" + s.msum);
+        await sleep(T(1300)); clearWins();
+      }
+      if (s.scat >= (free ? CC_RULE.RE : CC_RULE.TRIG)) { lightAll("S"); SND.thunder && SND.thunder(0.25); await sleep(T(900)); clearWins(); }
+    }
+    async function round() {
+      const demo = CZ_DEMO, cost = st.bet;
+      if (!demo) {
+        if (!acUser || !acDoc) { warn(EN ? `Please sign in` : "请先登录"); return false; }
+        if (VIP.closed) { err({ message: "vip closed" }); return false; }
+        if (have() < cost - 1e-9) { err({ message: "chips" }); return false; }
+      }
+      st.spinning = true; st.lives = 0; st.fs = false; render(); q(".cz-pop").classList.remove("cz-show"); app.classList.remove("cz-fs-on");
+      msg(msgEl, EN ? `Spinning…` : "旋转中…");
+      st.paid = 0; winEl.textContent = "0"; st.nnIn = 0;
+      if (!demo) {
+        const nnHave = Math.max(0, +acDoc.nn || 0), ccHave = Math.max(0, +acDoc.chips || 0);
+        st.nnIn = Math.min(nnHave, cost);
+        acShow = { nn: r2(nnHave - st.nnIn), chips: r2(ccHave - (cost - st.nnIn)) }; acRender();
+      }
+      SND.chip();
+      const out = dropOut();
+      let R;
+      const qa = /[?&]emu\b/.test(location.search) && window.__czQa ? { qa: window.__czQa } : {};
+      try { R = demo ? (await sleep(500), czDemoDeal(game, st.bet)) : await callCloud("cascadeSpin", { game, machine: "1", bet: st.bet, ...qa }, { timeout: 25000 }); }
+      catch (e) { await out; board.classList.remove("cz-out"); doorRow.classList.remove("cz-out"); if (!demo) { acShow = null; acRender(); } st.spinning = false; render(); err(e); return false; }
+      await out;
+      const total = r2(R.total);
+      const pay = (x) => { const a = Math.max(0, Math.min(r2(x * st.bet), r2(total - st.paid))); if (a > 0) add(a); return a; };
+      // replay the server's draws through the engine; anything it can't read shows a plain board and pays what the server paid
+      const spins = Array.isArray(R.spins) && R.spins.length && R.spins.length < 600 && R.spins.every((L) => Array.isArray(L) && L.length < 5000 && L.every(czCode)) ? R.spins : null;
+      let P = null;
+      if (spins) { try { P = ccRound(G, (i) => { const L = spins[i]; if (!L) return null; let n = 0; return () => (n < L.length ? L[n++] : "F"); }); } catch (e) { P = null; } }
+      const notes = [];
+      if (!P) await dropIn(randCols(), 0);
+      else {
+        const s0 = P.spins[0];
+        await playSpin(s0, 0, false, 0, true);
+        const base = pay(s0.spinWin - s0.scatPay);
+        if (base > 0) { pop("+" + fmt(base)); notes.push((EN ? `Spin +` : "旋转 +") + fmt(base)); }
+        if (P.free) {
+          const fs0 = pay(s0.scatPay);
+          await sleep(T(base > 0 ? 900 : 300));
+          banner(EN ? `Free spins` : "免费旋转", (EN ? `${s0.scat} × ${C.nm.S} · ${CC_RULE.FS} free spins` : s0.scat + " 个" + C.nm.S + " · " + CC_RULE.FS + " 次免费旋转") + (fs0 > 0 ? " · +" + fmt(fs0) : ""));
+          SND.win(); await bannerWait(st.auto ? 1600 : 2400);
+          app.classList.add("cz-fs-on"); st.fs = true;
+          let left = CC_RULE.FS, fsWon = fs0, opened = 0;
+          for (let i = 1; i < P.spins.length; i++) {
+            const s = P.spins[i];
+            left--; st.lives = left; render(); fsLine(left, s.acc - (s.raw && s.msum ? s.msum : 0));
+            msg(msgEl, EN ? `Free spin ${i}` : "第 " + i + " 次免费旋转");
+            await playSpin(s, opened, true, s.acc);
+            opened = s.opened;
+            const w = pay(s.spinWin); fsWon = r2(fsWon + w);
+            fsLine(left, s.acc);
+            if (w > 0) { pop("+" + fmt(w)); await sleep(T(700)); }
+            if (s.more) { left += s.more; st.lives = left; render(); banner(EN ? `+${s.more} free spins` : "再加 " + s.more + " 次", EN ? `${s.scat} × ${C.nm.S}` : s.scat + " 个" + C.nm.S); SND.win(); await bannerWait(st.auto ? 1200 : 1800); fsLine(left, s.acc); }
+            await sleep(T(260));
+          }
+          st.lives = 0; st.fs = false; render();
+          banner(EN ? `Free spins over` : "免费旋转结束", (EN ? `${P.free} spins · won +${fmt(fsWon)}` : P.free + " 次 · 共赢 +" + fmt(fsWon)) + (R.capped ? (EN ? ` · round limit reached` : " · 已达每局上限") : ""));
+          await bannerWait(st.auto ? 1400 : 2200);
+          app.classList.remove("cz-fs-on");
+          notes.push((EN ? `Free spins +` : "免费旋转 +") + fmt(fsWon));
+        }
+      }
+      { const left = r2(total - st.paid); if (left > 0) add(left); }
+      st.spinning = false; st.lives = 0; st.fs = false;
+      if (!demo) { acShow = null; acRender(); }
+      msg(msgEl, (notes.length ? notes.join(" · ") + " · " : (EN ? `No win · ` : "没有中奖 · ")) + net(r2(total - (+R.cost || cost))));
+      keep();
+      if (total > 0) {
+        delete app.dataset.fx; void app.offsetWidth; app.dataset.fx = "win";
+        SND.coins(total >= st.bet * 10 ? 3 : total >= st.bet * 2 ? 2 : 1);
+        if (total < st.bet * 20) SND.win();
+      }
+      if (total >= st.bet * 20) await bigWin(total, st.bet, st.speed, "", game);
+      render();
+      return true;
+    }
+    const spinBtn = q(".cz-spin");
+    spinBtn.addEventListener("click", () => { if (!st.auto && !st.spinning) round(); });
+    spinBtn.addEventListener("pointerdown", (e) => { if (!e.currentTarget.disabled) e.currentTarget.classList.add("cz-press"); });
+    ["pointerup", "pointerleave", "pointercancel"].forEach((t) => spinBtn.addEventListener(t, (e) => e.currentTarget.classList.remove("cz-press")));
+    q(".cz-speed").addEventListener("click", () => { st.speed = st.speed >= 3 ? 1 : st.speed + 1; try { localStorage.setItem(KEY + "-speed", st.speed); } catch (e) {} render(); });
+    // bet: − / + and a list of all stakes
+    (() => {
+      const pop = q(".cz-betpop"), amt = q(".cz-count"), busy = () => st.spinning || st.auto > 0;
+      const pick = (v) => { if (busy()) return; st.bet = v; SND.chip(); keep(); render(); };
+      CZ_STAKES.forEach((v) => {
+        const b = document.createElement("button"); b.type = "button"; b.dataset.v = v; b.textContent = fmt(v);
+        b.addEventListener("click", (e) => { e.stopPropagation(); pick(v); pop.hidden = true; amt.setAttribute("aria-expanded", "false"); });
+        pop.appendChild(b);
+      });
+      app.querySelectorAll(".cz-amt [data-step]").forEach((b) => b.addEventListener("click", () => { const i = CZ_STAKES.indexOf(st.bet); pick(CZ_STAKES[Math.max(0, Math.min(CZ_STAKES.length - 1, i + +b.dataset.step))]); }));
+      amt.addEventListener("click", (e) => { e.stopPropagation(); if (busy()) return; pop.hidden = !pop.hidden; amt.setAttribute("aria-expanded", String(!pop.hidden)); });
+      document.addEventListener("click", (e) => { if (!e.target.closest("#v-" + game + " .cz-betwrap")) pop.hidden = true; });
+    })();
+    // auto spin: a set number of spins (or until stopped); it stops when the chips run out, a spin fails, or you leave
+    (() => {
+      const btn = q(".cz-auto"), pop = q(".cz-autopop");
+      async function run(n) {
+        st.auto = n || Infinity; render();
+        while (st.auto > 0) {
+          if (S.view !== game) break;
+          if (!CZ_DEMO && have() < st.bet) { warn(EN ? `Not enough chips, auto spin stopped` : "筹码不够，自动旋转已停止"); break; }
+          if (!(await round())) break;
+          if (st.auto !== Infinity && st.auto > 0) st.auto--;
+          render();
+          if (st.auto > 0) await sleep(T(650));
+        }
+        st.auto = 0; render();
+      }
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (st.auto > 0) { st.auto = 0; render(); msg(msgEl, EN ? `Auto spin stopped` : "自动旋转已停止"); return; }
+        pop.hidden = !pop.hidden; btn.setAttribute("aria-expanded", String(!pop.hidden));
+      });
+      pop.querySelectorAll("button").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); pop.hidden = true; btn.setAttribute("aria-expanded", "false"); run(+b.dataset.n); }));
+      document.addEventListener("click", (e) => { if (!e.target.closest("#v-" + game + " .cz-autowrap")) pop.hidden = true; });
+    })();
+    // the pay table in the rules
+    $("#rules-" + (game === "sky" ? "sk" : "cs") + " .cz-pt").innerHTML = Object.keys(G.PAY).map((k) => '<tr><td><img class="art" src="' + src(k) + '" alt=""> ' + C.nm[k] + "</td><td>" + G.PAY[k].map(fmt).join(" / ") + "</td></tr>").join("");
+    // the machine keeps its board, stake and last win
+    const okCols = (b) => Array.isArray(b) && b.length === CC_RULE.COLS && b.every((c) => Array.isArray(c) && c.length >= CC_RULE.ROWS && c.length <= CC_RULE.ROWS + 1 && c.every(czCode));
+    function keep() { if (!st.cols) return; try { localStorage.setItem(KEY, JSON.stringify({ bet: st.bet, last: winEl.textContent, cols: st.cols, opened: st.opened })); } catch (e) {} }
+    (() => {
+      let k = {}; try { k = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
+      if (CZ_STAKES.includes(k.bet)) st.bet = k.bet;
+      winEl.textContent = typeof k.last === "string" ? k.last : "0";
+      const ok = okCols(k.cols), n = ok ? Math.max(0, Math.min(6, +k.opened || 0)) : 0;
+      paint(ok ? k.cols : randCols(), ok && k.cols.every((c, i) => c.length === CC_RULE.ROWS + (i < n ? 1 : 0)) ? n : 0);
+      render();
+    })();
+    window.addEventListener("pagehide", () => { if (!st.spinning) keep(); });
+    // size the cells from what is left on this screen: the board grows until the controls reach the bottom
+    function fit() {
+      if (app.hidden) return;
+      // the title picture keeps its size; the board starts at full width and gives way only as far as needed to fit one screen
+      ["--czh", "--czk", "--czt"].forEach((v) => app.style.removeProperty(v));
+      const m = app.closest("main"), ctl = q(".cz-ctl");
+      const room = () => ctl.getBoundingClientRect().top - wrap.getBoundingClientRect().bottom - 4 - Math.max(0, m.scrollHeight - m.clientHeight);
+      let cc = Math.max(34, Math.min(92, Math.floor((app.clientWidth * .97 - 22) / 6)));
+      app.style.setProperty("--cc", cc + "px");
+      for (let k = 0; k < 8; k++) {
+        const r = room();
+        if (r >= 0) break;
+        const want = Math.max(34, Math.floor(cc + r / 6.4));
+        if (want === cc) break;
+        cc = want; app.style.setProperty("--cc", cc + "px");
+      }
+    }
+    addEventListener("resize", () => { if (S.view === game) requestAnimationFrame(fit); });
+    addEventListener("orientationchange", () => setTimeout(() => { if (S.view === game) fit(); }, 300));
+    // wake cascadeSpin while the player looks at the machine; the server turns this call away (no such game)
+    let warmAt = 0;
+    function warm() { if (CZ_DEMO || !acUser || Date.now() - warmAt < 240000) return null; warmAt = Date.now(); return callCloud("cascadeSpin", { game: "warm" }, { timeout: 25000 }).catch(() => {}); }
+    acHooks.push((u) => { if (u && !app.hidden) warm(); });
+    // a loading screen on every visit, like the other machines': the pictures load and the server wakes behind it
+    let pics = false, loadEnd = () => {};
+    function enter() {
+      const jobs = [], w = warm();
+      if (!pics) {
+        pics = true;
+        Object.values(C.pic).concat(C.more).forEach((n) => jobs.push(slotPic(C.art + n + ".webp")));
+        C.svg.forEach((n) => jobs.push(slotPic(C.art + n + ".svg")));
+        ["menu", "info", "settings"].forEach((n) => jobs.push(slotPic("art/cyber/" + n + ".svg")));
+      }
+      if (w) jobs.push(w);
+      loadEnd = slotLoad($(C.load), jobs);
+      requestAnimationFrame(() => { fit(); render(); setTimeout(fit, 400); });
+    }
+    function exit() { if (st.auto > 0) st.auto = 0; loadEnd(); if (!st.spinning) keep(); }
+    // lobby: the two machines side by side, after 埃及日蚀 1
+    (() => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btile vip tntile " + C.tile;
+      b.innerHTML = '<span class="bt-head"><b>' + C.name + '</b></span><span class="tnt-art"></span><span class="tnt-st">' + fmt(CZ_STAKES[0]) + "–" + fmt(CZ_STAKES[CZ_STAKES.length - 1]) + "</span>";
+      b.addEventListener("click", () => { if (!CZ_DEMO && !vipReady()) return; go(game); });
+      const box = $("#vipSlot"); if (box) box.insertBefore(b, box.querySelector(".cytile"));
+    })();
+    return { st, enter, exit, render, fit, bigTest: () => { if (!st.spinning && !st.auto) bigWin(r2(st.bet * 300), st.bet, st.speed, "", game); } };
+  }
+  CZM.sky = czMachine("sky");
+  CZM.crimson = czMachine("crimson");
+  if (/[?&]emu\b/.test(location.search)) window.__cz = { CZM, CCG, CC_RULE, ccRound, ccSpin };   // tests on the emulator only
 
   /* ======================================================
      DRAGON TIGER — two tables, one card each side, K high, A low
