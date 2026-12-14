@@ -3,6 +3,7 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+  "埃及日蚀转轮会真的转动，一列一列从左到右停下": "Egypt Eclipse reels now really spin and stop column by column, left to right",
   "新增老虎机：3 台埃及日蚀（6×5、7 条线，圣甲虫展开整列日蚀百搭），每局 0.4–5；每局由服务器开奖，下注同样先用 NN": "New slot: 3 Egypt Eclipse machines (6×5, 7 lines, scarabs open whole columns of eclipse wilds), 0.4–5 a spin; every round is drawn by the server, and bets use NN first as usual",
   "圣甲虫展开整列日蚀百搭 · 7 条线从左到右": "Scarabs open whole columns of eclipse wilds · 7 lines, left to right",
   "六列五行盘面": "Board of 6 columns and 5 rows",

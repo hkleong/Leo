@@ -67,6 +67,8 @@ const menu = async (h, id) => { await hide(h); await h.click('#menuBtn'); await 
   const bal = () => h.evaluate(async () => { return null; });
   for (let i = 0; i < Number(process.env.N || 25); i++) {
     await h.click('#egSpin');
+    if (i === 0) { await h.waitForTimeout(450); await h.screenshot({ path: QA + 'eg_spinning.png' }); }
+    if (i === 1) { await h.waitForTimeout(1250); await h.screenshot({ path: QA + 'eg_stopping.png' }); }
     for (let k = 0; k < 200; k++) { if (await h.evaluate(() => !window.__eg.eg.spinning)) break; if (!shotWild && await h.evaluate(() => !!document.querySelector('#egBoard .eg-cell.fx'))) { shotWild = true; await h.screenshot({ path: QA + 'eg_wild.png' }); } await h.waitForTimeout(80); }
     if (await h.evaluate(() => !document.querySelector('#bigwin').hidden)) { await h.waitForTimeout(1200); await h.screenshot({ path: QA + 'eg_bigwin.png' }); await h.click('#bigwin'); await h.waitForTimeout(800); }
     const won = await h.evaluate(() => document.querySelectorAll('#egBoard .eg-cell.won').length);
