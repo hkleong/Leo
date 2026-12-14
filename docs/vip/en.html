@@ -123,6 +123,7 @@ html.booting body { visibility: hidden; }
 @keyframes tnbZap { 0%, 62%, 100% { opacity: 1; transform: none; } 64% { opacity: .25; } 66% { opacity: 1; transform: scale(1.25); } 69% { opacity: .4; } 72% { opacity: 1; transform: none; } }
 @keyframes tnbStar { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 40% { opacity: 1; transform: scale(1.15) rotate(45deg); } 60% { opacity: .9; transform: scale(.9) rotate(70deg); } 80% { opacity: 0; transform: scale(.3) rotate(90deg); } }
 @media (prefers-reduced-motion: reduce) { #v-thor .cabinet .tn-banner .tn-buy, #v-thor .tn-buy .tnb-zap, #v-thor .tn-buy .tnb-spark { animation: none; } }
+  .dr-cash, #acTopup, #acWithdraw, #addChips2, #paySheet, #wdSheet, .acp-btns { display: none !important; }
 </style>
 <script>
   (function (h) {
@@ -1867,6 +1868,102 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
 #v-thor .cabinet[data-bonus="jackpot"] .tn-bvid { animation: tnvflashbig 2s ease-out both; }
 @keyframes tnvflash { 0%, 100% { filter: none; } 14% { filter: brightness(1.6) saturate(1.2); } 55% { filter: brightness(1.2); } }
 @keyframes tnvflashbig { 0%, 100% { filter: none; transform: none; } 8% { filter: brightness(2.1); transform: translateX(-2px) scale(1.02); } 14% { filter: brightness(1.2); transform: translateX(2px) scale(1.02); } 20% { filter: brightness(1.9); transform: none; } 40% { filter: brightness(1.3); } }
+/* ---- v2.3.0: 埃及日蚀 (art/egypt: the designer's layered parts; frames and words are CSS / HTML) ---- */
+#v-egypt { --ec: 58px; --eg-light: #fff0b7; --eg-mid: #c7985f; --eg-dark: #5e4023; padding: 0 0 max(6px, env(safe-area-inset-bottom, 0px)); gap: 0; background: linear-gradient(160deg, #131c1d 0%, #070c0e 59%, #152021 100%); }
+#v-egypt .eg-app { flex: 1 0 auto; position: relative; width: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; align-items: stretch; color: #f8eee0; container-type: inline-size; }
+#v-egypt .eg-hero { position: relative; isolation: isolate; overflow: hidden; height: clamp(96px, 32.6cqw, 182px); background: #211911; border-bottom: 1px solid #c7985f88; }
+#v-egypt .eg-hero > img { position: absolute; display: block; pointer-events: none; user-select: none; }
+#v-egypt .eg-scenery { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; }
+#v-egypt .eg-eclipse { width: 27%; left: 53.5%; top: 34%; transform: translate(-50%, -50%); animation: egHalo 6s ease-in-out infinite; }
+#v-egypt .eg-shade { position: absolute; inset: 0; background: linear-gradient(90deg, #080605a0 0%, #0806054a 40%, transparent 67%), linear-gradient(0deg, #0806058c, transparent 30%); pointer-events: none; }
+#v-egypt .eg-guardian { height: 112%; max-width: 46%; right: -2.6%; bottom: -10%; object-fit: contain; object-position: right bottom; transform-origin: 80% 100%; }
+#v-egypt .eg-heading { position: absolute; left: 5.4%; top: 50%; transform: translateY(-46%); width: 50%; z-index: 2; }
+#v-egypt .eg-title { margin: 0; white-space: nowrap; color: #f9d890; font-family: "Noto Serif CJK SC", "Noto Serif SC", "Songti SC", "STSong", serif; font-weight: 900; font-size: clamp(30px, 11.5cqw, 64px); letter-spacing: -.04em; line-height: 1.08; transform: skew(-7deg); filter: drop-shadow(0 .04em 0 #8f4717) drop-shadow(0 .10em 2px #1e0f08c0); }
+@supports ((background-clip: text) or (-webkit-background-clip: text)) { #v-egypt .eg-title { background: linear-gradient(175deg, #fff7d7 12%, #fae5ad 35%, #eab45d 74%, #a85b26 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; } }
+html[lang="en"] #v-egypt .eg-title { font-size: clamp(20px, 6.6cqw, 40px); letter-spacing: 0; }
+html[lang="en"] #v-egypt .eg-heading { width: 58%; }
+#v-egypt .eg-rule { display: block; width: 92%; height: auto; margin: .3em 0 0 1%; }
+#v-egypt .eg-no { display: block; margin: 3px 0 0 4%; font: 600 11px/1 var(--sans, system-ui); color: #e8c48c; letter-spacing: .12em; text-shadow: 0 1px 2px #000; }
+@keyframes egHalo { 0%, 100% { filter: drop-shadow(0 0 4px #ffb44a66); } 50% { filter: drop-shadow(0 0 14px #ffc35acc); } }
+#v-egypt[data-fx="win"] .eg-eclipse { animation: egHaloWin .9s ease-out 2; }
+@keyframes egHaloWin { 0% { filter: drop-shadow(0 0 4px #ffb44a66) brightness(1); } 40% { filter: drop-shadow(0 0 26px #ffd36a) brightness(1.35); } 100% { filter: drop-shadow(0 0 4px #ffb44a66) brightness(1); } }
+/* gold-edged dark glass panels */
+#v-egypt .eg-panel { position: relative; margin: 0 2.2%; padding: 5px; border: 1px solid transparent; border-radius: 13px;
+  background: linear-gradient(142deg, #222629, #0f1618 40%, #101c1e) padding-box, linear-gradient(145deg, var(--eg-light), var(--eg-mid) 20%, var(--eg-dark) 48%, var(--eg-mid) 73%, var(--eg-light)) border-box;
+  box-shadow: inset 0 0 14px #88906424, 0 4px 10px #0009; }
+#v-egypt .eg-panel::before { content: ""; position: absolute; inset: 3px; border-radius: 11px; border: 1px solid #b2b28e30; pointer-events: none; z-index: 3; }
+#v-egypt .eg-boardwrap { margin-top: 8px; align-self: center; width: calc(var(--ec) * 6 + 12px); max-width: 95.6%; }
+#v-egypt .eg-board { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; border-radius: 8px; overflow: hidden; background: #7d80684a; border: 1px solid #6d685d70; }
+#v-egypt .eg-cell { position: relative; aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; background: radial-gradient(ellipse at 50% 32%, #1c2423, #0d1516 70%); }
+#v-egypt .eg-cell img { display: block; width: 92%; height: 92%; object-fit: contain; pointer-events: none; user-select: none; }
+#v-egypt .eg-cell.drop img { animation: egDrop var(--d, 380ms) cubic-bezier(.3, 1.3, .5, 1) both; animation-delay: var(--dl, 0ms); }
+@keyframes egDrop { 0% { opacity: 0; transform: translateY(-120%); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+#v-egypt .eg-cell.scarab { background: radial-gradient(#3a2c19, #0d1516 75%); }
+#v-egypt .eg-cell.open img { animation: egOpen .26s ease-out; }
+@keyframes egOpen { 0% { transform: scale(1); } 50% { transform: scale(1.14); filter: brightness(1.4) drop-shadow(0 0 8px #ffcc66); } 100% { transform: scale(1.04); filter: drop-shadow(0 0 6px #ffcc66aa); } }
+#v-egypt .eg-cell.wild { background: radial-gradient(#4c3523, #0d1516 75%); }
+#v-egypt .eg-cell.fx::after { content: ""; position: absolute; inset: -15%; background: url("art/egypt/wild-sweep.svg") center / contain no-repeat; animation: egSweep .48s ease-out forwards; pointer-events: none; }
+@keyframes egSweep { 0% { opacity: 0; transform: translateY(-40%); } 39% { opacity: .95; } 100% { opacity: 0; transform: translateY(36%); } }
+#v-egypt .eg-board.dim .eg-cell:not(.won) img { opacity: .38; filter: saturate(.6); transition: opacity .25s; }
+#v-egypt .eg-cell.won { box-shadow: inset 0 0 0 2px #ffc66d; background: radial-gradient(at center, #61471f, #0d1516 75%); z-index: 1; }
+#v-egypt .eg-cell.won img { animation: egPulse .9s ease-in-out infinite; }
+@keyframes egPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+#v-egypt .eg-lines { position: absolute; left: 6px; right: 6px; top: 6px; bottom: 6px; width: calc(100% - 12px); height: calc(100% - 12px); pointer-events: none; z-index: 4; overflow: visible; }
+#v-egypt .eg-lines polyline { fill: none; stroke: #ffd47a; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 4px #ffb43acc); opacity: .92; stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: egLine .5s ease-out forwards; }
+@keyframes egLine { to { stroke-dashoffset: 0; } }
+#v-egypt .eg-pop { position: absolute; left: 50%; top: 50%; z-index: 5; transform: translate(-50%, -50%) scale(.6); opacity: 0; pointer-events: none; padding: 6px 18px; border-radius: 999px; white-space: nowrap; font: 800 clamp(20px, 7cqw, 34px)/1.1 var(--mono); color: #ffe7a6; background: radial-gradient(#2a1d0dee, #0d0a06dd); border: 1px solid #e9b968; box-shadow: 0 0 18px #ffb43a99, inset 0 0 10px #ffd07a33; text-shadow: 0 2px 3px #000; }
+#v-egypt .eg-pop.show { animation: egPop 1.6s ease-out forwards; }
+@keyframes egPop { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); } 25% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -60%) scale(1); } }
+#v-egypt .eg-msg { margin: 5px 4% 4px; min-height: 1.4em; text-align: center; font-size: 12px; line-height: 1.4; color: #c6af88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#v-egypt .eg-msg .l { color: #ff9b8a; }
+/* controls: two wings and the eclipse spin button in the middle */
+#v-egypt .eg-ctl { margin-top: auto; margin-bottom: 4px; display: grid; grid-template-columns: minmax(0, 1fr) clamp(84px, 27cqw, 132px) minmax(0, 1fr); gap: 2.5%; align-items: center; padding: 8px 3%; }
+#v-egypt .eg-col { display: grid; gap: 6px; min-width: 0; text-align: center; }
+#v-egypt .eg-col > small { font-size: clamp(12px, 3.6cqw, 17px); color: #f7e6cb; letter-spacing: .1em; }
+#v-egypt .eg-gb, #v-egypt .eg-count, #v-egypt .eg-win { color: #fbeacc; border: 1px solid transparent; border-radius: 8px;
+  background: linear-gradient(160deg, #344145, #101718 46%, #101b1d) padding-box, linear-gradient(155deg, #f5ddb4, #93663a, #634725, #ddb983) border-box; box-shadow: inset 0 0 7px #ffffff20, 0 2px 5px #000a; }
+#v-egypt .eg-gb { display: grid; place-items: center; min-width: 0; padding: 0; cursor: pointer; font: 650 clamp(14px, 4.2cqw, 20px)/1 var(--sans, system-ui); }
+#v-egypt .eg-gb:active:not(:disabled) { filter: brightness(1.25); }
+#v-egypt .eg-gb:disabled, #v-egypt .eg-count:disabled { opacity: .4; }
+#v-egypt .eg-amt { display: grid; grid-template-columns: 26% minmax(0, 1fr) 26%; height: clamp(32px, 9cqw, 42px); padding: 2px; border-radius: 999px; border: 1px solid transparent; background: linear-gradient(#0d1717, #0d1717) padding-box, linear-gradient(155deg, #f5ddb4, #93663a, #634725, #ddb983) border-box; }
+#v-egypt .eg-amt .eg-gb { border-radius: 999px; }
+#v-egypt .eg-amt .eg-gb img { width: clamp(11px, 3.4cqw, 18px); height: auto; }
+#v-egypt .eg-betwrap { position: static; display: grid; min-width: 0; }
+#v-egypt .eg-count { margin: 0 3px; padding: 0; border: 0; background: none; box-shadow: none; font: 650 clamp(15px, 4.6cqw, 22px)/1 var(--mono); font-variant-numeric: tabular-nums; cursor: pointer; }
+#v-egypt .eg-betpop { bottom: calc(100% + 10px); }
+#v-egypt .eg-win { display: grid; place-items: center; height: clamp(32px, 9cqw, 42px); border-radius: 999px; padding: 0 8px; background: linear-gradient(#0d1717, #0d1717) padding-box, linear-gradient(155deg, #f5ddb4, #93663a, #634725, #ddb983) border-box; font: 700 clamp(15px, 4.6cqw, 22px)/1 var(--mono); color: #ffe39a; font-variant-numeric: tabular-nums; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#v-egypt .eg-key { height: clamp(34px, 10cqw, 46px); width: 86%; justify-self: center; border-radius: 10px; }
+#v-egypt .eg-key small { display: block; font-size: 10px; font-weight: 500; opacity: .85; }
+#v-egypt .eg-key.on { color: #2a1a04; background: linear-gradient(152deg, #7d5833, #dcb885 28%, #fff1c4 51%, #d9ad75 72%, #a97545); }
+#v-egypt .eg-autowrap { position: relative; display: grid; }
+#v-egypt .eg-autopop { left: 0; right: auto; }
+#v-egypt .eg-spin { position: relative; width: 100%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: transparent url("art/egypt/eclipse-spin-normal.webp") center / contain no-repeat; color: #f5c66a; -webkit-tap-highlight-color: transparent; }
+#v-egypt .eg-spin:active:not(:disabled), #v-egypt .eg-spin.press:not(:disabled) { background-image: url("art/egypt/eclipse-spin-pressed.webp"); }
+#v-egypt .eg-spincap { display: grid; justify-items: center; font: 900 clamp(20px, 7cqw, 34px)/1.05 "Noto Serif CJK SC", "Noto Serif SC", "Songti SC", serif; letter-spacing: .07em; text-shadow: 0 2px 3px #000, 0 0 10px #ffb44a66; }
+#v-egypt .eg-spincap small { font: 600 clamp(10px, 2.8cqw, 13px)/1.2 var(--mono); letter-spacing: 0; color: #e8cf9a; }
+#v-egypt .eg-spin:active:not(:disabled) .eg-spincap { transform: translateY(.045em); }
+#v-egypt .eg-spin:disabled { cursor: default; filter: saturate(.7) brightness(.8); }
+#v-egypt .eg-spin:focus-visible { outline: 2px solid #fff0af; outline-offset: 2px; }
+#rules-eg .art, #egPayTable .art { width: 26px; height: 26px; vertical-align: middle; object-fit: contain; }
+#egPayTable td:last-child { text-align: right; font-family: var(--mono); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { #v-egypt *, #v-egypt *::after { animation: none !important; } #v-egypt .eg-lines polyline { stroke-dashoffset: 0; } }
+/* the top bar at the machine: black glass, gold hairline, gold 大厅 pill */
+html.on-egypt .hdr-tn { display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 9px; color: transparent; border: 1px solid transparent; background: linear-gradient(160deg, #344145, #101718 46%, #101b1d) padding-box, linear-gradient(155deg, #f5ddb4, #93663a, #634725, #ddb983) border-box; box-shadow: inset 0 0 7px #ffffff20, 0 2px 5px #000a; position: relative; font-size: 0; }
+html.on-egypt .hdr-tn svg { visibility: hidden; }
+html.on-egypt .hdr-tn::after, html.on-egypt .menubtn::after { content: ""; position: absolute; inset: 20%; background: center / contain no-repeat; }
+html.on-egypt #hdrTnRules::after { background-image: url("art/egypt/info.svg"); }
+html.on-egypt #hdrTnSet::after { background-image: url("art/egypt/settings.svg"); }
+html.on-egypt .menubtn { position: relative; border-radius: 9px; border: 1px solid transparent; color: transparent; background: linear-gradient(160deg, #344145, #101718 46%, #101b1d) padding-box, linear-gradient(155deg, #f5ddb4, #93663a, #634725, #ddb983) border-box; box-shadow: inset 0 0 7px #ffffff20, 0 2px 5px #000a; }
+html.on-egypt .menubtn svg { visibility: hidden; }
+html.on-egypt .menubtn::after { background-image: url("art/egypt/menu.svg"); }
+html.on-egypt .top { background: linear-gradient(180deg, #121a1c, #080d0f); border-bottom: 1px solid #c7985f; box-shadow: 0 1px 0 #fff0b733; }
+html.on-egypt .homebtn { border: 1px solid #ffe6c0; border-radius: 999px; color: #1a130b; font-weight: 800; background: linear-gradient(152deg, #7d5833, #dcb885 28%, #fff1c4 51%, #d9ad75 72%, #a97545); box-shadow: 0 2px 6px #0008; }
+html.on-egypt .bank { gap: 5px; }
+html.on-egypt #mp2Box, html.on-egypt .musbtn { display: none !important; }
+@media (max-width: 400px) { html.on-egypt #addChips2 { display: none; } html.on-egypt .hdr-tn { width: 30px; height: 30px; } html.on-egypt .chips2 { padding-left: 4px; margin-left: 0; } html.on-egypt .top-in { gap: 6px; } }
+@media (max-width: 340px) { html.on-egypt .homebtn span { display: none; } html.on-egypt .homebtn { padding: 6px 9px; } }
+/* lobby tiles */
+.egtile .tnt-art { background: url("art/egypt/anubis-guardian.webp") 104% 0 / auto 128% no-repeat, url("art/egypt/eclipse-overlay.webp") 44% 22% / 46% auto no-repeat, url("art/egypt/desert-backdrop.webp") 50% 60% / cover no-repeat, #211911; border-color: #c7985f; }
 </style>
 <link rel="stylesheet" href="cabinet-test.css?v=eecec1d2-table-racks">
 
@@ -2717,7 +2814,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
   </section>
   <div class="sheet" id="verSheet" hidden><div class="sheet-in" role="dialog" aria-label="Change log">
     <div class="sheet-head"><h3>Change log</h3><button class="iconbtn" type="button" data-close aria-label="Close">×</button></div>
-    <ol class="vlist" id="vipVlist" hidden><li><b>v2.2.1</b></li><li><b>v2.2.0</b></li><li><b>v2.1.24</b></li><li><b>v2.1.23</b></li><li><b>v2.1.22</b></li><li><b>v2.1.21</b></li><li><b>v2.1.20</b></li><li><b>v2.1.19</b></li><li><b>v2.1.18</b></li><li><b>v2.1.17</b></li><li><b>v2.1.16</b><span>小幅改进</span></li><li><b>v2.1.15</b><span>关闭充值和提款</span></li><li><b>v2.1.14</b><span>提款金额可以有小数（最多两位，例如 100.50），「全部」也会连小数一起提</span></li><li><b>v2.1.13</b><span>点充值自定义金额、提款金额等输入框时，页面不再自动放大</span></li><li><b>v2.1.12</b><span>21点：庄家的牌全部发完、结果出来以后，余额才增加、才提示赢了多少（下注扣的筹码还是马上扣）</span></li><li><b>v2.1.11</b><span>再修手机主屏幕 App 底部被一截黑色挡住的问题：打开后画面会延伸到屏幕最底部</span></li><li><b>v2.1.10</b><span>修复了21点有时按了按钮画面不动的问题：按下后马上显示新的牌；网络不稳或 App 从后台回来时，牌桌也会自动跟上</span></li><li><b>v2.1.9</b><span>修复了手机主屏幕 App 里大厅下方被一截黑色挡住的问题（页面仍然不能放大）</span></li><li><b>v2.1.8</b><span>21点改成 6 张桌子，都是 5–200，每张 3 个位置；坐了几个位置，下面就并排显示几个位置的牌和下注，点一下切换；新开关「所有位置同时下注」（默认打开）：下一注，自己的每个位置都下一样的金额；大厅右上角的限额不再用牌子，直接印上「最低–最高」，颜色跟限额等级</span></li><li><b>v2.1.7</b><span>页面不能再用两指或双击放大；21点一个人最多可以坐 3 个位置：点空位再坐一个，点自己的位置切换要下注的那一个，轮到哪个位置就打哪个，赢输合起来显示</span></li><li><b>v2.1.6</b><span>修复了 iPhone 主屏幕 App 里老虎机、21点等页面底部被挡住的问题；雷神之锤小幅改进</span></li><li><b>v2.1.5</b><span>新的牌背；百家乐、龙虎改成直接在 Imperial Club 牌桌上发牌：不再有荷官、牌靴和收牌盒，牌滑到桌上的牌位后柔软地翻开；路单一直显示，不再翻转；最低限额印在桌面左上角，颜色跟着限额等级；中奖播报放在牌桌右下角，一次最多 4 位；版面重新排过；小幅改进</span></li><li><b>v2.1.4</b><span>手机主屏幕 App 里大厅一直显示到屏幕最底部；顶部的 Imperial Club 名字完整显示</span></li><li><b>v2.1.3</b><span>顶部的 Imperial Club 名字不再被余额挡住；手机主屏幕 App 里大厅下方不再空一截，显示到屏幕底部</span></li><li><b>v2.1.2</b><span>扑克牌背面换成黑金 Imperial Club 新设计；百家乐、龙虎的「最后一局」切牌卡也换上新设计</span></li><li><b>v2.1.1</b><span>小幅改进</span></li><li><b>v2.1.0</b><span>管理员的收件箱按玩家列出留言，每个玩家一个对话框，可以直接在里面回复；新留言进来时弹出提示并响铃，收件箱显示红点</span></li><li><b>v2.0.17</b><span>手机主屏幕 App 里，菜单、收件箱、账号、管理、商场等页面的最上面往下移，不再被时间和信号栏挡住</span></li><li><b>v2.0.16</b><span>「联系管理员」改成收件箱里单独的对话页面，像聊天一样看你的留言和管理员的回复</span></li><li><b>v2.0.15</b><span>21点改成 2 张桌子，都是 5–200；大厅的桌子右上角也显示最低限额</span></li><li><b>v2.0.14</b><span>小幅改进</span></li><li><b>v2.0.13</b><span>收件箱可以直接留言给管理员，管理员会回复到收件箱；管理页新增「留言」分页；大厅的游戏分页可以用手指滑动选择，也可以在桌子列表上左右滑动切换；充值页普通配套也放上 1000 NN；打开 app 时的加载文字改成「正在加载…」</span></li><li><b>v2.0.12</b><span>百家乐 1–6 桌、龙虎 1–2 桌改成 5–200，百家乐 7–8 桌、龙虎 3–4 桌改成 10–500，每局合计最多下注 1,000；21点增加到 4 张桌子（1–2 桌 5–200，3–4 桌 10–500）；百家乐、龙虎开牌后马上可以下一局下注，不再卡住等收牌</span></li><li><b>v2.0.11</b><span>新增 2000 NN 配套（送 3%）；充值页分成推荐配套和普通配套，普通配套一排三个；可以自定义充值金额，同样送 3%</span></li><li><b>v2.0.10</b><span>充值配套格子统一大小，1000 NN 放在最上面并标上「推荐」</span></li><li><b>v2.0.9</b><span>打开 app 时等大厅路单都出来才进入；百家乐、龙虎、21点的加载画面改成和老虎机一样的样式</span></li><li><b>v2.0.8</b><span>新增充值配套 1000 NN，送 5%；百家乐、龙虎、21点换上新的加载画面，进桌时等路单出来才进入</span></li><li><b>v2.0.7</b><span>账号、管理、代理、收件箱、商场页面统一成玻璃风格；账号页重新排版，充值和提款并排；管理页分页按钮固定大小</span></li><li><b>v2.0.6</b><span>「增加筹码」改名「充值」，充值页面拿掉订单记录；新增提款：填要提的 CC 和 TNG 电话号码，发给管理员处理；管理页新增提款分页</span></li><li><b>v2.0.5</b><span>管理员可开启手机通知，app 关着也会收到新订单提醒；管理页订单默认折叠，点开看详情</span></li><li><b>v2.0.4</b><span>充值改成选配套：50 / 100 / 200 / 500 NN，每个都送 3%；付款后上传截图发送订单，管理员收到通知马上处理</span></li><li><b>v2.0.3</b><span>大厅顶部加上 Imperial Club 名字和图标</span></li><li><b>v2.0.2</b><span>百家乐、龙虎也加入加载画面</span></li><li><b>v2.0.1</b><span>进入 21点时加入加载画面；牌桌倒数改成平滑走动；菜单新增「检查更新」，有新版本时顶部会提示；多人同时玩老虎机更顺畅</span></li><li><b>v2.0.0</b> <i class="vmaj">大改版</i><span>全新现代玻璃风格：大厅、牌桌、加载画面统一换新；水晶筹码；毛玻璃下注区，赢的一格有金色光圈，停止下注时下注区变暗</span></li><li><b>v1.7.8</b><span>每次进入老虎机都有约 1.5 秒的加载画面；大小老虎改成橘色</span></li><li><b>v1.7.7</b><span>龙虎中间的「和 / 同花和」恢复原来的样子，「同花和 50:1」不再被切掉</span></li><li><b>v1.7.6</b><span>下注区改成毛玻璃；赢的下注格有金色光圈；龙虎恢复红龙金虎</span></li><li><b>v1.7.5</b><span>加载画面和牌桌也换成玻璃风格；停止下注时下注区会暗下去</span></li><li><b>v1.7.4</b><span>全新水晶筹码</span></li><li><b>v1.7.3</b><span>限额标签和新的圆角边框对齐</span></li><li><b>v1.7.2</b><span>加载出错时只留「重试」按钮</span></li><li><b>v1.7.1</b><span>老虎机转轮里去掉了横线</span></li><li><b>v1.7.0</b><span>全新现代玻璃风格（老虎机保持原样）；在大厅时不再显示「大厅」按钮</span></li><li><b>v1.6.17</b><span>三架雷神之锤各自记住自己的盘面、下注和赢取</span></li><li><b>v1.6.16</b><span>老虎机上方的雷神插画会动了（高清）</span></li><li><b>v1.6.15</b><span>「买免费旋转」按钮加了闪光特效</span></li><li><b>v1.6.14</b><span>进老虎机时加了雷神加载画面</span></li><li><b>v1.6.13</b><span>老虎机第一次旋转不用再等</span></li><li><b>v1.6.12</b><span>大厅游戏分页按钮移到广告下面</span></li><li><b>v1.6.11</b><span>雷神之锤大奖动画更清晰</span></li><li><b>v1.6.10</b><span>小幅改进</span></li><li><b>v1.6.9</b><span>雷神之锤大奖换上新的雷神动画</span></li><li><b>v1.6.8</b><span>老虎机在 iPhone 主屏幕 App 里也能一个画面放得下</span></li><li><b>v1.6.7</b><span>小幅改进</span></li><li><b>v1.6.6</b><span>小幅改进</span></li><li><b>v1.6.5</b><span>新增加载画面</span></li><li><b>v1.6.4</b><span>雷神之锤画面改进</span></li><li><b>v1.6.3</b><span>雷神之锤画面改进</span></li><li><b>v1.6.2</b><span>小幅改进</span></li><li><b>v1.6.1</b><span>雷神之锤新画面</span></li><li><b>v1.6.0</b><span>雷神之锤改成金银边框新风格：大标题、雷暴背景、格子转轮、金色旋转大圆钮；换上新的宝石和闪电图案；「买免费旋转」移到标题下方</span></li><li><b>v1.5.4</b><span>雷神之锤换上全新的符号图案（雷神之锤、护手、雷神之冠、闪电、五种宝石、雷电盾徽、雷球）；拿掉转轮下方的说明行，规则按钮融进画面右上角</span></li><li><b>v1.5.3</b><span>老虎机按钮移进机身里：上排显示余额、每局、赢，下排按钮，旋转大圆钮放在最下面正中间；每局的 − / + 改小；雷神画面放大</span></li><li><b>v1.5.2</b><span>21点加入投降：庄家确认没有 Blackjack 后，前两张牌时可以投降，退回一半下注（分牌后不能投降）</span></li><li><b>v1.5.1</b> <i class="vmaj">新游戏</i><span>新增老虎机：3 台雷神之锤（6×5 连环消除、雷球倍数、免费旋转、加注、买免费旋转），每局 0.5–20；每局由服务器开奖，下注同样先用 NN</span></li><li><b>v1.5.0</b> <i class="vmaj">新游戏</i><span>新增 21点（Blackjack）：1 张桌子，最多 5 位玩家同桌，牌桌是倾斜的立体桌面；服务器统一发牌和结算，Blackjack 赔 3 比 2，庄家 17 点停牌，可加倍、分牌；下注同样先用 NN</span></li><li><b>v1.4.9</b><span>大厅广告可以选「中英都播 / 只播中文 / 只播英文」；英文版改成直接内建（English 是单独打包好的页面，不再边显示边翻译，句子更通顺、切换更快）；打开更快：删掉用不到的旧游戏，页面小了一半，加载时显示 IMPERIAL CLUB 画面；抽佣 / 免佣改成按钮列左边的小开关（5% / ❌，点一下切换），筹码移到正中间；可以在菜单切换中文 / English；确认订单和找玩家加筹码时可以选赠送多少 %，按数量自动算成 NN，赠送的部分不算进盈亏；更新记录只有管理员看得到；大厅改版：左上方切换百家乐 / 龙虎，上方是 16:9 广告位；「重复」和「加倍」合成一个按钮（没下注时重复上局，有下注时加倍）；下注自动先用 NN；长按注码可以整堆拖到另一边；百家乐可选抽佣 / 免佣；百家乐 7、8 桌改成 5–500；免佣时龙宝换成大小老虎；新增收件箱；管理页可选日期看报表、设定每日本钱上限、发消息、设代理；代理可以邀请玩家成为下线（玩家同意后）并查看下线的盈亏、充值、退款</span></li><li><b>v1.4.8</b><span>VIP 大厅分成百家乐和龙虎两个页面，在大厅上方切换</span></li><li><b>v1.4.7</b><span>管理页写明是每日上限</span></li><li><b>v1.4.6</b><span>管理页的盈利数字改成绿色</span></li><li><b>v1.4.5</b><span>VIP 今日合计和累计输赢把 NN 也算进去，和报表一致</span></li><li><b>v1.4.4</b><span>商城商品可以一次放多张照片和视频，买了以后左右切换</span></li><li><b>v1.4.3</b><span>开牌后在荷官画面左下角播报这一局的赢家</span></li><li><b>v1.4.2</b><span>取消顶栏「＋」免费领 1,000 CC，「＋」改回打开增加筹码</span></li><li><b>v1.4.1</b><span>VIP 牌桌改由服务器统一开牌，开牌前 3.5 秒停止下注</span></li><li><b>v1.4.0</b><span>顶栏「＋」可以免费领 1,000 CC</span></li><li><b>v1.3.5</b><span>开牌更顺畅</span></li><li><b>v1.3.4</b><span>下注默认使用 NN，可以在牌桌下方切换成 CC</span></li><li><b>v1.3.3</b><span>小幅改进</span></li><li><b>v1.3.2</b><span>小幅改进</span></li><li><b>v1.3.1</b><span>小幅改进</span></li><li><b>v1.3.0</b> <i class="vmaj">大改版</i><span>新增蓝色 NN 筹码和 MP 积分：牌桌下方可以切换用 CC 或 NN 下注，NN 赢的钱会变成 CC；每累积下注 50 得 10 MP；商场可以用 MP 购买</span></li><li><b>v1.2.0</b> <i class="vmaj">大改版</i><span>百家乐增加到 8 桌、龙虎 4 桌，桌号改用数字；iPad 横屏、竖屏版面</span></li><li><b>v1.1.2</b><span>小幅改进</span></li><li><b>v1.1.1</b><span>小幅改进</span></li><li><b>v1.1.0</b> <i class="vmaj">大改版</i><span>修复了安全漏洞</span></li><li><b>v1.0.4</b><span>「增加筹码」可以一键保存二维码到相册，同一台手机也能付款</span></li><li><b>v1.0.3</b><span>管理页「找玩家」一定列出全部账号，不会漏人；换新的付款二维码</span></li><li><b>v1.0.2</b><span>提交订单后可以一键用 WhatsApp 通知管理员；右上角的「登录」文字也能点</span></li><li><b>v1.0.1</b><span>管理页一打开就列出全部玩家（两列、可筛选）；加 / 扣筹码用按钮切换，支持小数</span></li><li><b>v1.0.0</b> <i class="vmaj">首版</i><span>Imperial Club：VIP 百家乐 4 桌、龙虎 2 桌（荷官 8–13 号），只用筹码游玩，可多桌同时下注；账号、扫码充值与订单、商场、管理员面板</span></li></ol>
+    <ol class="vlist" id="vipVlist" hidden><li><b>v2.3.0</b> <i class="vmaj">新游戏</i><span>新增老虎机：3 台埃及日蚀（6×5、7 条线，圣甲虫展开整列日蚀百搭），每局 0.4–5；每局由服务器开奖，下注同样先用 NN</span></li><li><b>v2.2.1</b></li><li><b>v2.2.0</b></li><li><b>v2.1.24</b></li><li><b>v2.1.23</b></li><li><b>v2.1.22</b></li><li><b>v2.1.21</b></li><li><b>v2.1.20</b></li><li><b>v2.1.19</b></li><li><b>v2.1.18</b></li><li><b>v2.1.17</b></li><li><b>v2.1.16</b><span>小幅改进</span></li><li><b>v2.1.15</b><span>关闭充值和提款</span></li><li><b>v2.1.14</b><span>提款金额可以有小数（最多两位，例如 100.50），「全部」也会连小数一起提</span></li><li><b>v2.1.13</b><span>点充值自定义金额、提款金额等输入框时，页面不再自动放大</span></li><li><b>v2.1.12</b><span>21点：庄家的牌全部发完、结果出来以后，余额才增加、才提示赢了多少（下注扣的筹码还是马上扣）</span></li><li><b>v2.1.11</b><span>再修手机主屏幕 App 底部被一截黑色挡住的问题：打开后画面会延伸到屏幕最底部</span></li><li><b>v2.1.10</b><span>修复了21点有时按了按钮画面不动的问题：按下后马上显示新的牌；网络不稳或 App 从后台回来时，牌桌也会自动跟上</span></li><li><b>v2.1.9</b><span>修复了手机主屏幕 App 里大厅下方被一截黑色挡住的问题（页面仍然不能放大）</span></li><li><b>v2.1.8</b><span>21点改成 6 张桌子，都是 5–200，每张 3 个位置；坐了几个位置，下面就并排显示几个位置的牌和下注，点一下切换；新开关「所有位置同时下注」（默认打开）：下一注，自己的每个位置都下一样的金额；大厅右上角的限额不再用牌子，直接印上「最低–最高」，颜色跟限额等级</span></li><li><b>v2.1.7</b><span>页面不能再用两指或双击放大；21点一个人最多可以坐 3 个位置：点空位再坐一个，点自己的位置切换要下注的那一个，轮到哪个位置就打哪个，赢输合起来显示</span></li><li><b>v2.1.6</b><span>修复了 iPhone 主屏幕 App 里老虎机、21点等页面底部被挡住的问题；雷神之锤小幅改进</span></li><li><b>v2.1.5</b><span>新的牌背；百家乐、龙虎改成直接在 Imperial Club 牌桌上发牌：不再有荷官、牌靴和收牌盒，牌滑到桌上的牌位后柔软地翻开；路单一直显示，不再翻转；最低限额印在桌面左上角，颜色跟着限额等级；中奖播报放在牌桌右下角，一次最多 4 位；版面重新排过；小幅改进</span></li><li><b>v2.1.4</b><span>手机主屏幕 App 里大厅一直显示到屏幕最底部；顶部的 Imperial Club 名字完整显示</span></li><li><b>v2.1.3</b><span>顶部的 Imperial Club 名字不再被余额挡住；手机主屏幕 App 里大厅下方不再空一截，显示到屏幕底部</span></li><li><b>v2.1.2</b><span>扑克牌背面换成黑金 Imperial Club 新设计；百家乐、龙虎的「最后一局」切牌卡也换上新设计</span></li><li><b>v2.1.1</b><span>小幅改进</span></li><li><b>v2.1.0</b><span>管理员的收件箱按玩家列出留言，每个玩家一个对话框，可以直接在里面回复；新留言进来时弹出提示并响铃，收件箱显示红点</span></li><li><b>v2.0.17</b><span>手机主屏幕 App 里，菜单、收件箱、账号、管理、商场等页面的最上面往下移，不再被时间和信号栏挡住</span></li><li><b>v2.0.16</b><span>「联系管理员」改成收件箱里单独的对话页面，像聊天一样看你的留言和管理员的回复</span></li><li><b>v2.0.15</b><span>21点改成 2 张桌子，都是 5–200；大厅的桌子右上角也显示最低限额</span></li><li><b>v2.0.14</b><span>小幅改进</span></li><li><b>v2.0.13</b><span>收件箱可以直接留言给管理员，管理员会回复到收件箱；管理页新增「留言」分页；大厅的游戏分页可以用手指滑动选择，也可以在桌子列表上左右滑动切换；充值页普通配套也放上 1000 NN；打开 app 时的加载文字改成「正在加载…」</span></li><li><b>v2.0.12</b><span>百家乐 1–6 桌、龙虎 1–2 桌改成 5–200，百家乐 7–8 桌、龙虎 3–4 桌改成 10–500，每局合计最多下注 1,000；21点增加到 4 张桌子（1–2 桌 5–200，3–4 桌 10–500）；百家乐、龙虎开牌后马上可以下一局下注，不再卡住等收牌</span></li><li><b>v2.0.11</b><span>新增 2000 NN 配套（送 3%）；充值页分成推荐配套和普通配套，普通配套一排三个；可以自定义充值金额，同样送 3%</span></li><li><b>v2.0.10</b><span>充值配套格子统一大小，1000 NN 放在最上面并标上「推荐」</span></li><li><b>v2.0.9</b><span>打开 app 时等大厅路单都出来才进入；百家乐、龙虎、21点的加载画面改成和老虎机一样的样式</span></li><li><b>v2.0.8</b><span>新增充值配套 1000 NN，送 5%；百家乐、龙虎、21点换上新的加载画面，进桌时等路单出来才进入</span></li><li><b>v2.0.7</b><span>账号、管理、代理、收件箱、商场页面统一成玻璃风格；账号页重新排版，充值和提款并排；管理页分页按钮固定大小</span></li><li><b>v2.0.6</b><span>「增加筹码」改名「充值」，充值页面拿掉订单记录；新增提款：填要提的 CC 和 TNG 电话号码，发给管理员处理；管理页新增提款分页</span></li><li><b>v2.0.5</b><span>管理员可开启手机通知，app 关着也会收到新订单提醒；管理页订单默认折叠，点开看详情</span></li><li><b>v2.0.4</b><span>充值改成选配套：50 / 100 / 200 / 500 NN，每个都送 3%；付款后上传截图发送订单，管理员收到通知马上处理</span></li><li><b>v2.0.3</b><span>大厅顶部加上 Imperial Club 名字和图标</span></li><li><b>v2.0.2</b><span>百家乐、龙虎也加入加载画面</span></li><li><b>v2.0.1</b><span>进入 21点时加入加载画面；牌桌倒数改成平滑走动；菜单新增「检查更新」，有新版本时顶部会提示；多人同时玩老虎机更顺畅</span></li><li><b>v2.0.0</b> <i class="vmaj">大改版</i><span>全新现代玻璃风格：大厅、牌桌、加载画面统一换新；水晶筹码；毛玻璃下注区，赢的一格有金色光圈，停止下注时下注区变暗</span></li><li><b>v1.7.8</b><span>每次进入老虎机都有约 1.5 秒的加载画面；大小老虎改成橘色</span></li><li><b>v1.7.7</b><span>龙虎中间的「和 / 同花和」恢复原来的样子，「同花和 50:1」不再被切掉</span></li><li><b>v1.7.6</b><span>下注区改成毛玻璃；赢的下注格有金色光圈；龙虎恢复红龙金虎</span></li><li><b>v1.7.5</b><span>加载画面和牌桌也换成玻璃风格；停止下注时下注区会暗下去</span></li><li><b>v1.7.4</b><span>全新水晶筹码</span></li><li><b>v1.7.3</b><span>限额标签和新的圆角边框对齐</span></li><li><b>v1.7.2</b><span>加载出错时只留「重试」按钮</span></li><li><b>v1.7.1</b><span>老虎机转轮里去掉了横线</span></li><li><b>v1.7.0</b><span>全新现代玻璃风格（老虎机保持原样）；在大厅时不再显示「大厅」按钮</span></li><li><b>v1.6.17</b><span>三架雷神之锤各自记住自己的盘面、下注和赢取</span></li><li><b>v1.6.16</b><span>老虎机上方的雷神插画会动了（高清）</span></li><li><b>v1.6.15</b><span>「买免费旋转」按钮加了闪光特效</span></li><li><b>v1.6.14</b><span>进老虎机时加了雷神加载画面</span></li><li><b>v1.6.13</b><span>老虎机第一次旋转不用再等</span></li><li><b>v1.6.12</b><span>大厅游戏分页按钮移到广告下面</span></li><li><b>v1.6.11</b><span>雷神之锤大奖动画更清晰</span></li><li><b>v1.6.10</b><span>小幅改进</span></li><li><b>v1.6.9</b><span>雷神之锤大奖换上新的雷神动画</span></li><li><b>v1.6.8</b><span>老虎机在 iPhone 主屏幕 App 里也能一个画面放得下</span></li><li><b>v1.6.7</b><span>小幅改进</span></li><li><b>v1.6.6</b><span>小幅改进</span></li><li><b>v1.6.5</b><span>新增加载画面</span></li><li><b>v1.6.4</b><span>雷神之锤画面改进</span></li><li><b>v1.6.3</b><span>雷神之锤画面改进</span></li><li><b>v1.6.2</b><span>小幅改进</span></li><li><b>v1.6.1</b><span>雷神之锤新画面</span></li><li><b>v1.6.0</b><span>雷神之锤改成金银边框新风格：大标题、雷暴背景、格子转轮、金色旋转大圆钮；换上新的宝石和闪电图案；「买免费旋转」移到标题下方</span></li><li><b>v1.5.4</b><span>雷神之锤换上全新的符号图案（雷神之锤、护手、雷神之冠、闪电、五种宝石、雷电盾徽、雷球）；拿掉转轮下方的说明行，规则按钮融进画面右上角</span></li><li><b>v1.5.3</b><span>老虎机按钮移进机身里：上排显示余额、每局、赢，下排按钮，旋转大圆钮放在最下面正中间；每局的 − / + 改小；雷神画面放大</span></li><li><b>v1.5.2</b><span>21点加入投降：庄家确认没有 Blackjack 后，前两张牌时可以投降，退回一半下注（分牌后不能投降）</span></li><li><b>v1.5.1</b> <i class="vmaj">新游戏</i><span>新增老虎机：3 台雷神之锤（6×5 连环消除、雷球倍数、免费旋转、加注、买免费旋转），每局 0.5–20；每局由服务器开奖，下注同样先用 NN</span></li><li><b>v1.5.0</b> <i class="vmaj">新游戏</i><span>新增 21点（Blackjack）：1 张桌子，最多 5 位玩家同桌，牌桌是倾斜的立体桌面；服务器统一发牌和结算，Blackjack 赔 3 比 2，庄家 17 点停牌，可加倍、分牌；下注同样先用 NN</span></li><li><b>v1.4.9</b><span>大厅广告可以选「中英都播 / 只播中文 / 只播英文」；英文版改成直接内建（English 是单独打包好的页面，不再边显示边翻译，句子更通顺、切换更快）；打开更快：删掉用不到的旧游戏，页面小了一半，加载时显示 IMPERIAL CLUB 画面；抽佣 / 免佣改成按钮列左边的小开关（5% / ❌，点一下切换），筹码移到正中间；可以在菜单切换中文 / English；确认订单和找玩家加筹码时可以选赠送多少 %，按数量自动算成 NN，赠送的部分不算进盈亏；更新记录只有管理员看得到；大厅改版：左上方切换百家乐 / 龙虎，上方是 16:9 广告位；「重复」和「加倍」合成一个按钮（没下注时重复上局，有下注时加倍）；下注自动先用 NN；长按注码可以整堆拖到另一边；百家乐可选抽佣 / 免佣；百家乐 7、8 桌改成 5–500；免佣时龙宝换成大小老虎；新增收件箱；管理页可选日期看报表、设定每日本钱上限、发消息、设代理；代理可以邀请玩家成为下线（玩家同意后）并查看下线的盈亏、充值、退款</span></li><li><b>v1.4.8</b><span>VIP 大厅分成百家乐和龙虎两个页面，在大厅上方切换</span></li><li><b>v1.4.7</b><span>管理页写明是每日上限</span></li><li><b>v1.4.6</b><span>管理页的盈利数字改成绿色</span></li><li><b>v1.4.5</b><span>VIP 今日合计和累计输赢把 NN 也算进去，和报表一致</span></li><li><b>v1.4.4</b><span>商城商品可以一次放多张照片和视频，买了以后左右切换</span></li><li><b>v1.4.3</b><span>开牌后在荷官画面左下角播报这一局的赢家</span></li><li><b>v1.4.2</b><span>取消顶栏「＋」免费领 1,000 CC，「＋」改回打开增加筹码</span></li><li><b>v1.4.1</b><span>VIP 牌桌改由服务器统一开牌，开牌前 3.5 秒停止下注</span></li><li><b>v1.4.0</b><span>顶栏「＋」可以免费领 1,000 CC</span></li><li><b>v1.3.5</b><span>开牌更顺畅</span></li><li><b>v1.3.4</b><span>下注默认使用 NN，可以在牌桌下方切换成 CC</span></li><li><b>v1.3.3</b><span>小幅改进</span></li><li><b>v1.3.2</b><span>小幅改进</span></li><li><b>v1.3.1</b><span>小幅改进</span></li><li><b>v1.3.0</b> <i class="vmaj">大改版</i><span>新增蓝色 NN 筹码和 MP 积分：牌桌下方可以切换用 CC 或 NN 下注，NN 赢的钱会变成 CC；每累积下注 50 得 10 MP；商场可以用 MP 购买</span></li><li><b>v1.2.0</b> <i class="vmaj">大改版</i><span>百家乐增加到 8 桌、龙虎 4 桌，桌号改用数字；iPad 横屏、竖屏版面</span></li><li><b>v1.1.2</b><span>小幅改进</span></li><li><b>v1.1.1</b><span>小幅改进</span></li><li><b>v1.1.0</b> <i class="vmaj">大改版</i><span>修复了安全漏洞</span></li><li><b>v1.0.4</b><span>「增加筹码」可以一键保存二维码到相册，同一台手机也能付款</span></li><li><b>v1.0.3</b><span>管理页「找玩家」一定列出全部账号，不会漏人；换新的付款二维码</span></li><li><b>v1.0.2</b><span>提交订单后可以一键用 WhatsApp 通知管理员；右上角的「登录」文字也能点</span></li><li><b>v1.0.1</b><span>管理页一打开就列出全部玩家（两列、可筛选）；加 / 扣筹码用按钮切换，支持小数</span></li><li><b>v1.0.0</b> <i class="vmaj">首版</i><span>Imperial Club：VIP 百家乐 4 桌、龙虎 2 桌（荷官 8–13 号），只用筹码游玩，可多桌同时下注；账号、扫码充值与订单、商场、管理员面板</span></li></ol>
     <ol class="vlist" id="clubVlist"><li><b>v0.29.0</b> <i class="vmaj">大改版</i><span>VIP、账号、充值和商场搬到新 App「Imperial Club」；本 App 改回「俱乐部」，菜单里可以请我喝杯咖啡；筹码各面额不同颜色</span></li><li><b>v0.28.5</b><span>商场支持短视频；预览图模糊调整</span></li><li><b>v0.28.4</b><span>新增商场：用筹码购买图片，买了才能看大图</span></li><li><b>v0.28.3</b><span>付款后可在 App 里提交订单，确认后筹码自动到账；顶栏一直显示筹码；菜单按钮移到大厅左边</span></li><li><b>v0.28.2</b><span>改名 Imperial Club，换上新图标；新增 ☰ 菜单（公告、音乐、更新记录都在里面）；玩家账号：登录 / 注册、改昵称，筹码存在账号里</span></li><li><b>v0.28.1</b><span>咪牌时右上角显示咪牌倒计时</span></li><li><b>v0.28.0</b> <i class="vmaj">大改版</i><span>圣诞版：雪夜主题与圣诞装饰；百家乐新增 E、F 圣诞咪牌桌（雪儿、铃铃发牌），牌盖着发、自己咪牌；两则新公告；大厅百家乐 B、C 桌换新荷官，牌桌加收牌盒，名牌只显示名字，整个画面滑动换桌；联机页整合德州练习桌、开房按钮统一大小；限额牌新样式</span></li><li><b>v0.27.8</b><span>顶栏改成「公告」按钮，随时查看最新公告</span></li><li><b>v0.27.7</b><span>联机百家乐：荷官有了艺名，换班时从画面一侧走进走出；财神爷暂时下架</span></li><li><b>v0.27.6</b><span>修正部分画面一屏放不下</span></li><li><b>v0.27.5</b><span>更多老虎机可购买免费旋转；限额牌放大</span></li><li><b>v0.27.4</b><span>老虎机调整：更常中奖，起伏更小</span></li><li><b>v0.27.3</b><span>雷神之锤免费旋转更平稳</span></li><li><b>v0.27.2</b><span>洗牌时也能换桌</span></li><li><b>v0.27.1</b><span>联机换班恢复旧样式；各桌错开洗牌；路单稍后才记结果</span></li><li><b>v0.27.0</b> <i class="vmaj">大改版</i><span>牌桌限红</span></li><li><b>v0.26.8</b><span>十三张开局倒数、可取消准备</span></li><li><b>v0.26.7</b><span>修正荷官画面问题</span></li><li><b>v0.26.6</b><span>财神爷换新动画</span></li><li><b>v0.26.5</b><span>联机百家乐提示换位置</span></li><li><b>v0.26.4</b><span>换荷官不再遮挡画面</span></li><li><b>v0.26.3</b><span>修正荷官动画显示</span></li><li><b>v0.26.2</b><span>新荷官「财神爷」</span></li><li><b>v0.26.1</b><span>换荷官改在下一局</span></li><li><b>v0.26.0</b> <i class="vmaj">大改版</i><span>联机百家乐可选、换荷官</span></li><li><b>v0.25.0</b> <i class="vmaj">大改版</i><span>百家乐、龙虎全球同步牌桌</span></li><li><b>v0.24.3</b><span>荷官新发牌动作</span></li><li><b>v0.24.2</b><span>最后一局切牌卡</span></li><li><b>v0.24.1</b><span>荷官与桌面贴合</span></li><li><b>v0.24.0</b> <i class="vmaj">大改版</i><span>高清真人荷官回归</span></li><li><b>v0.23.0</b> <i class="vmaj">大改版</i><span>麻将新玩法「三人快打」；碰吃杠胡动画</span></li><li><b>v0.22.11</b><span>滚动公告</span></li><li><b>v0.22.10</b><span>荷官暂时下桌，直接显示牌局</span></li><li><b>v0.22.9</b><span>荷官动画优化</span></li><li><b>v0.22.8</b><span>修正荷官画面</span></li><li><b>v0.22.7</b><span>荷官新动画；龙虎新布局</span></li><li><b>v0.22.6</b><span>修正荷官闪烁</span></li><li><b>v0.22.5</b><span>百家乐牌面透视调整</span></li><li><b>v0.22.4</b><span>百家乐画面更大</span></li><li><b>v0.22.3</b><span>百家乐新牌桌造型</span></li><li><b>v0.22.2</b><span>牌桌对齐荷官；一屏放得下</span></li><li><b>v0.22.1</b><span>修正结算显示</span></li><li><b>v0.22.0</b> <i class="vmaj">大改版</i><span>新游戏「麻将」；十三张立体牌桌</span></li><li><b>v0.21.2</b><span>新增五位荷官</span></li><li><b>v0.21.1</b><span>荷官发牌动画；老虎机重绘</span></li><li><b>v0.21.0</b> <i class="vmaj">大改版</i><span>新游戏「十三张」</span></li><li><b>v0.20.2</b><span>收牌动画</span></li><li><b>v0.20.1</b><span>联机百家乐完整路单</span></li><li><b>v0.20.0</b><span>老虎机动画升级</span></li><li><b>v0.19.1</b><span>大奖动画优化</span></li><li><b>v0.19.0</b><span>老虎机中奖特效</span></li><li><b>v0.18.9</b><span>老虎机标题重做</span></li><li><b>v0.18.8</b><span>老虎机布局调整</span></li><li><b>v0.18.7</b><span>性能优化；德州摊牌显示牌型</span></li><li><b>v0.18.6</b><span>雷球动画</span></li><li><b>v0.18.5</b><span>金龙、雷神新动画</span></li><li><b>v0.18.4</b><span>金龙、雷神待机动画</span></li><li><b>v0.18.3</b><span>金龙、雷神奖励动画</span></li><li><b>v0.18.2</b><span>金龙、雷神动画</span></li><li><b>v0.18.1</b><span>龙腾财宝、雷神之锤重绘</span></li><li><b>v0.18.0</b> <i class="vmaj">大改版</i><span>新老虎机「雷神之锤」</span></li><li><b>v0.17.2</b><span>最后一局提醒</span></li><li><b>v0.17.1</b><span>爵士背景音乐；可加自己的歌</span></li><li><b>v0.17.0</b> <i class="vmaj">大改版</i><span>德州联机准备、发牌动画</span></li><li><b>v0.16.4</b><span>免费旋转按开始；修正转盘</span></li><li><b>v0.16.3</b><span>特殊玩法更易触发</span></li><li><b>v0.16.2</b><span>修正 iPhone 音量</span></li><li><b>v0.16.1</b><span>房间开始 / 暂停</span></li><li><b>v0.16.0</b> <i class="vmaj">大改版</i><span>背景音乐与新音效</span></li><li><b>v0.15.1</b><span>牛牛对子规则</span></li><li><b>v0.15.0</b> <i class="vmaj">大改版</i><span>真实录音音效</span></li><li><b>v0.14.9</b><span>音效重做</span></li><li><b>v0.14.8</b><span>洗牌显示调整</span></li><li><b>v0.14.7</b><span>修正联机百家乐</span></li><li><b>v0.14.6</b><span>清理旧代码</span></li><li><b>v0.14.5</b><span>龙虎路单配色</span></li><li><b>v0.14.4</b><span>修正结果公布时机</span></li><li><b>v0.14.3</b><span>龙虎新配色</span></li><li><b>v0.14.2</b><span>龙虎问路</span></li><li><b>v0.14.1</b><span>联机聊天</span></li><li><b>v0.14.0</b> <i class="vmaj">大改版</i><span>德州练习桌；联机合并入口</span></li><li><b>v0.13.0</b> <i class="vmaj">大改版</i><span>德州扑克联机房</span></li><li><b>v0.12.0</b> <i class="vmaj">大改版</i><span>联机房间</span></li><li><b>v0.11.1</b><span>牛牛对子；大厅排版</span></li><li><b>v0.11.0</b> <i class="vmaj">大改版</i><span>新老虎机「深海寻宝」</span></li><li><b>v0.10.0</b> <i class="vmaj">大改版</i><span>新游戏：龙虎、牛牛、水果转轮</span></li><li><b>v0.9.3</b><span>大厅显示洗牌过程</span></li><li><b>v0.9.2</b><span>发牌中可换桌</span></li><li><b>v0.9.1</b><span>滑动换桌更顺</span></li><li><b>v0.9.0</b> <i class="vmaj">大改版</i><span>新老虎机「宝石瀑布」</span></li><li><b>v0.8.10</b><span>加上版本号与更新记录</span></li><li><b>v0.8.9</b><span>金币锁定重转更易出金币，转动更久</span></li><li><b>v0.8.8</b><span>金币锁定更常出现，金币金额调低</span></li><li><b>v0.8.7</b><span>GRAND、MAJOR 数字滚动；大厅选机弹窗</span></li><li><b>v0.8.6</b><span>龙腾财宝中奖率提高；选机弹窗</span></li><li><b>v0.8.5</b><span>金币锁定由玩家旋转，空格有转轮效果</span></li><li><b>v0.8.4</b><span>老虎机直接选每局金额</span></li><li><b>v0.8.3</b><span>老虎机合并为系列；大奖动画 20 秒</span></li><li><b>v0.8.2</b><span>老虎机符号重绘为写实风格</span></li><li><b>v0.8.1</b><span>老虎机加速；大奖动画</span></li><li><b>v0.8.0</b> <i class="vmaj">大改版</i><span>新老虎机「龙腾财宝」：243 路、金币锁定、四级头奖</span></li><li><b>v0.7.2</b><span>老虎机自动旋转</span></li><li><b>v0.7.1</b><span>去掉重置 10,000 按钮</span></li><li><b>v0.7.0</b> <i class="vmaj">大改版</i><span>新游戏：德州扑克、老虎机；滑动换桌；大厅图标</span></li><li><b>v0.6.2</b><span>离开牌桌也照常开局并提示结果</span></li><li><b>v0.6.1</b><span>改名「俱乐部」；换牌靴动画与烧牌</span></li><li><b>v0.6.0</b> <i class="vmaj">大改版</i><span>黑金配色与新图标</span></li><li><b>v0.5.2</b><span>每个游戏加「重复」下注</span></li><li><b>v0.5.1</b><span>+100 万余额按钮；10k、100k 筹码</span></li><li><b>v0.5.0</b> <i class="vmaj">大改版</i><span>所有游戏统一界面；百家乐 4 桌；新游戏三张牌</span></li><li><b>v0.4.4</b><span>修 iPhone 主屏幕底部被裁</span></li><li><b>v0.4.3</b><span>修 iPhone 主屏幕顶部被挡</span></li><li><b>v0.4.2</b><span>21点也从牌靴发牌；修主屏幕位置</span></li><li><b>v0.4.1</b><span>音效；发牌从牌靴飞出并翻牌；筹码居中</span></li><li><b>v0.4.0</b> <i class="vmaj">大改版</i><span>百家乐改成真人桌布局：下三路、问路、龙宝、完美对子</span></li><li><b>v0.3.1</b><span>百家乐改为 15 秒自动开局</span></li><li><b>v0.3.0</b> <i class="vmaj">大改版</i><span>做成可加到主屏幕的 App（离线可用）</span></li><li><b>v0.2.1</b><span>大厅显示路单、路单保存、洗牌按钮</span></li><li><b>v0.2.0</b> <i class="vmaj">大改版</i><span>重新布局：整个画面一屏不用滑动</span></li><li><b>v0.1.4</b><span>21点投降；路单移到上方；筹码栏固定底部</span></li><li><b>v0.1.3</b><span>下注处显示筹码叠；百家乐 30 秒自动开局</span></li><li><b>v0.1.2</b><span>轮盘加分注、街注、角注、线注；修竖屏比例</span></li><li><b>v0.1.1</b><span>百家乐不下注也可发牌，改为大路</span></li><li><b>v0.1.0</b> <i class="vmaj">大改版</i><span>首版：百家乐、21点、轮盘，虚拟筹码</span></li></ol>
     <p class="note" style="margin-top:10px">Music and sound credits and licences: tap the top right ♪ View.</p>
   </div></div>
@@ -3072,6 +3169,57 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
       <table id="tnPayTable"></table>
     </div></div>
   </section>
+  <!-- v2.3.0: 埃及日蚀 — 6 × 5, 7 lines, scarabs open into whole wild columns. The server (eclipseSpin) deals and pays;
+       this page only replays the board it sends. Pictures in art/egypt (the designer's layered parts). -->
+  <section id="v-egypt" hidden>
+    <div class="eg-app">
+      <div class="eg-hero" aria-hidden="true">
+        <img class="eg-scenery" src="art/egypt/desert-backdrop.webp" alt="" draggable="false">
+        <img class="eg-eclipse" src="art/egypt/eclipse-overlay.webp" alt="" draggable="false">
+        <span class="eg-shade"></span>
+        <img class="eg-guardian" src="art/egypt/anubis-guardian.webp" alt="" draggable="false">
+        <div class="eg-heading"><h2 class="eg-title">Egypt Eclipse</h2><img class="eg-rule" src="art/egypt/title-underline.svg" alt="" draggable="false"><small class="eg-no" id="egNo">Machine 1</small></div>
+      </div>
+      <div class="eg-panel eg-boardwrap">
+        <div class="eg-board" id="egBoard" role="img" aria-label="Board of 6 columns and 5 rows"></div>
+        <svg class="eg-lines" id="egLines" viewBox="0 0 600 500" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="eg-pop" id="egPop" aria-live="polite"></div>
+      </div>
+      <p class="eg-msg" id="egMsg">Scarabs open whole columns of eclipse wilds · 7 lines, left to right</p>
+      <div class="eg-panel eg-ctl">
+        <div class="eg-col">
+          <small>Bet</small>
+          <div class="eg-amt" data-bb="eg"><button class="eg-gb" type="button" data-step="-1" aria-label="Lower bet"><img src="art/egypt/minus.svg" alt=""></button><span class="eg-betwrap"><button class="eg-count" type="button" id="egBet" aria-expanded="false">1</button><span class="bb-pop eg-betpop" id="egBetPop" hidden></span></span><button class="eg-gb" type="button" data-step="1" aria-label="Raise bet"><img src="art/egypt/plus.svg" alt=""></button></div>
+          <span class="eg-autowrap">
+            <button class="eg-gb eg-key" id="egAuto" type="button" aria-expanded="false">Auto</button>
+            <span class="autopop eg-autopop" id="egAutoPop" hidden>
+              <span class="note">Auto spin</span>
+              <button type="button" data-n="10">10 times</button><button type="button" data-n="25">25 times</button><button type="button" data-n="50">50 times</button><button type="button" data-n="100">100 times</button><button type="button" data-n="0">Until stopped</button>
+            </span>
+          </span>
+        </div>
+        <button class="eg-spin" id="egSpin" type="button" aria-label="Spin"><span class="eg-spincap">Spin</span></button>
+        <div class="eg-col">
+          <small>Win</small>
+          <output class="eg-win" id="egLast">0</output>
+          <button class="eg-gb eg-key" id="egSpeed" type="button" title="Spin speed" aria-label="Spin speed">1×</button>
+        </div>
+      </div>
+    </div>
+    <div class="sheet" id="rules-eg" hidden><div class="sheet-in" role="dialog" aria-label="Egypt Eclipse rules">
+      <div class="sheet-head"><h3>Egypt Eclipse</h3><span class="note">6 × 5 · 7 lines · expanding scarab wilds</span><button class="iconbtn" type="button" data-close aria-label="Close">×</button></div>
+      <h4>How to win</h4>
+      <ul>
+        <li>7 fixed lines (5 straight rows, a V and an arch). Each line starts at the leftmost column and wins with 3 or more of a kind in a row; a different picture ends it, no skipping.</li>
+        <li>Each line pays only its longest run (6 in a row is not also paid as 3 or 4). Wins on several lines add up.</li>
+        <li><img class="art" src="art/egypt/scarab-closed.webp" alt=""> The scarab lands only in columns 2–5. When the reels stop it opens its wings and all 5 cells of its column turn into <img class="art" src="art/egypt/eclipse-wild.webp" alt=""> eclipse wilds (a column opens once however many scarabs it holds; several columns can open at once), then the lines are read.</li>
+        <li>The eclipse wild stands for any picture. No tumbles, no multipliers, no free spins.</li>
+        <li>One round wins at most 400 × the bet. Every round is drawn by the server and the chips are booked when it is drawn.</li>
+      </ul>
+      <h4>Pays (× the bet, 3 / 4 / 5 / 6 in a row)</h4>
+      <table id="egPayTable"></table>
+    </div></div>
+  </section>
 </main>
 
 <script>
@@ -3276,6 +3424,9 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
       raf = requestAnimationFrame(frame);
     });
   }
+  // 充值和提款已关闭：入口全部隐藏，万一被打开也只显示提示
+  const CASH_OFF = true;
+  function cashOff() { if (typeof closePops === "function") try { closePops(); } catch (e) {} toast(EN ? "Top-up and withdrawal are closed" : "充值和提款功能已关闭"); }
   function toast(html) {
     const t = document.createElement("div"); t.className = "toast"; t.innerHTML = html;
     const box = document.getElementById("toasts"); box.appendChild(t);
@@ -3743,7 +3894,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
   }
 
   /* ---------- Navigation and sheets ---------- */
-  const VIEWS = ["lobby", "vip", "baccarat", "dt", "bj", "thor"];
+  const VIEWS = ["lobby", "vip", "baccarat", "dt", "bj", "thor", "egypt"];
   const MACHINES = [], MACHINE_NAME = {};
 
   /* ---------- scrolling announcement (shown until closed; a new text shows again) ---------- */
@@ -3829,11 +3980,12 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     if (v === "vip" && S.view === "dt") vipTab("dt");
     if (v === "vip" && S.view === "baccarat") vipTab("bac");
     if (v === "vip" && S.view === "bj") vipTab("bj");
-    if (v === "vip" && S.view === "thor") vipTab("slot");
+    if (v === "vip" && (S.view === "thor" || S.view === "egypt")) vipTab("slot");
     if (!VIEWS.includes(v)) v = "lobby";
-    if (APP_VIP && !["vip", "baccarat", "dt", "bj", "thor"].includes(v)) v = "vip";
-    if ((v === "bj" || v === "thor") && !APP_VIP) v = "lobby";
+    if (APP_VIP && !["vip", "baccarat", "dt", "bj", "thor", "egypt"].includes(v)) v = "vip";
+    if ((v === "bj" || v === "thor" || v === "egypt") && !APP_VIP) v = "lobby";
     if (S.view === "thor" && v !== "thor" && typeof tnExit === "function") tnExit();
+    if (S.view === "egypt" && v !== "egypt" && typeof egExit === "function") egExit();
     if (S.view === "bj" && v !== "bj" && typeof bjExit === "function") bjExit();
     const prevView = S.view;
     if (prevView !== v && (prevView === "baccarat" || prevView === "dt") && typeof gLoadEnd === "function") gLoadEnd();
@@ -3841,6 +3993,8 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     if (S.view === "dt" && v !== "dt") dtScene.stop();
     S.view = v;
     document.documentElement.classList.toggle("on-thor", v === "thor");
+    document.documentElement.classList.toggle("on-egypt", v === "egypt");
+    { const ib = $("#hdrTnRules"); if (ib) ib.dataset.rules = v === "egypt" ? "rules-eg" : "rules-tn"; }
     if (v === "thor" && APP_VIP) bwHero().load();   // fetch the big-win clips while the player is at the machine
     VIEWS.forEach((x) => { $("#v-" + x).hidden = x !== v; });
     const navKey = MACHINES.includes(v) ? "slotseries" : ["room", "proom"].includes(v) ? "online" : v;
@@ -3865,6 +4019,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     if ((v === "baccarat" || v === "dt") && prevView !== v && APP_VIP && typeof gLoadEnd === "function") { const g = v === "dt" ? "dt" : "bac", tb = g === "dt" ? dt : bac; if (tb) tb._roadDrawn = false; gameLoad(g, () => roadReady(g)); }
     if (v === "bj" && typeof bjEnter === "function") bjEnter();
     if (v === "thor" && typeof tnEnter === "function") tnEnter();
+    if (v === "egypt" && typeof egEnter === "function") egEnter();
     if (v === "lobby" || v === "vip") renderLobby();
     // small chips at the VIP tables, the usual ones everywhere else
     chipRack((v === "baccarat" && bac.vip) || (v === "dt" && dt.vip) ? "vip" : "bank");
@@ -4102,7 +4257,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
   // signed in from the page: say so, close it, and carry on where the player was going
   function acDone(t) {
     acSay(t, true);
-    setTimeout(() => { if (!acUser) return; acClose(); if (acAfter === "topup") $("#paySheet").hidden = false; acAfter = ""; }, 700);
+    setTimeout(() => { if (!acUser) return; acClose(); if (acAfter === "topup") cashOff(); acAfter = ""; }, 700);
   }
   async function acRun(btn, job) {
     btn.disabled = true; acSay((EN ? `Please wait…` : "请稍候…"), true);
@@ -4136,7 +4291,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
   $("#drVer").addEventListener("click", () => drClose(() => { $("#verSheet").hidden = false; }));
   /* update check: an installed app (desktop or phone) may stay open for days and keep the copy it saved,
      so it asks the website now and then whether a newer build is out, and 检查更新 clears the saved copy and reloads */
-  const APP_BUILD = "f47a1423feeecec1d2";   // build_app.py writes the build's content hash here
+  const APP_BUILD = "a419fed321eecec1d2";   // build_app.py writes the build's content hash here
   let updBusy = false, updLast = 0;
   async function updLatest() {
     // ?clock= goes past the service worker straight to the website; no-store past the browser cache
@@ -5020,10 +5175,10 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     $("#drDonate").hidden = true; $("#drAcct").hidden = false;
     $("#drLogin").addEventListener("click", () => drClose(() => acOpen()));
     $("#drMe").addEventListener("click", () => drClose(() => acOpen()));
-    $("#drTopup").addEventListener("click", () => drClose(() => { $("#paySheet").hidden = false; }));
+    $("#drTopup").addEventListener("click", () => drClose(() => { cashOff(); }));
     $("#acBtn").addEventListener("click", () => acOpen());
     // (v1.4.2: the free 1,000 CC is gone; the + opens the payment sheet again)
-    $("#addChips2").addEventListener("click", () => { if (acUser) { closePops(); $("#paySheet").hidden = false; } else acOpen((EN ? `Sign in to add chips` : "登录后才能充值"), "topup"); });
+    $("#addChips2").addEventListener("click", () => { if (acUser) { closePops(); cashOff(); } else acOpen((EN ? `Sign in to add chips` : "登录后才能充值"), "topup"); });
     // the chip and the 登录 / balance text open the same thing as the +
     $("#chips2Box").addEventListener("click", (e) => { if (e.target.closest("#addChips2")) return; closePops(); acOpen(); });
     $("#acBack").addEventListener("click", acClose);
@@ -5045,7 +5200,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
       await FB.A.sendPasswordResetEmail(FB.auth, m); acSay((EN ? `A password reset email has been sent to ${m}` : "重设密码的邮件已发到 " + m), true);
     }));
     $("#acGoogle").addEventListener("click", (e) => acRun(e.currentTarget, async () => { await FB.A.signInWithPopup(FB.auth, new FB.A.GoogleAuthProvider()); acDone((EN ? `Signed in` : "已登录")); }));
-    $("#acTopup").addEventListener("click", () => { acClose(); $("#paySheet").hidden = false; });
+    $("#acTopup").addEventListener("click", () => { acClose(); cashOff(); });
     // change the nickname (the only thing a player may change on the account)
     const acEditName = (on) => { $("#acRename").hidden = !on; $("#acNameRow").hidden = on; if (on) { $("#acNameIn").value = acName(); $("#acNameIn").focus(); } };
     $("#acNameEdit").addEventListener("click", () => { acSay(""); acEditName(true); });
@@ -5198,6 +5353,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     const wdPhoneNorm = (v) => { let d = String(v || "").replace(/\D/g, ""); if (d.startsWith("60")) d = "0" + d.slice(2); return d; };
     const wdPhoneShow = (d) => d.length > 3 ? d.slice(0, 3) + "-" + d.slice(3, d.length - 4) + " " + d.slice(-4) : d;
     function wdOpen() {
+      return cashOff();
       if (!acUser) return acOpen((EN ? `Sign in to withdraw` : "登录后才能提款"));
       closePops();
       $("#wdForm").hidden = false; $("#wdDone").hidden = true; wdSay("");
@@ -5213,6 +5369,7 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
     $("#wdAgain").addEventListener("click", () => { $("#wdSheet").hidden = true; });
     $("#wdForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (CASH_OFF) return cashOff();
       if (!acUser) return acOpen((EN ? `Sign in to withdraw` : "登录后才能提款"));
       // v2.1.14: cents allowed (two decimal places)
       const have = Math.floor(((acDoc && acDoc.chips) || 0) * 100 + 1e-6) / 100, cc = Math.floor(+$("#wdAmt").value * 100 + 1e-6) / 100, phone = wdPhoneNorm($("#wdPhone").value);
@@ -8655,6 +8812,263 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
   function tnEnter() { tnLoad(); tnBvid(true); requestAnimationFrame(() => { tnFit(); fxSize(); tnRender(); setTimeout(tnFit, 400); }); }
   function tnExit() { if (tn.auto > 0) tn.auto = 0; tnLoadEnd(); tnBvid(false); if (!tn.spinning) tnKeep(); }
   if (/[?&]emu\b/.test(location.search)) window.__tn = { tn, tnMultShow, bigWin, bwHero };   // tests on the emulator only
+
+  /* ======================================================
+     埃及日蚀 (v2.3.0) — three identical machines (1, 2, 3). The server (Cloud Function eclipseSpin) takes the stake,
+     deals the 6 × 5 board and pays it in one go; it sends back the board and this page replays it in the designer's
+     order: the reels land → scarabs open (≈240 ms) → their columns sweep into eclipse wilds → the winning lines light
+     up → one result. EGC must match functions/egypt.js (it is only used to show the lines and the pay table).
+     ====================================================== */
+  const EGC = {
+    PAY: { E: [1.45, 4.35, 14.5, 58], A: [1.05, 3.1, 10, 42.5], R: [0.8, 2.5, 8.5, 33], O: [0.7, 2.05, 7, 27], M: [0.55, 1.65, 5.5, 21.5] },
+    LINES: [[2, 2, 2, 2, 2, 2], [1, 1, 1, 1, 1, 1], [3, 3, 3, 3, 3, 3], [0, 0, 0, 0, 0, 0], [4, 4, 4, 4, 4, 4], [0, 1, 2, 3, 2, 1], [4, 3, 2, 1, 2, 3]],
+  };
+  const EG_STAKES = [0.4, 0.8, 1.2, 2.5, 5], EG_MACHINES = ["1", "2", "3"];
+  const EG_PIC = { E: "eye-of-horus", A: "jade-ankh", R: "ruby-sun", O: "obelisk", M: "amethyst", S: "scarab-closed", W: "eclipse-wild" };
+  const EG_NAME = EN ? { E: "Eye of Horus", A: "Jade Ankh", R: "Ruby Sun", O: "Obelisk", M: "Amethyst", S: "Scarab", W: "Eclipse Wild" } : { E: "荷鲁斯之眼", A: "翡翠生命之钥", R: "红宝石太阳徽", O: "方尖碑", M: "紫晶簇", S: "圣甲虫", W: "日蚀百搭" };
+  const egSrc = (k) => "art/egypt/" + EG_PIC[k] + ".webp";
+  const eg = { bet: 1, speed: 1, auto: 0, spinning: false, machine: "1", board: null, nnIn: 0, paid: 0 };
+  if (!EG_STAKES.includes(eg.bet)) eg.bet = EG_STAKES[0];
+  try { const v = +localStorage.getItem("ic-eg-speed"); if ([1, 2, 3].includes(v)) eg.speed = v; } catch (e) {}
+  const egT = (ms) => (reduced ? Math.min(ms, 60) : ms / eg.speed);
+  const egHave = () => { const d = acShow || acDoc; return d ? Math.max(0, +d.chips || 0) + Math.max(0, +d.nn || 0) : 0; };
+  // the same reading as the server: columns 2–5 with a scarab turn wild, then each line pays its longest run
+  function egResolve(board) {
+    const wild = [];
+    for (let c = 1; c < 5; c++) if (board.some((row) => row[c] === "S")) wild.push(c);
+    const at = (r, c) => (wild.includes(c) ? "W" : board[r][c]);
+    const wins = [];
+    EGC.LINES.forEach((rows, line) => {
+      const k = at(rows[0], 0); let n = 1;
+      while (n < 6) { const t = at(rows[n], n); if (t !== k && t !== "W") break; n++; }
+      if (n >= 3) wins.push({ line, k, n, p: EGC.PAY[k][n - 3] });
+    });
+    return { wild, wins, win: r2(wins.reduce((a, w) => a + w.p, 0)) };
+  }
+  const EG_IDLE = "EAROM";
+  const egRandBoard = () => Array.from({ length: 5 }, () => Array.from({ length: 6 }, () => EG_IDLE[rand(5)]).join(""));
+  const egBoard = $("#egBoard"), egApp = $("#v-egypt");
+  const egCells = [];   // [row][col] → { el, img }
+  for (let r = 0; r < 5; r++) {
+    egCells.push([]);
+    for (let c = 0; c < 6; c++) {
+      const el = document.createElement("div"); el.className = "eg-cell";
+      const img = document.createElement("img"); img.alt = ""; img.draggable = false; el.appendChild(img);
+      egBoard.appendChild(el); egCells[r].push({ el, img });
+    }
+  }
+  function egPaint(board, drop) {
+    eg.board = board;
+    $("#egLines").innerHTML = ""; egBoard.classList.remove("dim");
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 6; c++) {
+      const k = board[r][c], { el, img } = egCells[r][c];
+      el.className = "eg-cell" + (k === "S" ? " scarab" : "");
+      img.src = egSrc(k); img.alt = EG_NAME[k];
+      if (drop) { el.style.setProperty("--d", egT(380) + "ms"); el.style.setProperty("--dl", egT(c * 80 + (4 - r) * 22) + "ms"); void el.offsetWidth; el.classList.add("drop"); }
+    }
+  }
+  function egLineSvg(w) {
+    const pts = EGC.LINES[w.line].slice(0, w.n).map((r, c) => (c * 100 + 50) + "," + (r * 100 + 50)).join(" ");
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "polyline"); p.setAttribute("points", pts);
+    p.style.animationDuration = egT(500) + "ms";
+    $("#egLines").appendChild(p);
+  }
+  function egPop(text) { const p = $("#egPop"); p.textContent = text; p.classList.remove("show"); void p.offsetWidth; p.classList.add("show"); }
+  function egAdd(a) {
+    if (!acShow || !(a > 0)) return;
+    const nnBack = Math.min(eg.nnIn, a); eg.nnIn = r2(eg.nnIn - nnBack);
+    acShow.nn = r2((+acShow.nn || 0) + nnBack); acShow.chips = r2((+acShow.chips || 0) + a - nnBack);
+    eg.paid = r2(eg.paid + a); $("#egLast").textContent = fmt(eg.paid);
+    acRender();
+    const c2 = $("#chips2"); if (c2) { c2.classList.remove("bump"); void c2.offsetWidth; c2.classList.add("bump"); }
+  }
+  function egRender() {
+    const busy = eg.spinning || eg.auto > 0, i = EG_STAKES.indexOf(eg.bet), bb = $('#v-egypt [data-bb="eg"]');
+    $("#egBet").textContent = fmt(eg.bet); $("#egBet").disabled = busy;
+    bb.querySelector('[data-step="-1"]').disabled = busy || i <= 0;
+    bb.querySelector('[data-step="1"]').disabled = busy || i >= EG_STAKES.length - 1;
+    $$("#egBetPop button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.v === eg.bet)));
+    $("#egSpin").disabled = busy;
+    $("#egSpin .eg-spincap").innerHTML = (EN ? `Spin` : "旋转") + "<small>" + fmt(eg.bet) + "</small>";
+    const ab = $("#egAuto");
+    ab.classList.toggle("on", eg.auto > 0);
+    ab.innerHTML = eg.auto > 0 ? (EN ? `Stop` : "停止") + (eg.auto === Infinity ? "" : "<small>" + (EN ? `${eg.auto} left` : "剩 " + eg.auto) + "</small>") : (EN ? `Auto` : "自动");
+    ab.disabled = !eg.auto && eg.spinning;
+    $("#egSpeed").textContent = eg.speed + "×"; $("#egSpeed").classList.toggle("on", eg.speed > 1);
+    $("#egNo").textContent = EN ? `Machine ${eg.machine}` : eg.machine + " 号机";
+  }
+  // bet: − / + and a list of all stakes
+  (() => {
+    const bb = $('#v-egypt [data-bb="eg"]'), pop = $("#egBetPop"), amt = $("#egBet");
+    const busy = () => eg.spinning || eg.auto > 0;
+    const pick = (v) => { if (busy()) return; eg.bet = v; SND.chip(); egKeep(); egRender(); };
+    EG_STAKES.forEach((v) => {
+      const b = document.createElement("button"); b.type = "button"; b.dataset.v = v; b.textContent = fmt(v);
+      b.addEventListener("click", (e) => { e.stopPropagation(); pick(v); pop.hidden = true; amt.setAttribute("aria-expanded", "false"); });
+      pop.appendChild(b);
+    });
+    bb.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => {
+      const i = EG_STAKES.indexOf(eg.bet);
+      pick(EG_STAKES[Math.max(0, Math.min(EG_STAKES.length - 1, i + +b.dataset.step))]);
+    }));
+    amt.addEventListener("click", (e) => { e.stopPropagation(); if (busy()) return; pop.hidden = !pop.hidden; amt.setAttribute("aria-expanded", String(!pop.hidden)); });
+    document.addEventListener("click", (e) => { if (!e.target.closest("#v-egypt .eg-betwrap")) pop.hidden = true; });
+  })();
+  function egWarn(t) { msg($("#egMsg"), '<span class="l">' + t + "</span>"); toast(t); }
+  function egErr(e) {
+    const m = String((e && e.message) || e);
+    const say = { chips: (EN ? `Not enough chips` : "筹码不够"), "vip closed": (EN ? `The VIP tables are closed for today` : "VIP 牌桌今日已关闭，明天再来"), unauthenticated: (EN ? `Please sign in` : "请先登录"), "sign in": (EN ? `Please sign in` : "请先登录") }[m];
+    egWarn(say || (EN ? `Something went wrong, the spin didn't happen. Please try again` : "出了点问题，这次没有旋转，请再试一次"));
+    if (!say) console.warn("eclipseSpin", e);
+  }
+  const egValid = (b) => Array.isArray(b) && b.length === 5 && b.every((row, r) => typeof row === "string" && /^[EAROMS]{6}$/.test(row) && row[0] !== "S" && row[5] !== "S");
+  // a whole round: ask the server, then show what it dealt
+  async function egRound() {
+    if (!acUser || !acDoc) { egWarn(EN ? `Please sign in` : "请先登录"); return false; }
+    const cost = eg.bet;
+    if (VIP.closed) { egErr({ message: "vip closed" }); return false; }
+    if (egHave() < cost - 1e-9) { egErr({ message: "chips" }); return false; }
+    eg.spinning = true; egRender(); $("#egPop").classList.remove("show");
+    msg($("#egMsg"), EN ? `Spinning…` : "旋转中…");
+    // hold the balance on screen: the stake comes off (NN first), the win goes back on when it shows
+    const nnHave = Math.max(0, +acDoc.nn || 0), ccHave = Math.max(0, +acDoc.chips || 0);
+    eg.nnIn = Math.min(nnHave, cost); eg.paid = 0; $("#egLast").textContent = "0";
+    acShow = { nn: r2(nnHave - eg.nnIn), chips: r2(ccHave - (cost - eg.nnIn)) }; acRender(); SND.chip();
+    // the old board falls away while the server deals
+    egBoard.classList.add("dim");
+    let R;
+    try { R = await callCloud("eclipseSpin", { machine: eg.machine, bet: eg.bet }, { timeout: 25000 }); }
+    catch (e) { acShow = null; acRender(); eg.spinning = false; egBoard.classList.remove("dim"); egRender(); egErr(e); return false; }
+    const board = egValid(R.board) ? R.board : egRandBoard();
+    egPaint(board, true); SND.deal();
+    await sleep(egT(380 + 5 * 80 + 4 * 22 + 120));
+    const X = egResolve(board);
+    // scarabs open, then their columns sweep into wilds from the top
+    if (X.wild.length) {
+      for (let r = 0; r < 5; r++) for (const c of X.wild) if (board[r][c] === "S") { const { el, img } = egCells[r][c]; img.src = "art/egypt/scarab-open.webp"; el.classList.add("open"); }
+      SND.flip(); await sleep(egT(240) + 120);
+      for (const c of X.wild) {
+        for (let r = 0; r < 5; r++) {
+          const { el, img } = egCells[r][c];
+          setTimeout(() => { el.classList.remove("scarab", "open", "fx"); void el.offsetWidth; el.classList.add("wild", "fx"); img.src = egSrc("W"); img.alt = EG_NAME.W; }, egT(r * 70));
+        }
+        SND.chip(); await sleep(egT(5 * 70 + 160));
+      }
+      msg($("#egMsg"), (EN ? `${X.wild.length} column${X.wild.length > 1 ? "s" : ""} turned wild` : X.wild.length + " 列变成日蚀百搭"));
+      await sleep(egT(260));
+    }
+    const total = r2(R.total);
+    if (X.wins.length) {
+      egBoard.classList.add("dim");
+      X.wins.forEach((w) => { EGC.LINES[w.line].slice(0, w.n).forEach((r, c) => egCells[r][c].el.classList.add("won")); egLineSvg(w); });
+      SND.chip();
+      await sleep(egT(520));
+    }
+    eg.spinning = false;
+    if (total > 0) { egAdd(total); egPop("+" + fmt(total)); }
+    acShow = null; acRender();
+    const notes = X.wins.map((w) => EG_NAME[w.k] + " " + w.n + (EN ? `-in-a-row` : " 连"));
+    msg($("#egMsg"), (notes.length ? notes.join(" · ") + " · " : (EN ? `No win · ` : "没有中奖 · ")) + net(r2(total - R.cost)));
+    egKeep();
+    if (total > 0) {
+      delete egApp.dataset.fx; void egApp.offsetWidth; egApp.dataset.fx = "win";
+      SND.coins(total >= eg.bet * 10 ? 3 : total >= eg.bet * 2 ? 2 : 1);
+      if (total < eg.bet * 20) SND.win();
+    }
+    if (total >= eg.bet * 20) await bigWin(total, eg.bet, eg.speed, "", "egypt");
+    egRender();
+    return true;
+  }
+  $("#egSpin").addEventListener("click", () => { if (!eg.auto && !eg.spinning) egRound(); });
+  $("#egSpin").addEventListener("pointerdown", (e) => { if (!e.currentTarget.disabled) e.currentTarget.classList.add("press"); });
+  ["pointerup", "pointerleave", "pointercancel"].forEach((t) => $("#egSpin").addEventListener(t, (e) => e.currentTarget.classList.remove("press")));
+  $("#egSpeed").addEventListener("click", () => { eg.speed = eg.speed >= 3 ? 1 : eg.speed + 1; try { localStorage.setItem("ic-eg-speed", eg.speed); } catch (e) {} egRender(); });
+  // auto spin: a set number of spins (or until stopped); it stops when the chips run out, a spin fails, or you leave
+  (() => {
+    const btn = $("#egAuto"), pop = $("#egAutoPop");
+    async function run(n) {
+      eg.auto = n || Infinity; egRender();
+      while (eg.auto > 0) {
+        if (S.view !== "egypt") break;
+        if (egHave() < eg.bet) { egWarn(EN ? `Not enough chips, auto spin stopped` : "筹码不够，自动旋转已停止"); break; }
+        if (!(await egRound())) break;
+        if (eg.auto !== Infinity && eg.auto > 0) eg.auto--;
+        egRender();
+        if (eg.auto > 0) await sleep(egT(650));
+      }
+      eg.auto = 0; egRender();
+    }
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (eg.auto > 0) { eg.auto = 0; egRender(); msg($("#egMsg"), EN ? `Auto spin stopped` : "自动旋转已停止"); return; }
+      pop.hidden = !pop.hidden; btn.setAttribute("aria-expanded", String(!pop.hidden));
+    });
+    pop.querySelectorAll("button").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); pop.hidden = true; btn.setAttribute("aria-expanded", "false"); run(+b.dataset.n); }));
+    document.addEventListener("click", (e) => { if (!e.target.closest("#v-egypt .eg-autowrap")) pop.hidden = true; });
+  })();
+  $("#egPayTable").innerHTML = Object.keys(EGC.PAY).map((k) => '<tr><td><img class="art" src="' + egSrc(k) + '" alt=""> ' + EG_NAME[k] + "</td><td>" + EGC.PAY[k].join(" / ") + "</td></tr>").join("");
+  // each machine keeps its own board, stake and last win
+  const egMem = (() => { try { return JSON.parse(localStorage.getItem("ic-eg-m") || "{}") || {}; } catch (e) { return {}; } })();
+  function egKeep() {
+    if (!eg.board) return;
+    egMem[eg.machine] = { bet: eg.bet, last: $("#egLast").textContent, board: eg.board };
+    try { localStorage.setItem("ic-eg-m", JSON.stringify(egMem)); localStorage.setItem("ic-eg-machine", eg.machine); } catch (e) {}
+  }
+  function egUse(m) {
+    eg.machine = m;
+    const k = egMem[m] || {};
+    if (EG_STAKES.includes(k.bet)) eg.bet = k.bet;
+    $("#egLast").textContent = typeof k.last === "string" ? k.last : "0";
+    const b = egValid(k.board) ? k.board : egRandBoard();
+    egPaint(b, false);
+    const X = egResolve(b);   // a remembered board shows as it ended: its wild columns
+    X.wild.forEach((c) => { for (let r = 0; r < 5; r++) { const { el, img } = egCells[r][c]; el.classList.remove("scarab"); el.classList.add("wild"); img.src = egSrc("W"); } });
+    egRender();
+  }
+  // lobby: three machines next to 雷神之锤
+  EG_MACHINES.forEach((m) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btile vip tntile egtile"; b.dataset.eg = m;
+    b.innerHTML = '<span class="bt-head"><b>' + (EN ? `Egypt Eclipse ${m}` : "埃及日蚀 " + m) + '</b></span><span class="tnt-art"></span><span class="tnt-st">' + fmt(EG_STAKES[0]) + "–" + fmt(EG_STAKES[EG_STAKES.length - 1]) + "</span>";
+    b.addEventListener("click", () => {
+      if (!vipReady()) return;
+      if (m !== eg.machine) {
+        if (eg.spinning) toast(EN ? `Machine ${eg.machine} is still spinning` : eg.machine + " 号机这局还没转完");
+        else { egKeep(); egUse(m); try { localStorage.setItem("ic-eg-machine", m); } catch (e) {} }
+      }
+      go("egypt");
+    });
+    const box = $("#vipSlot"); if (box) box.appendChild(b);
+  });
+  try { const m = localStorage.getItem("ic-eg-machine"); if (EG_MACHINES.includes(m)) eg.machine = m; } catch (e) {}
+  egUse(eg.machine);
+  window.addEventListener("pagehide", () => { if (!eg.spinning) egKeep(); });
+  // size the cells from what is left on this screen: the board grows until the controls reach the bottom
+  function egFit() {
+    if (egApp.hidden) return;
+    const m = egApp.closest("main"), ctl = egApp.querySelector(".eg-ctl"), note = $("#egMsg");
+    for (let k = 0; k < 4; k++) {
+      const ec = egBoard.getBoundingClientRect().width / 6;
+      // the free room is the gap above the controls; a page that scrolls has less than none
+      const slack = ctl.getBoundingClientRect().top - note.getBoundingClientRect().bottom - 8 - Math.max(0, m.scrollHeight - m.clientHeight);
+      const want = Math.max(34, Math.min(110, Math.floor(ec + slack / 5)));
+      if (Math.abs(want - ec) < 1) break;
+      egApp.style.setProperty("--ec", want + "px");
+    }
+  }
+  addEventListener("resize", () => { if (S.view === "egypt") requestAnimationFrame(egFit); });
+  addEventListener("orientationchange", () => setTimeout(() => { if (S.view === "egypt") egFit(); }, 300));
+  // wake eclipseSpin while the player looks at the machine; the server turns this call away (no such machine)
+  let egWarmAt = 0;
+  function egWarm() { if (!acUser || Date.now() - egWarmAt < 240000) return; egWarmAt = Date.now(); callCloud("eclipseSpin", { machine: "warm" }, { timeout: 25000 }).catch(() => {}); }
+  acHooks.push((u) => { if (u && !egApp.hidden) egWarm(); });
+  let egPics = false;
+  function egEnter() {
+    if (!egPics) { egPics = true; ["scarab-open", "eclipse-wild", "eclipse-spin-pressed"].forEach((n) => { const im = new Image(); im.src = "art/egypt/" + n + ".webp"; }); }
+    egWarm(); requestAnimationFrame(() => { egFit(); egRender(); setTimeout(egFit, 400); });
+  }
+  function egExit() { if (eg.auto > 0) eg.auto = 0; if (!eg.spinning) egKeep(); }
+  if (/[?&]emu\b/.test(location.search)) window.__eg = { eg, egResolve, EGC };   // tests on the emulator only
 
   /* ======================================================
      DRAGON TIGER — two tables, one card each side, K high, A low
