@@ -10513,26 +10513,9 @@ html[lang="en"] .cz-load .czl-title { font-size: clamp(26px, 8.4vw, 40px); lette
     // size the cells from what is left on this screen: the board grows until the controls reach the bottom
     function fit() {
       if (app.hidden) return;
-      const m = app.closest("main"), ctl = q(".cz-ctl"), hero = q(".cz-hero"), title = q(".cz-title"), key = q(".cz-spin");
-      const room = () => ctl.getBoundingClientRect().top - wrap.getBoundingClientRect().bottom - 8 - Math.max(0, m.scrollHeight - m.clientHeight);
-      // start from the full-width board and the natural top picture, spin key and title, all in plain px
+      // the title picture keeps its full height and the board keeps its full width; on a short screen the page scrolls
       ["--czh", "--czk", "--czt"].forEach((v) => app.style.removeProperty(v));
-      let cc = Math.max(34, Math.min(92, Math.floor((app.clientWidth * .97 - 22) / 6))), sq = 0;
-      app.style.setProperty("--cc", cc + "px");
-      const h0 = hero.getBoundingClientRect().height, k0 = key.getBoundingClientRect().width, t0 = parseFloat(getComputedStyle(title).fontSize) || 40;
-      const squeeze = (f) => {
-        app.style.setProperty("--czh", Math.round(h0 - f * Math.max(0, h0 - 84)) + "px");
-        app.style.setProperty("--czk", Math.round(k0 - f * Math.max(0, k0 - 132)) + "px");
-        app.style.setProperty("--czt", Math.round(t0 * (1 - f * .28)) + "px");
-      };
-      for (let k = 0; k < 10; k++) {
-        const r = room();
-        if (r >= 0) break;
-        if (sq < 1) { sq = Math.min(1, sq + -r / 90 + .02); squeeze(sq); continue; }
-        const want = Math.max(34, Math.floor(cc + r / 6.4));
-        if (want === cc) break;
-        cc = want; app.style.setProperty("--cc", cc + "px");
-      }
+      app.style.setProperty("--cc", Math.max(34, Math.min(92, Math.floor((app.clientWidth * .97 - 22) / 6))) + "px");
     }
     addEventListener("resize", () => { if (S.view === game) requestAnimationFrame(fit); });
     addEventListener("orientationchange", () => setTimeout(() => { if (S.view === game) fit(); }, 300));
