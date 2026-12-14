@@ -19,6 +19,7 @@
 | 测试别碰正式数据 | 测试一律用本机 Firebase 模拟器；测试页面要打 emupatch 并拦掉所有外部 https。不要在正式数据库留测试账号。 |
 | 不开 PR | 只推开发分支，除非用户要求。 |
 | 新游戏要有加载画面 | 用户要求（2026-12-14）：以后每个新老虎机/新游戏都要有和雷神之锤一样的加载画面。老虎机用 `slotLoad(el, jobs)`（见埃及日蚀的 `#egLoad`、`egEnter`），牌桌类用 `gameLoad`。 |
+| 视频要强制加进仓库 | 仓库的 `.gitignore` 有 `*.mp4`，新视频不会自己进 git（2026-12-14 赛博夜城的两段视频因此没上线）。新视频要 `git add -f`；Pages 分支的 `docs/vip`、`docs/vip-test` 也要 `git add -f`。发布前用 `git ls-files docs/vip docs/vip-test | grep mp4` 确认视频都在。 |
 
 ---
 
