@@ -140,7 +140,6 @@ html[lang="en"] .eg-load .egl-title { font-size: clamp(28px, 9vw, 42px); letter-
 @keyframes tnbZap { 0%, 62%, 100% { opacity: 1; transform: none; } 64% { opacity: .25; } 66% { opacity: 1; transform: scale(1.25); } 69% { opacity: .4; } 72% { opacity: 1; transform: none; } }
 @keyframes tnbStar { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 40% { opacity: 1; transform: scale(1.15) rotate(45deg); } 60% { opacity: .9; transform: scale(.9) rotate(70deg); } 80% { opacity: 0; transform: scale(.3) rotate(90deg); } }
 @media (prefers-reduced-motion: reduce) { #v-thor .cabinet .tn-banner .tn-buy, #v-thor .tn-buy .tnb-zap, #v-thor .tn-buy .tnb-spark { animation: none; } }
-  .dr-cash, #acTopup, #acWithdraw, #addChips2, #paySheet, #wdSheet, .acp-btns { display: none !important; }
 </style>
 <script>
   (function (h) {
@@ -4009,9 +4008,13 @@ html[lang="en"] .cz-load .czl-title { font-size: clamp(26px, 8.4vw, 40px); lette
       raf = requestAnimationFrame(frame);
     });
   }
-  // 充值和提款已关闭：入口全部隐藏，万一被打开也只显示提示
+  // Allow viewing the sheets while payment and withdrawal submissions are paused.
   const CASH_OFF = true;
-  function cashOff() { if (typeof closePops === "function") try { closePops(); } catch (e) {} toast(EN ? "Top-up and withdrawal are closed" : "充值和提款功能已关闭"); }
+  function payOpen() {
+    if (!acUser) return acOpen(EN ? "Sign in to view top-up options" : "登录后查看充值配套", "topup");
+    closePops();
+    $("#paySheet").hidden = false;
+  }
   function toast(html) {
     const t = document.createElement("div"); t.className = "toast"; t.innerHTML = html;
     const box = document.getElementById("toasts"); box.appendChild(t);
@@ -4856,7 +4859,7 @@ html[lang="en"] .cz-load .czl-title { font-size: clamp(26px, 8.4vw, 40px); lette
   // signed in from the page: say so, close it, and carry on where the player was going
   function acDone(t) {
     acSay(t, true);
-    setTimeout(() => { if (!acUser) return; acClose(); if (acAfter === "topup") cashOff(); acAfter = ""; }, 700);
+    setTimeout(() => { if (!acUser) return; acClose(); if (acAfter === "topup") payOpen(); acAfter = ""; }, 700);
   }
   async function acRun(btn, job) {
     btn.disabled = true; acSay((EN ? `Please wait…` : "请稍候…"), true);
@@ -4890,7 +4893,7 @@ html[lang="en"] .cz-load .czl-title { font-size: clamp(26px, 8.4vw, 40px); lette
   $("#drVer").addEventListener("click", () => drClose(() => { $("#verSheet").hidden = false; }));
   /* update check: an installed app (desktop or phone) may stay open for days and keep the copy it saved,
      so it asks the website now and then whether a newer build is out, and 检查更新 clears the saved copy and reloads */
-  const APP_BUILD = "0807edd580eecec1d2";   // build_app.py writes the build's content hash here
+  const APP_BUILD = "b74a863676eecec1d2";   // build_app.py writes the build's content hash here
   let updBusy = false, updLast = 0;
   async function updLatest() {
     // ?clock= goes past the service worker straight to the website; no-store past the browser cache
@@ -5774,10 +5777,10 @@ html[lang="en"] .cz-load .czl-title { font-size: clamp(26px, 8.4vw, 40px); lette
     $("#drDonate").hidden = true; $("#drAcct").hidden = false;
     $("#drLogin").addEventListener("click", () => drClose(() => acOpen()));
     $("#drMe").addEventListener("click", () => drClose(() => acOpen()));
-    $("#drTopup").addEventListener("click", () => drClose(() => { cashOff(); }));
+    $("#drTopup").addEventListener("click", () => drClose(payOpen));
     $("#acBtn").addEventListener("click", () => acOpen());
     // (v1.4.2: the free 1,000 CC is gone; the + opens the payment sheet again)
-    $("#addChips2").addEventListener("click", () => { if (acUser) { closePops(); cashOff(); } else acOpen((EN ? `Sign in to add chips` : "登录后才能充值"), "topup"); });
+    $("#addChips2").addEventListener("click", payOpen);
     // the chip and the 登录 / balance text open the same thing as the +
     $("#chips2Box").addEventListener("click", (e) => { if (e.target.closest("#addChips2")) return; closePops(); acOpen(); });
     $("#acBack").addEventListener("click", acClose);
@@ -5799,7 +5802,7 @@ html[lang="en"] .cz-load .czl-title { font-size: clamp(26px, 8.4vw, 40px); lette
       await FB.A.sendPasswordResetEmail(FB.auth, m); acSay((EN ? `A password reset email has been sent to ${m}` : "重设密码的邮件已发到 " + m), true);
     }));
     $("#acGoogle").addEventListener("click", (e) => acRun(e.currentTarget, async () => { await FB.A.signInWithPopup(FB.auth, new FB.A.GoogleAuthProvider()); acDone((EN ? `Signed in` : "已登录")); }));
-    $("#acTopup").addEventListener("click", () => { acClose(); cashOff(); });
+    $("#acTopup").addEventListener("click", () => { acClose(); payOpen(); });
     // change the nickname (the only thing a player may change on the account)
     const acEditName = (on) => { $("#acRename").hidden = !on; $("#acNameRow").hidden = on; if (on) { $("#acNameIn").value = acName(); $("#acNameIn").focus(); } };
     $("#acNameEdit").addEventListener("click", () => { acSay(""); acEditName(true); });
@@ -5842,6 +5845,13 @@ html[lang="en"] .cz-load .czl-title { font-size: clamp(26px, 8.4vw, 40px); lette
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const rm = (n) => "RM " + Number(n).toFixed(2).replace(/\.00$/, "");
     let adUnsub = null, adSelUnsub = null, adSel = null, adSelection = 0;
+    if (CASH_OFF) {
+      $("#payNext").textContent = EN ? "Payments paused" : "暂不接受付款";
+      $("#wdGo").textContent = EN ? "Withdrawals paused" : "暂不接受提款申请";
+      $("#wdPhone").disabled = true;
+      $("#wdPhone").hidden = $("label[for='wdPhone']").hidden = true;
+      $("#wdForm .wd-note").hidden = true;
+    }
     const poSay = (t, ok) => { const m = $("#payMsg"); m.textContent = t || ""; m.className = "pay-msg " + (ok ? "ok" : "bad"); };
     // ---- v2.0.4: top-up in steps — pick an NN package (+3 % gift) → pay by QR → send the payment screenshot ----
     // v2.0.8: 1000 NN comes with 5 %
@@ -5869,7 +5879,7 @@ html[lang="en"] .cz-load .czl-title { font-size: clamp(26px, 8.4vw, 40px); lette
         const b = e.target.closest("[data-p]"); if (!b) return;
         pay.pack = +b.dataset.p; pay.custom = false; pick(b);
         cin.value = ""; $("#payCustomBox").classList.remove("on", "bad"); $("#payCustomGift").textContent = "+3%";
-        $("#payNext").disabled = false;
+        $("#payNext").disabled = CASH_OFF;
       });
       cin.addEventListener("input", () => {
         const v = +cin.value, ok = Number.isInteger(v) && v >= CUSTOM_MIN && v <= CUSTOM_MAX;
@@ -5878,7 +5888,7 @@ html[lang="en"] .cz-load .czl-title { font-size: clamp(26px, 8.4vw, 40px); lette
         $("#payCustomBox").classList.toggle("bad", cin.value !== "" && !ok);
         $("#payCustomGift").textContent = ok ? "+" + fmt(packGift(v, true)) : "+3%";
         pay.pack = ok ? v : 0; pay.custom = ok;
-        $("#payNext").disabled = !ok;
+        $("#payNext").disabled = CASH_OFF || !ok;
       });
     })();
     const payPackText = () => fmt(pay.pack) + " NN + " + fmt(packGift(pay.pack, pay.custom)) + (EN ? ` NN gift` : " NN 赠送") + " · RM " + pay.pack;
@@ -5894,6 +5904,7 @@ html[lang="en"] .cz-load .czl-title { font-size: clamp(26px, 8.4vw, 40px); lette
     }
     new MutationObserver(() => { if (!$("#paySheet").hidden && !pay.busy && (!$("#payStep4").hidden || !pay.pack)) payReset(); }).observe($("#paySheet"), { attributes: true, attributeFilter: ["hidden"] });
     $("#payNext").addEventListener("click", () => {
+      if (CASH_OFF) return;
       if (!pay.pack) { if ($("#payCustom").value) poSay((EN ? `Enter a whole amount from RM ${CUSTOM_MIN} to RM ${fmt(CUSTOM_MAX)}` : "请填 RM " + CUSTOM_MIN + " 到 RM " + fmt(CUSTOM_MAX) + " 的整数")); return; }
       if (!acUser) { $("#paySheet").hidden = true; return acOpen((EN ? `Sign in to add chips` : "登录后才能充值"), "topup"); }
       $("#paySum").textContent = "RM " + pay.pack; payStep(2);
@@ -5931,6 +5942,7 @@ html[lang="en"] .cz-load .czl-title { font-size: clamp(26px, 8.4vw, 40px); lette
       } catch (e) { poSay((EN ? `Can't read this picture, please choose another` : "读不到这张图片，请换一张")); }
     });
     $("#paySend").addEventListener("click", async () => {
+      if (CASH_OFF) return;
       if (!acUser) return acOpen((EN ? `Sign in to add chips` : "登录后才能充值"), "topup");
       if (!pay.pack || !pay.shot || pay.busy) return;
       const btn = $("#paySend"); btn.disabled = true; pay.busy = true; poSay((EN ? `Sending…` : "发送中…"), true);
@@ -5952,14 +5964,13 @@ html[lang="en"] .cz-load .czl-title { font-size: clamp(26px, 8.4vw, 40px); lette
     const wdPhoneNorm = (v) => { let d = String(v || "").replace(/\D/g, ""); if (d.startsWith("60")) d = "0" + d.slice(2); return d; };
     const wdPhoneShow = (d) => d.length > 3 ? d.slice(0, 3) + "-" + d.slice(3, d.length - 4) + " " + d.slice(-4) : d;
     function wdOpen() {
-      return cashOff();
       if (!acUser) return acOpen((EN ? `Sign in to withdraw` : "登录后才能提款"));
       closePops();
       $("#wdForm").hidden = false; $("#wdDone").hidden = true; wdSay("");
       $("#wdHave").textContent = fmt(Math.floor((acDoc && acDoc.chips) || 0));
       $("#wdAmt").value = "";
-      try { if (!$("#wdPhone").value) $("#wdPhone").value = localStorage.getItem(WD_PHONE_KEY) || ""; } catch (e) {}
-      $("#wdGo").disabled = false;
+      try { if (!CASH_OFF && !$("#wdPhone").value) $("#wdPhone").value = localStorage.getItem(WD_PHONE_KEY) || ""; } catch (e) {}
+      $("#wdGo").disabled = CASH_OFF;
       $("#wdSheet").hidden = false;
     }
     $("#drWithdraw").addEventListener("click", () => drClose(wdOpen));
@@ -5968,7 +5979,7 @@ html[lang="en"] .cz-load .czl-title { font-size: clamp(26px, 8.4vw, 40px); lette
     $("#wdAgain").addEventListener("click", () => { $("#wdSheet").hidden = true; });
     $("#wdForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (CASH_OFF) return cashOff();
+      if (CASH_OFF) return;
       if (!acUser) return acOpen((EN ? `Sign in to withdraw` : "登录后才能提款"));
       // v2.1.14: cents allowed (two decimal places)
       const have = Math.floor(((acDoc && acDoc.chips) || 0) * 100 + 1e-6) / 100, cc = Math.floor(+$("#wdAmt").value * 100 + 1e-6) / 100, phone = wdPhoneNorm($("#wdPhone").value);
