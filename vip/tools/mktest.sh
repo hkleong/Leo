@@ -27,5 +27,13 @@ a='  const CZ_DEMO = false;'
 assert s.count(a)==1; s=s.replace(a,'  const CZ_DEMO = /[?&]demo\\b/.test(location.search);')
 open(p,'w').write(s)
 PY
+# test build only (2026-12-15): every test build gets its own offline-cache name, so a phone that kept an older test page
+# drops it as soon as the new service worker takes over, even while the version number stays the same
+python3 - "$1/sw.js" "$1/index.html" <<'PY'
+import sys,re,hashlib
+p=sys.argv[1]; s=open(p).read(); h=hashlib.sha1(open(sys.argv[2],'rb').read()).hexdigest()[:8]
+s2=re.sub(r'const VERSION = "([^"]+)";',lambda m:'const VERSION = "'+m.group(1)+'-t'+h+'";',s,count=1)
+assert s2!=s; open(p,'w').write(s2)
+PY
 # the English page follows the test build
 node "$(cd "$(dirname "$0")" && pwd)/en_build.js" "$1/index.html" "$1/en.html"
