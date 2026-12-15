@@ -4897,7 +4897,7 @@ html[lang="en"] .cz-load .czl-title { font-size: clamp(26px, 8.4vw, 40px); lette
   $("#drVer").addEventListener("click", () => drClose(() => { $("#verSheet").hidden = false; }));
   /* update check: an installed app (desktop or phone) may stay open for days and keep the copy it saved,
      so it asks the website now and then whether a newer build is out, and 检查更新 clears the saved copy and reloads */
-  const APP_BUILD = "b2589f82b5eecec1d2";   // build_app.py writes the build's content hash here
+  const APP_BUILD = "6a3480a648eecec1d2";   // build_app.py writes the build's content hash here
   let updBusy = false, updLast = 0;
   async function updLatest() {
     // ?clock= goes past the service worker straight to the website; no-store past the browser cache
@@ -9809,9 +9809,12 @@ html[lang="en"] .cz-load .czl-title { font-size: clamp(26px, 8.4vw, 40px); lette
   window.addEventListener("pagehide", () => { if (!eg.spinning) egKeep(); });
   // v2.6.0 test, one-piece frame (like 雷神之锤): the controls sit right under the board, so the height left between them
   // goes to the rows (cells grow taller, up to `max` times their width) and then, where `heroMax` is given, to the title picture
-  function ipReset(app, key) { app.style.removeProperty(key); const h = app.querySelector(".ip > [class$='-hero']"); if (h) h.style.removeProperty("height"); }
-  function ipFill(app, key, max, heroMax) {
-    if (app.hidden || !app.classList.contains("ip")) return;
+  // `app` is the machine's section (or the framed box itself); the variables go on the framed box
+  const ipBox = (app) => (app.classList.contains("ip") ? app : app.querySelector(".ip"));
+  function ipReset(sec, key) { const app = ipBox(sec); if (!app) return; app.style.removeProperty(key); const h = app.querySelector(".ip > [class$='-hero']"); if (h) h.style.removeProperty("height"); }
+  function ipFill(sec, key, max, heroMax) {
+    const app = ipBox(sec);
+    if (sec.hidden || !app) return;
     const m = app.closest("main"), gem = app.querySelector(".ip-gem.ip-sm"), above = gem && gem.previousElementSibling;
     const board = app.querySelector("[class$='-board']");
     if (!above || !board) return;
