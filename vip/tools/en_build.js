@@ -3,6 +3,7 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+  "拿掉雷神之锤 2 号机": "Thor machine 2 removed",
   "MP 改成每累积下注 50 得 1 MP，从这个版本以后的下注开始算；以前已经得到的 MP 不变": "MP is now 1 MP for every 50 staked, counting stakes from this version on; MP already earned stays the same",
   "财神临门：财神发光时那一列会抖动": "Caishen Arrives: the Caishen column shakes while it glows",
   "财神临门：中奖线只连到中奖的格子；财神整列移进来前先发光 1.5 秒": "Caishen Arrives: a winning line is drawn only through the winning cells; the full Caishen glows for 1.5 s before it slides in",
