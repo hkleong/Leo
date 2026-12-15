@@ -3,6 +3,21 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+  "正在加载财神临门": "Loading Caishen Arrives",
+  "财神临门": "Caishen Arrives",
+  "五列四行盘面，40 条中奖线": "Board of 5 columns and 4 rows, 40 lines",
+  "40 条线 · 财神百搭带倍数 · 3 个财神到送免费旋转": "40 lines · Caishen wilds carry multipliers · 3 free game symbols give free spins",
+  "财神临门规则": "Caishen Arrives rules",
+  "5 × 4 · 40 条线 · 财神百搭 · 免费旋转": "5 × 4 · 40 lines · Caishen wilds · free spins",
+  "盘面 5 列 × 4 行，40 条固定中奖线。每条线从最左一列开始，连续 3 个或以上相同图案就中奖；同一条线只算最高的一个组合，各条线的奖金加在一起。": "The board has 5 columns and 4 rows and 40 fixed lines. A line wins with 3 or more of the same picture in a row from the leftmost column; each line pays only its best combination, and the lines' wins add up.",
+  "财神百搭只出现在第 2、3、4 列，一个百搭占满一整列 4 格，可以代替免费游戏符号以外的所有图案。": "The Caishen wild lands only on columns 2, 3 and 4. One wild fills a whole column of 4 cells and stands in for every picture but the free game symbols.",
+  "百搭只露出一部分时，平常旋转有机会整个移进来；免费旋转里一定整个移进来。": "A wild that shows only in part may slide fully in on a normal spin; in free spins it always slides fully in.",
+  "完整显示的百搭带倍数：平常旋转和第 1 级 ×1–3，第 2 级 ×3–5，第 3 级 ×5–10。一条线经过几个带倍数的百搭时，先把倍数加起来，再乘这条线的奖金。": "A wild in full view carries a multiplier: ×1–3 on normal spins and at level 1, ×3–5 at level 2, ×5–10 at level 3. When a line passes several wilds with multipliers, they add up first and then multiply that line's win.",
+  "「财」「神」「到」是免费游戏符号：盘面任何位置出现 3 个，送 10 次免费旋转。": "The Cai, Shen and Dao symbols are the free game symbols: 3 of them anywhere on the board give 10 free spins.",
+  "免费旋转里再出现 3 个，百搭升一级并多送 3 次，一轮最多升两次。百搭的颜色跟着等级：绿、紫、红。": "3 more in free spins raise the wilds one level and add 3 spins, twice at most in one round. The wild's colour follows its level: green, violet, red.",
+  "赔率（× 每局金额，3 / 4 / 5 连）": "Pays (× the bet, 3 / 4 / 5 in a row)",
+  "中奖线": "Lines",
+  "新增老虎机：财神临门（5×4、40 条线，财神百搭占满一整列并带倍数，3 个「财神到」送免费旋转，免费旋转里百搭可升到第 3 级），每局 0.4–5，有加载画面和大奖动画；顶替雷神之锤 3 号机": "New slot: Caishen Arrives (5×4, 40 lines, Caishen wilds fill a whole column and carry multipliers, 3 free game symbols give free spins, in which the wilds can rise to level 3), 0.4–5 a spin, with a loading screen and a big-win clip; it takes the place of Thor 3",
   "正在加载天穹钟塔": "Loading Sky Clocktower",
   "天穹钟塔": "Sky Clocktower",
   "正在加载赤曜神坛": "Loading Crimson Solstice",

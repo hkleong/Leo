@@ -270,6 +270,8 @@ const cyberSpin = require("./cyber.js")(db);   // v2.4.0: 赛博夜城, in place
 exports.cyberSpin = onCall({ region: "asia-southeast1", memory: "256MiB", timeoutSeconds: 30, maxInstances: 20 }, cyberSpin);
 const cascadeSpin = require("./cascade.js")(db);   // v2.5.0: 天穹钟塔 (in place of 埃及日蚀 2) and 赤曜神坛
 exports.cascadeSpin = onCall({ region: "asia-southeast1", memory: "256MiB", timeoutSeconds: 30, maxInstances: 20 }, cascadeSpin);
+const caishenSpin = require("./caishen.js")(db);   // v2.7.0: 财神临门, in place of 雷神之锤 3
+exports.caishenSpin = onCall({ region: "asia-southeast1", memory: "256MiB", timeoutSeconds: 30, maxInstances: 20 }, caishenSpin);
 // v2.0.5: push notices to the admin's phones for new top-up orders
 const { onDocumentCreated, onDocumentWritten } = require("firebase-functions/v2/firestore");
 const push = require("./push.js")(db);

@@ -20,9 +20,13 @@ assert s.count(a)==1
 s=s.replace(a,'<button class="iconbtn hdr-tn" id="egBwTest" type="button" aria-label="播放大奖动画" title="播放大奖动画">▶</button>\n      '+a)
 a='  $("#egSpin").addEventListener("click", () => { if (!eg.auto && !eg.spinning) egRound(); });'
 assert s.count(a)==1
-s=s.replace(a,a+'\n  $("#egBwTest").addEventListener("click", () => { if (!$("#bigwin").hidden) return; if (S.view === "cyber") { if (!cy.spinning && !cy.auto) bigWin(r2(cy.bet * 300), cy.bet, cy.speed, "", "cyber"); return; } if (CZM[S.view]) { CZM[S.view].bigTest(); return; } if (eg.spinning || eg.auto) return; bigWin(r2(eg.bet * 300), eg.bet, eg.speed, "", "egypt"); });')
+s=s.replace(a,a+'\n  $("#egBwTest").addEventListener("click", () => { if (!$("#bigwin").hidden) return; if (S.view === "caishen") { if (!cx.spinning && !cx.auto) bigWin(r2(cx.bet * 300), cx.bet, cx.speed, "", "caishen"); return; } if (S.view === "cyber") { if (!cy.spinning && !cy.auto) bigWin(r2(cy.bet * 300), cy.bet, cy.speed, "", "cyber"); return; } if (CZM[S.view]) { CZM[S.view].bigTest(); return; } if (eg.spinning || eg.auto) return; bigWin(r2(eg.bet * 300), eg.bet, eg.speed, "", "egypt"); });')
 # v2.5.0 (test build only): ?demo plays 天穹钟塔 and 赤曜神坛 with rounds dealt on the phone, no money and no sign-in (for
 # screenshots); ?demo=fs starts free spins, ?demo=big adds multipliers in them; the ▶ button plays their big-win clips too
+# v2.7.0 (test build only): the same ?demo for 财神临门; ?demo=fs starts free spins, ?demo=wild lands a wild that slides in,
+# ?demo=big puts more wilds in the free spins (plain weights dealt on the phone, not the server's)
+a='  const CX_DEMO = false;'
+assert s.count(a)==1; s=s.replace(a,'  const CX_DEMO = /[?&]demo\\b/.test(location.search);')
 a='  const CZ_DEMO = false;'
 assert s.count(a)==1; s=s.replace(a,'  const CZ_DEMO = /[?&]demo\\b/.test(location.search);')
 open(p,'w').write(s)
