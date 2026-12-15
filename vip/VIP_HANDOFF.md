@@ -122,7 +122,7 @@ vip/
 | `thorSpin` | callable | 雷神之锤一局：`{machine, bet, mode: spin/ante/buy}`，扣注、整局开奖、派彩、记账，回传每个落下的符号给手机重播。 |
 
 ### 资料结构
-- `users/{uid}`：`email, name, pid, chips(CC), nn(NN), staked, nnStaked, vipNet, wagered, mpSpent, mpBonus, lastWin, lastBuy, agent, upline, invite`
+- `users/{uid}`：`email, name, pid, chips(CC), nn(NN), staked, nnStaked, vipNet, wagered, wagered2, mpSpent, mpBonus, lastWin, lastBuy, agent, upline, invite`
   - 子集合：`ledger`（管理员加减）、`plays`（每笔下注/派彩；老虎机 `game:"thor"`，`table` = 机号，`kind` = spin/ante/buy/win）、`owned`、`inbox`、`meta/inbox`
 - `orders/{id}`：充值订单（pending / done / rejected）。
 - `items/{id}` + `items/{id}/full/main|1|2…`：商城商品（预览公开，原文件只有买家能读）。
@@ -132,9 +132,9 @@ vip/
 - `config/vip`（dayCap）、`notices`、`invites`、`ads`。
 
 ### 钱怎么算（所有游戏一样）
-- **CC** 红色筹码 `chips`；**NN** 蓝色筹码 `nn`（只有管理员能加）；**MP** 积分 = `int(wagered/50)*10 + mpBonus - mpSpent`。
+- **CC** 红色筹码 `chips`；**NN** 蓝色筹码 `nn`（只有管理员能加）；**MP** 积分 = `int(wagered/50)*10 + int(wagered2/50) + mpBonus - mpSpent`（v2.7.4 起新下注记在 `wagered2`，每 50 得 1；`wagered` 是之前的下注，不再增加，每 50 得 10）。
 - 下注**先用 NN** 再用 CC；赢了**先把 NN 本金还回 NN**，其余给 CC。
-- 每笔都记进 `plays`、`vipNet`、`wagered`、`vipday`。当天 `vipday.net ≥ dayCap` 时 VIP 关闭（"vip closed"）。
+- 每笔都记进 `plays`、`vipNet`、`wagered2`（v2.7.4 前是 `wagered`）、`vipday`。当天 `vipday.net ≥ dayCap` 时 VIP 关闭（"vip closed"）。
 - 报表：NN 当充值，1 NN = 1 CC。
 
 ---

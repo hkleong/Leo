@@ -114,7 +114,7 @@ module.exports = function makeEgypt(db) {
       const nnIn = Math.min(nnHave, price), ccIn = r2(price - nnIn);
       const nnBack = Math.min(nnIn, total), ccBack = r2(total - nnBack);
       const nn = r2(nnHave - nnIn + nnBack), chips = r2(ccHave - ccIn + ccBack);
-      const up = { nn, chips, vipNet: FieldValue.increment(r2(total - price)), wagered: FieldValue.increment(price) };
+      const up = { nn, chips, vipNet: FieldValue.increment(r2(total - price)), wagered2: FieldValue.increment(price) };   // v2.7.4: 1 MP for every 50
       if (total > price) up.lastWin = FieldValue.serverTimestamp();
       tx.update(uRef, up);
       const plays = db.collection("users/" + uid + "/plays"), at = FieldValue.serverTimestamp();

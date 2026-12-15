@@ -456,7 +456,7 @@ module.exports = function makeBj(db) {
       for (const [id, u] of users) {
         if (!u.d) continue;
         if (u.net) u.up.vipNet = FieldValue.increment(r2(u.net));
-        if (u.wag) u.up.wagered = FieldValue.increment(r2(u.wag));
+        if (u.wag) u.up.wagered2 = FieldValue.increment(r2(u.wag));   // v2.7.4: 1 MP for every 50
         if (!Object.keys(u.up).length) continue;
         tx.update(db.doc("users/" + id), u.up);
         for (const pl of u.plays) tx.set(db.collection("users/" + id + "/plays").doc(), { ...pl, at: FieldValue.serverTimestamp() });

@@ -21,8 +21,9 @@ service cloud.firestore {
         && !exists(/databases/$(database)/documents/users/$(uid)/owned/$(id))
         && existsAfter(/databases/$(database)/documents/users/$(uid)/owned/$(id));
     }
-    // MP (points): 10 for every 50 staked (CC or NN), counted from 'wagered'; spending raises 'mpSpent'
-    function mpEarned(d) { return int(d.get('wagered', 0) / 50) * 10 + d.get('mpBonus', 0); }
+    // MP (points): stakes up to v2.7.3 ('wagered', no longer growing) gave 10 for every 50; v2.7.4: stakes from then on
+    // ('wagered2') give 1 for every 50 (CC or NN); spending raises 'mpSpent'
+    function mpEarned(d) { return int(d.get('wagered', 0) / 50) * 10 + int(d.get('wagered2', 0) / 50) + d.get('mpBonus', 0); }
     function isMPPurchase(uid) {
       let id = request.resource.data.lastBuy;
       let item = get(/databases/$(database)/documents/items/$(id)).data;
@@ -51,11 +52,11 @@ service cloud.firestore {
       let before = resource.data;
       let after = request.resource.data;
       let x = before.chips - after.chips;
-      return after.diff(before).affectedKeys().hasOnly(['chips', 'staked', 'vipNet', 'wagered'])
+      return after.diff(before).affectedKeys().hasOnly(['chips', 'staked', 'vipNet', 'wagered2'])
         && after.chips is number && x > 0 && x <= 1000 && after.chips >= 0
         && after.staked == before.get('staked', 0) + x
         && after.vipNet == before.get('vipNet', 0) - x
-        && after.get('wagered', 0) in [before.get('wagered', 0), before.get('wagered', 0) + x]
+        && after.get('wagered2', 0) in [before.get('wagered2', 0), before.get('wagered2', 0) + x]
         && dayNet() < dayCap() && dayMoved(-x);
     }
     // NN (blue chips, given by the admin): a stake takes NN only, kept in 'nnStaked'; it counts towards MP
@@ -63,10 +64,10 @@ service cloud.firestore {
       let before = resource.data;
       let after = request.resource.data;
       let x = before.get('nn', 0) - after.nn;
-      return after.diff(before).affectedKeys().hasOnly(['nn', 'nnStaked', 'wagered', 'vipNet'])
+      return after.diff(before).affectedKeys().hasOnly(['nn', 'nnStaked', 'wagered2', 'vipNet'])
         && after.nn is number && x > 0 && x <= 1000 && after.nn >= 0
         && after.nnStaked == before.get('nnStaked', 0) + x
-        && after.wagered == before.get('wagered', 0) + x
+        && after.get('wagered2', 0) == before.get('wagered2', 0) + x
         && dayNet() < dayCap()
         // v1.4.5: the NN stake counts as a loss in vipNet and the day's total, like CC (older apps leave both alone)
         && ((after.get('vipNet', 0) == before.get('vipNet', 0) - x && dayMoved(-x))
