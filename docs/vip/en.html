@@ -2524,6 +2524,142 @@ html.on-crimson .top { background: linear-gradient(140deg, #2c0906, #120403); bo
 .czcrim .ip .cz-door { aspect-ratio: 1 / .8; background-size: 100% auto; background-position: center bottom; }
 .czcrim .ip .cz-door .cz-sym { margin-top: -2%; }
 .czv .ip .cz-doors, .czv .ip .cz-board { gap: 6px; }
+/* ---- v2.7.0: 财神临门 (art/caishen: Leo's package; 5 × 4, 40 lines, a four-row 财神 wild on columns 2–4). One-piece cabinet
+   like the other VIP machines: red lacquer and gold, jade at the joints. ---- */
+#v-caishen { --cc: 70px; padding: 14px 0 max(6px, env(safe-area-inset-bottom, 0px)); gap: 0; background: radial-gradient(120% 60% at 50% 100%, #3c0a05 0%, #1a0503 55%, #0d0302 100%); }
+#v-caishen .cx-app { --shell: linear-gradient(138deg, #fff1c2, #d39a45 20%, #7a3d0e 45%, #ebbb62 69%, #fff1c2); position: relative; display: flex; flex-direction: column; align-items: stretch; color: #fbe6bd; container-type: inline-size; }
+#v-caishen .cx-app.ip { flex: 1 0 auto; width: calc(100% - 12px); max-width: 520px; margin: 0 auto 26px;
+  --ip-fr: url("art/caishen/ip-frame.webp"); --ip-fwx: 39px; --ip-fwy: 39px; --ip-fh: 134.031%; --ip-fv: 134.031%;
+  --ip-top: url("art/caishen/ip-crest.webp"); --ip-top-ar: 2.657; --ip-mid: url("art/caishen/ip-divider.webp"); --ip-mid-ar: 9.73; --ip-sm: url("art/caishen/ip-emblem.webp"); --ip-sm-ar: 4.444;
+  background: radial-gradient(120% 45% at 50% 0%, #7a1608, transparent 70%), linear-gradient(180deg, #2a0805, #130302 60%, #230604) padding-box; }
+/* this frame is 1024px art (the others 512px), shown at 0.3 too */
+#v-caishen .ip-fr > b { background-size: 307.2px 307.2px; }
+#v-caishen .ip-fr > b:nth-child(2), #v-caishen .ip-fr > b:nth-child(8) { background-size: var(--ip-fh) 307.2px; }
+#v-caishen .ip-fr > b:nth-child(4), #v-caishen .ip-fr > b:nth-child(6) { background-size: 307.2px var(--ip-fv); }
+#v-caishen .ip-fr > b:nth-child(5) { background: none; }
+#v-caishen .ip::before { width: min(40%, 200px); top: 1px; }
+#v-caishen .cx-hero { position: relative; isolation: isolate; overflow: hidden; height: clamp(96px, 36cqw, 190px); background: #2a0805; border-radius: 8px; border: 1px solid #f2c97266; box-shadow: inset 0 0 16px #0009; }
+#v-caishen .cx-vid { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 78% 40%; pointer-events: none; user-select: none; background: #2a0805 url("art/caishen/hero-poster.webp") 78% 40% / cover no-repeat; }
+#v-caishen .cx-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, #1a0402c8 0%, #2a080560 44%, transparent 66%), linear-gradient(0deg, #12030288, transparent 26%); }
+#v-caishen[data-fx="win"] .cx-vid { animation: cxFlash .9s ease-out 2; }
+@keyframes cxFlash { 0%, 100% { filter: none; } 30% { filter: brightness(1.3) saturate(1.15); } }
+#v-caishen .cx-heading { position: absolute; left: 3%; top: 50%; transform: translateY(-50%); width: 56%; z-index: 2; pointer-events: none; }
+#v-caishen .cx-title { display: block; width: 100%; height: auto; filter: drop-shadow(0 2px 3px #000c); }
+#v-caishen .cx-rule { display: block; width: 78%; height: auto; margin: -4% 0 0 8%; }
+#v-caishen .ip .ip-gem.ip-mid { margin-top: 0; }
+#v-caishen .cx-lvbar { margin: 9px auto 0; width: min(92%, 420px); }
+#v-caishen .cx-lv { display: block; width: 100%; height: auto; transition: filter .3s; }
+#v-caishen .cx-lv.up { animation: cxLvUp .9s ease-out; }
+@keyframes cxLvUp { 0% { filter: brightness(2.2) drop-shadow(0 0 10px #ffe08a); transform: scale(1.04); } 100% { filter: none; transform: none; } }
+/* the reel box: red lacquer cells in a gold frame */
+#v-caishen .cx-frame { position: relative; border: 1px solid transparent; border-radius: 10px; background: linear-gradient(135deg, #3a0c07, #1d0403 58%, #2e0905) padding-box, var(--shell) border-box; box-shadow: inset 0 1px #ffe2a050, 0 4px 12px #0009; }
+#v-caishen .cx-boardwrap { margin-top: 8px; align-self: center; width: calc(var(--cc) * 5 + 12px); max-width: 100%; padding: 5px; isolation: isolate; border-width: 2px; border-radius: 6px; }
+#v-caishen .cx-board { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; border-radius: 4px; overflow: hidden; background: #a8692a66; }
+#v-caishen .cx-cell { position: relative; aspect-ratio: 1 / var(--xr, 1); display: grid; place-items: center; overflow: hidden; isolation: isolate; background: radial-gradient(ellipse at 50% 42%, #5a110b 0%, #3a0806 58%, #260403 100%); box-shadow: inset 0 0 0 1px #b8742e40, inset 0 1px 6px #000a; }
+#v-caishen .cx-cell .sym { display: block; width: 88%; height: 88%; max-height: 92%; object-fit: contain; pointer-events: none; user-select: none; }
+#v-caishen .cx-cell.hid .sym { visibility: hidden; }
+#v-caishen .cx-cell.land .sym { animation: cxLand var(--d, 300ms) cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes cxLand { 0% { transform: translateY(-28%); } 100% { transform: none; } }
+#v-caishen .cx-cell.glint { box-shadow: inset 0 0 0 2px #ffd36a, inset 0 0 16px #ffb02e88; }
+#v-caishen .cx-cell.glint .sym { animation: cxPulse .9s ease-in-out infinite; }
+#v-caishen .cx-cell.won { box-shadow: inset 0 0 0 2px #ffe08a, inset 0 0 18px #ffc14d77; z-index: 1; }
+#v-caishen .cx-cell.won .sym { animation: cxPulse .9s ease-in-out infinite; }
+@keyframes cxPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+#v-caishen .cx-board.dim .cx-cell:not(.won) .sym { opacity: .36; filter: saturate(.6); transition: opacity .25s; }
+/* the wilds: one picture four rows tall in its column; only the part over the reels shows */
+#v-caishen .cx-wl { position: absolute; inset: 0; z-index: 2; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; pointer-events: none; }
+#v-caishen .cx-wild { position: relative; grid-row: 1; overflow: hidden; }
+#v-caishen .cx-wild img { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100%; object-fit: fill; transform: translateY(calc(var(--o, 0) * (25% + .5px))); transition: transform var(--t, 0ms) cubic-bezier(.3, 1.3, .5, 1); }
+#v-caishen .cx-wild.drop img { animation: cxWildIn var(--d, 300ms) cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes cxWildIn { from { filter: brightness(1.8); } to { filter: none; } }
+#v-caishen .cx-wild.full { box-shadow: inset 0 0 0 2px #ffe08a, 0 0 14px #ffc14d88; }
+#v-caishen .cx-wild.won { box-shadow: inset 0 0 0 2px #fff3c4, 0 0 18px #ffd36acc; }
+#v-caishen .cx-board.dim .cx-wild:not(.won) img { opacity: .5; filter: saturate(.6); }
+#v-caishen .cx-wild .mx { position: absolute; left: 50%; top: 9%; z-index: 1; transform: translateX(-50%); min-width: 2.2em; padding: 2px 7px; border-radius: 999px; text-align: center; white-space: nowrap; font: 900 clamp(15px, 5cqw, 24px)/1.1 var(--mono); color: #3a1204; background: linear-gradient(160deg, #c7882e, #ffe9a6 48%, #d29a3e); border: 1px solid #fff3c4; box-shadow: 0 2px 8px #000c, 0 0 12px #ffcf5a99; animation: cxMx .5s cubic-bezier(.2, 1.7, .4, 1) both; }
+@keyframes cxMx { from { transform: translateX(-50%) scale(.3); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
+#v-caishen .cx-lines-on { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; }
+#v-caishen .cx-lines-on polyline { fill: none; stroke: #ffe08a; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 3px #ff9d2a); }
+#v-caishen .cx-strip { position: absolute; top: 0; z-index: 4; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, #4a0e09, #250403 80%); }
+#v-caishen .cx-run { display: flex; flex-direction: column; animation: cxRun 500ms linear infinite; will-change: transform; }
+#v-caishen .cx-run i { display: grid; place-items: center; flex: none; }
+#v-caishen .cx-run img { width: 84%; height: 84%; object-fit: contain; }
+@keyframes cxRun { from { transform: translateY(var(--h)); } to { transform: translateY(0); } }
+#v-caishen .cx-strip.tease { box-shadow: inset 0 0 0 2px #ffd36a, inset 0 0 22px #ffb02e99; background: radial-gradient(ellipse at 50% 50%, #6a1a0a, #250403 85%); }
+#v-caishen .cx-board.tease { box-shadow: 0 0 0 2px #ffd36a, 0 0 26px #ffb02ecc; }
+#v-caishen.fs .cx-boardwrap { box-shadow: 0 0 22px #ffb02e77, inset 0 0 14px #ffd36a33; }
+#v-caishen .cx-tag { position: absolute; z-index: 6; transform: translate(-50%, -50%); padding: 3px 9px; border-radius: 999px; white-space: nowrap; pointer-events: none; font: 800 13px/1.15 var(--mono); color: #2a0f04; background: linear-gradient(160deg, #c99861, #fee2a0 49%, #c7945d); border: 1px solid #fff0bf; box-shadow: 0 2px 8px #000c; animation: cxTag .3s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes cxTag { from { transform: translate(-50%, -50%) scale(.5); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+#v-caishen .cx-banner { position: absolute; inset: 0; z-index: 7; display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center; cursor: pointer; border-radius: 5px; background: radial-gradient(ellipse at 50% 50%, #5a1208ee, #1a0402e6 75%); }
+#v-caishen .cx-banner b { font: 900 clamp(26px, 9cqw, 44px)/1.1 "Noto Serif CJK SC", "Noto Serif SC", "Songti SC", serif; color: #ffe39a; text-shadow: 0 2px 0 #8e3a0c, 0 0 18px #ff9d2a; }
+#v-caishen .cx-banner span { padding: 0 12px; font-size: clamp(12px, 3.6cqw, 16px); color: #ffe9c2; }
+#v-caishen .cx-banner.pop { animation: cxPopIn .45s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes cxPopIn { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+#v-caishen .cx-pop { position: absolute; left: 50%; top: 50%; z-index: 5; transform: translate(-50%, -50%) scale(.6); opacity: 0; pointer-events: none; padding: 6px 18px; border-radius: 999px; white-space: nowrap; font: 800 clamp(20px, 7cqw, 34px)/1.1 var(--mono); color: #fff3c4; background: radial-gradient(#5a1208ee, #1a0402dd); border: 1px solid #ebbb62; box-shadow: 0 0 18px #ff9d2a99; text-shadow: 0 2px 3px #000; }
+#v-caishen .cx-pop.show { animation: cxPop 1.6s ease-out forwards; }
+@keyframes cxPop { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); } 25% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -60%) scale(1); } }
+#v-caishen .cx-msg { margin: 3px 2% 0; min-height: 1.3em; text-align: center; font-size: 11px; line-height: 1.2; letter-spacing: .04em; color: #e2b98a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#v-caishen .cx-msg .l { color: #ffa08a; }
+/* controls: the same compact panel as the other cabinets; the coin spin key rides over its edges */
+#v-caishen .ip .ip-gem.ip-sm { margin-top: auto; z-index: 1; }
+#v-caishen .ip .ip-gem.ip-sm::before { top: 11px; }
+#v-caishen .cx-ctl { z-index: 2; margin: 8px 0 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(96px, 31cqw, 150px) minmax(0, 1fr); gap: 2.3%; align-items: center; padding: 3px 3%; }
+#v-caishen .cx-col { display: grid; gap: 3px; min-width: 0; text-align: center; }
+#v-caishen .cx-col > small { font-size: clamp(10px, 2.7cqw, 13px); line-height: 1.1; color: #ffe1a0; letter-spacing: .14em; }
+#v-caishen .cx-gb, #v-caishen .cx-win { color: #fbe6bd; border: 1px solid transparent; border-radius: 999px; background: linear-gradient(160deg, #5a130a, #210503 55%, #340a06) padding-box, var(--shell) border-box; box-shadow: inset 0 0 10px #fff1bf14, 0 2px 4px #0009; }
+#v-caishen .cx-gb { display: grid; place-items: center; min-width: 0; padding: 0; cursor: pointer; font: 650 clamp(14px, 4.2cqw, 20px)/1 var(--sans, system-ui); }
+#v-caishen .cx-gb:active:not(:disabled) { filter: brightness(1.25); }
+#v-caishen .cx-gb:disabled, #v-caishen .cx-count:disabled { opacity: .4; }
+#v-caishen .cx-amt { display: grid; grid-template-columns: 26% minmax(0, 1fr) 26%; height: clamp(27px, 7.2cqw, 32px); padding: 2px; border-radius: 999px; border: 1px solid transparent; background: linear-gradient(#1f0503, #1f0503) padding-box, var(--shell) border-box; }
+#v-caishen .cx-amt .cx-gb { font-size: clamp(14px, 4.4cqw, 20px); font-weight: 800; color: #ffe1a0; }
+#v-caishen .cx-betwrap { position: static; display: grid; min-width: 0; }
+#v-caishen .cx-count { margin: 0 3px; padding: 0; border: 0; background: none; color: #fbe6bd; font: 650 clamp(14px, 4cqw, 19px)/1 var(--mono); font-variant-numeric: tabular-nums; cursor: pointer; }
+#v-caishen .cx-betpop { bottom: calc(100% + 10px); }
+#v-caishen .cx-win { display: grid; place-items: center; height: clamp(27px, 7.2cqw, 32px); padding: 0 8px; font: 700 clamp(14px, 4cqw, 19px)/1 var(--mono); color: #fff3c4; text-shadow: 0 0 8px #ff9d2a88; font-variant-numeric: tabular-nums; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#v-caishen .cx-key { height: clamp(27px, 7.2cqw, 32px); width: 86%; justify-self: center; }
+#v-caishen .cx-key small { display: block; font-size: 10px; font-weight: 500; opacity: .85; }
+#v-caishen .cx-key.on { color: #ffe39a; box-shadow: inset 0 0 0 1px #ffb02e, 0 0 10px #ff9d2a88; }
+#v-caishen .cx-autowrap { position: relative; display: grid; }
+#v-caishen .cx-autopop { left: 0; right: auto; }
+#v-caishen .cx-spin { position: relative; z-index: 3; width: 100%; aspect-ratio: 1.268; margin: -14px 0; padding: 0; border: 0; cursor: pointer; display: block; background: transparent url("art/caishen/spin-normal.webp") center / contain no-repeat; color: #ffe9a6; -webkit-tap-highlight-color: transparent; }
+#v-caishen .cx-spin:active:not(:disabled), #v-caishen .cx-spin.press:not(:disabled), #v-caishen .cx-spin.bonus { background-image: url("art/caishen/spin-pressed.webp"); }
+#v-caishen .cx-spincap { position: absolute; left: 0; right: 0; top: 13%; bottom: 0; display: grid; align-content: start; justify-items: center; font: 900 clamp(17px, 5.6cqw, 28px)/1 "Noto Serif CJK SC", "Noto Serif SC", "Songti SC", serif; letter-spacing: .08em; color: #ffe39a; filter: drop-shadow(0 2px 1px #000); }
+#v-caishen .cx-spincap small { position: absolute; left: 50%; top: 66%; transform: translateX(-50%); padding: 1px 6px; border-radius: 999px; white-space: nowrap; font: 700 clamp(9px, 2.6cqw, 12px)/1.2 var(--mono); letter-spacing: 0; color: #fff3c4; background: #3a0a05d9; box-shadow: 0 0 0 1px #ebbb6299; }
+#v-caishen .cx-spin.bonus .cx-spincap { font-size: clamp(14px, 4.6cqw, 22px); }
+#v-caishen .cx-spin:disabled { cursor: default; }
+#v-caishen .cx-spin:disabled:not(.bonus) { filter: saturate(.75) brightness(.82); }
+#v-caishen .cx-spin:focus-visible { outline: 2px solid #ffe08a; outline-offset: 2px; }
+#rules-cx .art, #cxPayTable .art { width: 26px; height: 26px; vertical-align: middle; object-fit: contain; }
+#rules-cx li .art + .art { margin-left: 2px; }
+#rules-cx .cx-lines { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px 6px; margin-top: 6px; }
+#rules-cx .cx-lines figure { margin: 0; text-align: center; font: 600 10px/1.2 var(--mono); color: var(--muted, #b9a78a); }
+#rules-cx .cx-lines svg { display: block; width: 100%; height: auto; margin-bottom: 2px; }
+@media (prefers-reduced-motion: reduce) { #v-caishen *, #v-caishen *::after { animation: none !important; transition: none !important; } }
+/* the top bar at the machine (html.czon gives the black-gold keys), in red and gold */
+html.on-caishen .top { background: linear-gradient(140deg, #2c0906, #120403); border-bottom-color: #ebbb62; }
+html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(160deg, #5a130a, #210503 55%, #340a06) padding-box, linear-gradient(138deg, #fff1c2, #d39a45 20%, #7a3d0e 45%, #ebbb62 69%, #fff1c2) border-box; }
+/* the lobby tile */
+.cxtile .tnt-art { background: url("art/caishen/cutout.webp") 108% 100% / auto 116% no-repeat, url("art/caishen/palace.webp") 30% 50% / cover no-repeat, #2a0805; border-color: #e5b45a; }
+/* the loading screen (the same as the other machines') */
+.cx-load { background: radial-gradient(80% 60% at 50% 40%, #5a140a, #0d0302 75%); }
+.cx-load .tnl-art.cxl-art { background: url("art/caishen/palace.webp") 34% 50% / cover no-repeat, #2a0805; border-color: #ebbb62; animation: cxlGlow 1.6s ease-in-out infinite alternate; }
+.cx-load .cxl-pic { position: absolute; right: -3%; bottom: -4%; height: 108%; width: auto; }
+.cx-load .cxl-title { width: min(78%, 340px); height: auto; filter: drop-shadow(0 3px 4px #000c); }
+.cx-load .cxl-rule { width: 62%; height: auto; margin-top: -10px; }
+.cx-load .tnl-bar { background: #120403; box-shadow: inset 0 1px 3px #000c, 0 0 0 1px #ebbb62, 0 0 0 3px #1a0503; }
+.cx-load .tnl-bar i { background: linear-gradient(90deg, #8a1c0c, #e0452a 35%, #ffc65a 75%, #fff3c4); }
+.cx-load .tnl-row { color: #f5dfb4; }
+@keyframes cxlGlow { from { box-shadow: 0 0 0 4px #1a0503, 0 0 14px rgba(255,180,80,.3); } to { box-shadow: 0 0 0 4px #1a0503, 0 0 32px rgba(255,170,60,.6); } }
+@media (prefers-reduced-motion: reduce) { .cx-load .tnl-art { animation: none; } }
+/* the big win: 财神 with the ruyi in the palace, behind the count; its last frame stays */
+.bigwin[data-theme="caishen"] { background: radial-gradient(70% 45% at 50% 34%, rgba(255,170,60,.28), rgba(14,3,2,.6) 75%), linear-gradient(180deg, rgba(14,3,2,.35), rgba(14,3,2,.82)), url("art/caishen/palace.webp") 40% 50% / cover no-repeat, #0d0302; }
+.bigwin[data-theme="caishen"] .bw-hero { display: flex; position: absolute; inset: 0; overflow: hidden; justify-content: center; align-items: stretch; pointer-events: none; }
+.bigwin[data-theme="caishen"] .bw-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 46%; background: linear-gradient(180deg, transparent, rgba(14,4,3,.4) 38%, rgba(14,4,3,.74)); }
+.bigwin[data-theme="caishen"] .bw-in { z-index: 2; top: 64%; gap: 2px; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.bigwin[data-theme="caishen"] .bw-t { font-size: clamp(32px, min(11vw, 7.2vh), 84px); filter: drop-shadow(0 3px 0 #7a2a0c) drop-shadow(0 0 14px rgba(255,170,60,.75)); }
+.bigwin[data-theme="caishen"] .bw-e { font-size: clamp(12px, min(3.8vw, 2.5vh), 26px); text-shadow: 0 0 3px #000, 0 2px 5px #000; }
+.bigwin[data-theme="caishen"] .bw-amt { margin-top: 6px; font-size: clamp(30px, min(10vw, 6.8vh), 76px); -webkit-text-stroke: 1px #1a0a06; paint-order: stroke fill; filter: drop-shadow(0 0 2px #000) drop-shadow(0 3px 6px #000c); }
+.bigwin[data-theme="caishen"] .bw-skip { margin-top: 10px; color: rgba(255,255,255,.8); text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+.bigwin[data-theme="caishen"] canvas.bw-coins { -webkit-mask-image: linear-gradient(180deg, transparent 57%, #000 69%); mask-image: linear-gradient(180deg, transparent 57%, #000 69%); }
 </style>
 <link rel="stylesheet" href="cabinet-test.css?v=eecec1d2-table-racks">
 
@@ -3031,6 +3167,7 @@ html.on-crimson .top { background: linear-gradient(140deg, #2c0906, #120403); bo
 <div class="tn-load g-load" id="gLoad" hidden role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tnl-in"><span class="tnl-art gl-art"><img class="gl-img" id="glImg" alt="" width="1280" height="720" decoding="async"></span><div class="tnl-bar"><i id="glFill"></i></div><div class="tnl-row"><span>Loading…</span><b id="glPct">0%</b></div></div></div>
 <div class="tn-load eg-load" id="egLoad" hidden role="progressbar" aria-label="Loading Egypt Eclipse" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tnl-in"><span class="tnl-art egl-art" aria-hidden="true"><img class="egl-ecl" src="art/egypt/eclipse-overlay.webp" alt="" draggable="false"><img class="egl-anubis" src="art/egypt/anubis-guardian.webp" alt="" draggable="false"><i class="egl-shine"></i></span><b class="egl-title">Egypt Eclipse</b><img class="egl-rule" src="art/egypt/title-underline.svg" alt="" draggable="false"><div class="tnl-bar"><i class="sl-fill"></i></div><div class="tnl-row"><span>Loading…</span><b class="sl-pct">0%</b></div></div></div>
 <div class="tn-load cy-load" id="cyLoad" hidden role="progressbar" aria-label="Loading Cyber Night City" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tnl-in"><span class="tnl-art cyl-art" aria-hidden="true"><img class="cyl-guard" src="art/cyber/cyber-guardian.webp" alt="" draggable="false"><i class="cyl-scan"></i></span><b class="cyl-title">Cyber Night City</b><img class="cyl-rule" src="art/cyber/title-underline.svg" alt="" draggable="false"><div class="tnl-bar"><i class="sl-fill"></i></div><div class="tnl-row"><span>Loading…</span><b class="sl-pct">0%</b></div></div></div>
+<div class="tn-load cx-load" id="cxLoad" hidden role="progressbar" aria-label="Loading Caishen Arrives" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tnl-in"><span class="tnl-art cxl-art" aria-hidden="true"><img class="cxl-pic" src="art/caishen/cutout.webp" alt="" draggable="false"></span><img class="cxl-title" src="art/caishen/title.webp" alt="Caishen Arrives" width="900" height="265" draggable="false"><img class="cxl-rule" src="art/caishen/title-underline.webp" alt="" draggable="false"><div class="tnl-bar"><i class="sl-fill"></i></div><div class="tnl-row"><span>Loading…</span><b class="sl-pct">0%</b></div></div></div>
 <div class="tn-load cz-load czl-sky" id="czLoadSky" hidden role="progressbar" aria-label="Loading Sky Clocktower" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tnl-in"><span class="tnl-art" aria-hidden="true"><img class="czl-pic czl-bell" src="art/sky/bell-scatter.webp" alt="" draggable="false"></span><b class="czl-title">Sky Clocktower</b><img class="czl-rule" src="art/sky/title-underline.svg" alt="" draggable="false"><div class="tnl-bar"><i class="sl-fill"></i></div><div class="tnl-row"><span>Loading…</span><b class="sl-pct">0%</b></div></div></div>
 <div class="tn-load cz-load czl-crim" id="czLoadCrim" hidden role="progressbar" aria-label="Loading Crimson Solstice" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tnl-in"><span class="tnl-art" aria-hidden="true"><img class="czl-pic" src="art/crimson/zhu-rong.webp" alt="" draggable="false"></span><b class="czl-title">Crimson Solstice</b><img class="czl-rule" src="art/crimson/underline.svg" alt="" draggable="false"><div class="tnl-bar"><i class="sl-fill"></i></div><div class="tnl-row"><span>Loading…</span><b class="sl-pct">0%</b></div></div></div>
 <div class="tn-load" id="tnLoad" hidden role="progressbar" aria-label="Loading Thunder God" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tnl-in"><span class="tnl-art" aria-hidden="true"><i class="tnl-zap"></i></span><img class="tnl-title" src="art/thor-ui/title-zh.webp" alt="Thor's Hammer" width="800" height="210"><div class="tnl-bar"><i id="tnlFill"></i></div><div class="tnl-row"><span>Loading…</span><b id="tnlPct">0%</b></div></div></div>
@@ -3378,7 +3515,7 @@ html.on-crimson .top { background: linear-gradient(140deg, #2c0906, #120403); bo
   </section>
   <div class="sheet" id="verSheet" hidden><div class="sheet-in" role="dialog" aria-label="Change log">
     <div class="sheet-head"><h3>Change log</h3><button class="iconbtn" type="button" data-close aria-label="Close">×</button></div>
-    <ol class="vlist" id="vipVlist" hidden><li><b>v2.6.0</b><span>埃及日蚀、赛博夜城、天穹钟塔、赤曜神坛改成和雷神之锤一样的一体式机身：名字画面、转轮和按钮在同一个大边框里，每台用自己的边框、徽饰和配色；转轮放大；天穹钟塔、赤曜神坛顶部的门单独一排；赤曜神坛换上新的大奖动画</span></li><li><b>v2.5.1</b><span>天穹钟塔、赤曜神坛：「已解锁」叠在名字画面下沿，去掉下面的提示文字；转轮在手机上放大；赤曜神坛边框重做</span></li><li><b>v2.5.0</b> <i class="vmaj">新游戏</i><span>新增两台老虎机：天穹钟塔和赤曜神坛，并排放在大厅（6×5 加顶部六扇门，同一图案够数量就消除掉落，连续消除逐扇开门，倍数和免费旋转），每局 0.4–5，有加载画面和大奖动画；天穹钟塔顶替埃及日蚀 2 号机</span></li><li><b>v2.4.1</b><span>赛博夜城：去掉转轮右下角多出来的圈和中间的错位；顶部画面和大奖动画在手机上正常播放，大奖动画最后一帧留到结束</span></li><li><b>v2.4.0</b> <i class="vmaj">新游戏</i><span>新增老虎机：赛博夜城（5×3，中间横线 3 连以上中奖，6 颗以上能量核心锁定重转，整行锁满另有奖金），每局 0.4–5，有加载画面和大奖动画；顶替埃及日蚀 3 号机，现在埃及日蚀有 2 台</span></li><li><b>v2.3.6</b><span>埃及日蚀赢钱时黑日发光的效果回来了</span></li><li><b>v2.3.5</b><span>埃及日蚀机器顶部换成会动的神庙日蚀画面</span></li><li><b>v2.3.4</b><span>埃及日蚀大奖画面换上阿努比斯动画：日蚀光环亮起，他张开双手</span></li><li><b>v2.3.3</b><span>进入埃及日蚀时加入加载画面；转轮转动时图案不再模糊</span></li><li><b>v2.3.2</b><span>埃及日蚀新增免费旋转：一局 3 只以上圣甲虫送 6 次，百搭列整轮保留；差一只圣甲虫时后面的转轮放慢发光；几条线中奖时一条一条亮出并显示各赢多少；新的埃及大奖画面</span></li><li><b>v2.3.1</b><span>埃及日蚀转轮会真的转动，一列一列从左到右停下</span></li><li><b>v2.3.0</b> <i class="vmaj">新游戏</i><span>新增老虎机：3 台埃及日蚀（6×5、7 条线，圣甲虫展开整列日蚀百搭），每局 0.4–5；每局由服务器开奖，下注同样先用 NN</span></li><li><b>v2.2.1</b></li><li><b>v2.2.0</b></li><li><b>v2.1.24</b></li><li><b>v2.1.23</b></li><li><b>v2.1.22</b></li><li><b>v2.1.21</b></li><li><b>v2.1.20</b></li><li><b>v2.1.19</b></li><li><b>v2.1.18</b></li><li><b>v2.1.17</b></li><li><b>v2.1.16</b><span>小幅改进</span></li><li><b>v2.1.15</b><span>关闭充值和提款</span></li><li><b>v2.1.14</b><span>提款金额可以有小数（最多两位，例如 100.50），「全部」也会连小数一起提</span></li><li><b>v2.1.13</b><span>点充值自定义金额、提款金额等输入框时，页面不再自动放大</span></li><li><b>v2.1.12</b><span>21点：庄家的牌全部发完、结果出来以后，余额才增加、才提示赢了多少（下注扣的筹码还是马上扣）</span></li><li><b>v2.1.11</b><span>再修手机主屏幕 App 底部被一截黑色挡住的问题：打开后画面会延伸到屏幕最底部</span></li><li><b>v2.1.10</b><span>修复了21点有时按了按钮画面不动的问题：按下后马上显示新的牌；网络不稳或 App 从后台回来时，牌桌也会自动跟上</span></li><li><b>v2.1.9</b><span>修复了手机主屏幕 App 里大厅下方被一截黑色挡住的问题（页面仍然不能放大）</span></li><li><b>v2.1.8</b><span>21点改成 6 张桌子，都是 5–200，每张 3 个位置；坐了几个位置，下面就并排显示几个位置的牌和下注，点一下切换；新开关「所有位置同时下注」（默认打开）：下一注，自己的每个位置都下一样的金额；大厅右上角的限额不再用牌子，直接印上「最低–最高」，颜色跟限额等级</span></li><li><b>v2.1.7</b><span>页面不能再用两指或双击放大；21点一个人最多可以坐 3 个位置：点空位再坐一个，点自己的位置切换要下注的那一个，轮到哪个位置就打哪个，赢输合起来显示</span></li><li><b>v2.1.6</b><span>修复了 iPhone 主屏幕 App 里老虎机、21点等页面底部被挡住的问题；雷神之锤小幅改进</span></li><li><b>v2.1.5</b><span>新的牌背；百家乐、龙虎改成直接在 Imperial Club 牌桌上发牌：不再有荷官、牌靴和收牌盒，牌滑到桌上的牌位后柔软地翻开；路单一直显示，不再翻转；最低限额印在桌面左上角，颜色跟着限额等级；中奖播报放在牌桌右下角，一次最多 4 位；版面重新排过；小幅改进</span></li><li><b>v2.1.4</b><span>手机主屏幕 App 里大厅一直显示到屏幕最底部；顶部的 Imperial Club 名字完整显示</span></li><li><b>v2.1.3</b><span>顶部的 Imperial Club 名字不再被余额挡住；手机主屏幕 App 里大厅下方不再空一截，显示到屏幕底部</span></li><li><b>v2.1.2</b><span>扑克牌背面换成黑金 Imperial Club 新设计；百家乐、龙虎的「最后一局」切牌卡也换上新设计</span></li><li><b>v2.1.1</b><span>小幅改进</span></li><li><b>v2.1.0</b><span>管理员的收件箱按玩家列出留言，每个玩家一个对话框，可以直接在里面回复；新留言进来时弹出提示并响铃，收件箱显示红点</span></li><li><b>v2.0.17</b><span>手机主屏幕 App 里，菜单、收件箱、账号、管理、商场等页面的最上面往下移，不再被时间和信号栏挡住</span></li><li><b>v2.0.16</b><span>「联系管理员」改成收件箱里单独的对话页面，像聊天一样看你的留言和管理员的回复</span></li><li><b>v2.0.15</b><span>21点改成 2 张桌子，都是 5–200；大厅的桌子右上角也显示最低限额</span></li><li><b>v2.0.14</b><span>小幅改进</span></li><li><b>v2.0.13</b><span>收件箱可以直接留言给管理员，管理员会回复到收件箱；管理页新增「留言」分页；大厅的游戏分页可以用手指滑动选择，也可以在桌子列表上左右滑动切换；充值页普通配套也放上 1000 NN；打开 app 时的加载文字改成「正在加载…」</span></li><li><b>v2.0.12</b><span>百家乐 1–6 桌、龙虎 1–2 桌改成 5–200，百家乐 7–8 桌、龙虎 3–4 桌改成 10–500，每局合计最多下注 1,000；21点增加到 4 张桌子（1–2 桌 5–200，3–4 桌 10–500）；百家乐、龙虎开牌后马上可以下一局下注，不再卡住等收牌</span></li><li><b>v2.0.11</b><span>新增 2000 NN 配套（送 3%）；充值页分成推荐配套和普通配套，普通配套一排三个；可以自定义充值金额，同样送 3%</span></li><li><b>v2.0.10</b><span>充值配套格子统一大小，1000 NN 放在最上面并标上「推荐」</span></li><li><b>v2.0.9</b><span>打开 app 时等大厅路单都出来才进入；百家乐、龙虎、21点的加载画面改成和老虎机一样的样式</span></li><li><b>v2.0.8</b><span>新增充值配套 1000 NN，送 5%；百家乐、龙虎、21点换上新的加载画面，进桌时等路单出来才进入</span></li><li><b>v2.0.7</b><span>账号、管理、代理、收件箱、商场页面统一成玻璃风格；账号页重新排版，充值和提款并排；管理页分页按钮固定大小</span></li><li><b>v2.0.6</b><span>「增加筹码」改名「充值」，充值页面拿掉订单记录；新增提款：填要提的 CC 和 TNG 电话号码，发给管理员处理；管理页新增提款分页</span></li><li><b>v2.0.5</b><span>管理员可开启手机通知，app 关着也会收到新订单提醒；管理页订单默认折叠，点开看详情</span></li><li><b>v2.0.4</b><span>充值改成选配套：50 / 100 / 200 / 500 NN，每个都送 3%；付款后上传截图发送订单，管理员收到通知马上处理</span></li><li><b>v2.0.3</b><span>大厅顶部加上 Imperial Club 名字和图标</span></li><li><b>v2.0.2</b><span>百家乐、龙虎也加入加载画面</span></li><li><b>v2.0.1</b><span>进入 21点时加入加载画面；牌桌倒数改成平滑走动；菜单新增「检查更新」，有新版本时顶部会提示；多人同时玩老虎机更顺畅</span></li><li><b>v2.0.0</b> <i class="vmaj">大改版</i><span>全新现代玻璃风格：大厅、牌桌、加载画面统一换新；水晶筹码；毛玻璃下注区，赢的一格有金色光圈，停止下注时下注区变暗</span></li><li><b>v1.7.8</b><span>每次进入老虎机都有约 1.5 秒的加载画面；大小老虎改成橘色</span></li><li><b>v1.7.7</b><span>龙虎中间的「和 / 同花和」恢复原来的样子，「同花和 50:1」不再被切掉</span></li><li><b>v1.7.6</b><span>下注区改成毛玻璃；赢的下注格有金色光圈；龙虎恢复红龙金虎</span></li><li><b>v1.7.5</b><span>加载画面和牌桌也换成玻璃风格；停止下注时下注区会暗下去</span></li><li><b>v1.7.4</b><span>全新水晶筹码</span></li><li><b>v1.7.3</b><span>限额标签和新的圆角边框对齐</span></li><li><b>v1.7.2</b><span>加载出错时只留「重试」按钮</span></li><li><b>v1.7.1</b><span>老虎机转轮里去掉了横线</span></li><li><b>v1.7.0</b><span>全新现代玻璃风格（老虎机保持原样）；在大厅时不再显示「大厅」按钮</span></li><li><b>v1.6.17</b><span>三架雷神之锤各自记住自己的盘面、下注和赢取</span></li><li><b>v1.6.16</b><span>老虎机上方的雷神插画会动了（高清）</span></li><li><b>v1.6.15</b><span>「买免费旋转」按钮加了闪光特效</span></li><li><b>v1.6.14</b><span>进老虎机时加了雷神加载画面</span></li><li><b>v1.6.13</b><span>老虎机第一次旋转不用再等</span></li><li><b>v1.6.12</b><span>大厅游戏分页按钮移到广告下面</span></li><li><b>v1.6.11</b><span>雷神之锤大奖动画更清晰</span></li><li><b>v1.6.10</b><span>小幅改进</span></li><li><b>v1.6.9</b><span>雷神之锤大奖换上新的雷神动画</span></li><li><b>v1.6.8</b><span>老虎机在 iPhone 主屏幕 App 里也能一个画面放得下</span></li><li><b>v1.6.7</b><span>小幅改进</span></li><li><b>v1.6.6</b><span>小幅改进</span></li><li><b>v1.6.5</b><span>新增加载画面</span></li><li><b>v1.6.4</b><span>雷神之锤画面改进</span></li><li><b>v1.6.3</b><span>雷神之锤画面改进</span></li><li><b>v1.6.2</b><span>小幅改进</span></li><li><b>v1.6.1</b><span>雷神之锤新画面</span></li><li><b>v1.6.0</b><span>雷神之锤改成金银边框新风格：大标题、雷暴背景、格子转轮、金色旋转大圆钮；换上新的宝石和闪电图案；「买免费旋转」移到标题下方</span></li><li><b>v1.5.4</b><span>雷神之锤换上全新的符号图案（雷神之锤、护手、雷神之冠、闪电、五种宝石、雷电盾徽、雷球）；拿掉转轮下方的说明行，规则按钮融进画面右上角</span></li><li><b>v1.5.3</b><span>老虎机按钮移进机身里：上排显示余额、每局、赢，下排按钮，旋转大圆钮放在最下面正中间；每局的 − / + 改小；雷神画面放大</span></li><li><b>v1.5.2</b><span>21点加入投降：庄家确认没有 Blackjack 后，前两张牌时可以投降，退回一半下注（分牌后不能投降）</span></li><li><b>v1.5.1</b> <i class="vmaj">新游戏</i><span>新增老虎机：3 台雷神之锤（6×5 连环消除、雷球倍数、免费旋转、加注、买免费旋转），每局 0.5–20；每局由服务器开奖，下注同样先用 NN</span></li><li><b>v1.5.0</b> <i class="vmaj">新游戏</i><span>新增 21点（Blackjack）：1 张桌子，最多 5 位玩家同桌，牌桌是倾斜的立体桌面；服务器统一发牌和结算，Blackjack 赔 3 比 2，庄家 17 点停牌，可加倍、分牌；下注同样先用 NN</span></li><li><b>v1.4.9</b><span>大厅广告可以选「中英都播 / 只播中文 / 只播英文」；英文版改成直接内建（English 是单独打包好的页面，不再边显示边翻译，句子更通顺、切换更快）；打开更快：删掉用不到的旧游戏，页面小了一半，加载时显示 IMPERIAL CLUB 画面；抽佣 / 免佣改成按钮列左边的小开关（5% / ❌，点一下切换），筹码移到正中间；可以在菜单切换中文 / English；确认订单和找玩家加筹码时可以选赠送多少 %，按数量自动算成 NN，赠送的部分不算进盈亏；更新记录只有管理员看得到；大厅改版：左上方切换百家乐 / 龙虎，上方是 16:9 广告位；「重复」和「加倍」合成一个按钮（没下注时重复上局，有下注时加倍）；下注自动先用 NN；长按注码可以整堆拖到另一边；百家乐可选抽佣 / 免佣；百家乐 7、8 桌改成 5–500；免佣时龙宝换成大小老虎；新增收件箱；管理页可选日期看报表、设定每日本钱上限、发消息、设代理；代理可以邀请玩家成为下线（玩家同意后）并查看下线的盈亏、充值、退款</span></li><li><b>v1.4.8</b><span>VIP 大厅分成百家乐和龙虎两个页面，在大厅上方切换</span></li><li><b>v1.4.7</b><span>管理页写明是每日上限</span></li><li><b>v1.4.6</b><span>管理页的盈利数字改成绿色</span></li><li><b>v1.4.5</b><span>VIP 今日合计和累计输赢把 NN 也算进去，和报表一致</span></li><li><b>v1.4.4</b><span>商城商品可以一次放多张照片和视频，买了以后左右切换</span></li><li><b>v1.4.3</b><span>开牌后在荷官画面左下角播报这一局的赢家</span></li><li><b>v1.4.2</b><span>取消顶栏「＋」免费领 1,000 CC，「＋」改回打开增加筹码</span></li><li><b>v1.4.1</b><span>VIP 牌桌改由服务器统一开牌，开牌前 3.5 秒停止下注</span></li><li><b>v1.4.0</b><span>顶栏「＋」可以免费领 1,000 CC</span></li><li><b>v1.3.5</b><span>开牌更顺畅</span></li><li><b>v1.3.4</b><span>下注默认使用 NN，可以在牌桌下方切换成 CC</span></li><li><b>v1.3.3</b><span>小幅改进</span></li><li><b>v1.3.2</b><span>小幅改进</span></li><li><b>v1.3.1</b><span>小幅改进</span></li><li><b>v1.3.0</b> <i class="vmaj">大改版</i><span>新增蓝色 NN 筹码和 MP 积分：牌桌下方可以切换用 CC 或 NN 下注，NN 赢的钱会变成 CC；每累积下注 50 得 10 MP；商场可以用 MP 购买</span></li><li><b>v1.2.0</b> <i class="vmaj">大改版</i><span>百家乐增加到 8 桌、龙虎 4 桌，桌号改用数字；iPad 横屏、竖屏版面</span></li><li><b>v1.1.2</b><span>小幅改进</span></li><li><b>v1.1.1</b><span>小幅改进</span></li><li><b>v1.1.0</b> <i class="vmaj">大改版</i><span>修复了安全漏洞</span></li><li><b>v1.0.4</b><span>「增加筹码」可以一键保存二维码到相册，同一台手机也能付款</span></li><li><b>v1.0.3</b><span>管理页「找玩家」一定列出全部账号，不会漏人；换新的付款二维码</span></li><li><b>v1.0.2</b><span>提交订单后可以一键用 WhatsApp 通知管理员；右上角的「登录」文字也能点</span></li><li><b>v1.0.1</b><span>管理页一打开就列出全部玩家（两列、可筛选）；加 / 扣筹码用按钮切换，支持小数</span></li><li><b>v1.0.0</b> <i class="vmaj">首版</i><span>Imperial Club：VIP 百家乐 4 桌、龙虎 2 桌（荷官 8–13 号），只用筹码游玩，可多桌同时下注；账号、扫码充值与订单、商场、管理员面板</span></li></ol>
+    <ol class="vlist" id="vipVlist" hidden><li><b>v2.7.0</b> <i class="vmaj">新游戏</i><span>新增老虎机：财神临门（5×4、40 条线，财神百搭占满一整列并带倍数，3 个「财神到」送免费旋转，免费旋转里百搭可升到第 3 级），每局 0.4–5，有加载画面和大奖动画；顶替雷神之锤 3 号机</span></li><li><b>v2.6.0</b><span>埃及日蚀、赛博夜城、天穹钟塔、赤曜神坛改成和雷神之锤一样的一体式机身：名字画面、转轮和按钮在同一个大边框里，每台用自己的边框、徽饰和配色；转轮放大；天穹钟塔、赤曜神坛顶部的门单独一排；赤曜神坛换上新的大奖动画</span></li><li><b>v2.5.1</b><span>天穹钟塔、赤曜神坛：「已解锁」叠在名字画面下沿，去掉下面的提示文字；转轮在手机上放大；赤曜神坛边框重做</span></li><li><b>v2.5.0</b> <i class="vmaj">新游戏</i><span>新增两台老虎机：天穹钟塔和赤曜神坛，并排放在大厅（6×5 加顶部六扇门，同一图案够数量就消除掉落，连续消除逐扇开门，倍数和免费旋转），每局 0.4–5，有加载画面和大奖动画；天穹钟塔顶替埃及日蚀 2 号机</span></li><li><b>v2.4.1</b><span>赛博夜城：去掉转轮右下角多出来的圈和中间的错位；顶部画面和大奖动画在手机上正常播放，大奖动画最后一帧留到结束</span></li><li><b>v2.4.0</b> <i class="vmaj">新游戏</i><span>新增老虎机：赛博夜城（5×3，中间横线 3 连以上中奖，6 颗以上能量核心锁定重转，整行锁满另有奖金），每局 0.4–5，有加载画面和大奖动画；顶替埃及日蚀 3 号机，现在埃及日蚀有 2 台</span></li><li><b>v2.3.6</b><span>埃及日蚀赢钱时黑日发光的效果回来了</span></li><li><b>v2.3.5</b><span>埃及日蚀机器顶部换成会动的神庙日蚀画面</span></li><li><b>v2.3.4</b><span>埃及日蚀大奖画面换上阿努比斯动画：日蚀光环亮起，他张开双手</span></li><li><b>v2.3.3</b><span>进入埃及日蚀时加入加载画面；转轮转动时图案不再模糊</span></li><li><b>v2.3.2</b><span>埃及日蚀新增免费旋转：一局 3 只以上圣甲虫送 6 次，百搭列整轮保留；差一只圣甲虫时后面的转轮放慢发光；几条线中奖时一条一条亮出并显示各赢多少；新的埃及大奖画面</span></li><li><b>v2.3.1</b><span>埃及日蚀转轮会真的转动，一列一列从左到右停下</span></li><li><b>v2.3.0</b> <i class="vmaj">新游戏</i><span>新增老虎机：3 台埃及日蚀（6×5、7 条线，圣甲虫展开整列日蚀百搭），每局 0.4–5；每局由服务器开奖，下注同样先用 NN</span></li><li><b>v2.2.1</b></li><li><b>v2.2.0</b></li><li><b>v2.1.24</b></li><li><b>v2.1.23</b></li><li><b>v2.1.22</b></li><li><b>v2.1.21</b></li><li><b>v2.1.20</b></li><li><b>v2.1.19</b></li><li><b>v2.1.18</b></li><li><b>v2.1.17</b></li><li><b>v2.1.16</b><span>小幅改进</span></li><li><b>v2.1.15</b><span>关闭充值和提款</span></li><li><b>v2.1.14</b><span>提款金额可以有小数（最多两位，例如 100.50），「全部」也会连小数一起提</span></li><li><b>v2.1.13</b><span>点充值自定义金额、提款金额等输入框时，页面不再自动放大</span></li><li><b>v2.1.12</b><span>21点：庄家的牌全部发完、结果出来以后，余额才增加、才提示赢了多少（下注扣的筹码还是马上扣）</span></li><li><b>v2.1.11</b><span>再修手机主屏幕 App 底部被一截黑色挡住的问题：打开后画面会延伸到屏幕最底部</span></li><li><b>v2.1.10</b><span>修复了21点有时按了按钮画面不动的问题：按下后马上显示新的牌；网络不稳或 App 从后台回来时，牌桌也会自动跟上</span></li><li><b>v2.1.9</b><span>修复了手机主屏幕 App 里大厅下方被一截黑色挡住的问题（页面仍然不能放大）</span></li><li><b>v2.1.8</b><span>21点改成 6 张桌子，都是 5–200，每张 3 个位置；坐了几个位置，下面就并排显示几个位置的牌和下注，点一下切换；新开关「所有位置同时下注」（默认打开）：下一注，自己的每个位置都下一样的金额；大厅右上角的限额不再用牌子，直接印上「最低–最高」，颜色跟限额等级</span></li><li><b>v2.1.7</b><span>页面不能再用两指或双击放大；21点一个人最多可以坐 3 个位置：点空位再坐一个，点自己的位置切换要下注的那一个，轮到哪个位置就打哪个，赢输合起来显示</span></li><li><b>v2.1.6</b><span>修复了 iPhone 主屏幕 App 里老虎机、21点等页面底部被挡住的问题；雷神之锤小幅改进</span></li><li><b>v2.1.5</b><span>新的牌背；百家乐、龙虎改成直接在 Imperial Club 牌桌上发牌：不再有荷官、牌靴和收牌盒，牌滑到桌上的牌位后柔软地翻开；路单一直显示，不再翻转；最低限额印在桌面左上角，颜色跟着限额等级；中奖播报放在牌桌右下角，一次最多 4 位；版面重新排过；小幅改进</span></li><li><b>v2.1.4</b><span>手机主屏幕 App 里大厅一直显示到屏幕最底部；顶部的 Imperial Club 名字完整显示</span></li><li><b>v2.1.3</b><span>顶部的 Imperial Club 名字不再被余额挡住；手机主屏幕 App 里大厅下方不再空一截，显示到屏幕底部</span></li><li><b>v2.1.2</b><span>扑克牌背面换成黑金 Imperial Club 新设计；百家乐、龙虎的「最后一局」切牌卡也换上新设计</span></li><li><b>v2.1.1</b><span>小幅改进</span></li><li><b>v2.1.0</b><span>管理员的收件箱按玩家列出留言，每个玩家一个对话框，可以直接在里面回复；新留言进来时弹出提示并响铃，收件箱显示红点</span></li><li><b>v2.0.17</b><span>手机主屏幕 App 里，菜单、收件箱、账号、管理、商场等页面的最上面往下移，不再被时间和信号栏挡住</span></li><li><b>v2.0.16</b><span>「联系管理员」改成收件箱里单独的对话页面，像聊天一样看你的留言和管理员的回复</span></li><li><b>v2.0.15</b><span>21点改成 2 张桌子，都是 5–200；大厅的桌子右上角也显示最低限额</span></li><li><b>v2.0.14</b><span>小幅改进</span></li><li><b>v2.0.13</b><span>收件箱可以直接留言给管理员，管理员会回复到收件箱；管理页新增「留言」分页；大厅的游戏分页可以用手指滑动选择，也可以在桌子列表上左右滑动切换；充值页普通配套也放上 1000 NN；打开 app 时的加载文字改成「正在加载…」</span></li><li><b>v2.0.12</b><span>百家乐 1–6 桌、龙虎 1–2 桌改成 5–200，百家乐 7–8 桌、龙虎 3–4 桌改成 10–500，每局合计最多下注 1,000；21点增加到 4 张桌子（1–2 桌 5–200，3–4 桌 10–500）；百家乐、龙虎开牌后马上可以下一局下注，不再卡住等收牌</span></li><li><b>v2.0.11</b><span>新增 2000 NN 配套（送 3%）；充值页分成推荐配套和普通配套，普通配套一排三个；可以自定义充值金额，同样送 3%</span></li><li><b>v2.0.10</b><span>充值配套格子统一大小，1000 NN 放在最上面并标上「推荐」</span></li><li><b>v2.0.9</b><span>打开 app 时等大厅路单都出来才进入；百家乐、龙虎、21点的加载画面改成和老虎机一样的样式</span></li><li><b>v2.0.8</b><span>新增充值配套 1000 NN，送 5%；百家乐、龙虎、21点换上新的加载画面，进桌时等路单出来才进入</span></li><li><b>v2.0.7</b><span>账号、管理、代理、收件箱、商场页面统一成玻璃风格；账号页重新排版，充值和提款并排；管理页分页按钮固定大小</span></li><li><b>v2.0.6</b><span>「增加筹码」改名「充值」，充值页面拿掉订单记录；新增提款：填要提的 CC 和 TNG 电话号码，发给管理员处理；管理页新增提款分页</span></li><li><b>v2.0.5</b><span>管理员可开启手机通知，app 关着也会收到新订单提醒；管理页订单默认折叠，点开看详情</span></li><li><b>v2.0.4</b><span>充值改成选配套：50 / 100 / 200 / 500 NN，每个都送 3%；付款后上传截图发送订单，管理员收到通知马上处理</span></li><li><b>v2.0.3</b><span>大厅顶部加上 Imperial Club 名字和图标</span></li><li><b>v2.0.2</b><span>百家乐、龙虎也加入加载画面</span></li><li><b>v2.0.1</b><span>进入 21点时加入加载画面；牌桌倒数改成平滑走动；菜单新增「检查更新」，有新版本时顶部会提示；多人同时玩老虎机更顺畅</span></li><li><b>v2.0.0</b> <i class="vmaj">大改版</i><span>全新现代玻璃风格：大厅、牌桌、加载画面统一换新；水晶筹码；毛玻璃下注区，赢的一格有金色光圈，停止下注时下注区变暗</span></li><li><b>v1.7.8</b><span>每次进入老虎机都有约 1.5 秒的加载画面；大小老虎改成橘色</span></li><li><b>v1.7.7</b><span>龙虎中间的「和 / 同花和」恢复原来的样子，「同花和 50:1」不再被切掉</span></li><li><b>v1.7.6</b><span>下注区改成毛玻璃；赢的下注格有金色光圈；龙虎恢复红龙金虎</span></li><li><b>v1.7.5</b><span>加载画面和牌桌也换成玻璃风格；停止下注时下注区会暗下去</span></li><li><b>v1.7.4</b><span>全新水晶筹码</span></li><li><b>v1.7.3</b><span>限额标签和新的圆角边框对齐</span></li><li><b>v1.7.2</b><span>加载出错时只留「重试」按钮</span></li><li><b>v1.7.1</b><span>老虎机转轮里去掉了横线</span></li><li><b>v1.7.0</b><span>全新现代玻璃风格（老虎机保持原样）；在大厅时不再显示「大厅」按钮</span></li><li><b>v1.6.17</b><span>三架雷神之锤各自记住自己的盘面、下注和赢取</span></li><li><b>v1.6.16</b><span>老虎机上方的雷神插画会动了（高清）</span></li><li><b>v1.6.15</b><span>「买免费旋转」按钮加了闪光特效</span></li><li><b>v1.6.14</b><span>进老虎机时加了雷神加载画面</span></li><li><b>v1.6.13</b><span>老虎机第一次旋转不用再等</span></li><li><b>v1.6.12</b><span>大厅游戏分页按钮移到广告下面</span></li><li><b>v1.6.11</b><span>雷神之锤大奖动画更清晰</span></li><li><b>v1.6.10</b><span>小幅改进</span></li><li><b>v1.6.9</b><span>雷神之锤大奖换上新的雷神动画</span></li><li><b>v1.6.8</b><span>老虎机在 iPhone 主屏幕 App 里也能一个画面放得下</span></li><li><b>v1.6.7</b><span>小幅改进</span></li><li><b>v1.6.6</b><span>小幅改进</span></li><li><b>v1.6.5</b><span>新增加载画面</span></li><li><b>v1.6.4</b><span>雷神之锤画面改进</span></li><li><b>v1.6.3</b><span>雷神之锤画面改进</span></li><li><b>v1.6.2</b><span>小幅改进</span></li><li><b>v1.6.1</b><span>雷神之锤新画面</span></li><li><b>v1.6.0</b><span>雷神之锤改成金银边框新风格：大标题、雷暴背景、格子转轮、金色旋转大圆钮；换上新的宝石和闪电图案；「买免费旋转」移到标题下方</span></li><li><b>v1.5.4</b><span>雷神之锤换上全新的符号图案（雷神之锤、护手、雷神之冠、闪电、五种宝石、雷电盾徽、雷球）；拿掉转轮下方的说明行，规则按钮融进画面右上角</span></li><li><b>v1.5.3</b><span>老虎机按钮移进机身里：上排显示余额、每局、赢，下排按钮，旋转大圆钮放在最下面正中间；每局的 − / + 改小；雷神画面放大</span></li><li><b>v1.5.2</b><span>21点加入投降：庄家确认没有 Blackjack 后，前两张牌时可以投降，退回一半下注（分牌后不能投降）</span></li><li><b>v1.5.1</b> <i class="vmaj">新游戏</i><span>新增老虎机：3 台雷神之锤（6×5 连环消除、雷球倍数、免费旋转、加注、买免费旋转），每局 0.5–20；每局由服务器开奖，下注同样先用 NN</span></li><li><b>v1.5.0</b> <i class="vmaj">新游戏</i><span>新增 21点（Blackjack）：1 张桌子，最多 5 位玩家同桌，牌桌是倾斜的立体桌面；服务器统一发牌和结算，Blackjack 赔 3 比 2，庄家 17 点停牌，可加倍、分牌；下注同样先用 NN</span></li><li><b>v1.4.9</b><span>大厅广告可以选「中英都播 / 只播中文 / 只播英文」；英文版改成直接内建（English 是单独打包好的页面，不再边显示边翻译，句子更通顺、切换更快）；打开更快：删掉用不到的旧游戏，页面小了一半，加载时显示 IMPERIAL CLUB 画面；抽佣 / 免佣改成按钮列左边的小开关（5% / ❌，点一下切换），筹码移到正中间；可以在菜单切换中文 / English；确认订单和找玩家加筹码时可以选赠送多少 %，按数量自动算成 NN，赠送的部分不算进盈亏；更新记录只有管理员看得到；大厅改版：左上方切换百家乐 / 龙虎，上方是 16:9 广告位；「重复」和「加倍」合成一个按钮（没下注时重复上局，有下注时加倍）；下注自动先用 NN；长按注码可以整堆拖到另一边；百家乐可选抽佣 / 免佣；百家乐 7、8 桌改成 5–500；免佣时龙宝换成大小老虎；新增收件箱；管理页可选日期看报表、设定每日本钱上限、发消息、设代理；代理可以邀请玩家成为下线（玩家同意后）并查看下线的盈亏、充值、退款</span></li><li><b>v1.4.8</b><span>VIP 大厅分成百家乐和龙虎两个页面，在大厅上方切换</span></li><li><b>v1.4.7</b><span>管理页写明是每日上限</span></li><li><b>v1.4.6</b><span>管理页的盈利数字改成绿色</span></li><li><b>v1.4.5</b><span>VIP 今日合计和累计输赢把 NN 也算进去，和报表一致</span></li><li><b>v1.4.4</b><span>商城商品可以一次放多张照片和视频，买了以后左右切换</span></li><li><b>v1.4.3</b><span>开牌后在荷官画面左下角播报这一局的赢家</span></li><li><b>v1.4.2</b><span>取消顶栏「＋」免费领 1,000 CC，「＋」改回打开增加筹码</span></li><li><b>v1.4.1</b><span>VIP 牌桌改由服务器统一开牌，开牌前 3.5 秒停止下注</span></li><li><b>v1.4.0</b><span>顶栏「＋」可以免费领 1,000 CC</span></li><li><b>v1.3.5</b><span>开牌更顺畅</span></li><li><b>v1.3.4</b><span>下注默认使用 NN，可以在牌桌下方切换成 CC</span></li><li><b>v1.3.3</b><span>小幅改进</span></li><li><b>v1.3.2</b><span>小幅改进</span></li><li><b>v1.3.1</b><span>小幅改进</span></li><li><b>v1.3.0</b> <i class="vmaj">大改版</i><span>新增蓝色 NN 筹码和 MP 积分：牌桌下方可以切换用 CC 或 NN 下注，NN 赢的钱会变成 CC；每累积下注 50 得 10 MP；商场可以用 MP 购买</span></li><li><b>v1.2.0</b> <i class="vmaj">大改版</i><span>百家乐增加到 8 桌、龙虎 4 桌，桌号改用数字；iPad 横屏、竖屏版面</span></li><li><b>v1.1.2</b><span>小幅改进</span></li><li><b>v1.1.1</b><span>小幅改进</span></li><li><b>v1.1.0</b> <i class="vmaj">大改版</i><span>修复了安全漏洞</span></li><li><b>v1.0.4</b><span>「增加筹码」可以一键保存二维码到相册，同一台手机也能付款</span></li><li><b>v1.0.3</b><span>管理页「找玩家」一定列出全部账号，不会漏人；换新的付款二维码</span></li><li><b>v1.0.2</b><span>提交订单后可以一键用 WhatsApp 通知管理员；右上角的「登录」文字也能点</span></li><li><b>v1.0.1</b><span>管理页一打开就列出全部玩家（两列、可筛选）；加 / 扣筹码用按钮切换，支持小数</span></li><li><b>v1.0.0</b> <i class="vmaj">首版</i><span>Imperial Club：VIP 百家乐 4 桌、龙虎 2 桌（荷官 8–13 号），只用筹码游玩，可多桌同时下注；账号、扫码充值与订单、商场、管理员面板</span></li></ol>
     <ol class="vlist" id="clubVlist"><li><b>v0.29.0</b> <i class="vmaj">大改版</i><span>VIP、账号、充值和商场搬到新 App「Imperial Club」；本 App 改回「俱乐部」，菜单里可以请我喝杯咖啡；筹码各面额不同颜色</span></li><li><b>v0.28.5</b><span>商场支持短视频；预览图模糊调整</span></li><li><b>v0.28.4</b><span>新增商场：用筹码购买图片，买了才能看大图</span></li><li><b>v0.28.3</b><span>付款后可在 App 里提交订单，确认后筹码自动到账；顶栏一直显示筹码；菜单按钮移到大厅左边</span></li><li><b>v0.28.2</b><span>改名 Imperial Club，换上新图标；新增 ☰ 菜单（公告、音乐、更新记录都在里面）；玩家账号：登录 / 注册、改昵称，筹码存在账号里</span></li><li><b>v0.28.1</b><span>咪牌时右上角显示咪牌倒计时</span></li><li><b>v0.28.0</b> <i class="vmaj">大改版</i><span>圣诞版：雪夜主题与圣诞装饰；百家乐新增 E、F 圣诞咪牌桌（雪儿、铃铃发牌），牌盖着发、自己咪牌；两则新公告；大厅百家乐 B、C 桌换新荷官，牌桌加收牌盒，名牌只显示名字，整个画面滑动换桌；联机页整合德州练习桌、开房按钮统一大小；限额牌新样式</span></li><li><b>v0.27.8</b><span>顶栏改成「公告」按钮，随时查看最新公告</span></li><li><b>v0.27.7</b><span>联机百家乐：荷官有了艺名，换班时从画面一侧走进走出；财神爷暂时下架</span></li><li><b>v0.27.6</b><span>修正部分画面一屏放不下</span></li><li><b>v0.27.5</b><span>更多老虎机可购买免费旋转；限额牌放大</span></li><li><b>v0.27.4</b><span>老虎机调整：更常中奖，起伏更小</span></li><li><b>v0.27.3</b><span>雷神之锤免费旋转更平稳</span></li><li><b>v0.27.2</b><span>洗牌时也能换桌</span></li><li><b>v0.27.1</b><span>联机换班恢复旧样式；各桌错开洗牌；路单稍后才记结果</span></li><li><b>v0.27.0</b> <i class="vmaj">大改版</i><span>牌桌限红</span></li><li><b>v0.26.8</b><span>十三张开局倒数、可取消准备</span></li><li><b>v0.26.7</b><span>修正荷官画面问题</span></li><li><b>v0.26.6</b><span>财神爷换新动画</span></li><li><b>v0.26.5</b><span>联机百家乐提示换位置</span></li><li><b>v0.26.4</b><span>换荷官不再遮挡画面</span></li><li><b>v0.26.3</b><span>修正荷官动画显示</span></li><li><b>v0.26.2</b><span>新荷官「财神爷」</span></li><li><b>v0.26.1</b><span>换荷官改在下一局</span></li><li><b>v0.26.0</b> <i class="vmaj">大改版</i><span>联机百家乐可选、换荷官</span></li><li><b>v0.25.0</b> <i class="vmaj">大改版</i><span>百家乐、龙虎全球同步牌桌</span></li><li><b>v0.24.3</b><span>荷官新发牌动作</span></li><li><b>v0.24.2</b><span>最后一局切牌卡</span></li><li><b>v0.24.1</b><span>荷官与桌面贴合</span></li><li><b>v0.24.0</b> <i class="vmaj">大改版</i><span>高清真人荷官回归</span></li><li><b>v0.23.0</b> <i class="vmaj">大改版</i><span>麻将新玩法「三人快打」；碰吃杠胡动画</span></li><li><b>v0.22.11</b><span>滚动公告</span></li><li><b>v0.22.10</b><span>荷官暂时下桌，直接显示牌局</span></li><li><b>v0.22.9</b><span>荷官动画优化</span></li><li><b>v0.22.8</b><span>修正荷官画面</span></li><li><b>v0.22.7</b><span>荷官新动画；龙虎新布局</span></li><li><b>v0.22.6</b><span>修正荷官闪烁</span></li><li><b>v0.22.5</b><span>百家乐牌面透视调整</span></li><li><b>v0.22.4</b><span>百家乐画面更大</span></li><li><b>v0.22.3</b><span>百家乐新牌桌造型</span></li><li><b>v0.22.2</b><span>牌桌对齐荷官；一屏放得下</span></li><li><b>v0.22.1</b><span>修正结算显示</span></li><li><b>v0.22.0</b> <i class="vmaj">大改版</i><span>新游戏「麻将」；十三张立体牌桌</span></li><li><b>v0.21.2</b><span>新增五位荷官</span></li><li><b>v0.21.1</b><span>荷官发牌动画；老虎机重绘</span></li><li><b>v0.21.0</b> <i class="vmaj">大改版</i><span>新游戏「十三张」</span></li><li><b>v0.20.2</b><span>收牌动画</span></li><li><b>v0.20.1</b><span>联机百家乐完整路单</span></li><li><b>v0.20.0</b><span>老虎机动画升级</span></li><li><b>v0.19.1</b><span>大奖动画优化</span></li><li><b>v0.19.0</b><span>老虎机中奖特效</span></li><li><b>v0.18.9</b><span>老虎机标题重做</span></li><li><b>v0.18.8</b><span>老虎机布局调整</span></li><li><b>v0.18.7</b><span>性能优化；德州摊牌显示牌型</span></li><li><b>v0.18.6</b><span>雷球动画</span></li><li><b>v0.18.5</b><span>金龙、雷神新动画</span></li><li><b>v0.18.4</b><span>金龙、雷神待机动画</span></li><li><b>v0.18.3</b><span>金龙、雷神奖励动画</span></li><li><b>v0.18.2</b><span>金龙、雷神动画</span></li><li><b>v0.18.1</b><span>龙腾财宝、雷神之锤重绘</span></li><li><b>v0.18.0</b> <i class="vmaj">大改版</i><span>新老虎机「雷神之锤」</span></li><li><b>v0.17.2</b><span>最后一局提醒</span></li><li><b>v0.17.1</b><span>爵士背景音乐；可加自己的歌</span></li><li><b>v0.17.0</b> <i class="vmaj">大改版</i><span>德州联机准备、发牌动画</span></li><li><b>v0.16.4</b><span>免费旋转按开始；修正转盘</span></li><li><b>v0.16.3</b><span>特殊玩法更易触发</span></li><li><b>v0.16.2</b><span>修正 iPhone 音量</span></li><li><b>v0.16.1</b><span>房间开始 / 暂停</span></li><li><b>v0.16.0</b> <i class="vmaj">大改版</i><span>背景音乐与新音效</span></li><li><b>v0.15.1</b><span>牛牛对子规则</span></li><li><b>v0.15.0</b> <i class="vmaj">大改版</i><span>真实录音音效</span></li><li><b>v0.14.9</b><span>音效重做</span></li><li><b>v0.14.8</b><span>洗牌显示调整</span></li><li><b>v0.14.7</b><span>修正联机百家乐</span></li><li><b>v0.14.6</b><span>清理旧代码</span></li><li><b>v0.14.5</b><span>龙虎路单配色</span></li><li><b>v0.14.4</b><span>修正结果公布时机</span></li><li><b>v0.14.3</b><span>龙虎新配色</span></li><li><b>v0.14.2</b><span>龙虎问路</span></li><li><b>v0.14.1</b><span>联机聊天</span></li><li><b>v0.14.0</b> <i class="vmaj">大改版</i><span>德州练习桌；联机合并入口</span></li><li><b>v0.13.0</b> <i class="vmaj">大改版</i><span>德州扑克联机房</span></li><li><b>v0.12.0</b> <i class="vmaj">大改版</i><span>联机房间</span></li><li><b>v0.11.1</b><span>牛牛对子；大厅排版</span></li><li><b>v0.11.0</b> <i class="vmaj">大改版</i><span>新老虎机「深海寻宝」</span></li><li><b>v0.10.0</b> <i class="vmaj">大改版</i><span>新游戏：龙虎、牛牛、水果转轮</span></li><li><b>v0.9.3</b><span>大厅显示洗牌过程</span></li><li><b>v0.9.2</b><span>发牌中可换桌</span></li><li><b>v0.9.1</b><span>滑动换桌更顺</span></li><li><b>v0.9.0</b> <i class="vmaj">大改版</i><span>新老虎机「宝石瀑布」</span></li><li><b>v0.8.10</b><span>加上版本号与更新记录</span></li><li><b>v0.8.9</b><span>金币锁定重转更易出金币，转动更久</span></li><li><b>v0.8.8</b><span>金币锁定更常出现，金币金额调低</span></li><li><b>v0.8.7</b><span>GRAND、MAJOR 数字滚动；大厅选机弹窗</span></li><li><b>v0.8.6</b><span>龙腾财宝中奖率提高；选机弹窗</span></li><li><b>v0.8.5</b><span>金币锁定由玩家旋转，空格有转轮效果</span></li><li><b>v0.8.4</b><span>老虎机直接选每局金额</span></li><li><b>v0.8.3</b><span>老虎机合并为系列；大奖动画 20 秒</span></li><li><b>v0.8.2</b><span>老虎机符号重绘为写实风格</span></li><li><b>v0.8.1</b><span>老虎机加速；大奖动画</span></li><li><b>v0.8.0</b> <i class="vmaj">大改版</i><span>新老虎机「龙腾财宝」：243 路、金币锁定、四级头奖</span></li><li><b>v0.7.2</b><span>老虎机自动旋转</span></li><li><b>v0.7.1</b><span>去掉重置 10,000 按钮</span></li><li><b>v0.7.0</b> <i class="vmaj">大改版</i><span>新游戏：德州扑克、老虎机；滑动换桌；大厅图标</span></li><li><b>v0.6.2</b><span>离开牌桌也照常开局并提示结果</span></li><li><b>v0.6.1</b><span>改名「俱乐部」；换牌靴动画与烧牌</span></li><li><b>v0.6.0</b> <i class="vmaj">大改版</i><span>黑金配色与新图标</span></li><li><b>v0.5.2</b><span>每个游戏加「重复」下注</span></li><li><b>v0.5.1</b><span>+100 万余额按钮；10k、100k 筹码</span></li><li><b>v0.5.0</b> <i class="vmaj">大改版</i><span>所有游戏统一界面；百家乐 4 桌；新游戏三张牌</span></li><li><b>v0.4.4</b><span>修 iPhone 主屏幕底部被裁</span></li><li><b>v0.4.3</b><span>修 iPhone 主屏幕顶部被挡</span></li><li><b>v0.4.2</b><span>21点也从牌靴发牌；修主屏幕位置</span></li><li><b>v0.4.1</b><span>音效；发牌从牌靴飞出并翻牌；筹码居中</span></li><li><b>v0.4.0</b> <i class="vmaj">大改版</i><span>百家乐改成真人桌布局：下三路、问路、龙宝、完美对子</span></li><li><b>v0.3.1</b><span>百家乐改为 15 秒自动开局</span></li><li><b>v0.3.0</b> <i class="vmaj">大改版</i><span>做成可加到主屏幕的 App（离线可用）</span></li><li><b>v0.2.1</b><span>大厅显示路单、路单保存、洗牌按钮</span></li><li><b>v0.2.0</b> <i class="vmaj">大改版</i><span>重新布局：整个画面一屏不用滑动</span></li><li><b>v0.1.4</b><span>21点投降；路单移到上方；筹码栏固定底部</span></li><li><b>v0.1.3</b><span>下注处显示筹码叠；百家乐 30 秒自动开局</span></li><li><b>v0.1.2</b><span>轮盘加分注、街注、角注、线注；修竖屏比例</span></li><li><b>v0.1.1</b><span>百家乐不下注也可发牌，改为大路</span></li><li><b>v0.1.0</b> <i class="vmaj">大改版</i><span>首版：百家乐、21点、轮盘，虚拟筹码</span></li></ol>
     <p class="note" style="margin-top:10px">Music and sound credits and licences: tap the top right ♪ View.</p>
   </div></div>
@@ -3840,6 +3977,61 @@ html.on-crimson .top { background: linear-gradient(140deg, #2c0906, #120403); bo
       <table id="cyPayTable"></table>
     </div></div>
   </section>
+  <section id="v-caishen" hidden>
+    <div class="cx-app ip">
+      <i class="ip-fr" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i>
+      <div class="cx-hero" aria-hidden="true">
+        <video class="cx-vid" src="art/caishen/hero.mp4" poster="art/caishen/hero-poster.webp" autoplay muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
+        <span class="cx-shade"></span>
+        <div class="cx-heading"><img class="cx-title" src="art/caishen/title.webp" alt="" draggable="false"><img class="cx-rule" src="art/caishen/title-underline.webp" alt="" draggable="false"></div>
+      </div>
+      <i class="ip-gem ip-mid" aria-hidden="true"></i>
+      <div class="cx-lvbar"><img class="cx-lv" id="cxLv" src="art/caishen/level-1.svg" alt="" draggable="false"></div>
+      <div class="cx-frame cx-boardwrap">
+        <div class="cx-board" id="cxBoard" role="img" aria-label="Board of 5 columns and 4 rows, 40 lines"></div>
+        <div class="cx-pop" id="cxPop" aria-live="polite"></div>
+        <div class="cx-banner" id="cxBanner" hidden></div>
+      </div>
+      <p class="cx-msg" id="cxMsg">40 lines · Caishen wilds carry multipliers · 3 free game symbols give free spins</p>
+      <i class="ip-gem ip-sm" aria-hidden="true"></i>
+      <div class="cx-frame cx-ctl">
+        <div class="cx-col">
+          <small>Bet</small>
+          <div class="cx-amt" data-bb="cx"><button class="cx-gb" type="button" data-step="-1" aria-label="Lower bet">−</button><span class="cx-betwrap"><button class="cx-count" type="button" id="cxBet" aria-expanded="false">1</button><span class="bb-pop cx-betpop" id="cxBetPop" hidden></span></span><button class="cx-gb" type="button" data-step="1" aria-label="Raise bet">+</button></div>
+          <span class="cx-autowrap">
+            <button class="cx-gb cx-key" id="cxAuto" type="button" aria-expanded="false">Auto</button>
+            <span class="autopop cx-autopop" id="cxAutoPop" hidden>
+              <span class="note">Auto spin</span>
+              <button type="button" data-n="10">10 times</button><button type="button" data-n="25">25 times</button><button type="button" data-n="50">50 times</button><button type="button" data-n="100">100 times</button><button type="button" data-n="0">Until stopped</button>
+            </span>
+          </span>
+        </div>
+        <button class="cx-spin" id="cxSpin" type="button" aria-label="Spin"><span class="cx-spincap">Spin</span></button>
+        <div class="cx-col">
+          <small>Win</small>
+          <output class="cx-win" id="cxLast">0</output>
+          <button class="cx-gb cx-key" id="cxSpeed" type="button" title="Spin speed" aria-label="Spin speed">1×</button>
+        </div>
+      </div>
+    </div>
+    <div class="sheet" id="rules-cx" hidden><div class="sheet-in" role="dialog" aria-label="Caishen Arrives rules">
+      <div class="sheet-head"><h3>Caishen Arrives</h3><span class="note">5 × 4 · 40 lines · Caishen wilds · free spins</span><button class="iconbtn" type="button" data-close aria-label="Close">×</button></div>
+      <h4>How to win</h4>
+      <ul>
+        <li>The board has 5 columns and 4 rows and 40 fixed lines. A line wins with 3 or more of the same picture in a row from the leftmost column; each line pays only its best combination, and the lines' wins add up.</li>
+        <li><img class="art" src="art/caishen/wild-green.webp" alt=""> The Caishen wild lands only on columns 2, 3 and 4. One wild fills a whole column of 4 cells and stands in for every picture but the free game symbols.</li>
+        <li>A wild that shows only in part may slide fully in on a normal spin; in free spins it always slides fully in.</li>
+        <li>A wild in full view carries a multiplier: ×1–3 on normal spins and at level 1, ×3–5 at level 2, ×5–10 at level 3. When a line passes several wilds with multipliers, they add up first and then multiply that line's win.</li>
+        <li><img class="art" src="art/caishen/scatter-cai.webp" alt=""><img class="art" src="art/caishen/scatter-shen.webp" alt=""><img class="art" src="art/caishen/scatter-dao.webp" alt=""> The Cai, Shen and Dao symbols are the free game symbols: 3 of them anywhere on the board give 10 free spins.</li>
+        <li>3 more in free spins raise the wilds one level and add 3 spins, twice at most in one round. The wild's colour follows its level: green, violet, red.</li>
+        <li>One round wins at most 400 × the bet. Every round is drawn by the server and the chips are booked when it is drawn.</li>
+      </ul>
+      <h4>Pays (× the bet, 3 / 4 / 5 in a row)</h4>
+      <table id="cxPayTable"></table>
+      <h4>Lines</h4>
+      <div class="cx-lines" id="cxLines"></div>
+    </div></div>
+  </section>
   <section id="v-sky" class="czv czsky" hidden>
     <div class="cz-app ip">
       <i class="ip-fr" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i>
@@ -3981,6 +4173,7 @@ html.on-crimson .top { background: linear-gradient(140deg, #2c0906, #120403); bo
     egypt: { a: "art/egypt/win.mp4", i: null, still: "art/egypt/win-still.webp", zap: [] },
     cyber: { a: "art/cyber/win.mp4", i: null, still: "art/cyber/win-still.webp", zap: [], wd: true },
     sky: { a: "art/sky/win.mp4", i: null, still: "art/sky/win-still.webp", zap: [], wd: true },   // v2.5.0: the tower bell swings and rings, once; its last frame stays
+    caishen: { a: "art/caishen/win.mp4", i: null, still: "art/caishen/win-still.webp", zap: [], wd: true },   // v2.7.0: 财神 raises the ruyi, once; its last frame stays (Leo: 停在最后一帧)
     crimson: { a: "art/crimson/win-v2b.mp4", i: null, still: "art/crimson/win-still-v2b.webp", zap: [], wd: true },   // test round 6: Leo's second clip, 祝融 and the fire phoenix, drawn 4:3 in the middle of the 2:3 picture, its top edge faded and the olive haze around the flames taken out (Leo: 把雾去掉); plays once and keeps its last frame (Leo: 保持最后一帧)   // v2.5.0: 祝融 raises the fire talisman, once; its last frame stays   // v2.4.0: plays once, never loops; v2.4.1: its last frame stays to the end, like 埃及日蚀
   };
   const bwhs = {};
@@ -4061,7 +4254,7 @@ html.on-crimson .top { background: linear-gradient(140deg, #2c0906, #120403); bo
     return new Promise((resolve) => {
       const ov = $("#bigwin"), cv = ov.querySelector("canvas.bw-coins"), g = cv.getContext("2d"), amtEl = ov.querySelector(".bw-amt");
       ov.dataset.character = character || ""; ov.dataset.theme = theme || character || "";
-      const hero = ["thor", "egypt", "cyber", "sky", "crimson"].includes(ov.dataset.theme);   // v1.6.4: Thor (v2.3.4: and Anubis) fills the screen behind; the words and the money stay in the bottom third
+      const hero = ["thor", "egypt", "cyber", "sky", "crimson", "caishen"].includes(ov.dataset.theme);   // v1.6.4: Thor (v2.3.4: and Anubis) fills the screen behind; the words and the money stay in the bottom third
       const heroT = ov.dataset.theme;
       const sprite = ov.querySelector(".bw-character .slot-sprite");
       sprite.className = character ? "slot-sprite " + character : "slot-sprite";
@@ -4634,7 +4827,7 @@ html.on-crimson .top { background: linear-gradient(140deg, #2c0906, #120403); bo
   }
 
   /* ---------- Navigation and sheets ---------- */
-  const VIEWS = ["lobby", "vip", "baccarat", "dt", "bj", "thor", "egypt", "cyber", "sky", "crimson"];
+  const VIEWS = ["lobby", "vip", "baccarat", "dt", "bj", "thor", "egypt", "cyber", "sky", "crimson", "caishen"];
   const CZM = {};   // v2.5.0: 天穹钟塔 and 赤曜神坛 (filled in further down)
   const MACHINES = [], MACHINE_NAME = {};
 
@@ -4721,13 +4914,14 @@ html.on-crimson .top { background: linear-gradient(140deg, #2c0906, #120403); bo
     if (v === "vip" && S.view === "dt") vipTab("dt");
     if (v === "vip" && S.view === "baccarat") vipTab("bac");
     if (v === "vip" && S.view === "bj") vipTab("bj");
-    if (v === "vip" && (S.view === "thor" || S.view === "egypt" || S.view === "cyber" || CZM[S.view])) vipTab("slot");
+    if (v === "vip" && (S.view === "thor" || S.view === "egypt" || S.view === "cyber" || S.view === "caishen" || CZM[S.view])) vipTab("slot");
     if (!VIEWS.includes(v)) v = "lobby";
-    if (APP_VIP && !["vip", "baccarat", "dt", "bj", "thor", "egypt", "cyber", "sky", "crimson"].includes(v)) v = "vip";
-    if ((v === "bj" || v === "thor" || v === "egypt" || v === "cyber" || v === "sky" || v === "crimson") && !APP_VIP) v = "lobby";
+    if (APP_VIP && !["vip", "baccarat", "dt", "bj", "thor", "egypt", "cyber", "sky", "crimson", "caishen"].includes(v)) v = "vip";
+    if ((v === "bj" || v === "thor" || v === "egypt" || v === "cyber" || v === "sky" || v === "crimson" || v === "caishen") && !APP_VIP) v = "lobby";
     if (S.view === "thor" && v !== "thor" && typeof tnExit === "function") tnExit();
     if (S.view === "egypt" && v !== "egypt" && typeof egExit === "function") egExit();
     if (S.view === "cyber" && v !== "cyber" && typeof cyExit === "function") cyExit();
+    if (S.view === "caishen" && v !== "caishen" && typeof cxExit === "function") cxExit();
     if (CZM[S.view] && v !== S.view) CZM[S.view].exit();
     if (S.view === "bj" && v !== "bj" && typeof bjExit === "function") bjExit();
     const prevView = S.view;
@@ -4740,14 +4934,17 @@ html.on-crimson .top { background: linear-gradient(140deg, #2c0906, #120403); bo
     document.documentElement.classList.toggle("on-cyber", v === "cyber");
     document.documentElement.classList.toggle("on-sky", v === "sky");
     document.documentElement.classList.toggle("on-crimson", v === "crimson");
-    document.documentElement.classList.toggle("czon", v === "sky" || v === "crimson");
-    { const ib = $("#hdrTnRules"); if (ib) ib.dataset.rules = v === "egypt" ? "rules-eg" : v === "cyber" ? "rules-cy" : v === "sky" ? "rules-sk" : v === "crimson" ? "rules-cs" : "rules-tn"; }
-    if ((v === "thor" || v === "egypt" || v === "cyber" || v === "sky" || v === "crimson") && APP_VIP) bwHero(v).load();
+    document.documentElement.classList.toggle("on-caishen", v === "caishen");
+    document.documentElement.classList.toggle("czon", v === "sky" || v === "crimson" || v === "caishen");
+    { const ib = $("#hdrTnRules"); if (ib) ib.dataset.rules = v === "egypt" ? "rules-eg" : v === "cyber" ? "rules-cy" : v === "sky" ? "rules-sk" : v === "crimson" ? "rules-cs" : v === "caishen" ? "rules-cx" : "rules-tn"; }
+    if ((v === "thor" || v === "egypt" || v === "cyber" || v === "sky" || v === "crimson" || v === "caishen") && APP_VIP) bwHero(v).load();
     { const ev = $("#v-egypt .eg-vid"); if (ev) { if (v === "egypt") { ev.muted = true; const pp = ev.play(); if (pp && pp.catch) pp.catch(() => {}); } else ev.pause(); } }
     { const cv = $("#v-cyber .cy-vid"); if (cv) { if (v === "cyber") { cv.muted = true; const pp = cv.play(); if (pp && pp.catch) pp.catch(() => {}); } else cv.pause(); } }   // v2.4.0: the same for 赛博夜城   // v2.3.5: the top clip plays only at the machine   // fetch the big-win clips while the player is at the machine
+    { const xv = $("#v-caishen .cx-vid"); if (xv) { if (v === "caishen") { xv.muted = true; const pp = xv.play(); if (pp && pp.catch) pp.catch(() => {}); } else xv.pause(); } }   // v2.7.0: the same for 财神临门
     ["sky", "crimson"].forEach((g) => { const zv = $("#v-" + g + " .cz-vid"); if (zv) { if (v === g) { zv.muted = true; const pp = zv.play(); if (pp && pp.catch) pp.catch(() => {}); } else zv.pause(); } });   // v2.5.0: the same for 天穹钟塔 and 赤曜神坛
     VIEWS.forEach((x) => { $("#v-" + x).hidden = x !== v; });
     if (v === "cyber") { const cv = $("#v-cyber .cy-vid"); [60, 700, 1800].forEach((ms) => setTimeout(() => { if (S.view === "cyber" && cv.paused) { cv.muted = true; const pp = cv.play(); if (pp && pp.catch) pp.catch(() => {}); } }, ms)); }   // v2.4.1: a play() asked while the machine was still hidden can be dropped: ask again once it shows
+    if (v === "caishen") { const xv = $("#v-caishen .cx-vid"); [60, 700, 1800].forEach((ms) => setTimeout(() => { if (S.view === "caishen" && xv.paused) { xv.muted = true; const pp = xv.play(); if (pp && pp.catch) pp.catch(() => {}); } }, ms)); }
     if (CZM[v]) { const zv = $("#v-" + v + " .cz-vid"); [60, 700, 1800].forEach((ms) => setTimeout(() => { if (S.view === v && zv.paused) { zv.muted = true; const pp = zv.play(); if (pp && pp.catch) pp.catch(() => {}); } }, ms)); }
     const navKey = MACHINES.includes(v) ? "slotseries" : ["room", "proom"].includes(v) ? "online" : v;
     $$(".nav button").forEach((b) => b.setAttribute("aria-current", b.dataset.go === navKey ? "true" : "false"));
@@ -4773,6 +4970,7 @@ html.on-crimson .top { background: linear-gradient(140deg, #2c0906, #120403); bo
     if (v === "thor" && typeof tnEnter === "function") tnEnter();
     if (v === "egypt" && typeof egEnter === "function") egEnter();
     if (v === "cyber" && typeof cyEnter === "function") cyEnter();
+    if (v === "caishen" && typeof cxEnter === "function") cxEnter();
     if (CZM[v]) CZM[v].enter();
     if (v === "lobby" || v === "vip") renderLobby();
     // small chips at the VIP tables, the usual ones everywhere else
@@ -5045,7 +5243,7 @@ html.on-crimson .top { background: linear-gradient(140deg, #2c0906, #120403); bo
   $("#drVer").addEventListener("click", () => drClose(() => { $("#verSheet").hidden = false; }));
   /* update check: an installed app (desktop or phone) may stay open for days and keep the copy it saved,
      so it asks the website now and then whether a newer build is out, and 检查更新 clears the saved copy and reloads */
-  const APP_BUILD = "d19dd887dceecec1d2";   // build_app.py writes the build's content hash here
+  const APP_BUILD = "846760a66feecec1d2";   // build_app.py writes the build's content hash here
   let updBusy = false, updLast = 0;
   async function updLatest() {
     // ?clock= goes past the service worker straight to the website; no-store past the browser cache
@@ -9102,7 +9300,7 @@ html.on-crimson .top { background: linear-gradient(140deg, #2c0906, #120403); bo
     SCAT_PAY: { 4: 3, 5: 5, 6: 100 }, FS: 15, FS_RE: 5, BUY: 100, ANTE: 1.25,
   };
   // v2.1.6: stakes 0.4–5 and buying free spins at 100× (must match functions/thor.js)
-  const TN_STAKES = [0.4, 0.8, 1.2, 2.5, 5], TN_MACHINES = ["1", "2", "3"];
+  const TN_STAKES = [0.4, 0.8, 1.2, 2.5, 5], TN_MACHINES = ["1", "2"];   // v2.7.0: 雷神之锤 3 gave its place to 财神临门 (functions/thor.js still takes machine 3)
   const TN_NAME = EN ? { I: "Hammer", C: "Gauntlet", J: "Crown", L: "Lightning", R: "Ruby", P: "Amethyst", Y: "Citrine", E: "Emerald", B: "Sapphire" } : { I: "雷神之锤", C: "雷神护手", J: "雷神之冠", L: "闪电", R: "红宝石", P: "紫水晶", Y: "黄水晶", E: "祖母绿", B: "蓝宝石" };
   // the symbol pictures
   const TN_PIC = { I: "hammer", C: "gauntlet", J: "halo", L: "lightning", R: "ruby", P: "amethyst", Y: "citrine", E: "emerald", B: "sapphire", S: "token", M: "orb" };
@@ -9481,7 +9679,7 @@ html.on-crimson .top { background: linear-gradient(140deg, #2c0906, #120403); bo
     tnTable.prepend(bulbs); tnTable.prepend(amb);
   })();
   tnRender();
-  // lobby: three machines
+  // lobby: the 雷神之锤 machines
   TN_MACHINES.forEach((m) => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "btile vip tntile"; b.dataset.m = m;
@@ -10827,6 +11025,456 @@ html.on-crimson .top { background: linear-gradient(140deg, #2c0906, #120403); bo
   }
   CZM.sky = czMachine("sky");
   CZM.crimson = czMachine("crimson");
+
+  /* ======================================================
+     财神临门 (v2.7.0) — one machine, in place of 雷神之锤 3. The server (Cloud Function caishenSpin, functions/caishen.js)
+     takes the stake, deals the paid spin and any free spins and pays the round in one go; it sends back every spin as dealt
+     ({ b: four rows of pictures, w: the wild stacks }) and this page replays it with the same engine (the code between the
+     ENGINE markers is copied from functions/caishen.js as it is): the columns land left to right → a wild that landed
+     partly in view may slide fully in → complete wilds show their multiplier → the winning lines light up → 3 scatters
+     (财 / 神 / 到) start free spins, where 3 more raise the wild level (green, violet, red) and add 3 spins, twice at most.
+     ====================================================== */
+  /* ENGINE BEGIN (copied into index.html) */
+  const CSC = {
+    COLS: 5, ROWS: 4, LINE: 40,
+    // rows of each of the 40 lines, column by column (0 = top row); the package's numbering 01–40 kept
+    LINES: [[0,0,0,0,0],[1,1,1,1,1],[2,2,2,2,2],[3,3,3,3,3],[0,1,0,1,0],[1,2,1,2,1],[2,3,2,3,2],[3,0,3,0,3],[3,2,3,2,3],[2,1,2,1,2],[1,0,1,0,1],[0,3,0,3,0],[3,1,3,1,3],[2,0,2,0,2],[1,3,1,3,1],[0,2,0,2,0],[0,0,1,0,0],[1,1,2,1,1],[2,2,3,2,2],[3,3,0,3,3],[3,3,2,3,3],[2,2,1,2,2],[1,1,0,1,1],[0,0,3,0,0],[3,2,1,2,3],[2,1,0,1,2],[1,0,3,0,1],[0,3,2,3,0],[0,1,2,1,0],[1,2,3,2,1],[2,3,0,3,2],[3,0,1,0,3],[0,3,3,3,0],[1,0,0,0,1],[2,1,1,1,2],[3,2,2,2,3],[3,0,0,0,3],[2,3,3,3,2],[1,2,2,2,1],[0,1,1,1,0]],
+    // × the line stake (the bet / 40) for 3 / 4 / 5 in a row from the left, as in the package's table
+    PAY: { P: [80, 160, 960], B: [48, 96, 480], F: [40, 80, 400], G: [24, 48, 192], T: [16, 32, 128], A: [12.8, 25.6, 72], K: [12.8, 25.6, 72], Q: [8, 16, 48], J: [8, 16, 48] },
+    FS: 10, RE: 3, MAXRE: 2, TRIG: 3,
+    MR: [[1, 3], [3, 5], [5, 10]],   // what a complete wild can carry at each level (the paid spin uses level 1)
+  };
+  // one spin as dealt: b = 4 strings (rows, top first) of 5 letters, the pictures under everything (S = 财/神/到);
+  // w = [[col, landed, at, m]] for each wild stack: its top row as it landed (−3…3) and after any shift (0 = complete),
+  // m its multiplier (0 unless complete). A wild covers rows at…at+3 of its column.
+  const csCovered = (w, r, c) => w.some((x) => x[0] === c && r >= x[2] && r < x[2] + 4);
+  // → { wins: [{ line, k, n, m, p }], win (× the line stake), scat }
+  function csResolve(sp) {
+    const C = CSC, at = (r, c) => (csCovered(sp.w, r, c) ? "W" : sp.b[r][c]);
+    const mult = {}; sp.w.forEach((x) => { if (x[2] === 0 && x[3] > 0) mult[x[0]] = x[3]; });
+    const wins = []; let win = 0, scat = 0;
+    for (let r = 0; r < C.ROWS; r++) for (let c = 0; c < C.COLS; c++) if (at(r, c) === "S") scat++;
+    C.LINES.forEach((rows, line) => {
+      const k = at(rows[0], 0);
+      if (!C.PAY[k]) return;
+      let n = 1, m = 0;
+      while (n < C.COLS) { const t = at(rows[n], n); if (t !== k && t !== "W") break; if (t === "W" && mult[n]) m += mult[n]; n++; }
+      if (n < 3) return;
+      const p = C.PAY[k][n - 3] * Math.max(1, m);
+      wins.push({ line, k, n, m, p }); win += p;
+    });
+    return { wins, win: Math.round(win * 100) / 100, scat };
+  }
+  /* ENGINE END */
+  const CX_DEMO = false;   // the test build turns this on with ?demo (rounds dealt on the phone, no money, no sign-in: for screenshots)
+  const CX_STAKES = [0.4, 0.8, 1.2, 2.5, 5], CX_MACHINE = "1", CX_CAP = 400;
+  const CX_PIC = { P: "kumquat-pot", B: "blue-coin-bowl", F: "jade-money-frog", G: "gold-ingot", T: "tied-jade-coins", A: "letter-a", K: "letter-k", Q: "letter-q", J: "letter-j" };
+  const CX_SCAT = ["scatter-cai", "scatter-shen", "scatter-dao"], CX_WILD = ["wild-green", "wild-violet", "wild-red"];
+  const CX_NAME = EN ? { P: "Kumquat Tree", B: "Blue Treasure Bowl", F: "Jade Money Toad", G: "Gold Ingot", T: "Jade Coins", A: "A", K: "K", Q: "Q", J: "J", S: "Free Game", W: "Caishen Wild" }
+    : { P: "金桔盆栽", B: "青花聚宝碗", F: "翡翠金蟾", G: "金元宝", T: "红绳玉钱", A: "A", K: "K", Q: "Q", J: "J", S: "免费游戏符号", W: "财神百搭" };
+  const cxSrc = (k, si) => "art/caishen/" + (k === "S" ? CX_SCAT[(si || 0) % 3] : CX_PIC[k]) + ".webp";
+  const cx = { bet: 1, speed: 1, auto: 0, spinning: false, sp: null, nnIn: 0, paid: 0, lv: 0, fsLeft: 0 };
+  if (!CX_STAKES.includes(cx.bet)) cx.bet = CX_STAKES[0];
+  try { const v = +localStorage.getItem("ic-cx-speed"); if ([1, 2, 3].includes(v)) cx.speed = v; } catch (e) {}
+  const cxT = (ms) => (reduced ? Math.min(ms, 60) : ms / cx.speed);
+  const cxHave = () => { const d = acShow || acDoc; return d ? Math.max(0, +d.chips || 0) + Math.max(0, +d.nn || 0) : 0; };
+  const CX_IDLE = "PBFGTAKQJ";
+  const cxRandSpin = () => ({ b: Array.from({ length: 4 }, () => Array.from({ length: 5 }, () => CX_IDLE[rand(9)]).join("")), w: [] });
+  const cxApp = $("#v-caishen"), cxBoard = $("#cxBoard");
+  const cxCells = [];   // cell i = row * 5 + col → { el, img }
+  for (let i = 0; i < 20; i++) {
+    const el = document.createElement("div"); el.className = "cx-cell";
+    const img = document.createElement("img"); img.className = "sym"; img.alt = ""; img.draggable = false;
+    el.appendChild(img); cxBoard.appendChild(el); cxCells.push({ el, img });
+  }
+  const cxWl = document.createElement("div"); cxWl.className = "cx-wl"; cxWl.setAttribute("aria-hidden", "true"); cxBoard.appendChild(cxWl);
+  const cxSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  cxSvg.setAttribute("class", "cx-lines-on"); cxSvg.setAttribute("viewBox", "0 0 500 400"); cxSvg.setAttribute("preserveAspectRatio", "none"); cxSvg.setAttribute("aria-hidden", "true");
+  cxBoard.appendChild(cxSvg);
+  const cxWilds = {};   // col → { el, img, x }
+  function cxSet(i, k, si) { const { img } = cxCells[i]; img.src = cxSrc(k, si); img.alt = CX_NAME[k] || ""; }
+  // the scatters on a board read 财, 神, 到 in the order they stand (column by column)
+  function cxScatIdx(b) { const o = {}; let n = 0; for (let c = 0; c < 5; c++) for (let r = 0; r < 4; r++) if (b[r][c] === "S") o[r * 5 + c] = n++; return o; }
+  function cxWildPut(x, o, drop) {
+    const c = x[0]; let w = cxWilds[c];
+    if (!w) {
+      const el = document.createElement("div"); el.className = "cx-wild"; el.style.gridColumn = String(c + 1);
+      const img = document.createElement("img"); img.alt = CX_NAME.W; img.draggable = false; el.appendChild(img);
+      cxWl.appendChild(el); w = cxWilds[c] = { el, img };
+    }
+    w.x = x; w.img.src = "art/caishen/" + CX_WILD[Math.max(0, Math.min(2, cx.lv))] + ".webp";
+    w.el.className = "cx-wild"; w.el.style.setProperty("--t", "0ms"); w.el.style.setProperty("--o", String(o)); w.el.style.setProperty("--d", cxT(300) + "ms");
+    if (drop) { void w.el.offsetWidth; w.el.classList.add("drop"); }
+    return w;
+  }
+  function cxWildsClear() { Object.keys(cxWilds).forEach((c) => { cxWilds[c].el.remove(); delete cxWilds[c]; }); }
+  function cxMx(w) { if (!(w.x[2] === 0)) return; w.el.classList.add("full"); if (w.x[3] > 0 && !w.el.querySelector(".mx")) { const b = document.createElement("span"); b.className = "mx"; b.textContent = "×" + w.x[3]; w.el.appendChild(b); } }
+  // a board shown as it stands at the end (after any shift)
+  function cxPaint(sp) {
+    cx.sp = sp; cxClearWins(); cxWildsClear();
+    const si = cxScatIdx(sp.b);
+    for (let i = 0; i < 20; i++) { cxCells[i].el.className = "cx-cell"; cxSet(i, sp.b[(i / 5) | 0][i % 5], si[i]); }
+    sp.w.forEach((x) => cxMx(cxWildPut(x, x[2], false)));
+  }
+  // the reels: each column becomes a strip of pictures running down until it stops, left to right
+  const cxStrips = [];
+  function cxStrip(c, tease) {
+    const cell = cxCells[c].el, ch = cxCells[5 + c].el.offsetTop - cell.offsetTop || cell.offsetHeight + 2, bh = cxBoard.clientHeight;
+    const st = document.createElement("div"); st.className = "cx-strip" + (tease ? " tease" : "");
+    st.style.left = cell.offsetLeft + "px"; st.style.width = cell.offsetWidth + "px"; st.style.height = bh + "px";
+    const n = 8, pics = Array.from({ length: n }, () => (!rand(9) ? "S" : CX_IDLE[rand(9)]));
+    const run = document.createElement("div"); run.className = "cx-run";
+    run.innerHTML = pics.concat(pics).map((k, j) => '<i style="height:' + ch + 'px"><img src="' + cxSrc(k, j) + '" alt="" draggable="false"></i>').join("");
+    run.style.setProperty("--h", -(n * ch) + "px"); run.style.animationDuration = Math.round(n * (tease ? 40 : 58) / cx.speed) + "ms";
+    st.appendChild(run);
+    if (cxStrips[c]) cxStrips[c].remove();
+    cxBoard.appendChild(st); cxStrips[c] = st;
+  }
+  function cxSpinStart() {
+    cxClearWins(); cxWildsClear();
+    if (reduced) return;
+    for (let c = 0; c < 5; c++) { cxStrip(c, false); for (let r = 0; r < 4; r++) cxCells[r * 5 + c].el.classList.add("hid"); }
+  }
+  function cxSpinAbort() { cxStrips.forEach((st) => st && st.remove()); cxStrips.length = 0; cxBoard.classList.remove("tease"); cxCells.forEach(({ el }) => el.classList.remove("hid")); }
+  function cxLandCol(sp, c, si) {
+    for (let r = 0; r < 4; r++) {
+      const i = r * 5 + c, { el } = cxCells[i];
+      el.className = "cx-cell land"; cxSet(i, sp.b[r][c], si[i]); el.style.setProperty("--d", cxT(300) + "ms");
+    }
+    const x = sp.w.find((y) => y[0] === c); if (x) cxWildPut(x, x[1], true);
+    if (cxStrips[c]) { cxStrips[c].remove(); cxStrips[c] = null; }
+  }
+  // the columns land left to right; with 2 scatters down and columns still spinning, the rest slow down and glow
+  async function cxSpinStop(sp, t0) {
+    const si = cxScatIdx(sp.b);
+    if (reduced || !cxStrips.some(Boolean)) { cxSpinAbort(); for (let c = 0; c < 5; c++) cxLandCol(sp, c, si); return; }
+    const wait = cxT(1000) - (performance.now() - t0); if (wait > 0) await sleep(wait);
+    let seen = 0, teasing = false;
+    for (let c = 0; c < 5; c++) {
+      if (teasing) await sleep(cxT(800));
+      cxLandCol(sp, c, si); SND.deal();
+      for (let r = 0; r < 4; r++) if (sp.b[r][c] === "S" && !csCovered(sp.w, r, c)) { seen++; cxCells[r * 5 + c].el.classList.add("glint"); }
+      if (!teasing && seen >= CSC.TRIG - 1 && c < 4) {
+        teasing = true; cxBoard.classList.add("tease"); SND.thunder && SND.thunder(0.25);
+        for (let x = c + 1; x < 5; x++) cxStrip(x, true);
+        msg($("#cxMsg"), EN ? `One more to go…` : "再来一个财神到…");
+      }
+      await sleep(cxT(c < 4 ? 200 : 300));
+    }
+    cxStrips.length = 0; cxBoard.classList.remove("tease");
+    if (seen >= CSC.TRIG) msg($("#cxMsg"), EN ? `Free spins!` : "财神到齐了！");
+  }
+  // a wild that landed partly in view slides fully in; then every complete wild shows its multiplier
+  async function cxShift(sp) {
+    const moving = sp.w.filter((x) => x[1] !== x[2]);
+    if (moving.length) {
+      await sleep(cxT(250));
+      moving.forEach((x) => { const w = cxWilds[x[0]]; if (!w) return; w.el.style.setProperty("--t", Math.round(cxT(520)) + "ms"); w.el.style.setProperty("--o", String(x[2])); });
+      SND.flip && SND.flip(); await sleep(cxT(620));
+      msg($("#cxMsg"), EN ? `The wild slides in` : "财神整个移进来了");
+    }
+    const full = sp.w.filter((x) => x[2] === 0);
+    for (const x of full) { const w = cxWilds[x[0]]; if (w) { cxMx(w); SND.chip(); await sleep(cxT(260)); } }
+    if (full.length) await sleep(cxT(250));
+  }
+  function cxClearWins() {
+    cxBoard.classList.remove("dim");
+    cxCells.forEach(({ el }) => el.classList.remove("won", "glint"));
+    Object.values(cxWilds).forEach((w) => w.el.classList.remove("won"));
+    cxSvg.innerHTML = "";
+    $$("#v-caishen .cx-tag").forEach((e) => e.remove());
+  }
+  function cxTag(i, text) {
+    const cell = cxCells[i].el, t = document.createElement("span");
+    t.className = "cx-tag"; t.textContent = text;
+    t.style.left = (cell.offsetLeft + cell.offsetWidth / 2 + 6) + "px"; t.style.top = (cell.offsetTop + cell.offsetHeight / 2 + 6) + "px";
+    $("#v-caishen .cx-boardwrap").appendChild(t);
+  }
+  // every winning line lights up at once: its cells (or the wild over them) and the line itself
+  async function cxShowWins(sp, R) {
+    if (!R.wins.length) return;
+    cxBoard.classList.add("dim");
+    let best = null;
+    R.wins.forEach((W) => {
+      const rows = CSC.LINES[W.line];
+      for (let c = 0; c < W.n; c++) { const r = rows[c]; if (csCovered(sp.w, r, c)) { const w = cxWilds[c]; if (w) w.el.classList.add("won"); } else cxCells[r * 5 + c].el.classList.add("won"); }
+      const pl = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+      pl.setAttribute("points", rows.map((r, c) => (c * 100 + 50) + "," + (r * 100 + 50)).join(" ")); cxSvg.appendChild(pl);
+      if (!best || W.p > best.p) best = W;
+    });
+    const a = r2(R.win / CSC.LINE * cx.bet);
+    cxTag(CSC.LINES[best.line][best.n - 1] * 5 + best.n - 1, "+" + fmt(a));
+    SND.chip(); await sleep(cxT(R.wins.length > 3 ? 1100 : 800));
+  }
+  const cxBanner = (big, small) => { const b = $("#cxBanner"); b.innerHTML = "<b>" + big + "</b>" + (small ? "<span>" + small + "</span>" : ""); b.hidden = false; b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); };
+  function cxBannerWait(ms) {
+    return new Promise((res) => {
+      const b = $("#cxBanner"); let done = false;
+      const end = () => { if (done) return; done = true; b.removeEventListener("click", end); b.hidden = true; res(); };
+      b.addEventListener("click", end); setTimeout(end, cxT(ms));
+    });
+  }
+  function cxPop(text) { const p = $("#cxPop"); p.textContent = text; p.classList.remove("show"); void p.offsetWidth; p.classList.add("show"); }
+  function cxAdd(a) {
+    if (!(a > 0)) return;
+    cx.paid = r2(cx.paid + a); $("#cxLast").textContent = fmt(cx.paid);
+    if (!acShow) return;
+    const nnBack = Math.min(cx.nnIn, a); cx.nnIn = r2(cx.nnIn - nnBack);
+    acShow.nn = r2((+acShow.nn || 0) + nnBack); acShow.chips = r2((+acShow.chips || 0) + a - nnBack);
+    acRender();
+    const c2 = $("#chips2"); if (c2) { c2.classList.remove("bump"); void c2.offsetWidth; c2.classList.add("bump"); }
+  }
+  function cxLevel(lv, up) {
+    cx.lv = lv; const im = $("#cxLv"); im.src = "art/caishen/level-" + (lv + 1) + ".svg";
+    if (up) { im.classList.remove("up"); void im.offsetWidth; im.classList.add("up"); }
+  }
+  // the spin key shows the free spins left during free spins
+  function cxRender() {
+    const busy = cx.spinning || cx.auto > 0, i = CX_STAKES.indexOf(cx.bet), bb = $('#v-caishen [data-bb="cx"]');
+    $("#cxBet").textContent = fmt(cx.bet); $("#cxBet").disabled = busy;
+    bb.querySelector('[data-step="-1"]').disabled = busy || i <= 0;
+    bb.querySelector('[data-step="1"]').disabled = busy || i >= CX_STAKES.length - 1;
+    $$("#cxBetPop button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.v === cx.bet)));
+    const sp = $("#cxSpin");
+    sp.disabled = busy; sp.classList.toggle("bonus", cx.fsLeft > 0);
+    $("#cxSpin .cx-spincap").innerHTML = cx.fsLeft > 0 ? (EN ? `Free` : "免费") + "<small>" + (EN ? `${cx.fsLeft} left` : "剩 " + cx.fsLeft + " 次") + "</small>" : (EN ? `Spin` : "旋转") + "<small>" + fmt(cx.bet) + "</small>";
+    const ab = $("#cxAuto");
+    ab.classList.toggle("on", cx.auto > 0);
+    ab.innerHTML = cx.auto > 0 ? (EN ? `Stop` : "停止") + (cx.auto === Infinity ? "" : "<small>" + (EN ? `${cx.auto} left` : "剩 " + cx.auto) + "</small>") : (EN ? `Auto` : "自动");
+    ab.disabled = !cx.auto && cx.spinning;
+    $("#cxSpeed").textContent = cx.speed + "×"; $("#cxSpeed").classList.toggle("on", cx.speed > 1);
+  }
+  // bet: − / + and a list of all stakes
+  (() => {
+    const bb = $('#v-caishen [data-bb="cx"]'), pop = $("#cxBetPop"), amt = $("#cxBet");
+    const busy = () => cx.spinning || cx.auto > 0;
+    const pick = (v) => { if (busy()) return; cx.bet = v; SND.chip(); cxKeep(); cxRender(); };
+    CX_STAKES.forEach((v) => {
+      const b = document.createElement("button"); b.type = "button"; b.dataset.v = v; b.textContent = fmt(v);
+      b.addEventListener("click", (e) => { e.stopPropagation(); pick(v); pop.hidden = true; amt.setAttribute("aria-expanded", "false"); });
+      pop.appendChild(b);
+    });
+    bb.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => {
+      const i = CX_STAKES.indexOf(cx.bet);
+      pick(CX_STAKES[Math.max(0, Math.min(CX_STAKES.length - 1, i + +b.dataset.step))]);
+    }));
+    amt.addEventListener("click", (e) => { e.stopPropagation(); if (busy()) return; pop.hidden = !pop.hidden; amt.setAttribute("aria-expanded", String(!pop.hidden)); });
+    document.addEventListener("click", (e) => { if (!e.target.closest("#v-caishen .cx-betwrap")) pop.hidden = true; });
+  })();
+  function cxWarn(t) { msg($("#cxMsg"), '<span class="l">' + t + "</span>"); toast(t); }
+  function cxErr(e) {
+    const m = String((e && e.message) || e);
+    const say = { chips: (EN ? `Not enough chips` : "筹码不够"), "vip closed": (EN ? `The VIP tables are closed for today` : "VIP 牌桌今日已关闭，明天再来"), unauthenticated: (EN ? `Please sign in` : "请先登录"), "sign in": (EN ? `Please sign in` : "请先登录") }[m];
+    cxWarn(say || (EN ? `Something went wrong, the spin didn't happen. Please try again` : "出了点问题，这次没有旋转，请再试一次"));
+    if (!say) console.warn("caishenSpin", e);
+  }
+  const cxInt = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+  const cxValid = (sp) => sp && typeof sp === "object" && Array.isArray(sp.b) && sp.b.length === 4 && sp.b.every((r) => typeof r === "string" && /^[PBFGTAKQJS]{5}$/.test(r))
+    && Array.isArray(sp.w) && sp.w.length <= 3 && sp.w.every((x) => Array.isArray(x) && x.length === 4 && cxInt(x[0], 1, 3) && cxInt(x[1], -3, 3) && cxInt(x[2], -3, 3) && cxInt(x[3], 0, 10))
+    && new Set(sp.w.map((x) => x[0])).size === sp.w.length;
+  // the test build's rounds (?demo): dealt here with plain weights (not the server's), ?demo=fs starts free spins,
+  // ?demo=wild lands a wild that slides in, ?demo=big puts more wilds in the free spins and goes up a level on free spins 2 and 5
+  function cxDemoDeal(bet) {
+    const qa = (location.search.match(/[?&]demo=(fs|wild|big)\b/) || [])[1], rnd = (n) => Math.floor(Math.random() * n);
+    const deal = (free, lv, first) => {
+      const b = Array.from({ length: 4 }, () => Array.from({ length: 5 }, () => CX_IDLE[rnd(9)])), w = [];
+      for (let c = 0; c < 5; c++) {
+        if (c >= 1 && c <= 3 && ((qa === "wild" && first && c === 2) || Math.random() < (free ? (qa === "big" ? 0.5 : 0.25) : 0.1))) {
+          const landed = qa === "wild" && first && c === 2 ? -2 : rnd(7) - 3, at = landed === 0 || free || Math.random() < 0.3 || (qa === "wild" && first) ? 0 : landed;
+          const R = CSC.MR[lv]; w.push([c, landed, at, at === 0 ? R[0] + rnd(R[1] - R[0] + 1) : 0]);
+        } else if (Math.random() < 0.1) b[rnd(4)][c] = "S";
+      }
+      if (free && qa === "big" && first) { for (let i = w.length - 1; i >= 0; i--) if (w[i][0] === 2) w.splice(i, 1); for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) if (b[r][c] === "S") b[r][c] = "K"; b[3][0] = b[1][2] = b[2][4] = "S"; }
+      if (!free && first && (qa === "fs" || qa === "big")) { w.length = 0; for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) if (b[r][c] === "S") b[r][c] = "J"; b[1][0] = b[2][2] = b[0][4] = "S"; }
+      return { b: b.map((r) => r.join("")), w };
+    };
+    for (let t = 0; ; t++) {
+      const spins = [deal(false, 0, true)]; let win = csResolve(spins[0]).win;
+      if (csResolve(spins[0]).scat >= CSC.TRIG) {
+        let left = CSC.FS, lv = 0, re = 0;
+        while (left > 0) { const sp = deal(true, lv, spins.length === 2 || spins.length === 5), R = csResolve(sp); spins.push(sp); win += R.win; left--; if (R.scat >= CSC.TRIG && re < CSC.MAXRE) { re++; lv++; left += CSC.RE; } }
+      }
+      const x = win / CSC.LINE;
+      if (x <= CX_CAP || t > 200) return { spins, total: r2(Math.min(x, CX_CAP) * bet), cost: bet, capped: x > CX_CAP };
+    }
+  }
+  // one spin on the screen: the reels, the wilds, the wins; pays what it won (never past the round's total)
+  async function cxPlay(sp, pay, free) {
+    const t0 = performance.now(); cxSpinStart(); SND.deal();
+    await cxSpinStop(sp, t0);
+    await cxShift(sp);
+    cx.sp = sp;
+    const R = csResolve(sp);
+    await cxShowWins(sp, R);
+    const got = pay(R.win / CSC.LINE);
+    if (got > 0 && !free) cxPop("+" + fmt(got));
+    return { R, got };
+  }
+  function cxScatLight(sp) { cxBoard.classList.add("dim"); for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) if (sp.b[r][c] === "S" && !csCovered(sp.w, r, c)) cxCells[r * 5 + c].el.classList.add("won"); }
+  // a whole round: ask the server, then show what it dealt
+  async function cxRound() {
+    const demo = CX_DEMO, cost = cx.bet;
+    if (!demo) {
+      if (!acUser || !acDoc) { cxWarn(EN ? `Please sign in` : "请先登录"); return false; }
+      if (VIP.closed) { cxErr({ message: "vip closed" }); return false; }
+      if (cxHave() < cost - 1e-9) { cxErr({ message: "chips" }); return false; }
+    }
+    cx.spinning = true; cx.fsLeft = 0; cxLevel(0); cxRender(); $("#cxPop").classList.remove("show"); cxApp.classList.remove("fs");
+    msg($("#cxMsg"), EN ? `Spinning…` : "旋转中…");
+    cx.nnIn = 0; cx.paid = 0; $("#cxLast").textContent = "0";
+    if (!demo) {
+      const nnHave = Math.max(0, +acDoc.nn || 0), ccHave = Math.max(0, +acDoc.chips || 0);
+      cx.nnIn = Math.min(nnHave, cost);
+      acShow = { nn: r2(nnHave - cx.nnIn), chips: r2(ccHave - (cost - cx.nnIn)) }; acRender();
+    }
+    SND.chip();
+    let R;
+    const qa = /[?&]emu\b/.test(location.search) && window.__cxQa ? { qa: window.__cxQa } : {};
+    const t0 = performance.now(); cxSpinStart(); SND.deal();
+    try { R = demo ? (await sleep(400), cxDemoDeal(cx.bet)) : await callCloud("caishenSpin", { machine: CX_MACHINE, bet: cx.bet, ...qa }, { timeout: 25000 }); }
+    catch (e) { cxSpinAbort(); if (!demo) { acShow = null; acRender(); } cx.spinning = false; cxRender(); cxErr(e); return false; }
+    const total = r2(R.total);
+    const pay = (x) => { const a = Math.max(0, Math.min(r2(x * cx.bet), r2(total - cx.paid))); if (a > 0) cxAdd(a); return a; };
+    // anything this page can't read shows a plain board and pays what the server paid
+    const spins = Array.isArray(R.spins) && R.spins.length && R.spins.length <= 200 && R.spins.every(cxValid) ? R.spins : [cxRandSpin()];
+    const notes = [];
+    // the paid spin (its reels are already running)
+    const first = spins[0];
+    await cxSpinStop(first, t0); await cxShift(first); cx.sp = first;
+    const R0 = csResolve(first);
+    await cxShowWins(first, R0);
+    const base = pay(R0.win / CSC.LINE);
+    if (R0.wins.length) notes.push(EN ? `${R0.wins.length} line${R0.wins.length > 1 ? "s" : ""}` : R0.wins.length + " 条线");
+    const free = spins.length > 1 && R0.scat >= CSC.TRIG;
+    if (base > 0 && !free) cxPop("+" + fmt(base));
+    if (free) {
+      if (R0.wins.length) { await sleep(cxT(500)); cxClearWins(); }
+      cxScatLight(first); SND.thunder && SND.thunder(0.3); await sleep(cxT(900));
+      cxApp.classList.add("fs"); cx.fsLeft = CSC.FS; cxRender();
+      cxBanner(EN ? `Free spins` : "免费旋转", EN ? `3 free game symbols · ${CSC.FS} free spins` : "3 个免费游戏符号 · " + CSC.FS + " 次免费旋转");
+      SND.win(); await cxBannerWait(cx.auto ? 1500 : 2300);
+      const before = cx.paid; let re = 0;
+      for (let k = 1; k < spins.length; k++) {
+        cx.fsLeft = Math.max(0, cx.fsLeft - 1); cxRender();
+        msg($("#cxMsg"), (EN ? `Free spins · level ${cx.lv + 1} · won +` : "免费旋转 · 第 " + (cx.lv + 1) + " 级 · 已赢 +") + fmt(r2(cx.paid - before)));
+        cxClearWins();
+        const { R: Rk } = await cxPlay(spins[k], pay, true);
+        if (Rk.scat >= CSC.TRIG && re < CSC.MAXRE) {
+          re++; await sleep(cxT(300)); cxClearWins(); cxScatLight(spins[k]); SND.thunder && SND.thunder(0.3); await sleep(cxT(800));
+          cx.fsLeft += CSC.RE; cxLevel(cx.lv + 1, true); cxRender();
+          const M = CSC.MR[cx.lv];
+          cxBanner(EN ? `Level ${cx.lv + 1}` : "升到第 " + (cx.lv + 1) + " 级", EN ? `Wilds ×${M[0]}–${M[1]} · ${CSC.RE} more free spins` : "百搭倍数 ×" + M[0] + "–" + M[1] + " · 多送 " + CSC.RE + " 次");
+          SND.win(); await cxBannerWait(cx.auto ? 1400 : 2000);
+        } else await sleep(cxT(Rk.wins.length ? 300 : 450));
+      }
+      { const left = r2(total - cx.paid); if (left > 0) cxAdd(left); }
+      const won = r2(cx.paid - base);
+      cx.fsLeft = 0; cxRender();
+      cxBanner(EN ? `Free spins over` : "免费旋转结束", (EN ? `${spins.length - 1} spins · won +${fmt(won)}` : spins.length - 1 + " 次 · 共赢 +" + fmt(won)) + (R.capped ? (EN ? ` · round limit reached` : " · 已达每局上限") : ""));
+      await cxBannerWait(cx.auto ? 1400 : 2000);
+      notes.push((EN ? `Free spins +` : "免费旋转 +") + fmt(won));
+      cxApp.classList.remove("fs"); cxLevel(0); cxClearWins();
+    }
+    { const left = r2(total - cx.paid); if (left > 0) cxAdd(left); }
+    cx.spinning = false;
+    if (!demo) { acShow = null; acRender(); }
+    msg($("#cxMsg"), (notes.length ? notes.join(" · ") + " · " : (EN ? `No win · ` : "没有中奖 · ")) + net(r2(total - (+R.cost || cost))));
+    cxKeep();
+    if (total > 0) {
+      delete cxApp.dataset.fx; void cxApp.offsetWidth; cxApp.dataset.fx = "win";
+      SND.coins(total >= cx.bet * 10 ? 3 : total >= cx.bet * 2 ? 2 : 1);
+      if (total < cx.bet * 20) SND.win();
+    }
+    if (total >= cx.bet * 20) await bigWin(total, cx.bet, cx.speed, "", "caishen");
+    cxRender();
+    return true;
+  }
+  $("#cxSpin").addEventListener("click", () => { if (!cx.auto && !cx.spinning) cxRound(); });
+  $("#cxSpin").addEventListener("pointerdown", (e) => { if (!e.currentTarget.disabled) e.currentTarget.classList.add("press"); });
+  ["pointerup", "pointerleave", "pointercancel"].forEach((t) => $("#cxSpin").addEventListener(t, (e) => e.currentTarget.classList.remove("press")));
+  $("#cxSpeed").addEventListener("click", () => { cx.speed = cx.speed >= 3 ? 1 : cx.speed + 1; try { localStorage.setItem("ic-cx-speed", cx.speed); } catch (e) {} cxRender(); });
+  // auto spin: a set number of spins (or until stopped); it stops when the chips run out, a spin fails, or you leave
+  (() => {
+    const btn = $("#cxAuto"), pop = $("#cxAutoPop");
+    async function run(n) {
+      cx.auto = n || Infinity; cxRender();
+      while (cx.auto > 0) {
+        if (S.view !== "caishen") break;
+        if (!CX_DEMO && cxHave() < cx.bet) { cxWarn(EN ? `Not enough chips, auto spin stopped` : "筹码不够，自动旋转已停止"); break; }
+        if (!(await cxRound())) break;
+        if (cx.auto !== Infinity && cx.auto > 0) cx.auto--;
+        cxRender();
+        if (cx.auto > 0) await sleep(cxT(650));
+      }
+      cx.auto = 0; cxRender();
+    }
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (cx.auto > 0) { cx.auto = 0; cxRender(); msg($("#cxMsg"), EN ? `Auto spin stopped` : "自动旋转已停止"); return; }
+      pop.hidden = !pop.hidden; btn.setAttribute("aria-expanded", String(!pop.hidden));
+    });
+    pop.querySelectorAll("button").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); pop.hidden = true; btn.setAttribute("aria-expanded", "false"); run(+b.dataset.n); }));
+    document.addEventListener("click", (e) => { if (!e.target.closest("#v-caishen .cx-autowrap")) pop.hidden = true; });
+  })();
+  // the rules sheet: the pays as × the bet (the server pays the line stake, the bet / 40, × the package's table) and the 40 lines
+  $("#cxPayTable").innerHTML = Object.keys(CSC.PAY).map((k) => '<tr><td><img class="art" src="' + cxSrc(k) + '" alt=""> ' + CX_NAME[k] + "</td><td>" + CSC.PAY[k].map((p) => fmt(r2(p / CSC.LINE))).join(" / ") + "</td></tr>").join("");
+  $("#cxLines").innerHTML = CSC.LINES.map((rows, n) => '<figure><svg viewBox="0 0 50 40" aria-hidden="true">' + [0, 1, 2, 3].map((r) => [0, 1, 2, 3, 4].map((c) => '<rect x="' + (c * 10 + 1) + '" y="' + (r * 10 + 1) + '" width="8" height="8" rx="1.5" fill="' + (rows[c] === r ? "#e8b860" : "#4a0d08") + '"/>').join("")).join("") + "</svg>" + String(n + 1).padStart(2, "0") + "</figure>").join("");
+  // the machine keeps its board, stake and last win
+  function cxKeep() {
+    if (!cx.sp) return;
+    try { localStorage.setItem("ic-cx-m", JSON.stringify({ bet: cx.bet, last: $("#cxLast").textContent, sp: cx.sp })); } catch (e) {}
+  }
+  (() => {
+    let k = {}; try { k = JSON.parse(localStorage.getItem("ic-cx-m") || "{}") || {}; } catch (e) {}
+    if (CX_STAKES.includes(k.bet)) cx.bet = k.bet;
+    $("#cxLast").textContent = typeof k.last === "string" ? k.last : "0";
+    cxPaint(cxValid(k.sp) ? k.sp : cxRandSpin());
+    cxRender();
+  })();
+  // lobby: one machine, in place of 雷神之锤 3 (right after 雷神之锤 2)
+  (() => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btile vip tntile cxtile";
+    b.innerHTML = '<span class="bt-head"><b>' + (EN ? `Caishen Arrives` : "财神临门") + '</b></span><span class="tnt-art"></span><span class="tnt-st">' + fmt(CX_STAKES[0]) + "–" + fmt(CX_STAKES[CX_STAKES.length - 1]) + "</span>";
+    b.addEventListener("click", () => { if (!CX_DEMO && !vipReady()) return; go("caishen"); });
+    const box = $("#vipSlot"); if (box) box.insertBefore(b, box.querySelector(".egtile"));
+  })();
+  window.addEventListener("pagehide", () => { if (!cx.spinning) cxKeep(); });
+  // size the cells from what is left on this screen: the board grows until the controls reach the bottom
+  function cxFit() {
+    if (cxApp.hidden) return;
+    ipReset(cxApp, "--xr");
+    const m = cxApp.closest("main"), ctl = cxApp.querySelector(".cx-ctl"), note = $("#cxMsg");
+    for (let k = 0; k < 4; k++) {
+      const cc = cxBoard.getBoundingClientRect().width / 5;
+      const slack = ctl.getBoundingClientRect().top - note.getBoundingClientRect().bottom - 8 - Math.max(0, m.scrollHeight - m.clientHeight);
+      const want = Math.max(40, Math.min(120, Math.floor(cc + slack / 4)));
+      if (Math.abs(want - cc) < 1) break;
+      cxApp.style.setProperty("--cc", want + "px");
+    }
+    ipFill(cxApp, "--xr", 1.4, 1.4);
+  }
+  addEventListener("resize", () => { if (S.view === "caishen") requestAnimationFrame(cxFit); });
+  addEventListener("orientationchange", () => setTimeout(() => { if (S.view === "caishen") cxFit(); }, 300));
+  // wake caishenSpin while the player looks at the machine; the server turns this call away (no such machine)
+  let cxWarmAt = 0;
+  function cxWarm() { if (CX_DEMO || !acUser || Date.now() - cxWarmAt < 240000) return null; cxWarmAt = Date.now(); return callCloud("caishenSpin", { machine: "warm" }, { timeout: 25000 }).catch(() => {}); }
+  acHooks.push((u) => { if (u && !cxApp.hidden) cxWarm(); });
+  // a loading screen on every visit, like the other machines': the pictures load and the server wakes behind it
+  let cxPics = false, cxLoadEnd = () => {};
+  function cxEnter() {
+    const jobs = [], w = cxWarm();
+    if (!cxPics) {
+      cxPics = true;
+      Object.values(CX_PIC).concat(CX_SCAT, CX_WILD, "spin-normal", "spin-pressed", "title", "title-underline", "hero-poster", "ip-frame", "ip-crest", "ip-divider", "ip-emblem").forEach((n) => jobs.push(slotPic("art/caishen/" + n + ".webp")));
+      [1, 2, 3].forEach((n) => jobs.push(slotPic("art/caishen/level-" + n + ".svg")));
+    }
+    if (w) jobs.push(w);
+    cxLoadEnd = slotLoad($("#cxLoad"), jobs);
+    requestAnimationFrame(() => { cxFit(); cxRender(); setTimeout(cxFit, 400); });
+  }
+  function cxExit() { if (cx.auto > 0) cx.auto = 0; cxLoadEnd(); if (!cx.spinning) cxKeep(); }
+  if (/[?&]emu\b/.test(location.search)) window.__cx = { cx, csResolve, CSC };   // tests on the emulator only
   if (/[?&]emu\b/.test(location.search)) window.__cz = { CZM, CCG, CC_RULE, ccRound, ccSpin };   // tests on the emulator only
 
   /* ======================================================
