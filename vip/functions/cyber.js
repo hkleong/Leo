@@ -9,7 +9,7 @@
  * respin): every core locks with a value, the other cells respin, 3 respins; a new core sets the respins back to 3.
  * A row of 5 locked cores pays its row prize once. It ends when all 15 cells are locked or the respins run out; then
  * every locked core's value and the row prizes are paid. No circuit feature, no columns, no multipliers.
- * The weights and values below are set (exact sums, checked by simulation) to return what 雷神之锤 and 埃及日蚀 return.
+ * Each open cell has a 6% respin chance. Mean core value is 1.5 times the stake.
  *
  * On the wire: board = 15 letters, row by row (top row first, left to right), cell i = row * 5 + col:
  * C 能量核心 · D 巡航无人机 · X 粉晶六边体 · B 赤红电池 · P 紫晶芯片 · K 金色权限卡 · H 暗铠面具.
@@ -28,9 +28,9 @@ const CYC = {
   W: { C: 18, D: 22, X: 20, B: 15, P: 12, K: 8, H: 5 },
   TRIG: 6, LIVES: 3,
   // in a respin each open cell turns into a core with chance Q / QD
-  Q: 689, QD: 10000,
+  Q: 600, QD: 10000,
   // the value of a core, × the bet: [value, weight]
-  VAL: [[0.5, 400], [1, 300], [2, 150], [3, 80], [5, 45], [10, 20], [25, 5]],
+  VAL: [[0.5, 800], [1, 645], [2, 300], [3, 160], [5, 45], [10, 40], [25, 10]],
   ROW: 8,   // × the bet for a whole row of 5 locked cores, once per row
 };
 const STAKES = [0.4, 0.8, 1.2, 2.5, 5];
