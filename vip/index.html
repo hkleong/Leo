@@ -2318,25 +2318,34 @@ html[lang="en"] .cz-load .czl-title { font-size: clamp(26px, 8.4vw, 40px); lette
 /* v2.6.0 test: one-piece cabinet like 雷神之锤 — title, reels and buttons inside one big frame (the same 9-slice frame),
    winged gems at the joints in each machine's own colour. Each machine keeps its own pictures and inner panels. */
 #v-egypt .eg-app.ip, #v-cyber .cy-app.ip, .czv .cz-app.ip { flex: 1 0 auto; width: calc(100% - 12px); margin: 0 auto 26px; }
-.ip { --ip-top: none; --ip-mid: none; --ip-sm: none; padding: 12px 5px 10px; border: 4px solid transparent; border-radius: 0; box-shadow: 0 10px 26px #000b;
-  border-image: url("art/thor-ui/frame-9slice.webp") 90 110 / 26px 30px / 7px 5px stretch; background-clip: padding-box; }
+.ip { --ip-top: none; --ip-mid: none; --ip-sm: none; padding: 13px 11px 12px; border: 4px solid transparent; border-radius: 0; box-shadow: 0 10px 26px #000b; background-clip: padding-box; }
+/* round 4: each machine has its own frame, crest, divider and emblem (Leo's pictures, 2026-12-15). The frame is drawn by .ip-fr
+   in front of the title picture and the panels, so the corner ornaments are never hidden behind them. The slices end just past
+   each corner ornament, so the corners keep their shape and only the plain run between them is stretched (or tiled, where the
+   run has a pattern). 512px art shown at 0.3: one art pixel is 0.3 css pixels. */
+.ip-fr { position: absolute; inset: -4px; z-index: 7; pointer-events: none; border: 0 solid transparent;
+  border-image: var(--ip-fr) var(--ip-fs) / var(--ip-fw) / 2px var(--ip-frep); }
 /* room above the frame for the top gem; padding, not margin, so it doesn't leak out and make the page scroll */
 #v-egypt, #v-cyber, .czv { padding-top: 14px; }
 .ip::before, .ip::after, .ip-gem::before { content: ""; position: absolute; left: 50%; transform: translate(-50%, -50%); background: center / contain no-repeat; pointer-events: none; z-index: 8; }
-.ip::before { top: 3px; width: min(44%, 230px); aspect-ratio: 510 / 180; background-image: var(--ip-top); }
-.ip::after { top: calc(100% + 2px); width: min(22%, 120px); aspect-ratio: 320 / 127; background-image: var(--ip-sm); }
+.ip::before { top: 3px; width: min(44%, 230px); aspect-ratio: var(--ip-top-ar); background-image: var(--ip-top); }
+.ip::after { top: calc(100% + 2px); width: min(24%, 130px); aspect-ratio: var(--ip-sm-ar); background-image: var(--ip-sm); }
 .ip-gem { display: block; position: relative; height: 0; z-index: 8; pointer-events: none; }
 .ip-gem::before { top: 0; }
-.ip-gem.ip-mid::before { width: min(40%, 230px); aspect-ratio: 600 / 112; background-image: var(--ip-mid); }
-.ip-gem.ip-sm::before { width: min(26%, 140px); aspect-ratio: 320 / 127; background-image: var(--ip-sm); }
+/* the divider sits on both joints inside the frame (title/board where there is one, and board/panel); the emblem is at the bottom */
+.ip-gem.ip-mid::before, .ip-gem.ip-sm::before { width: min(62%, 300px); aspect-ratio: var(--ip-mid-ar); background-image: var(--ip-mid); }
 .ip > [class$="-hero"] { border-radius: 8px; border: 1px solid #e6c47a66; box-shadow: inset 0 0 16px #0009; }
-#v-egypt .eg-app.ip { --ip-top: url("art/egypt/ip-gem-top.webp"); --ip-mid: url("art/egypt/ip-gem-mid.webp"); --ip-sm: url("art/egypt/ip-gem-small.webp");
+#v-egypt .eg-app.ip { --ip-fr: url("art/egypt/ip-frame.webp"); --ip-fs: 60; --ip-fw: 18px; --ip-frep: round;
+  --ip-top: url("art/egypt/ip-crest.webp"); --ip-top-ar: 2.963; --ip-mid: url("art/egypt/ip-divider.webp"); --ip-mid-ar: 5.627; --ip-sm: url("art/egypt/ip-emblem.webp"); --ip-sm-ar: 2.98;
   background: radial-gradient(120% 50% at 50% 0%, #4a3418, transparent 70%), linear-gradient(180deg, #1f1810, #0c0b09 60%, #17120c) padding-box; max-width: 560px; }
-#v-cyber .cy-app.ip { --ip-top: url("art/cyber/ip-gem-top.webp"); --ip-mid: url("art/cyber/ip-gem-mid.webp"); --ip-sm: url("art/cyber/ip-gem-small.webp");
+#v-cyber .cy-app.ip { --ip-fr: url("art/cyber/ip-frame.webp"); --ip-fs: 104 104 108 104; --ip-fw: 31.2px 31.2px 32.4px 31.2px; --ip-frep: round;
+  --ip-top: url("art/cyber/ip-crest.webp"); --ip-top-ar: 3.103; --ip-mid: url("art/cyber/ip-divider.webp"); --ip-mid-ar: 7.854; --ip-sm: url("art/cyber/ip-emblem.webp"); --ip-sm-ar: 2.789;
   background: radial-gradient(120% 50% at 50% 0%, #3a1f5c, transparent 70%), linear-gradient(180deg, #1a1426, #0b0a10 60%, #15121c) padding-box; max-width: 520px; }
-.czsky .cz-app.ip { --ip-top: url("art/sky/ip-gem-top.webp"); --ip-mid: url("art/sky/ip-gem-mid.webp"); --ip-sm: url("art/sky/ip-gem-small.webp");
+.czsky .cz-app.ip { --ip-fr: url("art/sky/ip-frame.webp"); --ip-fs: 142 140 146 140; --ip-fw: 42.6px 42px 43.8px 42px; --ip-frep: stretch;
+  --ip-top: url("art/sky/ip-crest.webp"); --ip-top-ar: 2.975; --ip-mid: url("art/sky/ip-divider.webp"); --ip-mid-ar: 6.231; --ip-sm: url("art/sky/ip-emblem.webp"); --ip-sm-ar: 2.264;
   background: radial-gradient(120% 50% at 50% 0%, #1d3566, transparent 70%), linear-gradient(180deg, #111a2e, #080b14 60%, #0e1424) padding-box; max-width: 520px; }
-.czcrim .cz-app.ip { --ip-top: url("art/crimson/ip-gem-top.webp"); --ip-mid: url("art/crimson/ip-gem-mid.webp"); --ip-sm: url("art/crimson/ip-gem-small.webp");
+.czcrim .cz-app.ip { --ip-fr: url("art/crimson/ip-frame.webp"); --ip-fs: 170 170 180 170; --ip-fw: 51px 51px 54px 51px; --ip-frep: stretch;
+  --ip-top: url("art/crimson/ip-crest.webp"); --ip-top-ar: 3.013; --ip-mid: url("art/crimson/ip-divider.webp"); --ip-mid-ar: 6.917; --ip-sm: url("art/crimson/ip-emblem.webp"); --ip-sm-ar: 2.973;
   background: radial-gradient(120% 50% at 50% 0%, #5a1c10, transparent 70%), linear-gradient(180deg, #22120e, #0e0807 60%, #1a0e0b) padding-box; max-width: 520px; }
 /* the boards and buttons sit a little in from the frame; the gem over each joint needs a few pixels of air */
 #v-egypt .ip .eg-boardwrap { margin-top: 14px; }
@@ -3567,6 +3576,7 @@ html[lang="en"] .cz-load .czl-title { font-size: clamp(26px, 8.4vw, 40px); lette
        this page only replays the board it sends. Pictures in art/egypt (the designer's layered parts). -->
   <section id="v-egypt" hidden>
     <div class="eg-app ip">
+      <i class="ip-fr" aria-hidden="true"></i>
       <div class="eg-hero" aria-hidden="true">
         <video class="eg-scenery eg-vid" src="art/egypt/hero.mp4" poster="art/egypt/hero-poster.webp" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
         <span class="eg-sunbox"><i class="eg-sun"></i></span>
@@ -3619,6 +3629,7 @@ html[lang="en"] .cz-load .czl-title { font-size: clamp(26px, 8.4vw, 40px); lette
   </section>
   <section id="v-cyber" hidden>
     <div class="cy-app ip">
+      <i class="ip-fr" aria-hidden="true"></i>
       <div class="cy-hero" aria-hidden="true">
         <video class="cy-vid" src="art/cyber/hero.mp4" poster="art/cyber/hero-poster.webp" autoplay muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
         <span class="cy-shade"></span>
@@ -3670,6 +3681,7 @@ html[lang="en"] .cz-load .czl-title { font-size: clamp(26px, 8.4vw, 40px); lette
   </section>
   <section id="v-sky" class="czv czsky" hidden>
     <div class="cz-app ip">
+      <i class="ip-fr" aria-hidden="true"></i>
       <div class="cz-hero" aria-hidden="true">
         <video class="cz-vid" src="art/sky/hero.mp4" poster="art/sky/hero-poster.webp" autoplay muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
         <span class="cz-shade"></span>
@@ -3721,6 +3733,7 @@ html[lang="en"] .cz-load .czl-title { font-size: clamp(26px, 8.4vw, 40px); lette
   </section>
   <section id="v-crimson" class="czv czcrim" hidden>
     <div class="cz-app ip">
+      <i class="ip-fr" aria-hidden="true"></i>
       <div class="cz-hero" aria-hidden="true">
         <video class="cz-vid" src="art/crimson/hero.mp4" poster="art/crimson/hero-poster.webp" autoplay muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
         <span class="cz-shade"></span>
