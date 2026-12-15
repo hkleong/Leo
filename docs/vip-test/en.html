@@ -2481,6 +2481,27 @@ html.on-sky .top { background: linear-gradient(140deg, #221810, #0f0b07); border
 .czcrim .ip .cz-key.cz-on { color: #ffe0a0; box-shadow: inset 0 0 0 1px #ff6a2a, 0 0 10px #ff6a2a88; }
 .czcrim .ip .cz-mv { background: #2a0805d8; box-shadow: 0 0 0 1px #e5af6099; }
 html.on-crimson .top { background: linear-gradient(140deg, #2c0906, #120403); border-bottom-color: #e5af60; }
+/* round 6, Leo 09:13: the reels as big as the screen allows, the panel below smaller. The spin key keeps its art and size but
+   rides over the panel's top and bottom edges, so the panel is only as tall as its two rows of pills; the room saved goes to the reels */
+#v-egypt .ip .eg-ctl, #v-cyber .ip .cy-ctl, .czv .ip .cz-ctl { margin-top: 8px; padding-top: 3px; padding-bottom: 3px; }
+#v-egypt .ip .eg-spin, #v-cyber .ip .cy-spin, .czv .ip .cz-spin { margin-top: -14px; margin-bottom: -14px; z-index: 3; }
+#v-egypt .ip .eg-col, #v-cyber .ip .cy-col, .czv .ip .cz-col { gap: 3px; }
+#v-egypt .ip .eg-col > small, #v-cyber .ip .cy-col > small, .czv .ip .cz-col > small { font-size: clamp(10px, 2.7cqw, 13px); line-height: 1.1; }
+#v-egypt .ip .eg-amt, #v-egypt .ip .eg-win, #v-egypt .ip .eg-key, #v-cyber .ip .cy-amt, #v-cyber .ip .cy-win, #v-cyber .ip .cy-key,
+.czv .ip .cz-amt, .czv .ip .cz-win, .czv .ip .cz-key { height: clamp(27px, 7.2cqw, 32px); }
+#v-egypt .ip .eg-msg, #v-cyber .ip .cy-msg { margin: 3px 2% 0; font-size: 11px; line-height: 1.2; }
+.ip .ip-gem.ip-sm::before { top: 7px; }
+/* 赤曜神坛 and 天穹钟塔: the six doors stand in their own strip above the reels, apart from the reel box */
+.czv .ip .cz-frame.cz-boardwrap { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; width: calc(var(--cc) * 6 + 12px); }
+.czv .ip .cz-boardwrap > .cz-corner { display: none; }
+.czv .ip .cz-doors, .czv .ip .cz-board { border: 1px solid transparent; border-radius: 10px; padding: 5px; }
+.czv .ip .cz-doors { margin: 0 0 9px; }
+.czsky .ip .cz-doors { padding-top: calc(var(--cc) * .3 + 3px); }
+.czcrim .ip .cz-doors, .czcrim .ip .cz-board { border-width: 2px; border-radius: 6px; }
+.czsky .ip .cz-doors { background: linear-gradient(#33251a, #170f08) padding-box, var(--shell) border-box; box-shadow: inset 0 1px #eed8a650, 0 3px 8px #0009; }
+.czsky .ip .cz-board { background: linear-gradient(135deg, #2c2014, #180f08 58%, #23180d) padding-box, var(--shell) border-box; box-shadow: inset 0 1px #eed8a650, 0 4px 12px #0009; }
+.czcrim .ip .cz-doors { background: linear-gradient(#5a0f06, #200604) padding-box, var(--shell) border-box; box-shadow: 0 3px 10px #000a, 0 0 12px #c4131133; }
+.czcrim .ip .cz-board { background: linear-gradient(135deg, #3a0e08, #1d0604 58%, #2e0a06) padding-box, var(--shell) border-box; box-shadow: 0 4px 14px #000a, 0 0 16px #c4131133; }
 </style>
 <link rel="stylesheet" href="cabinet-test.css?v=eecec1d2-table-racks">
 
@@ -5003,7 +5024,7 @@ html.on-crimson .top { background: linear-gradient(140deg, #2c0906, #120403); bo
   $("#drVer").addEventListener("click", () => drClose(() => { $("#verSheet").hidden = false; }));
   /* update check: an installed app (desktop or phone) may stay open for days and keep the copy it saved,
      so it asks the website now and then whether a newer build is out, and 检查更新 clears the saved copy and reloads */
-  const APP_BUILD = "8868e0d9daeecec1d2";   // build_app.py writes the build's content hash here
+  const APP_BUILD = "26c15c59beeecec1d2";   // build_app.py writes the build's content hash here
   let updBusy = false, updLast = 0;
   async function updLatest() {
     // ?clock= goes past the service worker straight to the website; no-store past the browser cache
