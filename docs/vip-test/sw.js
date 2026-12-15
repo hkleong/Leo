@@ -1,6 +1,6 @@
 // Offline support for the 俱乐部 home-screen app.
 // Bump VERSION whenever index.html changes so installed copies pick up the update.
-const VERSION = "icv-76c4704701-t975de9e6";
+const VERSION = "icv-9c897cef1b-tfc904880";
 const PREFIX = "imperial:" + new URL(self.registration.scope).pathname + ":";
 const CACHE = PREFIX + VERSION;
 const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png",
