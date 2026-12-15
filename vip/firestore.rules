@@ -168,7 +168,9 @@ service cloud.firestore {
         allow read: if isMe(uid) || isAdmin() || isMyDownline(uid);
         allow create: if isMe(uid)
           && request.resource.data.keys().hasOnly(['game', 'table', 'kind', 'amount', 'nn', 'at'])
-          && request.resource.data.amount is number;
+          && request.resource.data.amount is number
+          // v2.7.1: shop purchases are booked here by the server only (function shopLoss)
+          && request.resource.data.get('game', '') != 'shop';
       }
       // what the player bought; created only together with paying for it
       match /owned/{itemId} {

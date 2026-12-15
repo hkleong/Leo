@@ -223,7 +223,8 @@ exports.shopUpload = onRequest({ region: "asia-southeast1", memory: "1GiB", time
     for (const u of users.docs) {
       const plays = await u.ref.collection("plays").get();
       let net = 0, t = 0;
-      plays.forEach((p) => { const x = p.data(), v = (+x.amount || 0) + (+x.nn || 0), at = x.at && x.at.toMillis ? x.at.toMillis() : 0; net += v; if (at >= dayStart) t += v; });
+      plays.forEach((p) => { const x = p.data(); if (x.game === "shop") return;   // v2.7.1: shop purchases count in the report only, not in vipNet or the day's total
+        const v = (+x.amount || 0) + (+x.nn || 0), at = x.at && x.at.toMillis ? x.at.toMillis() : 0; net += v; if (at >= dayStart) t += v; });
       net = Math.round(net * 100) / 100; today += t;
       const was = u.data().vipNet || 0;
       if (Math.abs(was - net) > 0.001) await u.ref.update({ vipNet: net });
@@ -279,6 +280,16 @@ exports.orderPush = onDocumentCreated({ document: "orders/{id}", region: "asia-s
 exports.pushTest = onDocumentWritten({ document: "pushTokens/{token}", region: "asia-southeast1", memory: "256MiB", maxInstances: 2 }, push.onTokenWrite);
 exports.wdPush = onDocumentCreated({ document: "withdrawals/{id}", region: "asia-southeast1", memory: "256MiB", maxInstances: 5 }, push.onWithdraw);
 exports.supportPush = onDocumentCreated({ document: "support/{id}", region: "asia-southeast1", memory: "256MiB", maxInstances: 5 }, push.onSupport);
+// v2.7.1: a purchase in the shop with CC counts in the admin's report as a loss: booked in plays (game "shop"), from
+// this version on. MP purchases don't count, nor do the owned records copied when an item is replaced ('from'). Not added to vipNet or the day's total (vipday), so a purchase doesn't close the day's VIP cap.
+exports.shopLoss = onDocumentCreated({ document: "users/{uid}/owned/{itemId}", region: "asia-southeast1", memory: "256MiB", maxInstances: 5, retry: true }, async (event) => {
+  const o = event.data && event.data.data();
+  if (!o || o.from || o.cur === "mp" || !(o.price > 0)) return;
+  const ref = db.collection("users").doc(event.params.uid).collection("plays").doc("shop_" + event.params.itemId + "_" + event.id);   // event.id stays the same on a retry
+  try {
+    await ref.create({ game: "shop", table: event.params.itemId, kind: "buy", amount: -o.price, nn: 0, at: o.at || FieldValue.serverTimestamp() });
+  } catch (e) { if (e.code !== 6) throw e; }   // 6 = already exists: a repeated delivery of the same purchase
+});
 
 const { onDocumentUpdated } = require("firebase-functions/v2/firestore");
 exports.linkNotice = onDocumentUpdated({

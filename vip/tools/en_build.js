@@ -3,6 +3,7 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+  "商场用 CC 买东西算进报表的输赢（算输），从这个版本以后的购买开始算；用 MP 买的不算": "CC spent in the shop now counts in the report's win / loss as a loss, for purchases from this version on; MP purchases don't count",
   "正在加载财神临门": "Loading Caishen Arrives",
   "财神临门": "Caishen Arrives",
   "五列四行盘面，40 条中奖线": "Board of 5 columns and 4 rows, 40 lines",
