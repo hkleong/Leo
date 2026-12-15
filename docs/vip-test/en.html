@@ -5246,7 +5246,7 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
   $("#drVer").addEventListener("click", () => drClose(() => { $("#verSheet").hidden = false; }));
   /* update check: an installed app (desktop or phone) may stay open for days and keep the copy it saved,
      so it asks the website now and then whether a newer build is out, and 检查更新 clears the saved copy and reloads */
-  const APP_BUILD = "d6bb97566deecec1d2";   // build_app.py writes the build's content hash here
+  const APP_BUILD = "846760a66feecec1d2";   // build_app.py writes the build's content hash here
   let updBusy = false, updLast = 0;
   async function updLatest() {
     // ?clock= goes past the service worker straight to the website; no-store past the browser cache
@@ -11166,6 +11166,7 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
       await sleep(cxT(c < 4 ? 200 : 300));
     }
     cxStrips.length = 0; cxBoard.classList.remove("tease");
+    if (seen >= CSC.TRIG) msg($("#cxMsg"), EN ? `Free spins!` : "财神到齐了！");
   }
   // a wild that landed partly in view slides fully in; then every complete wild shows its multiplier
   async function cxShift(sp) {
@@ -11276,7 +11277,7 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
     && Array.isArray(sp.w) && sp.w.length <= 3 && sp.w.every((x) => Array.isArray(x) && x.length === 4 && cxInt(x[0], 1, 3) && cxInt(x[1], -3, 3) && cxInt(x[2], -3, 3) && cxInt(x[3], 0, 10))
     && new Set(sp.w.map((x) => x[0])).size === sp.w.length;
   // the test build's rounds (?demo): dealt here with plain weights (not the server's), ?demo=fs starts free spins,
-  // ?demo=wild lands a wild that slides in, ?demo=big puts more wilds in the free spins
+  // ?demo=wild lands a wild that slides in, ?demo=big puts more wilds in the free spins and goes up a level on free spins 2 and 5
   function cxDemoDeal(bet) {
     const qa = (location.search.match(/[?&]demo=(fs|wild|big)\b/) || [])[1], rnd = (n) => Math.floor(Math.random() * n);
     const deal = (free, lv, first) => {
@@ -11287,14 +11288,15 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
           const R = CSC.MR[lv]; w.push([c, landed, at, at === 0 ? R[0] + rnd(R[1] - R[0] + 1) : 0]);
         } else if (Math.random() < 0.1) b[rnd(4)][c] = "S";
       }
-      if (first && (qa === "fs" || qa === "big")) { w.length = 0; for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) if (b[r][c] === "S") b[r][c] = "J"; b[1][0] = b[2][2] = b[0][4] = "S"; }
+      if (free && qa === "big" && first) { for (let i = w.length - 1; i >= 0; i--) if (w[i][0] === 2) w.splice(i, 1); for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) if (b[r][c] === "S") b[r][c] = "K"; b[3][0] = b[1][2] = b[2][4] = "S"; }
+      if (!free && first && (qa === "fs" || qa === "big")) { w.length = 0; for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) if (b[r][c] === "S") b[r][c] = "J"; b[1][0] = b[2][2] = b[0][4] = "S"; }
       return { b: b.map((r) => r.join("")), w };
     };
     for (let t = 0; ; t++) {
       const spins = [deal(false, 0, true)]; let win = csResolve(spins[0]).win;
       if (csResolve(spins[0]).scat >= CSC.TRIG) {
         let left = CSC.FS, lv = 0, re = 0;
-        while (left > 0) { const sp = deal(true, lv, false), R = csResolve(sp); spins.push(sp); win += R.win; left--; if (R.scat >= CSC.TRIG && re < CSC.MAXRE) { re++; lv++; left += CSC.RE; } }
+        while (left > 0) { const sp = deal(true, lv, spins.length === 2 || spins.length === 5), R = csResolve(sp); spins.push(sp); win += R.win; left--; if (R.scat >= CSC.TRIG && re < CSC.MAXRE) { re++; lv++; left += CSC.RE; } }
       }
       const x = win / CSC.LINE;
       if (x <= CX_CAP || t > 200) return { spins, total: r2(Math.min(x, CX_CAP) * bet), cost: bet, capped: x > CX_CAP };
