@@ -2390,6 +2390,94 @@ html[lang="en"] .cz-load .czl-title { font-size: clamp(26px, 8.4vw, 40px); lette
 #v-egypt .ip .eg-ctl, #v-cyber .ip .cy-ctl, .czv .ip .cz-ctl { z-index: 2; }
 .ip .ip-gem.ip-sm::before { top: 12px; }
 #v-egypt .ip .eg-ctl, #v-cyber .ip .cy-ctl, .czv .ip .cz-ctl { margin-top: 12px; }
+/* v2.6.0 test round 6 (Leo, 2026-12-15: 布局尝试重新优化 颜色也是, all four): each cabinet takes its colours from its own frame
+   art — 埃及 gold on lapis, 赛博 gunmetal and violet, 天穹 brass and sapphire, 赤曜 crimson and orange-gold — and the board and
+   the control panel run the full width inside the frame, so frame, board and panel line up as one piece */
+#v-egypt .ip .eg-panel { margin-left: 0; margin-right: 0; }
+#v-egypt .ip .eg-boardwrap { max-width: 100%; }
+#v-cyber .ip .cy-boardwrap { max-width: 100%; }
+#v-cyber .ip .cy-ctl, .czv .ip .cz-ctl { margin-left: 0; margin-right: 0; }
+.czv .ip .cz-boardwrap { max-width: 100%; }
+/* the same compact control panel on all four: label over a slim pill, equal heights */
+#v-egypt .ip .eg-ctl, #v-cyber .ip .cy-ctl, .czv .ip .cz-ctl { padding: 5px 3%; }
+#v-egypt .ip .eg-col, #v-cyber .ip .cy-col, .czv .ip .cz-col { gap: 4px; }
+#v-egypt .ip .eg-col > small, #v-cyber .ip .cy-col > small, .czv .ip .cz-col > small { font-size: clamp(11px, 3cqw, 14px); letter-spacing: .14em; }
+#v-egypt .ip .eg-amt, #v-egypt .ip .eg-win, #v-egypt .ip .eg-key, #v-cyber .ip .cy-amt, #v-cyber .ip .cy-win, #v-cyber .ip .cy-key,
+.czv .ip .cz-amt, .czv .ip .cz-win, .czv .ip .cz-key { height: clamp(30px, 8cqw, 36px); }
+#v-egypt .ip .eg-key, #v-cyber .ip .cy-key, .czv .ip .cz-key { border-radius: 999px; }
+#v-egypt .ip .eg-count, #v-egypt .ip .eg-win, #v-cyber .ip .cy-count, #v-cyber .ip .cy-win, .czv .ip .cz-count, .czv .ip .cz-win { font-size: clamp(14px, 4cqw, 19px); }
+#v-egypt .ip .eg-msg, #v-cyber .ip .cy-msg { margin: 4px 2% 2px; font-size: 11.5px; letter-spacing: .04em; }
+
+/* 埃及日蚀: lapis blue glass with gold edges */
+#v-egypt { --eg-light: #f4db90; --eg-mid: #be8630; --eg-dark: #69390b; background: linear-gradient(160deg, #10153a 0%, #060819 59%, #111640 100%); }
+#v-egypt .eg-app.ip { background: radial-gradient(120% 45% at 50% 0%, #22307a, transparent 70%), linear-gradient(180deg, #0f1436, #070919 60%, #0e1333) padding-box; }
+#v-egypt .ip .eg-panel { background: linear-gradient(142deg, #18205a, #0a0e2a 42%, #111845) padding-box, linear-gradient(145deg, #f4db90, #be8630 22%, #69390b 48%, #be8630 74%, #f4db90) border-box; box-shadow: inset 0 0 14px #4a63d433, 0 4px 10px #0009; }
+#v-egypt .ip .eg-panel::before { border-color: #f4db9033; }
+#v-egypt .ip .eg-board { background: #be863066; border-color: #dfae4d88; }
+#v-egypt .ip .eg-cell { background: radial-gradient(ellipse at 50% 32%, #1a2461, #0a0e2b 72%); }
+#v-egypt .ip .eg-strip { background: radial-gradient(ellipse at 50% 50%, #18215a, #090c26 80%); }
+#v-egypt .ip .eg-cell.scarab { background: radial-gradient(#3e3420, #0a0e2b 75%); }
+#v-egypt .ip .eg-cell.wild { background: radial-gradient(#4f3a22, #0a0e2b 75%); }
+#v-egypt .ip .eg-cell.won { background: radial-gradient(at center, #634a1d, #0a0e2b 75%); }
+#v-egypt .ip .eg-gb, #v-egypt .ip .eg-win { color: #fbeacc; background: linear-gradient(160deg, #24307a, #0b0f2e 48%, #141c52) padding-box, linear-gradient(155deg, #f4db90, #be8630, #69390b, #dfae4d) border-box; box-shadow: inset 0 0 7px #8ea2ff22, 0 2px 5px #000a; }
+#v-egypt .ip .eg-amt, #v-egypt .ip .eg-win { background: linear-gradient(#0a0e2b, #0a0e2b) padding-box, linear-gradient(155deg, #f4db90, #be8630, #69390b, #dfae4d) border-box; }
+#v-egypt .ip .eg-col > small { color: #f4db90; }
+#v-egypt .ip .eg-msg { color: #d9c08c; }
+#v-egypt .ip .eg-key.on { color: #1a1206; background: linear-gradient(152deg, #8a5a1a, #dfae4d 28%, #fff1c4 51%, #dfae4d 72%, #a5701f); }
+html.on-egypt .top { background: linear-gradient(180deg, #121844, #070a1e); border-bottom-color: #dfae4d; }
+html.on-egypt .hdr-tn, html.on-egypt .menubtn { background: linear-gradient(160deg, #24307a, #0b0f2e 48%, #141c52) padding-box, linear-gradient(155deg, #f4db90, #be8630, #69390b, #dfae4d) border-box; }
+
+/* 赛博夜城: gunmetal panels, silver bevels, violet neon */
+#v-cyber { background: linear-gradient(140deg, #1b1a20 0%, #0b0a0e 50%, #19171e 100%); }
+#v-cyber .cy-app.ip { --shell: linear-gradient(138deg, #f0eaf5, #8a878d 20%, #3c3545 45%, #c8b2cd 69%, #f0eaf5); color: #ece6f5;
+  background: radial-gradient(120% 45% at 50% 0%, #3a1a66, transparent 70%), linear-gradient(180deg, #1c1a22, #0d0c11 60%, #17151d) padding-box; }
+#v-cyber .ip .cy-frame { background: linear-gradient(135deg, #2a2731, #16151b 58%, #201e27) padding-box, var(--shell) border-box; box-shadow: inset 0 1px #e9dcf540, inset 0 0 16px #ae2feb1f, 0 4px 12px #0009; }
+#v-cyber .ip .cy-board { background: #4a4452; }
+#v-cyber .ip .cy-cell { background: radial-gradient(ellipse at 46% 41%, #2a2632 0%, #1c1a22 58%, #131217 100%); }
+#v-cyber .ip .cy-strip { background: radial-gradient(ellipse at 50% 50%, #26232d, #131217 80%); }
+#v-cyber .ip .cy-gb, #v-cyber .ip .cy-win { color: #f1ecf8; background: linear-gradient(160deg, #3a3543, #17161c 55%, #221f2a) padding-box, var(--shell) border-box; box-shadow: inset 0 0 10px #ae2feb1a, 0 2px 4px #0009; }
+#v-cyber .ip .cy-amt { background: linear-gradient(#16151b, #16151b) padding-box, var(--shell) border-box; }
+#v-cyber .ip .cy-count { color: #f1ecf8; }
+#v-cyber .ip .cy-win { color: #e7c6ff; text-shadow: 0 0 8px #ae2feb99; }
+#v-cyber .ip .cy-col > small { color: #c8b2cd; }
+#v-cyber .ip .cy-msg { color: #aa9fb8; }
+#v-cyber .ip .cy-key.on { color: #f0d8ff; box-shadow: inset 0 0 0 1px #ae2feb, 0 0 10px #ae2feb88; }
+#v-cyber .ip .cy-hero { border-bottom-color: #c8b2cd66; }
+#v-cyber .ip .cy-eyebrow { color: #d6a8ff; }
+#v-cyber .ip .cy-title { color: #f2ecfa; filter: drop-shadow(0 .045em 0 #4a2a78) drop-shadow(0 0 .18em #ae2feb88); }
+@supports ((background-clip: text) or (-webkit-background-clip: text)) { #v-cyber .ip .cy-title { background: linear-gradient(#ffffff 9%, #ece4f7 40%, #9d93ae 78%, #f4eeff); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; } }
+html.on-cyber .top { background: linear-gradient(140deg, #222028, #0f0e13); border-bottom-color: #c8b2cd; box-shadow: 0 1px 0 #ae2feb44; }
+html.on-cyber .hdr-tn, html.on-cyber .menubtn { background: linear-gradient(160deg, #3a3543, #17161c 55%, #221f2a) padding-box, linear-gradient(138deg, #f0eaf5, #8a878d 20%, #3c3545 45%, #c8b2cd 69%, #f0eaf5) border-box; }
+html.on-cyber .homebtn { border-color: #f0eaf5; color: #19161f; background: linear-gradient(160deg, #5d5a62, #c8c4cf 24%, #f5f1fa 49%, #b7b1c0 66%, #6e6a76); box-shadow: inset 0 0 7px #ffffff80, 0 1px 12px #ae2feb33; }
+
+/* 天穹钟塔: dark umber and brass, a sapphire glow at the top */
+.czv.czsky { --cz-bg: linear-gradient(160deg, #1a130c 0%, #0b0805 50%, #17110a 100%); --cz-cell: radial-gradient(ellipse at 46% 40%, #2e2216 0%, #1d150d 60%, #130e08 100%); --cz-ink: #f3e2bd; --cz-soft: #cdb17f; --cz-line: #77512a; --cz-shade: #0d0a07; }
+.czsky .cz-app.ip { --shell: linear-gradient(138deg, #eed8a6, #9a6e3a 20%, #523419 45%, #b98c50 69%, #eed8a6);
+  background: radial-gradient(120% 40% at 50% 0%, #1d3576, transparent 70%), linear-gradient(180deg, #1d150d, #0d0a06 60%, #19120a) padding-box; }
+.czsky .ip .cz-frame { background: linear-gradient(135deg, #2c2014, #180f08 58%, #23180d) padding-box, var(--shell) border-box; box-shadow: inset 0 1px #eed8a650, 0 4px 12px #0009; }
+.czsky .ip .cz-cell { box-shadow: inset 0 0 0 1px #d5af7230, inset 0 1px 6px #000a; }
+.czsky .ip .cz-gb, .czsky .ip .cz-win { color: #f6e6c2; background: linear-gradient(160deg, #3b2a18, #170f08 55%, #22180c) padding-box, var(--shell) border-box; }
+.czsky .ip .cz-amt { background: linear-gradient(#160f08, #160f08) padding-box, var(--shell) border-box; }
+.czsky .ip .cz-col > small { color: #eed8a6; }
+.czsky .ip .cz-key.cz-on { color: #cfe0ff; box-shadow: inset 0 0 0 1px #4f78e8, 0 0 10px #2f5bd888; }
+.czsky .ip .cz-mv { background: #1a1209d8; box-shadow: 0 0 0 1px #d5af7299; }
+html.on-sky .top { background: linear-gradient(140deg, #221810, #0f0b07); border-bottom-color: #d5af72; }
+
+/* 赤曜神坛: deep crimson lacquer with orange-gold edges */
+.czv.czcrim { --cz-bg: radial-gradient(120% 60% at 50% 100%, #4a0d06 0%, #1c0503 55%, #0f0302 100%); --cz-cell: radial-gradient(ellipse at 46% 40%, #3d1510 0%, #250907 60%, #170504 100%); --cz-ink: #fbe3b4; --cz-soft: #e5b47a; --cz-line: #b8611c; --cz-glow: #ff6a2a88; }
+.czcrim .cz-app.ip { --shell: linear-gradient(138deg, #f5da9a, #d0843a 20%, #840b05 45%, #e5af60 69%, #f5da9a);
+  background: radial-gradient(120% 45% at 50% 0%, #8a1a0c, transparent 70%), linear-gradient(180deg, #2a0906, #130403 60%, #240806) padding-box; }
+.czcrim .ip .cz-frame, .czcrim .ip .cz-boardwrap { background: linear-gradient(135deg, #3a0e08, #1d0604 58%, #2e0a06) padding-box, var(--shell) border-box; }
+.czcrim .ip .cz-boardwrap { box-shadow: 0 0 0 1px #2a0603, 0 4px 14px #000a, 0 0 16px #c4131133; }
+.czcrim .ip .cz-doors { background: linear-gradient(#5a0f06, #200604); border-bottom-color: #d0843a; }
+.czcrim .ip .cz-cell { box-shadow: inset 0 0 0 1px #b8611c66, inset 0 1px 6px #000a; }
+.czcrim .ip .cz-gb, .czcrim .ip .cz-win { color: #fbe3b4; background: linear-gradient(160deg, #5a130a, #210605 55%, #340b07) padding-box, var(--shell) border-box; }
+.czcrim .ip .cz-amt { background: linear-gradient(#1f0604, #1f0604) padding-box, var(--shell) border-box; }
+.czcrim .ip .cz-prog { background: linear-gradient(#3a0c07, #1d0604) padding-box, var(--shell) border-box; }
+.czcrim .ip .cz-col > small { color: #f5da9a; }
+.czcrim .ip .cz-key.cz-on { color: #ffe0a0; box-shadow: inset 0 0 0 1px #ff6a2a, 0 0 10px #ff6a2a88; }
+.czcrim .ip .cz-mv { background: #2a0805d8; box-shadow: 0 0 0 1px #e5af6099; }
+html.on-crimson .top { background: linear-gradient(140deg, #2c0906, #120403); border-bottom-color: #e5af60; }
 </style>
 <link rel="stylesheet" href="cabinet-test.css?v=eecec1d2-table-racks">
 
@@ -4916,7 +5004,7 @@ html[lang="en"] .cz-load .czl-title { font-size: clamp(26px, 8.4vw, 40px); lette
   $("#drVer").addEventListener("click", () => drClose(() => { $("#verSheet").hidden = false; }));
   /* update check: an installed app (desktop or phone) may stay open for days and keep the copy it saved,
      so it asks the website now and then whether a newer build is out, and 检查更新 clears the saved copy and reloads */
-  const APP_BUILD = "13222bf6afeecec1d2";   // build_app.py writes the build's content hash here
+  const APP_BUILD = "011f6a1977eecec1d2";   // build_app.py writes the build's content hash here
   let updBusy = false, updLast = 0;
   async function updLatest() {
     // ?clock= goes past the service worker straight to the website; no-store past the browser cache
