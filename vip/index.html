@@ -2215,8 +2215,13 @@ html[lang="en"] .czv .cz-title { font-size: var(--czt, clamp(20px, 6.6cqw, 36px)
 .czv .cz-prog > span { white-space: nowrap; }
 .czcrim.cz-fs-on .cz-prog { width: min(92%, 380px); }
 .czv .cz-prog.cz-up { animation: czPopIn .45s ease-out; }
-.czv .cz-fs { display: none; margin-left: .7em; padding-left: .7em; border-left: 1px solid #e9c48a66; color: #ffe6a6; }
+.czv .cz-fs { display: none; color: #ffe6a6; }
+/* v2.6.0 test: during free spins the unlock count and the spins left read as one line, centred in the frame, split by a dot */
+.czv.cz-fs-on .cz-prog { display: flex; align-items: center; justify-content: center; flex-wrap: nowrap; width: min(96%, 470px); font-size: clamp(10px, 3.1cqw, 15px); letter-spacing: .04em; white-space: nowrap; }
+.czv .cz-fs::before { content: "·"; margin: 0 .45em; color: #e9c48acc; }
 .czv.cz-fs-on .cz-fs { display: inline; }
+/* a cell showing a multiplier sits above its neighbours, so the ×n label is never covered by the next row */
+.czv .cz-cell.cz-hasmv:not(.cz-won) { z-index: 2; }
 /* controls: stake and auto on the left, the spin key in the middle, the win and the speed on the right */
 .czv .cz-ctl { margin: auto 2.5% 4px; display: grid; grid-template-columns: minmax(0, 1fr) var(--czk, clamp(110px, 36cqw, 180px)) minmax(0, 1fr); gap: 2.3%; align-items: center; padding: 8px 3%; }
 .czv .cz-col { display: grid; gap: 6px; min-width: 0; text-align: center; }
@@ -3942,7 +3947,7 @@ html[lang="en"] .cz-load .czl-title { font-size: clamp(26px, 8.4vw, 40px); lette
         const step = Math.min(3, (now - last) / 16.7); last = now;        // keep motion steady if a frame is late
         const t = (now - t0) / dur;
         if (!landed) {
-          const k = Math.min(1, t / COUNT), e = 1 - Math.pow(1 - k, 3);
+          const k = Math.max(0, Math.min(1, t / COUNT)), e = 1 - Math.pow(1 - k, 3);   // the first frame can come stamped a moment before t0: never count below 0
           amtEl.textContent = fmt(Math.floor(amount * e)); setTier(amount * e, true);
           if (now - lastTick > 90) { SND.ball(); lastTick = now; }
           if (k >= 1) land();
@@ -10334,9 +10339,9 @@ html[lang="en"] .cz-load .czl-title { font-size: clamp(26px, 8.4vw, 40px); lette
     const all = () => cells.flat();
     function put(x, k) {
       x.k = k || null;
-      if (!k) { x.img.removeAttribute("src"); x.img.alt = ""; x.mv.hidden = true; return; }
+      if (!k) { x.img.removeAttribute("src"); x.img.alt = ""; x.mv.hidden = true; x.el.classList.remove("cz-hasmv"); return; }
       x.img.src = src(k); x.img.alt = C.nm[k[0]];
-      const m = ccMult(k); x.mv.hidden = !m; if (m) x.mv.textContent = "×" + m;
+      const m = ccMult(k); x.mv.hidden = !m; x.el.classList.toggle("cz-hasmv", !!m); if (m) x.mv.textContent = "×" + m;
     }
     function setDoors(n, fresh) {
       for (let c = 0; c < CC_RULE.COLS; c++) {
