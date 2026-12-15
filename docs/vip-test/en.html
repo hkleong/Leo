@@ -2353,8 +2353,11 @@ html[lang="en"] .cz-load .czl-title { font-size: clamp(26px, 8.4vw, 40px); lette
    in front of the title picture and the panels, so the corner ornaments are never hidden behind them. The slices end just past
    each corner ornament, so the corners keep their shape and only the plain run between them is stretched (or tiled, where the
    run has a pattern). 512px art shown at 0.3: one art pixel is 0.3 css pixels. */
-.ip-fr { position: absolute; inset: -4px; z-index: 7; pointer-events: none; border: 0 solid transparent;
-  border-image: var(--ip-fr) var(--ip-fs) / var(--ip-fw) / 2px var(--ip-frep); }
+/* Safari draws a border image only when the border itself has a width (WebKit counts a 0px border as no border at all,
+   Chrome paints it anyway), so the overlay's own border is as wide as the frame; it is absolutely placed, so nothing moves.
+   Longhands, not the shorthand, so older Safari reads each var() on its own */
+.ip-fr { position: absolute; inset: -4px; z-index: 7; pointer-events: none; border-style: solid; border-color: transparent; border-width: var(--ip-fw);
+  border-image-source: var(--ip-fr); border-image-slice: var(--ip-fs); border-image-width: var(--ip-fw); border-image-outset: 2px; border-image-repeat: var(--ip-frep); }
 /* room above the frame for the top gem; padding, not margin, so it doesn't leak out and make the page scroll */
 #v-egypt, #v-cyber, .czv { padding-top: 14px; }
 .ip::before, .ip::after, .ip-gem::before { content: ""; position: absolute; left: 50%; transform: translate(-50%, -50%); background: center / contain no-repeat; pointer-events: none; z-index: 8; }
@@ -5000,7 +5003,7 @@ html.on-crimson .top { background: linear-gradient(140deg, #2c0906, #120403); bo
   $("#drVer").addEventListener("click", () => drClose(() => { $("#verSheet").hidden = false; }));
   /* update check: an installed app (desktop or phone) may stay open for days and keep the copy it saved,
      so it asks the website now and then whether a newer build is out, and 检查更新 clears the saved copy and reloads */
-  const APP_BUILD = "011f6a1977eecec1d2";   // build_app.py writes the build's content hash here
+  const APP_BUILD = "8868e0d9daeecec1d2";   // build_app.py writes the build's content hash here
   let updBusy = false, updLast = 0;
   async function updLatest() {
     // ?clock= goes past the service worker straight to the website; no-store past the browser cache
