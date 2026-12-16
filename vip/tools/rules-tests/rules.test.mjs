@@ -13,11 +13,13 @@ const bob = env.authenticatedContext("bob", { email: "bob@x.com" }).firestore();
 const anon = env.unauthenticatedContext().firestore();
 
 // accounts
-await check("alice creates own account with 0 chips", setDoc(doc(alice, "users/alice"), { email: "alice@x.com", name: "A", pid: "AAAAAA", chips: 0, created: serverTimestamp() }), true);
-await check("bob cannot start with chips", setDoc(doc(bob, "users/bob"), { email: "bob@x.com", name: "B", pid: "BBBBBB", chips: 500, created: serverTimestamp() }), false);
-await check("bob creates own account", setDoc(doc(bob, "users/bob"), { email: "bob@x.com", name: "B", pid: "BBBBBB", chips: 0, created: serverTimestamp() }), true);
+// v2.8.0: the nickname is claimed (names/{lower-case nickname}) in the same write
+const withName = (fs, uid, data) => { const b = writeBatch(fs); b.set(doc(fs, "users/" + uid), data); b.set(doc(fs, "names/" + data.name.toLowerCase()), { uid }); return b.commit(); };
+await check("alice creates own account with 0 chips", withName(alice, "alice", { email: "alice@x.com", name: "A", pid: "AAAAAA", chips: 0, created: serverTimestamp() }), true);
+await check("bob cannot start with chips", withName(bob, "bob", { email: "bob@x.com", name: "B", pid: "BBBBBB", chips: 500, created: serverTimestamp() }), false);
+await check("bob creates own account", withName(bob, "bob", { email: "bob@x.com", name: "B", pid: "BBBBBB", chips: 0, created: serverTimestamp() }), true);
 await check("alice cannot give herself chips", updateDoc(doc(alice, "users/alice"), { chips: 9999 }), false);
-await check("alice renames", updateDoc(doc(alice, "users/alice"), { name: "Alice" }), true);
+await check("alice renames (same nickname, other case)", updateDoc(doc(alice, "users/alice"), { name: "a" }), true);
 await check("alice cannot read bob", getDoc(doc(alice, "users/bob")), false);
 await check("unverified admin email is not admin", updateDoc(doc(fake, "users/alice"), { chips: 100 }), false);
 await check("admin adds chips", updateDoc(doc(admin, "users/alice"), { chips: 1000 }), true);

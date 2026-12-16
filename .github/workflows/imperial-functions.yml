@@ -30,6 +30,10 @@ jobs:
         working-directory: vip
         env: { GOOGLE_APPLICATION_CREDENTIALS: "${{ runner.temp }}/sa.json" }
         run: npx --yes firebase-tools@latest deploy --only functions,firestore:rules --project imperialclub-53433 --non-interactive --force
+      - name: Claim the nicknames players already have (v2.8.0, safe to run again)
+        working-directory: vip/functions
+        env: { GOOGLE_APPLICATION_CREDENTIALS: "${{ runner.temp }}/sa.json" }
+        run: node names-backfill.js
       - name: Keep only recent function images (no slowly growing storage bill)
         working-directory: vip
         env: { GOOGLE_APPLICATION_CREDENTIALS: "${{ runner.temp }}/sa.json" }

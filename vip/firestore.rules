@@ -139,6 +139,27 @@ service cloud.firestore {
       );
     }
 
+    // v2.8.0: nicknames are also usernames, so each one belongs to one player: names/{lower-case nickname} = { uid }.
+    // A nickname may not have / or @ in it (@ tells an email from a username at sign-in).
+    function nameOk(n) {
+      return n is string && n.size() > 0 && n.size() <= 20 && n.trim() == n
+        && !n.matches('.*[/@].*') && !n.matches('__.*__') && n != '.' && n != '..';
+    }
+    function nameDoc(n) { return /databases/$(database)/documents/names/$(n.lower()); }
+    // the player's nickname is claimed by them in the same write
+    function ownsName(uid, n) { return nameOk(n) && existsAfter(nameDoc(n)) && getAfter(nameDoc(n)).data.uid == uid; }
+    match /names/{key} {
+      allow get: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
+      // claimed together with taking it as the nickname (creating fails when someone else already has it)
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.name.lower() == key;
+      // let go when the player moves to another nickname
+      allow delete: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.name.lower() != key);
+    }
+
     match /users/{uid} {
       allow update: if canChangeLink(uid);
       allow get: if isMe(uid) || isAdmin() || (isAgent() && resource.data.get('upline', '') == request.auth.uid);
@@ -148,9 +169,11 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['email', 'name', 'pid', 'chips', 'created'])
         && request.resource.data.chips == 0
         && request.resource.data.email == request.auth.token.email
-        && request.resource.data.pid is string && request.resource.data.pid.size() == 6;
-      // players may change their name, or spend chips in the shop; anything else only the admin
-      allow update: if (isMe(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']))
+        && request.resource.data.pid is string && request.resource.data.pid.size() == 6
+        && ownsName(uid, request.resource.data.name);
+      // players may change their name (claiming the new one), or spend chips in the shop; anything else only the admin
+      allow update: if (isMe(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+          && ownsName(uid, request.resource.data.name))
         || (isMe(uid) && (isPurchase(uid) || isMPPurchase(uid)))
         || (isMe(uid) && (isStake() || isNNStake() || isWin()))
         || (isMe(uid) && isJoin())

@@ -273,6 +273,11 @@ const cascadeSpin = require("./cascade.js")(db);   // v2.5.0: 天穹钟塔 (in p
 exports.cascadeSpin = onCall({ region: "asia-southeast1", memory: "256MiB", timeoutSeconds: 30, maxInstances: 20 }, cascadeSpin);
 const caishenSpin = require("./caishen.js")(db);   // v2.7.0: 财神临门, in place of 雷神之锤 3
 exports.caishenSpin = onCall({ region: "asia-southeast1", memory: "256MiB", timeoutSeconds: 30, maxInstances: 20 }, caishenSpin);
+// v2.8.0: sign in with the nickname as username; the admin resets passwords (see names.js)
+const names = require("./names.js")(db);
+exports.nameLogin = onCall({ region: "asia-southeast1", memory: "256MiB", timeoutSeconds: 30, maxInstances: 10 }, names.nameLogin);
+exports.nameFree = onCall({ region: "asia-southeast1", memory: "256MiB", timeoutSeconds: 30, maxInstances: 10 }, names.nameFree);
+exports.adminSetPassword = onCall({ region: "asia-southeast1", memory: "256MiB", timeoutSeconds: 30, maxInstances: 2 }, names.adminSetPassword);
 // v2.0.5: push notices to the admin's phones for new top-up orders
 const { onDocumentCreated, onDocumentWritten } = require("firebase-functions/v2/firestore");
 const push = require("./push.js")(db);

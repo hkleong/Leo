@@ -29,6 +29,11 @@ a='  const CX_DEMO = false;'
 assert s.count(a)==1; s=s.replace(a,'  const CX_DEMO = /[?&]demo\\b/.test(location.search);')
 a='  const CZ_DEMO = false;'
 assert s.count(a)==1; s=s.replace(a,'  const CZ_DEMO = /[?&]demo\\b/.test(location.search);')
+# v2.8.0 (test build only): ?demo=acct shows the account page as a signed-in player (made-up data, nothing is saved),
+# ?demo=acctpw opens the change-password form, ?demo=acctg is a Google-only player; ?demo=login shows the sign-in page
+a='  const acClose = () => { $("#acPage").hidden = true; };'
+assert s.count(a)==1
+s=s.replace(a,a+'\n  { const q = location.search.match(/[?&]demo=(acct\\w*|login)/); if (q) setTimeout(() => { if (q[1] !== "login") { acUser = { email: "demo@example.com", providerData: [{ providerId: q[1] === "acctg" ? "google.com" : "password" }] }; acDoc = { name: "演示玩家", pid: "ABC234", chips: 1234 }; acRender(); } acOpen(); if (q[1] === "acctpw" || q[1] === "acctg") $("#acPwEdit").click(); }, 3000); }')
 open(p,'w').write(s)
 PY
 # test build only (2026-12-15): every test build gets its own offline-cache name, so a phone that kept an older test page

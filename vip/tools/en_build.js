@@ -3,6 +3,14 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+  "可以用用户名（昵称）或邮箱加密码登录；账号页可以修改密码；昵称不能和别人重复": "Sign in with your username (nickname) or email and your password; change your password on the account page; nicknames can't be the same as someone else's",
+  "邮箱或用户名（昵称）": "Email or username (nickname)",
+  "重设这个玩家的密码": "Reset this player's password",
+  "新密码（至少 6 位）": "New password (at least 6 characters)",
+  "确认重设密码": "Confirm new password",
+  "现在的密码": "Current password",
+  "再输入一次新密码": "New password again",
+  "密码": "Password",
   "拿掉雷神之锤 2 号机": "Thor machine 2 removed",
   "MP 改成每累积下注 50 得 1 MP，从这个版本以后的下注开始算；以前已经得到的 MP 不变": "MP is now 1 MP for every 50 staked, counting stakes from this version on; MP already earned stays the same",
   "财神临门：财神发光时那一列会抖动": "Caishen Arrives: the Caishen column shakes while it glows",
