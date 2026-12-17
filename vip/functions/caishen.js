@@ -11,7 +11,8 @@
  * in view may shift fully in (a chance on the paid spin, always in free spins); a complete wild carries a multiplier, and a
  * line with several adds them up before it multiplies its win. 3 scatters (财/神/到, any of them) anywhere give 10 free
  * spins; 3 more in free spins raise the wild level by one and add 3 spins, at most twice. Level 1 (and the paid spin):
- * ×1–3, level 2: ×3–5, level 3: ×5–10. No buy-in and no double chance (Leo: 不做). A round worth more than 400× the bet
+ * ×1–3, level 2: ×3–5, level 3: ×5–10. No double chance (Leo: 不做). v2.8.1: free spins can be bought (Leo: 全部老虎机都能买免费)
+ * for BUY.COST× the bet: the paid spin holds 3 scatters and its free spins deal wilds with chance BUY.PW. A round worth more than 400× the bet
  * is dealt again, as on the other machines. The dealer's weights were set by simulation (24M rounds) so the machine
  * returns what the others return.
  *
@@ -64,15 +65,17 @@ const CSD = {
   PS: [0.1, 0.1],        // chance a column with no wild holds one scatter
   MW: [[[1, 60], [2, 30], [3, 10]], [[3, 55], [4, 30], [5, 15]], [[5, 34], [6, 24], [7, 17], [8, 12], [9, 8], [10, 5]]],
 };
+// v2.8.1: a bought round (set by simulation so it returns a little less than a normal spin)
+const BUY = { COST: 100, PW: 0.237 };
 const pickW = (rnd, list) => { const t = list.reduce((a, x) => a + x[1], 0); let x = rnd(1e6) / 1e6 * t; for (const e of list) { if ((x -= e[1]) < 0) return e[0]; } return list[list.length - 1][0]; };
 const chance = (rnd, p) => rnd(1e6) < p * 1e6;
-function csDeal(rnd, free, lv) {
+function csDeal(rnd, free, lv, bought) {
   const C = CSC, D = CSD, keys = Object.keys(D.W), tot = keys.reduce((a, k) => a + D.W[k], 0);
   const sym = () => { let x = rnd(tot); for (const k of keys) { if ((x -= D.W[k]) < 0) return k; } return keys[0]; };
   const g = Array.from({ length: C.ROWS }, () => Array.from({ length: C.COLS }, sym));
   const w = [];
   for (let c = 0; c < C.COLS; c++) {
-    if (D.WC.includes(c) && chance(rnd, D.PW[free ? 1 : 0])) {
+    if (D.WC.includes(c) && chance(rnd, free && bought ? BUY.PW : D.PW[free ? 1 : 0])) {
       const landed = pickW(rnd, D.OFF), at = landed === 0 || free || chance(rnd, D.SHIFT) ? 0 : landed;
       const mr = D.MW[free ? lv : 0];
       w.push([c, landed, at, at === 0 ? pickW(rnd, mr) : 0]);
@@ -80,10 +83,23 @@ function csDeal(rnd, free, lv) {
   }
   return { b: g.map((row) => row.join("")), w };
 }
+// a bought paid spin: scatters on random columns (one each, never under a wild) until there are C.TRIG
+function csForce(rnd, sp) {
+  const C = CSC, g = sp.b.map((row) => row.split(""));
+  const has = (c) => g.some((row) => row[c] === "S");
+  for (let guard = 0; guard < 50 && [...Array(C.COLS).keys()].filter(has).length < C.TRIG; guard++) {
+    const free = [...Array(C.COLS).keys()].filter((c) => !has(c) && !sp.w.some((x) => x[0] === c));
+    if (!free.length) { sp.w.splice(rnd(sp.w.length), 1); continue; }
+    const c = free[rnd(free.length)]; g[rnd(C.ROWS)][c] = "S";
+  }
+  sp.b = g.map((row) => row.join(""));
+  return sp;
+}
 // a whole round for a line stake of 1 (qa: tests only) → { spins, win (× line stake), free, lv }
-function csRound(rnd, qa) {
+function csRound(rnd, qa, bought) {
   const C = CSC;
   const first = csDeal(rnd, false, 0);
+  if (bought) csForce(rnd, first);
   // tests on the emulator only: "fs" = a paid spin that starts free spins, "wild" = a complete wild on column 3
   if (qa === "fs") { first.w = []; first.b = first.b.map((row, r) => (r === 1 ? "S" + row.slice(1, 2) + "S" + row.slice(3, 4) + "S" : row)); }
   if (qa === "wild") { first.w = [[2, -2, 0, 3]]; first.b = first.b.map((row) => row.replace(/S/g, "J")); }
@@ -92,7 +108,7 @@ function csRound(rnd, qa) {
   if (R0.scat >= C.TRIG) {
     left = C.FS;
     while (left > 0) {
-      const sp = csDeal(rnd, true, lv), R = csResolve(sp);
+      const sp = csDeal(rnd, true, lv, bought), R = csResolve(sp);
       spins.push(sp); win += R.win; left--; free++;
       if (R.scat >= C.TRIG && re < C.MAXRE) { re++; lv++; left += C.RE; }
     }
@@ -105,9 +121,9 @@ const MACHINES = ["1"];
 const HARD_WIN = 400;
 const r2 = (x) => Math.round(x * 100) / 100;
 // a round for a bet of 1 (× the bet); over HARD_WIN it is dealt again, after 500 tries it is capped
-function playRound(rnd, qa) {
+function playRound(rnd, qa, bought) {
   for (let t = 0; ; t++) {
-    const R = csRound(rnd, qa);
+    const R = csRound(rnd, qa, bought);
     const win = r2(R.win / CSC.LINE);
     if (win <= HARD_WIN || t >= 500) return { spins: R.spins, win: Math.min(win, HARD_WIN), free: R.free, lv: R.lv, capped: win > HARD_WIN };
   }
@@ -120,11 +136,12 @@ module.exports = function makeCaishen(db) {
     const uid = req.auth && req.auth.uid;
     if (!uid) throw new HttpsError("unauthenticated", "sign in");
     const d = req.data || {};
-    const machine = String(d.machine || ""), bet = +d.bet;
+    const machine = String(d.machine || ""), bet = +d.bet, bought = d.mode === "buy";
     if (!MACHINES.includes(machine)) throw new HttpsError("invalid-argument", "machine");
     if (!STAKES.includes(bet)) throw new HttpsError("invalid-argument", "bet");
-    const price = bet;
-    const R = playRound(rnd, process.env.FUNCTIONS_EMULATOR === "true" ? d.qa : undefined);
+    if (d.mode !== undefined && d.mode !== "spin" && !bought) throw new HttpsError("invalid-argument", "mode");
+    const price = bought ? r2(bet * BUY.COST) : bet;
+    const R = playRound(rnd, process.env.FUNCTIONS_EMULATOR === "true" ? d.qa : undefined, bought);
     const total = r2(R.win * bet);
     const now = Date.now(), dRef = db.doc("vipday/" + dayId(now));
     const [ds, cs] = await Promise.all([dRef.get(), db.doc("config/vip").get()]);
@@ -145,7 +162,7 @@ module.exports = function makeCaishen(db) {
       if (total > price) up.lastWin = FieldValue.serverTimestamp();
       tx.update(uRef, up);
       const plays = db.collection("users/" + uid + "/plays"), at = FieldValue.serverTimestamp();
-      tx.set(plays.doc(), { game: "caishen", table: machine, kind: "spin", amount: -ccIn, nn: -nnIn, at });
+      tx.set(plays.doc(), { game: "caishen", table: machine, kind: bought ? "buy" : "spin", amount: -ccIn, nn: -nnIn, at });
       if (total > 0) tx.set(plays.doc(), { game: "caishen", table: machine, kind: "win", amount: ccBack, nn: nnBack, at });
       tx.set(dRef, { net: FieldValue.increment(r2(total - price)) }, { merge: true });
       return { spins: R.spins, free: R.free, lv: R.lv, capped: R.capped, total, cost: price, nn, chips };
@@ -157,4 +174,5 @@ module.exports.csRound = csRound;
 module.exports.csResolve = csResolve;
 module.exports.CSC = CSC;
 module.exports.CSD = CSD;
+module.exports.BUY = BUY;
 module.exports.STAKES = STAKES;

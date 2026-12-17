@@ -3,6 +3,13 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+  "所有老虎机都可以买免费旋转：花 100 倍每局金额，和雷神之锤一样": "Every slot machine can now buy its free spins: 100 × the bet, like Thor",
+  "买锁定重转": "Buy respins",
+  "买免费旋转：花 100 倍每局金额，直接触发 6 次免费旋转（保证出现 3 只圣甲虫）；买到的免费旋转里不会再出现新的圣甲虫，已经变成百搭的列照样整轮保留。": "Buy free spins: pay 100 × the bet to go straight to 6 free spins (3 scarabs guaranteed). No new scarabs land in bought free spins; the wild columns still stay for the whole round.",
+  "买锁定重转：花 100 倍每局金额，直接触发锁定重转（保证出现 6 颗能量核心）；买到的这一局，每颗核心带 1–100 倍每局金额。": "Buy respins: pay 100 × the bet to go straight to the respins (6 cores guaranteed). In a bought round each core is worth 1–100 × the bet.",
+  "买免费旋转：花 100 倍每局金额，直接触发 10 次免费旋转（保证出现 3 个免费游戏符号）。": "Buy free spins: pay 100 × the bet to go straight to 10 free spins (3 free game symbols guaranteed).",
+  "买免费旋转：花 100 倍每局金额，直接触发 10 次免费旋转（保证出现 4 个塔铃，同样赢 3 倍每局金额）。": "Buy free spins: pay 100 × the bet to go straight to 10 free spins (4 bells guaranteed, which also win 3 × the bet).",
+  "买免费旋转：花 100 倍每局金额，直接触发 10 次免费旋转（保证出现 4 个火符，同样赢 3 倍每局金额）。": "Buy free spins: pay 100 × the bet to go straight to 10 free spins (4 fire talismans guaranteed, which also win 3 × the bet).",
   "可以用用户名（昵称）或邮箱加密码登录；账号页可以修改密码；昵称不能和别人重复": "Sign in with your username (nickname) or email and your password; change your password on the account page; nicknames can't be the same as someone else's",
   "邮箱或用户名（昵称）": "Email or username (nickname)",
   "重设这个玩家的密码": "Reset this player's password",

@@ -33,6 +33,9 @@ const CYC = {
   VAL: [[0.5, 800], [1, 645], [2, 300], [3, 160], [5, 45], [10, 40], [25, 10]],
   ROW: 8,   // × the bet for a whole row of 5 locked cores, once per row
 };
+// v2.8.1: buying the respins costs COST× the bet; the bought paid spin holds TRIG cores and that round's cores take
+// their values from VAL (set by simulation so a bought round returns a little less than a normal spin)
+const BUY = { COST: 100, VAL: [[1, 135], [2, 235], [3, 250], [5, 230], [10, 190], [25, 85], [50, 32], [100, 11]] };
 const STAKES = [0.4, 0.8, 1.2, 2.5, 5];
 const MACHINES = ["1"];
 const HARD_WIN = 400;
@@ -47,7 +50,7 @@ function pick(rnd, table) {
 }
 const CELL = Object.entries(CYC.W);
 const deal = (rnd) => Array.from({ length: CELLS }, () => pick(rnd, CELL)).join("");
-const coreValue = (rnd) => pick(rnd, CYC.VAL);
+const coreValue = (rnd, bought) => pick(rnd, bought ? BUY.VAL : CYC.VAL);
 // the middle row: the longest run from the left, 3+ of one picture (cores don't pay here)
 function lineWin(board) {
   const row = board.slice(COLS, COLS * 2), k = row[0];
@@ -56,12 +59,12 @@ function lineWin(board) {
   return n >= 3 ? { k, n, p: CYC.PAY[k][n - 3] } : { k, n: 0, p: 0 };
 }
 // the hold and respin round from its locked cores → { respins, rows, win } (win × the bet)
-function respin(rnd, cores) {
+function respin(rnd, cores, bought) {
   const held = { ...cores }, respins = [];
   let lives = CYC.LIVES;
   while (lives > 0 && Object.keys(held).length < CELLS) {
     const add = {};
-    for (let i = 0; i < CELLS; i++) if (!(i in held) && rnd(CYC.QD) < CYC.Q) { add[i] = coreValue(rnd); held[i] = add[i]; }
+    for (let i = 0; i < CELLS; i++) if (!(i in held) && rnd(CYC.QD) < CYC.Q) { add[i] = coreValue(rnd, bought); held[i] = add[i]; }
     respins.push(add);
     lives = Object.keys(add).length ? CYC.LIVES : lives - 1;
   }
@@ -71,17 +74,19 @@ function respin(rnd, cores) {
   return { respins, rows, win: r2(win) };
 }
 // a whole round for a bet of 1; a round over HARD_WIN is dealt again (as on 埃及日蚀); after 500 tries it is capped
-function playRound(rnd, qa) {
+// bought: the paid spin holds CYC.TRIG cores (missing ones on random cells) and the cores take BUY.VAL
+function playRound(rnd, qa, bought) {
   for (let t = 0; ; t++) {
     let board = deal(rnd);
+    if (bought) { const b = [...board]; let have = b.filter((x) => x === "C").length; while (have < CYC.TRIG) { const i = rnd(CELLS); if (b[i] !== "C") { b[i] = "C"; have++; } } board = b.join(""); }
     // tests on the emulator only: a paid spin that starts the respins
     if (qa === "bonus") board = board.split("").map((x, i) => ([0, 2, 6, 8, 12, 14].includes(i) ? "C" : x)).join("");
     const L = lineWin(board);
     const at = [...board].map((x, i) => (x === "C" ? i : -1)).filter((i) => i >= 0);
     let cores = {}, B = { respins: [], rows: [], win: 0 };
     if (at.length >= CYC.TRIG) {
-      at.forEach((i) => { cores[i] = coreValue(rnd); });
-      B = respin(rnd, cores);
+      at.forEach((i) => { cores[i] = coreValue(rnd, bought); });
+      B = respin(rnd, cores, bought);
     } else cores = {};
     const win = r2(L.p + B.win);
     if (win <= HARD_WIN || t >= 500) return { board, line: L, cores, respins: B.respins, rows: B.rows, win: Math.min(win, HARD_WIN), capped: win > HARD_WIN };
@@ -95,11 +100,12 @@ module.exports = function makeCyber(db) {
     const uid = req.auth && req.auth.uid;
     if (!uid) throw new HttpsError("unauthenticated", "sign in");
     const d = req.data || {};
-    const machine = String(d.machine || ""), bet = +d.bet;
+    const machine = String(d.machine || ""), bet = +d.bet, bought = d.mode === "buy";
     if (!MACHINES.includes(machine)) throw new HttpsError("invalid-argument", "machine");
     if (!STAKES.includes(bet)) throw new HttpsError("invalid-argument", "bet");
-    const price = bet;
-    const R = playRound(rnd, process.env.FUNCTIONS_EMULATOR === "true" ? d.qa : undefined);
+    if (d.mode !== undefined && d.mode !== "spin" && !bought) throw new HttpsError("invalid-argument", "mode");
+    const price = bought ? r2(bet * BUY.COST) : bet;
+    const R = playRound(rnd, process.env.FUNCTIONS_EMULATOR === "true" ? d.qa : undefined, bought);
     const total = r2(R.win * bet);
     const now = Date.now(), dRef = db.doc("vipday/" + dayId(now));
     const [ds, cs] = await Promise.all([dRef.get(), db.doc("config/vip").get()]);
@@ -120,7 +126,7 @@ module.exports = function makeCyber(db) {
       if (total > price) up.lastWin = FieldValue.serverTimestamp();
       tx.update(uRef, up);
       const plays = db.collection("users/" + uid + "/plays"), at = FieldValue.serverTimestamp();
-      tx.set(plays.doc(), { game: "cyber", table: machine, kind: "spin", amount: -ccIn, nn: -nnIn, at });
+      tx.set(plays.doc(), { game: "cyber", table: machine, kind: bought ? "buy" : "spin", amount: -ccIn, nn: -nnIn, at });
       if (total > 0) tx.set(plays.doc(), { game: "cyber", table: machine, kind: "win", amount: ccBack, nn: nnBack, at });
       tx.set(dRef, { net: FieldValue.increment(r2(total - price)) }, { merge: true });
       return { board: R.board, cores: R.cores, respins: R.respins, capped: R.capped, total, cost: price, nn, chips };
@@ -131,4 +137,5 @@ module.exports.playRound = playRound;
 module.exports.lineWin = lineWin;
 module.exports.deal = deal;
 module.exports.CYC = CYC;
+module.exports.BUY = BUY;
 module.exports.STAKES = STAKES;

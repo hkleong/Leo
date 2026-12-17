@@ -111,6 +111,12 @@ function ccRound(G, dealer) {
 }
 /* ENGINE END */
 
+// v2.8.1: buying free spins costs COST× the bet; the bought paid spin holds CC_RULE.TRIG scatters and its free spins
+// deal from FW (set by simulation so a bought round returns a little less than a normal spin)
+const BUY = {
+  COST: 100,
+  FW: { sky: { ...CCG.sky.FW, G: 16 }, crimson: { ...CCG.crimson.FW, F: 21 } },
+};
 const STAKES = [0.4, 0.8, 1.2, 2.5, 5];
 const GAMES = { sky: ["1"], crimson: ["1"] };
 const HARD_WIN = 400;
@@ -124,20 +130,26 @@ for (const g of Object.keys(CCG)) {
   const G = CCG[g];
   TABS[g] = { base: tab(G.W), free: tab(G.FW), mult: tab(Object.fromEntries(G.MV.map((m, i) => [i, m[1]]))) };
 }
+const buyTabs = () => { for (const g of Object.keys(CCG)) TABS[g].buy = tab(BUY.FW[g]); };
+buyTabs();
 // deal one round with rnd(n) → integer in [0, n). qa (emulator tests only): "fs" starts free spins, "big" a big round
-function dealRound(game, rnd, qa) {
+// bought: 4 of the paid spin's 30 starting cells (random) are scatters and the free spins deal from BUY.FW
+function dealRound(game, rnd, qa, bought) {
   const G = CCG[game], T = TABS[game];
   for (let t = 0; ; t++) {
     const lists = [];
     let forceS = qa === "fs" || qa === "big" ? 4 : 0;
+    const at = new Set();
+    if (bought) while (at.size < CC_RULE.TRIG) at.add(rnd(CC_RULE.COLS * CC_RULE.ROWS));
     const dealer = (i, free) => {
       const list = []; lists[i] = list;
-      const table = free ? T.free : T.base;
+      const table = free ? (bought ? T.buy : T.free) : T.base;
       let n = 0;
       return () => {
         let k;
         // qa: the first 4 cells of the paid spin's board are scatters, spread over the columns
         if (i === 0 && forceS > 0 && n < 30 && n % 7 === 3) { k = "S"; forceS--; }
+        else if (i === 0 && n < 30 && at.has(n)) k = "S";
         else k = pickT(table, rnd);
         if (qa === "big" && free && k !== "S" && rnd(6) === 0) k = "M";
         n++;
@@ -158,11 +170,12 @@ module.exports = function makeCascade(db) {
     const uid = req.auth && req.auth.uid;
     if (!uid) throw new HttpsError("unauthenticated", "sign in");
     const d = req.data || {};
-    const game = String(d.game || ""), machine = String(d.machine || ""), bet = +d.bet;
+    const game = String(d.game || ""), machine = String(d.machine || ""), bet = +d.bet, bought = d.mode === "buy";
     if (!GAMES[game] || !GAMES[game].includes(machine)) throw new HttpsError("invalid-argument", "machine");
     if (!STAKES.includes(bet)) throw new HttpsError("invalid-argument", "bet");
-    const price = bet;
-    const R = dealRound(game, rnd, process.env.FUNCTIONS_EMULATOR === "true" ? d.qa : undefined);
+    if (d.mode !== undefined && d.mode !== "spin" && !bought) throw new HttpsError("invalid-argument", "mode");
+    const price = bought ? r2(bet * BUY.COST) : bet;
+    const R = dealRound(game, rnd, process.env.FUNCTIONS_EMULATOR === "true" ? d.qa : undefined, bought);
     const total = r2(R.win * bet);
     const now = Date.now(), dRef = db.doc("vipday/" + dayId(now));
     const [ds, cs] = await Promise.all([dRef.get(), db.doc("config/vip").get()]);
@@ -183,7 +196,7 @@ module.exports = function makeCascade(db) {
       if (total > price) up.lastWin = FieldValue.serverTimestamp();
       tx.update(uRef, up);
       const plays = db.collection("users/" + uid + "/plays"), at = FieldValue.serverTimestamp();
-      tx.set(plays.doc(), { game, table: machine, kind: "spin", amount: -ccIn, nn: -nnIn, at });
+      tx.set(plays.doc(), { game, table: machine, kind: bought ? "buy" : "spin", amount: -ccIn, nn: -nnIn, at });
       if (total > 0) tx.set(plays.doc(), { game, table: machine, kind: "win", amount: ccBack, nn: nnBack, at });
       tx.set(dRef, { net: FieldValue.increment(r2(total - price)) }, { merge: true });
       return { spins: R.spins, total, cost: price, free: R.free, capped: R.capped, nn, chips };
@@ -195,4 +208,6 @@ module.exports.CC_RULE = CC_RULE;
 module.exports.ccSpin = ccSpin;
 module.exports.ccRound = ccRound;
 module.exports.dealRound = dealRound;
+module.exports.BUY = BUY;
+module.exports.buyTabs = buyTabs;
 module.exports.STAKES = STAKES;

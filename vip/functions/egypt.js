@@ -35,15 +35,22 @@ const MACHINES = ["1", "2", "3"];
 const MAX_WIN = 350, HARD_WIN = 400;
 const r2 = (x) => Math.round(x * 100) / 100;
 
-// rnd(n) gives an integer in [0, n)
-function deal(rnd) {
-  const base = Object.keys(EGC.W), tot = base.reduce((a, k) => a + EGC.W[k], 0);
+// v2.8.1: buying free spins costs BUY× the bet; the bought paid spin holds TRIG scarabs and its free spins deal from
+// BW (in place of W and S), set by simulation so a bought round returns a little less than a normal spin
+const BUY = { COST: 100, W: { E: 55, A: 75, R: 99, O: 115, M: 125 }, S: 0 };
+// rnd(n) gives an integer in [0, n). w = the weights (EGC, or BUY in a bought round's free spins); force = scarabs the
+// board must hold at least (a bought paid spin): missing ones go on random cells of columns 2–5
+function deal(rnd, w = EGC, force = 0) {
+  const base = Object.keys(w.W), tot = base.reduce((a, k) => a + w.W[k], 0);
   const cell = (col) => {
-    let x = rnd(tot + (col > 0 && col < COLS - 1 ? EGC.S : 0));
-    for (const k of base) { if ((x -= EGC.W[k]) < 0) return k; }
+    let x = rnd(tot + (col > 0 && col < COLS - 1 ? w.S : 0));
+    for (const k of base) { if ((x -= w.W[k]) < 0) return k; }
     return "S";
   };
-  return Array.from({ length: ROWS }, () => Array.from({ length: COLS }, (_, c) => cell(c)).join(""));
+  const g = Array.from({ length: ROWS }, () => Array.from({ length: COLS }, (_, c) => cell(c)));
+  let have = g.flat().filter((x) => x === "S").length;
+  while (have < force) { const r = rnd(ROWS), c = 1 + rnd(COLS - 2); if (g[r][c] !== "S") { g[r][c] = "S"; have++; } }
+  return g.map((row) => row.join(""));
 }
 // the board (5 strings) and the columns already wild → { wild: columns wild now, scarabs, wins: [{ line, k, n, p }], win: × the bet }
 function resolve(board, sticky = []) {
@@ -62,12 +69,13 @@ function resolve(board, sticky = []) {
 }
 // a whole round for a bet of 1. A spin that would take the round past HARD_WIN is dealt again (as 雷神之锤 does);
 // if 500 deals all would, it pays only what is left and the round is capped.
-function playRound(rnd, qa) {
+// bought: the paid spin holds EGC.TRIG scarabs and the free spins deal from BUY
+function playRound(rnd, qa, bought) {
   const spins = [];
-  let capped = false;
+  let capped = false, w = EGC, force = bought ? EGC.TRIG : 0;
   const dealt = (sticky, room) => {
-    let board = deal(rnd), R = resolve(board, sticky);
-    for (let t = 0; R.win > room && t < 500; t++) { board = deal(rnd); R = resolve(board, sticky); }
+    let board = deal(rnd, w, force), R = resolve(board, sticky);
+    for (let t = 0; R.win > room && t < 500; t++) { board = deal(rnd, w, force); R = resolve(board, sticky); }
     if (R.win > room) { R.win = r2(room); capped = true; }
     spins.push(board);
     return R;
@@ -76,6 +84,7 @@ function playRound(rnd, qa) {
   // tests on the emulator only: a paid spin that starts free spins
   if (qa === "fs") { spins.length = 0; let b = deal(rnd); b = b.map((row, r) => (r < 3 ? row.slice(0, r + 1) + "S" + row.slice(r + 2) : row)); first = resolve(b, []); spins.push(b); }
   let win = first.win, free = 0;
+  force = 0; if (bought) w = BUY;
   if (first.scarabs >= EGC.TRIG) {
     let sticky = first.wild;
     while (free < EGC.FS && win < MAX_WIN && !capped) {
@@ -93,11 +102,12 @@ module.exports = function makeEgypt(db) {
     const uid = req.auth && req.auth.uid;
     if (!uid) throw new HttpsError("unauthenticated", "sign in");
     const d = req.data || {};
-    const machine = String(d.machine || ""), bet = +d.bet;
+    const machine = String(d.machine || ""), bet = +d.bet, bought = d.mode === "buy";
     if (!MACHINES.includes(machine)) throw new HttpsError("invalid-argument", "machine");
     if (!STAKES.includes(bet)) throw new HttpsError("invalid-argument", "bet");
-    const price = bet;
-    const R = playRound(rnd, process.env.FUNCTIONS_EMULATOR === "true" ? d.qa : undefined);
+    if (d.mode !== undefined && d.mode !== "spin" && !bought) throw new HttpsError("invalid-argument", "mode");
+    const price = bought ? r2(bet * BUY.COST) : bet;
+    const R = playRound(rnd, process.env.FUNCTIONS_EMULATOR === "true" ? d.qa : undefined, bought);
     const total = r2(Math.min(R.win, HARD_WIN) * bet);
     const now = Date.now(), dRef = db.doc("vipday/" + dayId(now));
     const [ds, cs] = await Promise.all([dRef.get(), db.doc("config/vip").get()]);
@@ -118,7 +128,7 @@ module.exports = function makeEgypt(db) {
       if (total > price) up.lastWin = FieldValue.serverTimestamp();
       tx.update(uRef, up);
       const plays = db.collection("users/" + uid + "/plays"), at = FieldValue.serverTimestamp();
-      tx.set(plays.doc(), { game: "egypt", table: machine, kind: "spin", amount: -ccIn, nn: -nnIn, at });
+      tx.set(plays.doc(), { game: "egypt", table: machine, kind: bought ? "buy" : "spin", amount: -ccIn, nn: -nnIn, at });
       if (total > 0) tx.set(plays.doc(), { game: "egypt", table: machine, kind: "win", amount: ccBack, nn: nnBack, at });
       tx.set(dRef, { net: FieldValue.increment(r2(total - price)) }, { merge: true });
       return { spins: R.spins, board: R.spins[0], free: R.free, capped: R.capped, total, cost: price, nn, chips };
@@ -129,4 +139,5 @@ module.exports.playRound = playRound;
 module.exports.resolve = resolve;
 module.exports.deal = deal;
 module.exports.EGC = EGC;
+module.exports.BUY = BUY;
 module.exports.STAKES = STAKES;
