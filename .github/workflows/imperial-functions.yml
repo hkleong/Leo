@@ -26,9 +26,10 @@ jobs:
       - name: Shop upload key (optional secret SHOP_UPLOAD_KEY) for the shopUpload function
         env: { K: "${{ secrets.SHOP_UPLOAD_KEY }}" }
         run: printf 'SHOP_UPLOAD_KEY=%s\n' "$K" > vip/functions/.env
-      # v2.8.1: a function whose new revision hits the Cloud Run CPU quota keeps running its old code, yet the next deploy sees
-      # its new hash and skips it as unchanged. So every function is deployed with FUNCTIONS_DEPLOY_UNCHANGED=true (firebase-tools
-      # then deploys it even when the hash matches), and the ones that fail are deployed again, one at a time after a pause.
+      # v2.8.1: a function whose new revision hits the Cloud Run CPU quota keeps running its old code, yet a later deploy may
+      # call it unchanged and skip it. So every function is named with --only (firebase-tools never skips a function named
+      # that way), five at a time so fewer new revisions start together, and the ones that still fail are deployed again
+      # one at a time after a pause. A function removed from index.js is no longer deleted by this; delete it by hand.
       - name: Deploy
         working-directory: vip
         env: { GOOGLE_APPLICATION_CREDENTIALS: "${{ runner.temp }}/sa.json" }
@@ -36,15 +37,23 @@ jobs:
           set -o pipefail
           LOG="$RUNNER_TEMP/deploy.log"
           fb() { npx --yes firebase-tools@latest deploy --only "$1" --project imperialclub-53433 --non-interactive --force 2>&1 | tee -a "$LOG"; }
+          fns=$(grep -o '^exports\.[A-Za-z0-9_]*' functions/index.js | cut -d. -f2)
+          [ -n "$fns" ] || { echo "::error::no functions found in functions/index.js"; exit 1; }
           : > "$LOG"
-          FUNCTIONS_DEPLOY_UNCHANGED=true fb functions,firestore:rules && exit 0
+          fb firestore:rules || exit 1
+          ok=1; set -- $fns
+          while [ $# -gt 0 ]; do
+            g=""; for i in 1 2 3 4 5; do if [ $# -gt 0 ]; then g="$g,functions:$1"; shift; fi; done
+            fb "${g#,}" || ok=0
+          done
+          [ "$ok" = 1 ] && exit 0
           for round in 1 2 3; do
             failed=$(grep -o 'Failed to update function [A-Za-z0-9_]*' "$LOG" | awk '{print $5}' | sort -u)
             if [ -z "$failed" ]; then echo "::error::the deploy failed for a reason other than a function update"; exit 1; fi
             echo "Round $round, deploying again: $failed"
             sleep 90
             : > "$LOG"; ok=1
-            for f in $failed; do FUNCTIONS_DEPLOY_UNCHANGED=true fb "functions:$f" || ok=0; done
+            for f in $failed; do fb "functions:$f" || ok=0; done
             [ "$ok" = 1 ] && exit 0
           done
           echo "::error::some functions still failed to deploy"; exit 1
