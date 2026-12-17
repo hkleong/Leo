@@ -1404,6 +1404,10 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
 .ip-buy:disabled{ opacity: .45; }
 /* 天穹钟塔 / 赤曜神坛: the unlocked bar lies over the picture's foot, so the button sits just above it (still no room taken) */
 .czv .ip-buy{ margin-top: -71px; margin-bottom: 45px; }
+/* v2.8.2: the button sits under the machine's name, inside the title picture (it moves with the name; no room taken below) */
+.ip-buy.ip-hdbuy{ align-self: auto; height: 24px; margin: 6px 0 0 1%; pointer-events: auto; }
+.czv .ip-buy.ip-hdbuy{ margin: 5px 0 0; }
+#v-caishen .ip-buy.ip-hdbuy{ display: flex; width: max-content; margin: 2px auto 0; }
 .deco-storm{ --bulb: #7fc8ff; }
 .deco-storm .amb i{ bottom: auto; top: var(--y); width: 2px; height: calc(18px * var(--s)); background: linear-gradient(180deg, transparent, rgba(180,220,255,.7)); border-radius: 0; animation: rain var(--d) linear infinite; animation-delay: var(--l); }
 .btable.deco{ isolation: isolate; }
@@ -3841,7 +3845,7 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
       <div class="cabinet-crown tn-banner">
         <video class="tn-bvid" data-src="art/thor-banner.mp4" poster="art/thor-banner-v.webp" muted loop playsinline autoplay preload="auto" disablepictureinpicture aria-hidden="true"></video><span class="tn-bshade" aria-hidden="true"></span>
         <span class="tn-hero" aria-hidden="true"></span>
-        <div class="mg-title tn-head"><b>雷神之锤</b><span class="tn-rule" aria-hidden="true"></span><small class="tn-no" id="tnNo">1 号机</small><span class="note" id="tnMode">任意位置 8 个相同即中奖</span><button class="tn-buy" id="tnBuy" type="button"><svg class="tnb-zap" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1 4 14h6l-2 9 11-14h-6.5z"/></svg><small>买免费旋转</small><b id="tnBuyPrice">88</b><i class="tnb-spark s1" aria-hidden="true"></i><i class="tnb-spark s2" aria-hidden="true"></i></button></div>
+        <div class="mg-title tn-head"><b>雷神之锤</b><span class="tn-rule" aria-hidden="true"></span><span class="note" id="tnMode">任意位置 8 个相同即中奖</span><button class="tn-buy" id="tnBuy" type="button"><svg class="tnb-zap" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1 4 14h6l-2 9 11-14h-6.5z"/></svg><small>买免费旋转</small><b id="tnBuyPrice">88</b><i class="tnb-spark s1" aria-hidden="true"></i><i class="tnb-spark s2" aria-hidden="true"></i></button></div>
         <!-- v1.6.3: the running multiplier sits in the sapphire under the painting, the spin's win beside it -->
         <span class="tn-gem" id="tnGem" aria-hidden="true"><span class="tn-mult" id="tnMult" hidden><i>×</i><b>0</b></span></span><span class="tn-win" id="tnWinNow" aria-live="polite"></span>
       </div>
@@ -3906,13 +3910,12 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
   <section id="v-egypt" hidden>
     <div class="eg-app ip">
       <i class="ip-fr" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i>
-      <div class="eg-hero" aria-hidden="true">
-        <video class="eg-scenery eg-vid" src="art/egypt/hero.mp4" poster="art/egypt/hero-poster.webp" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
-        <span class="eg-sunbox"><i class="eg-sun"></i></span>
-        <span class="eg-shade"></span>
-        <div class="eg-heading"><h2 class="eg-title">埃及日蚀</h2><img class="eg-rule" src="art/egypt/title-underline.svg" alt="" draggable="false"><small class="eg-no" id="egNo">1 号机</small></div>
+      <div class="eg-hero">
+        <video aria-hidden="true" class="eg-scenery eg-vid" src="art/egypt/hero.mp4" poster="art/egypt/hero-poster.webp" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
+        <span aria-hidden="true" class="eg-sunbox"><i class="eg-sun"></i></span>
+        <span aria-hidden="true" class="eg-shade"></span>
+        <div class="eg-heading"><h2 class="eg-title">埃及日蚀</h2><img class="eg-rule" src="art/egypt/title-underline.svg" alt="" draggable="false"><button class="ip-buy ip-hdbuy" id="egBuy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1 4 14h6l-2 9 11-14h-6.5z"/></svg><small>买免费旋转</small><b>100</b></button></div>
       </div>
-      <button class="ip-buy" id="egBuy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1 4 14h6l-2 9 11-14h-6.5z"/></svg><small>买免费旋转</small><b>100</b></button>
       <i class="ip-gem ip-mid" aria-hidden="true"></i>
       <div class="eg-panel eg-boardwrap">
         <div class="eg-board" id="egBoard" role="img" aria-label="六列五行盘面"></div>
@@ -3960,12 +3963,11 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
   <section id="v-cyber" hidden>
     <div class="cy-app ip">
       <i class="ip-fr" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i>
-      <div class="cy-hero" aria-hidden="true">
-        <video class="cy-vid" src="art/cyber/hero.mp4" poster="art/cyber/hero-poster.webp" autoplay muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
-        <span class="cy-shade"></span>
-        <div class="cy-heading"><small class="cy-eyebrow">CYBER NIGHT CITY</small><h2 class="cy-title">赛博夜城</h2><img class="cy-rule" src="art/cyber/title-underline.svg" alt="" draggable="false"></div>
+      <div class="cy-hero">
+        <video aria-hidden="true" class="cy-vid" src="art/cyber/hero.mp4" poster="art/cyber/hero-poster.webp" autoplay muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
+        <span aria-hidden="true" class="cy-shade"></span>
+        <div class="cy-heading"><small class="cy-eyebrow">CYBER NIGHT CITY</small><h2 class="cy-title">赛博夜城</h2><img class="cy-rule" src="art/cyber/title-underline.svg" alt="" draggable="false"><button class="ip-buy ip-hdbuy" id="cyBuy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1 4 14h6l-2 9 11-14h-6.5z"/></svg><small>买锁定重转</small><b>100</b></button></div>
       </div>
-      <button class="ip-buy" id="cyBuy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1 4 14h6l-2 9 11-14h-6.5z"/></svg><small>买锁定重转</small><b>100</b></button>
       <i class="ip-gem ip-mid" aria-hidden="true"></i>
       <div class="cy-frame cy-boardwrap">
         <span class="cy-orn" aria-hidden="true"><img class="cy-oc cy-otl" src="art/cyber/ornamental-corner.svg" alt="" draggable="false"><img class="cy-oc cy-otr" src="art/cyber/ornamental-corner.svg" alt="" draggable="false"><img class="cy-oc cy-obl" src="art/cyber/ornamental-corner.svg" alt="" draggable="false"><img class="cy-oc cy-obr" src="art/cyber/ornamental-corner.svg" alt="" draggable="false"><img class="cy-ocr cy-ot" src="art/cyber/ornamental-crest.svg" alt="" draggable="false"><img class="cy-ocr cy-ob" src="art/cyber/ornamental-crest.svg" alt="" draggable="false"></span>
@@ -4015,12 +4017,11 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
   <section id="v-caishen" hidden>
     <div class="cx-app ip">
       <i class="ip-fr" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i>
-      <div class="cx-hero" aria-hidden="true">
-        <video class="cx-vid" src="art/caishen/hero.mp4" poster="art/caishen/hero-poster.webp" autoplay muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
-        <span class="cx-shade"></span>
-        <div class="cx-heading"><img class="cx-title" src="art/caishen/title.webp" alt="" draggable="false"><img class="cx-rule" src="art/caishen/title-underline.webp" alt="" draggable="false"></div>
+      <div class="cx-hero">
+        <video aria-hidden="true" class="cx-vid" src="art/caishen/hero.mp4" poster="art/caishen/hero-poster.webp" autoplay muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
+        <span aria-hidden="true" class="cx-shade"></span>
+        <div class="cx-heading"><img class="cx-title" src="art/caishen/title.webp" alt="" draggable="false"><img class="cx-rule" src="art/caishen/title-underline.webp" alt="" draggable="false"><button class="ip-buy ip-hdbuy" id="cxBuy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1 4 14h6l-2 9 11-14h-6.5z"/></svg><small>买免费旋转</small><b>100</b></button></div>
       </div>
-      <button class="ip-buy" id="cxBuy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1 4 14h6l-2 9 11-14h-6.5z"/></svg><small>买免费旋转</small><b>100</b></button>
       <i class="ip-gem ip-mid" aria-hidden="true"></i>
       <div class="cx-lvbar"><img class="cx-lv" id="cxLv" src="art/caishen/level-1.svg" alt="" draggable="false"></div>
       <div class="cx-frame cx-boardwrap">
@@ -4072,12 +4073,11 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
   <section id="v-sky" class="czv czsky" hidden>
     <div class="cz-app ip">
       <i class="ip-fr" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i>
-      <div class="cz-hero" aria-hidden="true">
-        <video class="cz-vid" src="art/sky/hero.mp4" poster="art/sky/hero-poster.webp" autoplay muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
-        <span class="cz-shade"></span>
-        <div class="cz-heading"><h2 class="cz-title">天穹钟塔</h2><img class="cz-rule" src="art/sky/title-underline.svg" alt="" draggable="false"></div>
+      <div class="cz-hero">
+        <video aria-hidden="true" class="cz-vid" src="art/sky/hero.mp4" poster="art/sky/hero-poster.webp" autoplay muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
+        <span aria-hidden="true" class="cz-shade"></span>
+        <div class="cz-heading"><h2 class="cz-title">天穹钟塔</h2><img class="cz-rule" src="art/sky/title-underline.svg" alt="" draggable="false"><button class="ip-buy ip-hdbuy cz-buy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1 4 14h6l-2 9 11-14h-6.5z"/></svg><small>买免费旋转</small><b>100</b></button></div>
       </div>
-      <button class="ip-buy cz-buy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1 4 14h6l-2 9 11-14h-6.5z"/></svg><small>买免费旋转</small><b>100</b></button>
       <div class="cz-prog"><span>已解锁 <b class="cz-n">0</b> / 6</span><span class="cz-fs"></span></div>
       <div class="cz-frame cz-boardwrap">
         <img class="cz-corner cz-c-tl" src="art/sky/frame-corner.svg" alt="" aria-hidden="true" draggable="false"><img class="cz-corner cz-c-tr" src="art/sky/frame-corner.svg" alt="" aria-hidden="true" draggable="false"><img class="cz-corner cz-c-bl" src="art/sky/frame-corner.svg" alt="" aria-hidden="true" draggable="false"><img class="cz-corner cz-c-br" src="art/sky/frame-corner.svg" alt="" aria-hidden="true" draggable="false"><div class="cz-doors" aria-hidden="true"></div>
@@ -4126,12 +4126,11 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
   <section id="v-crimson" class="czv czcrim" hidden>
     <div class="cz-app ip">
       <i class="ip-fr" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i>
-      <div class="cz-hero" aria-hidden="true">
-        <video class="cz-vid" src="art/crimson/hero.mp4" poster="art/crimson/hero-poster.webp" autoplay muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
-        <span class="cz-shade"></span>
-        <div class="cz-heading"><h2 class="cz-title">赤曜神坛</h2><small class="cz-sub">CRIMSON SOLSTICE</small><img class="cz-rule" src="art/crimson/underline.svg" alt="" draggable="false"></div>
+      <div class="cz-hero">
+        <video aria-hidden="true" class="cz-vid" src="art/crimson/hero.mp4" poster="art/crimson/hero-poster.webp" autoplay muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
+        <span aria-hidden="true" class="cz-shade"></span>
+        <div class="cz-heading"><h2 class="cz-title">赤曜神坛</h2><small class="cz-sub">CRIMSON SOLSTICE</small><img class="cz-rule" src="art/crimson/underline.svg" alt="" draggable="false"><button class="ip-buy ip-hdbuy cz-buy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1 4 14h6l-2 9 11-14h-6.5z"/></svg><small>买免费旋转</small><b>100</b></button></div>
       </div>
-      <button class="ip-buy cz-buy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1 4 14h6l-2 9 11-14h-6.5z"/></svg><small>买免费旋转</small><b>100</b></button>
       <div class="cz-prog"><span>已解锁 <b class="cz-n">0</b> / 6</span><span class="cz-fs"></span></div>
       <div class="cz-frame cz-boardwrap">
         <div class="cz-doors" aria-hidden="true"></div>
@@ -5329,7 +5328,7 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
   $("#drVer").addEventListener("click", () => drClose(() => { $("#verSheet").hidden = false; }));
   /* update check: an installed app (desktop or phone) may stay open for days and keep the copy it saved,
      so it asks the website now and then whether a newer build is out, and 检查更新 clears the saved copy and reloads */
-  const APP_BUILD = "0e7c5f5da646ce4e66";   // build_app.py writes the build's content hash here
+  const APP_BUILD = "0be1344d4546ce4e66";   // build_app.py writes the build's content hash here
   let updBusy = false, updLast = 0;
   async function updLatest() {
     // ?clock= goes past the service worker straight to the website; no-store past the browser cache
@@ -9719,7 +9718,6 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
     $("#tnSpeed").textContent = tn.speed + "×"; $("#tnSpeed").classList.toggle("fast", tn.speed > 1);
     $("#tnAnte").setAttribute("aria-pressed", String(tn.ante)); $("#tnAnte").disabled = busy;
     $("#tnBuy").disabled = busy || tn.ante; $("#tnBuyPrice").textContent = fmt(tnPrice());
-    $("#tnNo").textContent = EN ? `Machine ${tn.machine}` : tn.machine + " 号机";
     $("#tnSpin").classList.toggle("holdgo", !!tn.waitGo); if (tn.waitGo) { $("#tnSpin").disabled = false; $("#tnSpin").innerHTML = (EN ? `Go` : "开始") + "<small>" + tn.waitText + "</small>"; }
     tnBalRender();
   }
@@ -9846,11 +9844,11 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
   TN_MACHINES.forEach((m) => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "btile vip tntile"; b.dataset.m = m;
-    b.innerHTML = '<span class="bt-head"><b>' + (EN ? `Thor ${m}` : "雷神之锤 " + m) + '</b></span><span class="tnt-art"></span><span class="tnt-st">' + fmt(TN_STAKES[0]) + "–" + fmt(TN_STAKES[TN_STAKES.length - 1]) + "</span>";
+    b.innerHTML = '<span class="bt-head"><b>' + (EN ? `Thor` : "雷神之锤") + '</b></span><span class="tnt-art"></span><span class="tnt-st">' + fmt(TN_STAKES[0]) + "–" + fmt(TN_STAKES[TN_STAKES.length - 1]) + "</span>";
     b.addEventListener("click", () => {
       if (!vipReady()) return;
       if (m !== tn.machine) {
-        if (tn.spinning) toast(EN ? `Machine ${tn.machine} is still spinning` : tn.machine + " 号机这局还没转完");
+        if (tn.spinning) toast(EN ? `The other machine is still spinning` : "另一台这局还没转完");
         else { tnKeep(); tnUse(m); }
       }
       go("thor");
@@ -10172,7 +10170,6 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
     ab.innerHTML = eg.auto > 0 ? (EN ? `Stop` : "停止") + (eg.auto === Infinity ? "" : "<small>" + (EN ? `${eg.auto} left` : "剩 " + eg.auto) + "</small>") : (EN ? `Auto` : "自动");
     ab.disabled = !eg.auto && eg.spinning;
     $("#egSpeed").textContent = eg.speed + "×"; $("#egSpeed").classList.toggle("on", eg.speed > 1);
-    $("#egNo").textContent = EN ? `Machine ${eg.machine}` : eg.machine + " 号机";
   }
   // bet: − / + and a list of all stakes
   (() => {
@@ -10324,11 +10321,11 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
   EG_MACHINES.forEach((m) => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "btile vip tntile egtile"; b.dataset.eg = m;
-    b.innerHTML = '<span class="bt-head"><b>' + (EN ? `Egypt Eclipse ${m}` : "埃及日蚀 " + m) + '</b></span><span class="tnt-art"></span><span class="tnt-st">' + fmt(EG_STAKES[0]) + "–" + fmt(EG_STAKES[EG_STAKES.length - 1]) + "</span>";
+    b.innerHTML = '<span class="bt-head"><b>' + (EN ? `Egypt Eclipse` : "埃及日蚀") + '</b></span><span class="tnt-art"></span><span class="tnt-st">' + fmt(EG_STAKES[0]) + "–" + fmt(EG_STAKES[EG_STAKES.length - 1]) + "</span>";
     b.addEventListener("click", () => {
       if (!vipReady()) return;
       if (m !== eg.machine) {
-        if (eg.spinning) toast(EN ? `Machine ${eg.machine} is still spinning` : eg.machine + " 号机这局还没转完");
+        if (eg.spinning) toast(EN ? `The other machine is still spinning` : "另一台这局还没转完");
         else { egKeep(); egUse(m); try { localStorage.setItem("ic-eg-machine", m); } catch (e) {} }
       }
       go("egypt");
