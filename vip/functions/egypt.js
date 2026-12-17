@@ -35,8 +35,8 @@ const MACHINES = ["1", "2", "3"];
 const MAX_WIN = 350, HARD_WIN = 400;
 const r2 = (x) => Math.round(x * 100) / 100;
 
-// v2.8.1: buying free spins costs BUY× the bet; the bought paid spin holds TRIG scarabs and its free spins deal from
-// BW (in place of W and S), set by simulation so a bought round returns a little less than a normal spin
+// v2.8.1: buying free spins costs BUY.COST× the bet; the bought paid spin holds EGC.TRIG scarabs and its free spins deal
+// from BUY.W and BUY.S (no new scarabs), set by simulation so a bought round returns less than a normal spin (~75%)
 const BUY = { COST: 100, W: { E: 55, A: 75, R: 99, O: 115, M: 125 }, S: 0 };
 // rnd(n) gives an integer in [0, n). w = the weights (EGC, or BUY in a bought round's free spins); force = scarabs the
 // board must hold at least (a bought paid spin): missing ones go on random cells of columns 2–5
