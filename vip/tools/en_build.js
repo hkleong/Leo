@@ -3,6 +3,7 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+  "老虎机的「买免费旋转」按钮移到名字下方；大厅和机器里不再显示「几号机」": "The slots' Buy free spins button now sits under the name; the lobby and the machines no longer show machine numbers",
   "所有老虎机都可以买免费旋转：花 100 倍每局金额，和雷神之锤一样": "Every slot machine can now buy its free spins: 100 × the bet, like Thor",
   "买锁定重转": "Buy respins",
   "买免费旋转：花 100 倍每局金额，直接触发 6 次免费旋转（保证出现 3 只圣甲虫）；买到的免费旋转里不会再出现新的圣甲虫，已经变成百搭的列照样整轮保留。": "Buy free spins: pay 100 × the bet to go straight to 6 free spins (3 scarabs guaranteed). No new scarabs land in bought free spins; the wild columns still stay for the whole round.",
