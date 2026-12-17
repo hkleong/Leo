@@ -1402,14 +1402,32 @@ button.bj-spot:hover { background: rgba(242,210,122,.12); }
 .ip-buy svg{ width: 12px; height: 12px; flex: none; fill: #fff3b0; filter: drop-shadow(0 0 3px #ffd34a); }
 .ip-buy:active{ transform: scale(.94); }
 .ip-buy:disabled{ opacity: .45; }
-/* 天穹钟塔 / 赤曜神坛: the unlocked bar lies over the picture's foot, so the button sits just above it (still no room taken) */
-.czv .ip-buy{ margin-top: -71px; margin-bottom: 45px; }
-/* v2.8.2: the button sits under the machine's name, inside the title picture (it moves with the name; no room taken below) */
-.ip-buy.ip-hdbuy{ align-self: auto; height: 24px; margin: 6px 0 0 1%; pointer-events: auto; }
-.czv .ip-buy.ip-hdbuy{ margin: 5px 0 0; }
-/* 天穹钟塔 / 赤曜神坛: the unlocked bar lies over the picture's foot, so the name and the button stand just above it */
-.czv .cz-hero .cz-heading{ top: auto; bottom: calc(clamp(26px, 7.4cqw, 34px) + 10px); transform: none; }
-#v-caishen .ip-buy.ip-hdbuy{ display: flex; width: max-content; margin: 2px auto 0; }
+/* v2.8.3 (Leo, 2026-12-17: 免费按钮放在下面和其他按钮一起): the buy button sits in the control panel under 赢取, the same
+   height as the other keys; 自动 and the speed key share the row under 下注. The title pictures carry only the name again. */
+.ip .ip-keys{ display: grid; grid-template-columns: 1fr 1fr; gap: 5px; min-width: 0; }
+.ip .ip-keys > *{ min-width: 0; }
+.ip .ip-keys .eg-key, .ip .ip-keys .cy-key, .ip .ip-keys .cx-key, .ip .ip-keys .cz-key{ width: 100%; }
+.ip-buy.ip-ctlbuy{ align-self: auto; justify-self: stretch; justify-content: center; width: 100%; min-width: 0; height: clamp(27px, 7.2cqw, 32px); margin: 0; padding: 0 6px; gap: 4px; overflow: hidden; white-space: nowrap; }
+.ip-buy.ip-ctlbuy:not(:disabled){ animation: tnbGlow 1.4s ease-in-out infinite alternate; }
+.ip-ctlbuy small{ font-size: clamp(10px, 2.9cqw, 12px); letter-spacing: .02em; }
+.ip-ctlbuy b{ font-size: clamp(11px, 3.3cqw, 14px); }
+@media (max-width: 400px) { .ip-ctlbuy svg{ display: none; } }
+@media (prefers-reduced-motion: reduce) { .ip-buy.ip-ctlbuy:not(:disabled){ animation: none; } }
+/* v2.8.3 round 3 (Leo: 按钮和老虎机融合一下，现在都是红色不好看): each machine's free-spin key takes that machine's colours
+   (the spin button's and the frame's), still lit and glowing so it reads as a button; the label drops 买 */
+@keyframes ipbGlow { from { box-shadow: inset 0 1px 0 #ffffff40, 0 0 0 1px #0009, 0 0 4px var(--bbs), 0 2px 6px #000a; } to { box-shadow: inset 0 1px 0 #ffffff66, 0 0 0 1px #0009, 0 0 11px var(--bbg), 0 0 22px var(--bbs), 0 2px 6px #000a; } }
+.ip-buy.ip-ctlbuy{ --bbg: rgba(255,205,80,.9); --bbs: rgba(255,190,60,.35); }
+.ip-buy.ip-ctlbuy:not(:disabled){ animation-name: ipbGlow; }
+#v-egypt .ip-buy.ip-ctlbuy{ border-color: #e9c26a; background: linear-gradient(180deg, #2e4f96, #152a5e 55%, #0b1738); color: #ffe08a; --bbg: rgba(255,208,100,.85); --bbs: rgba(90,140,255,.45); }
+#v-cyber .ip-buy.ip-ctlbuy{ border-color: #5ff4ff; background: linear-gradient(180deg, #5a1f8e, #2a0b4c 55%, #14062a); color: #e9fbff; --bbg: rgba(80,240,255,.85); --bbs: rgba(220,70,255,.5); }
+#v-cyber .ip-buy.ip-ctlbuy small{ text-shadow: 0 0 6px #c04dff; }
+#v-cyber .ip-buy.ip-ctlbuy b{ color: #b8fbff; text-shadow: 0 0 6px #35e4ff; }
+#v-caishen .ip-buy.ip-ctlbuy{ border-color: #fff0b8; background: linear-gradient(180deg, #ffe9a6, #e6b24c 50%, #a8701a); color: #7a0e10; --bbg: rgba(255,215,110,.9); --bbs: rgba(220,60,40,.45); }
+#v-caishen .ip-buy.ip-ctlbuy small{ text-shadow: 0 1px 0 #fff3c8; }
+#v-caishen .ip-buy.ip-ctlbuy b{ color: #8a0c10; text-shadow: 0 1px 0 #fff3c8; }
+#v-caishen .ip-buy.ip-ctlbuy svg{ fill: #b0141a; filter: none; }
+.czsky .ip-buy.ip-ctlbuy{ border-color: #e8c37a; background: linear-gradient(180deg, #9a6a34, #5c3a18 55%, #2e1c0c); color: #ffe7b0; --bbg: rgba(255,205,120,.85); --bbs: rgba(90,200,190,.35); }
+.czcrim .ip-buy.ip-ctlbuy{ border: 1.5px solid #ffd77a; background: linear-gradient(180deg, #c2471e, #7a1c0c 52%, #3a0806); color: #ffe7a8; --bbg: rgba(255,200,90,.9); --bbs: rgba(255,110,40,.55); }
 .deco-storm{ --bulb: #7fc8ff; }
 .deco-storm .amb i{ bottom: auto; top: var(--y); width: 2px; height: calc(18px * var(--s)); background: linear-gradient(180deg, transparent, rgba(180,220,255,.7)); border-radius: 0; animation: rain var(--d) linear infinite; animation-delay: var(--l); }
 .btable.deco{ isolation: isolate; }
@@ -1902,6 +1920,34 @@ html[lang="en"] #v-thor .cabinet .tn-banner .mg-title > b { aspect-ratio: 1000 /
 @media (prefers-reduced-motion: reduce) { #v-thor .tn-gem.flash, #v-thor .tn-gem.flash::after { animation: none; } }
 @media (max-width: 340px) { html.on-thor .homebtn { padding: 7px 10px; } }
 @media (max-height: 640px) { #v-thor .tn-key { font-size: 14px; } }
+/* v2.8.3 (Leo, 2026-12-17: 免费按钮放在下面和其他按钮一起): 买免费旋转 is a key in the panel beside 加注 (label over price, like
+   加注 ×1.25) and keeps its glow, light sweep and sparks; 自动 and the speed key share the left row */
+#v-thor .tn-deck .tn-key.tn-buy { position: relative; isolation: isolate; display: grid; place-content: center; justify-items: center; gap: 1px; margin: 0; padding: 0 2px; overflow: visible;
+  border: 1.5px solid #e0b955; border-image: none; border-radius: 12px; color: #ffe08a; text-shadow: 0 1px 2px #000a; font-size: 14px;
+  background: linear-gradient(105deg, transparent 30%, rgba(255,250,215,.9) 50%, transparent 70%) -160% 0 / 55% 100% no-repeat, linear-gradient(180deg, #c0222f, #6a0c14 60%, #3e060b);
+  animation: tnbSweep 2.8s ease-in-out infinite, tnbGlow 1.4s ease-in-out infinite alternate; }
+#v-thor .tn-deck .tn-buy small { font-size: 10px; font-weight: 700; letter-spacing: .02em; opacity: 1; }
+#v-thor .tn-deck .tn-buy b { font: 700 14px/1.1 var(--mono); color: #fff6c8; text-shadow: 0 0 6px #ffcf4a; }
+#v-thor .tn-deck .tn-buy .tnb-zap { position: absolute; left: 4px; top: 4px; width: 10px; height: 10px; }
+#v-thor .tn-deck .tn-buy:active { transform: scale(.94); }
+#v-thor .tn-deck .tn-buy:disabled { opacity: .4; animation: none; box-shadow: inset 0 1px 0 #ffffff30, 0 0 0 1px #4a2a04; }
+@media (prefers-reduced-motion: reduce) { #v-thor .tn-deck .tn-buy { animation: none; } }
+/* v2.8.3 round 2 (as on the other five machines): 买免费旋转 is a long bar right under 赢取, its words on one line; 加注 joins 自动 and 1× on the left */
+#v-thor .tn-spinwrap { padding: 0 8px; }
+#v-thor .tn-deck .tn-keys.l { grid-template-columns: 1.15fr .8fr 1.15fr; gap: 4px; }
+#v-thor .tn-deck .tn-keys .tn-key { white-space: nowrap; letter-spacing: 0; font-size: 13px; padding: 0 1px; }
+#v-thor .tn-deck .tn-keys.r { grid-template-columns: 1fr; justify-items: center; }
+#v-thor .tn-deck .tn-keys.r .tn-key.tn-buy { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; max-width: 150px; height: 34px; padding: 0 6px; border-radius: 999px; }
+#v-thor .tn-deck .tn-buy small { font-size: 11px; letter-spacing: 0; }
+#v-thor .tn-deck .tn-buy b { font-size: 14px; line-height: 1; }
+#v-thor .tn-deck .tn-buy .tnb-zap { position: static; flex: none; width: 11px; height: 11px; }
+@media (max-width: 400px) { #v-thor .tn-deck .tn-buy .tnb-zap { display: none; } }
+@media (max-width: 360px) { #v-thor .tn-deck .tn-keys .tn-key { font-size: 12px; } #v-thor .tn-deck .tn-buy small { font-size: 10px; } }
+#v-thor .tn-deck .tn-key.tn-buy { --bbg: rgba(255,214,110,.85); --bbs: rgba(74,168,255,.55); border-color: #f0cf72; color: #ffe08a;
+  background: linear-gradient(105deg, transparent 30%, rgba(255,250,215,.75) 50%, transparent 70%) -160% 0 / 55% 100% no-repeat, linear-gradient(180deg, #3a6cc4, #1a3a80 55%, #0c1f4e);
+  animation: tnbSweep 2.8s ease-in-out infinite, ipbGlow 1.4s ease-in-out infinite alternate; }
+#v-thor .tn-deck .tn-key.tn-buy:disabled { animation: none; }
+@media (prefers-reduced-motion: reduce) { #v-thor .tn-deck .tn-key.tn-buy { animation: none; } }
 /* v1.7.1: no dark lines across the reels; the column dividers are sunk in, a soft blue edge on their left, each cell keeps its own blue glow */
 #v-thor .cabinet .tboard { background: linear-gradient(90deg, #050b1c 0 2px, rgba(0,0,0,.3) 2px, transparent 5px, transparent calc(100% - 4px), rgba(80,115,180,.22) calc(100% - 2px), rgba(95,134,200,.5) calc(100% - 1px)) 0 0 / calc(100% / 6) 100%, radial-gradient(ellipse at 50% 35%, #1d3364, #0d1a3a 75%) 0 0 / calc(100% / 6) 20%, #050b1c; background-clip: padding-box; background-origin: padding-box; }
 /* v1.6.16: the painting above the reels moves — a 1542×720 storm clip that loops without a seam; the still is its first frame */
@@ -3545,7 +3591,7 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
   </section>
   <div class="sheet" id="verSheet" hidden><div class="sheet-in" role="dialog" aria-label="更新记录">
     <div class="sheet-head"><h3>更新记录</h3><button class="iconbtn" type="button" data-close aria-label="关闭">×</button></div>
-    <ol class="vlist" id="vipVlist" hidden><li><b>v2.8.2</b><span>老虎机的「买免费旋转」按钮移到名字下方；大厅和机器里不再显示「几号机」</span></li><li><b>v2.8.1</b><span>所有老虎机都可以买免费旋转：花 100 倍每局金额，和雷神之锤一样</span></li><li><b>v2.8.0</b><span>可以用用户名（昵称）或邮箱加密码登录；账号页可以修改密码；昵称不能和别人重复</span></li><li><b>v2.7.5</b><span>拿掉雷神之锤 2 号机</span></li><li><b>v2.7.4</b><span>MP 改成每累积下注 50 得 1 MP，从这个版本以后的下注开始算；以前已经得到的 MP 不变</span></li><li><b>v2.7.3</b><span>财神临门：财神发光时那一列会抖动</span></li><li><b>v2.7.2</b><span>财神临门：中奖线只连到中奖的格子；财神整列移进来前先发光 1.5 秒</span></li><li><b>v2.7.1</b><span>商场用 CC 买东西算进报表的输赢（算输），从这个版本以后的购买开始算；用 MP 买的不算</span></li><li><b>v2.7.0</b> <i class="vmaj">新游戏</i><span>新增老虎机：财神临门（5×4、40 条线，财神百搭占满一整列并带倍数，3 个「财神到」送免费旋转，免费旋转里百搭可升到第 3 级），每局 0.4–5，有加载画面和大奖动画；顶替雷神之锤 3 号机</span></li><li><b>v2.6.0</b><span>埃及日蚀、赛博夜城、天穹钟塔、赤曜神坛改成和雷神之锤一样的一体式机身：名字画面、转轮和按钮在同一个大边框里，每台用自己的边框、徽饰和配色；转轮放大；天穹钟塔、赤曜神坛顶部的门单独一排；赤曜神坛换上新的大奖动画</span></li><li><b>v2.5.1</b><span>天穹钟塔、赤曜神坛：「已解锁」叠在名字画面下沿，去掉下面的提示文字；转轮在手机上放大；赤曜神坛边框重做</span></li><li><b>v2.5.0</b> <i class="vmaj">新游戏</i><span>新增两台老虎机：天穹钟塔和赤曜神坛，并排放在大厅（6×5 加顶部六扇门，同一图案够数量就消除掉落，连续消除逐扇开门，倍数和免费旋转），每局 0.4–5，有加载画面和大奖动画；天穹钟塔顶替埃及日蚀 2 号机</span></li><li><b>v2.4.1</b><span>赛博夜城：去掉转轮右下角多出来的圈和中间的错位；顶部画面和大奖动画在手机上正常播放，大奖动画最后一帧留到结束</span></li><li><b>v2.4.0</b> <i class="vmaj">新游戏</i><span>新增老虎机：赛博夜城（5×3，中间横线 3 连以上中奖，6 颗以上能量核心锁定重转，整行锁满另有奖金），每局 0.4–5，有加载画面和大奖动画；顶替埃及日蚀 3 号机，现在埃及日蚀有 2 台</span></li><li><b>v2.3.6</b><span>埃及日蚀赢钱时黑日发光的效果回来了</span></li><li><b>v2.3.5</b><span>埃及日蚀机器顶部换成会动的神庙日蚀画面</span></li><li><b>v2.3.4</b><span>埃及日蚀大奖画面换上阿努比斯动画：日蚀光环亮起，他张开双手</span></li><li><b>v2.3.3</b><span>进入埃及日蚀时加入加载画面；转轮转动时图案不再模糊</span></li><li><b>v2.3.2</b><span>埃及日蚀新增免费旋转：一局 3 只以上圣甲虫送 6 次，百搭列整轮保留；差一只圣甲虫时后面的转轮放慢发光；几条线中奖时一条一条亮出并显示各赢多少；新的埃及大奖画面</span></li><li><b>v2.3.1</b><span>埃及日蚀转轮会真的转动，一列一列从左到右停下</span></li><li><b>v2.3.0</b> <i class="vmaj">新游戏</i><span>新增老虎机：3 台埃及日蚀（6×5、7 条线，圣甲虫展开整列日蚀百搭），每局 0.4–5；每局由服务器开奖，下注同样先用 NN</span></li><li><b>v2.2.1</b></li><li><b>v2.2.0</b></li><li><b>v2.1.24</b></li><li><b>v2.1.23</b></li><li><b>v2.1.22</b></li><li><b>v2.1.21</b></li><li><b>v2.1.20</b></li><li><b>v2.1.19</b></li><li><b>v2.1.18</b></li><li><b>v2.1.17</b></li><li><b>v2.1.16</b><span>小幅改进</span></li><li><b>v2.1.15</b><span>关闭充值和提款</span></li><li><b>v2.1.14</b><span>提款金额可以有小数（最多两位，例如 100.50），「全部」也会连小数一起提</span></li><li><b>v2.1.13</b><span>点充值自定义金额、提款金额等输入框时，页面不再自动放大</span></li><li><b>v2.1.12</b><span>21点：庄家的牌全部发完、结果出来以后，余额才增加、才提示赢了多少（下注扣的筹码还是马上扣）</span></li><li><b>v2.1.11</b><span>再修手机主屏幕 App 底部被一截黑色挡住的问题：打开后画面会延伸到屏幕最底部</span></li><li><b>v2.1.10</b><span>修复了21点有时按了按钮画面不动的问题：按下后马上显示新的牌；网络不稳或 App 从后台回来时，牌桌也会自动跟上</span></li><li><b>v2.1.9</b><span>修复了手机主屏幕 App 里大厅下方被一截黑色挡住的问题（页面仍然不能放大）</span></li><li><b>v2.1.8</b><span>21点改成 6 张桌子，都是 5–200，每张 3 个位置；坐了几个位置，下面就并排显示几个位置的牌和下注，点一下切换；新开关「所有位置同时下注」（默认打开）：下一注，自己的每个位置都下一样的金额；大厅右上角的限额不再用牌子，直接印上「最低–最高」，颜色跟限额等级</span></li><li><b>v2.1.7</b><span>页面不能再用两指或双击放大；21点一个人最多可以坐 3 个位置：点空位再坐一个，点自己的位置切换要下注的那一个，轮到哪个位置就打哪个，赢输合起来显示</span></li><li><b>v2.1.6</b><span>修复了 iPhone 主屏幕 App 里老虎机、21点等页面底部被挡住的问题；雷神之锤小幅改进</span></li><li><b>v2.1.5</b><span>新的牌背；百家乐、龙虎改成直接在 Imperial Club 牌桌上发牌：不再有荷官、牌靴和收牌盒，牌滑到桌上的牌位后柔软地翻开；路单一直显示，不再翻转；最低限额印在桌面左上角，颜色跟着限额等级；中奖播报放在牌桌右下角，一次最多 4 位；版面重新排过；小幅改进</span></li><li><b>v2.1.4</b><span>手机主屏幕 App 里大厅一直显示到屏幕最底部；顶部的 Imperial Club 名字完整显示</span></li><li><b>v2.1.3</b><span>顶部的 Imperial Club 名字不再被余额挡住；手机主屏幕 App 里大厅下方不再空一截，显示到屏幕底部</span></li><li><b>v2.1.2</b><span>扑克牌背面换成黑金 Imperial Club 新设计；百家乐、龙虎的「最后一局」切牌卡也换上新设计</span></li><li><b>v2.1.1</b><span>小幅改进</span></li><li><b>v2.1.0</b><span>管理员的收件箱按玩家列出留言，每个玩家一个对话框，可以直接在里面回复；新留言进来时弹出提示并响铃，收件箱显示红点</span></li><li><b>v2.0.17</b><span>手机主屏幕 App 里，菜单、收件箱、账号、管理、商场等页面的最上面往下移，不再被时间和信号栏挡住</span></li><li><b>v2.0.16</b><span>「联系管理员」改成收件箱里单独的对话页面，像聊天一样看你的留言和管理员的回复</span></li><li><b>v2.0.15</b><span>21点改成 2 张桌子，都是 5–200；大厅的桌子右上角也显示最低限额</span></li><li><b>v2.0.14</b><span>小幅改进</span></li><li><b>v2.0.13</b><span>收件箱可以直接留言给管理员，管理员会回复到收件箱；管理页新增「留言」分页；大厅的游戏分页可以用手指滑动选择，也可以在桌子列表上左右滑动切换；充值页普通配套也放上 1000 NN；打开 app 时的加载文字改成「正在加载…」</span></li><li><b>v2.0.12</b><span>百家乐 1–6 桌、龙虎 1–2 桌改成 5–200，百家乐 7–8 桌、龙虎 3–4 桌改成 10–500，每局合计最多下注 1,000；21点增加到 4 张桌子（1–2 桌 5–200，3–4 桌 10–500）；百家乐、龙虎开牌后马上可以下一局下注，不再卡住等收牌</span></li><li><b>v2.0.11</b><span>新增 2000 NN 配套（送 3%）；充值页分成推荐配套和普通配套，普通配套一排三个；可以自定义充值金额，同样送 3%</span></li><li><b>v2.0.10</b><span>充值配套格子统一大小，1000 NN 放在最上面并标上「推荐」</span></li><li><b>v2.0.9</b><span>打开 app 时等大厅路单都出来才进入；百家乐、龙虎、21点的加载画面改成和老虎机一样的样式</span></li><li><b>v2.0.8</b><span>新增充值配套 1000 NN，送 5%；百家乐、龙虎、21点换上新的加载画面，进桌时等路单出来才进入</span></li><li><b>v2.0.7</b><span>账号、管理、代理、收件箱、商场页面统一成玻璃风格；账号页重新排版，充值和提款并排；管理页分页按钮固定大小</span></li><li><b>v2.0.6</b><span>「增加筹码」改名「充值」，充值页面拿掉订单记录；新增提款：填要提的 CC 和 TNG 电话号码，发给管理员处理；管理页新增提款分页</span></li><li><b>v2.0.5</b><span>管理员可开启手机通知，app 关着也会收到新订单提醒；管理页订单默认折叠，点开看详情</span></li><li><b>v2.0.4</b><span>充值改成选配套：50 / 100 / 200 / 500 NN，每个都送 3%；付款后上传截图发送订单，管理员收到通知马上处理</span></li><li><b>v2.0.3</b><span>大厅顶部加上 Imperial Club 名字和图标</span></li><li><b>v2.0.2</b><span>百家乐、龙虎也加入加载画面</span></li><li><b>v2.0.1</b><span>进入 21点时加入加载画面；牌桌倒数改成平滑走动；菜单新增「检查更新」，有新版本时顶部会提示；多人同时玩老虎机更顺畅</span></li><li><b>v2.0.0</b> <i class="vmaj">大改版</i><span>全新现代玻璃风格：大厅、牌桌、加载画面统一换新；水晶筹码；毛玻璃下注区，赢的一格有金色光圈，停止下注时下注区变暗</span></li><li><b>v1.7.8</b><span>每次进入老虎机都有约 1.5 秒的加载画面；大小老虎改成橘色</span></li><li><b>v1.7.7</b><span>龙虎中间的「和 / 同花和」恢复原来的样子，「同花和 50:1」不再被切掉</span></li><li><b>v1.7.6</b><span>下注区改成毛玻璃；赢的下注格有金色光圈；龙虎恢复红龙金虎</span></li><li><b>v1.7.5</b><span>加载画面和牌桌也换成玻璃风格；停止下注时下注区会暗下去</span></li><li><b>v1.7.4</b><span>全新水晶筹码</span></li><li><b>v1.7.3</b><span>限额标签和新的圆角边框对齐</span></li><li><b>v1.7.2</b><span>加载出错时只留「重试」按钮</span></li><li><b>v1.7.1</b><span>老虎机转轮里去掉了横线</span></li><li><b>v1.7.0</b><span>全新现代玻璃风格（老虎机保持原样）；在大厅时不再显示「大厅」按钮</span></li><li><b>v1.6.17</b><span>三架雷神之锤各自记住自己的盘面、下注和赢取</span></li><li><b>v1.6.16</b><span>老虎机上方的雷神插画会动了（高清）</span></li><li><b>v1.6.15</b><span>「买免费旋转」按钮加了闪光特效</span></li><li><b>v1.6.14</b><span>进老虎机时加了雷神加载画面</span></li><li><b>v1.6.13</b><span>老虎机第一次旋转不用再等</span></li><li><b>v1.6.12</b><span>大厅游戏分页按钮移到广告下面</span></li><li><b>v1.6.11</b><span>雷神之锤大奖动画更清晰</span></li><li><b>v1.6.10</b><span>小幅改进</span></li><li><b>v1.6.9</b><span>雷神之锤大奖换上新的雷神动画</span></li><li><b>v1.6.8</b><span>老虎机在 iPhone 主屏幕 App 里也能一个画面放得下</span></li><li><b>v1.6.7</b><span>小幅改进</span></li><li><b>v1.6.6</b><span>小幅改进</span></li><li><b>v1.6.5</b><span>新增加载画面</span></li><li><b>v1.6.4</b><span>雷神之锤画面改进</span></li><li><b>v1.6.3</b><span>雷神之锤画面改进</span></li><li><b>v1.6.2</b><span>小幅改进</span></li><li><b>v1.6.1</b><span>雷神之锤新画面</span></li><li><b>v1.6.0</b><span>雷神之锤改成金银边框新风格：大标题、雷暴背景、格子转轮、金色旋转大圆钮；换上新的宝石和闪电图案；「买免费旋转」移到标题下方</span></li><li><b>v1.5.4</b><span>雷神之锤换上全新的符号图案（雷神之锤、护手、雷神之冠、闪电、五种宝石、雷电盾徽、雷球）；拿掉转轮下方的说明行，规则按钮融进画面右上角</span></li><li><b>v1.5.3</b><span>老虎机按钮移进机身里：上排显示余额、每局、赢，下排按钮，旋转大圆钮放在最下面正中间；每局的 − / + 改小；雷神画面放大</span></li><li><b>v1.5.2</b><span>21点加入投降：庄家确认没有 Blackjack 后，前两张牌时可以投降，退回一半下注（分牌后不能投降）</span></li><li><b>v1.5.1</b> <i class="vmaj">新游戏</i><span>新增老虎机：3 台雷神之锤（6×5 连环消除、雷球倍数、免费旋转、加注、买免费旋转），每局 0.5–20；每局由服务器开奖，下注同样先用 NN</span></li><li><b>v1.5.0</b> <i class="vmaj">新游戏</i><span>新增 21点（Blackjack）：1 张桌子，最多 5 位玩家同桌，牌桌是倾斜的立体桌面；服务器统一发牌和结算，Blackjack 赔 3 比 2，庄家 17 点停牌，可加倍、分牌；下注同样先用 NN</span></li><li><b>v1.4.9</b><span>大厅广告可以选「中英都播 / 只播中文 / 只播英文」；英文版改成直接内建（English 是单独打包好的页面，不再边显示边翻译，句子更通顺、切换更快）；打开更快：删掉用不到的旧游戏，页面小了一半，加载时显示 IMPERIAL CLUB 画面；抽佣 / 免佣改成按钮列左边的小开关（5% / ❌，点一下切换），筹码移到正中间；可以在菜单切换中文 / English；确认订单和找玩家加筹码时可以选赠送多少 %，按数量自动算成 NN，赠送的部分不算进盈亏；更新记录只有管理员看得到；大厅改版：左上方切换百家乐 / 龙虎，上方是 16:9 广告位；「重复」和「加倍」合成一个按钮（没下注时重复上局，有下注时加倍）；下注自动先用 NN；长按注码可以整堆拖到另一边；百家乐可选抽佣 / 免佣；百家乐 7、8 桌改成 5–500；免佣时龙宝换成大小老虎；新增收件箱；管理页可选日期看报表、设定每日本钱上限、发消息、设代理；代理可以邀请玩家成为下线（玩家同意后）并查看下线的盈亏、充值、退款</span></li><li><b>v1.4.8</b><span>VIP 大厅分成百家乐和龙虎两个页面，在大厅上方切换</span></li><li><b>v1.4.7</b><span>管理页写明是每日上限</span></li><li><b>v1.4.6</b><span>管理页的盈利数字改成绿色</span></li><li><b>v1.4.5</b><span>VIP 今日合计和累计输赢把 NN 也算进去，和报表一致</span></li><li><b>v1.4.4</b><span>商城商品可以一次放多张照片和视频，买了以后左右切换</span></li><li><b>v1.4.3</b><span>开牌后在荷官画面左下角播报这一局的赢家</span></li><li><b>v1.4.2</b><span>取消顶栏「＋」免费领 1,000 CC，「＋」改回打开增加筹码</span></li><li><b>v1.4.1</b><span>VIP 牌桌改由服务器统一开牌，开牌前 3.5 秒停止下注</span></li><li><b>v1.4.0</b><span>顶栏「＋」可以免费领 1,000 CC</span></li><li><b>v1.3.5</b><span>开牌更顺畅</span></li><li><b>v1.3.4</b><span>下注默认使用 NN，可以在牌桌下方切换成 CC</span></li><li><b>v1.3.3</b><span>小幅改进</span></li><li><b>v1.3.2</b><span>小幅改进</span></li><li><b>v1.3.1</b><span>小幅改进</span></li><li><b>v1.3.0</b> <i class="vmaj">大改版</i><span>新增蓝色 NN 筹码和 MP 积分：牌桌下方可以切换用 CC 或 NN 下注，NN 赢的钱会变成 CC；每累积下注 50 得 10 MP；商场可以用 MP 购买</span></li><li><b>v1.2.0</b> <i class="vmaj">大改版</i><span>百家乐增加到 8 桌、龙虎 4 桌，桌号改用数字；iPad 横屏、竖屏版面</span></li><li><b>v1.1.2</b><span>小幅改进</span></li><li><b>v1.1.1</b><span>小幅改进</span></li><li><b>v1.1.0</b> <i class="vmaj">大改版</i><span>修复了安全漏洞</span></li><li><b>v1.0.4</b><span>「增加筹码」可以一键保存二维码到相册，同一台手机也能付款</span></li><li><b>v1.0.3</b><span>管理页「找玩家」一定列出全部账号，不会漏人；换新的付款二维码</span></li><li><b>v1.0.2</b><span>提交订单后可以一键用 WhatsApp 通知管理员；右上角的「登录」文字也能点</span></li><li><b>v1.0.1</b><span>管理页一打开就列出全部玩家（两列、可筛选）；加 / 扣筹码用按钮切换，支持小数</span></li><li><b>v1.0.0</b> <i class="vmaj">首版</i><span>Imperial Club：VIP 百家乐 4 桌、龙虎 2 桌（荷官 8–13 号），只用筹码游玩，可多桌同时下注；账号、扫码充值与订单、商场、管理员面板</span></li></ol>
+    <ol class="vlist" id="vipVlist" hidden><li><b>v2.8.3</b><span>老虎机的「免费旋转」按钮移到下方按钮栏，和旋转、自动等按钮放在一起，颜色配合每台机器；「自动」和速度按钮并排</span></li><li><b>v2.8.2</b><span>老虎机的「买免费旋转」按钮移到名字下方；大厅和机器里不再显示「几号机」</span></li><li><b>v2.8.1</b><span>所有老虎机都可以买免费旋转：花 100 倍每局金额，和雷神之锤一样</span></li><li><b>v2.8.0</b><span>可以用用户名（昵称）或邮箱加密码登录；账号页可以修改密码；昵称不能和别人重复</span></li><li><b>v2.7.5</b><span>拿掉雷神之锤 2 号机</span></li><li><b>v2.7.4</b><span>MP 改成每累积下注 50 得 1 MP，从这个版本以后的下注开始算；以前已经得到的 MP 不变</span></li><li><b>v2.7.3</b><span>财神临门：财神发光时那一列会抖动</span></li><li><b>v2.7.2</b><span>财神临门：中奖线只连到中奖的格子；财神整列移进来前先发光 1.5 秒</span></li><li><b>v2.7.1</b><span>商场用 CC 买东西算进报表的输赢（算输），从这个版本以后的购买开始算；用 MP 买的不算</span></li><li><b>v2.7.0</b> <i class="vmaj">新游戏</i><span>新增老虎机：财神临门（5×4、40 条线，财神百搭占满一整列并带倍数，3 个「财神到」送免费旋转，免费旋转里百搭可升到第 3 级），每局 0.4–5，有加载画面和大奖动画；顶替雷神之锤 3 号机</span></li><li><b>v2.6.0</b><span>埃及日蚀、赛博夜城、天穹钟塔、赤曜神坛改成和雷神之锤一样的一体式机身：名字画面、转轮和按钮在同一个大边框里，每台用自己的边框、徽饰和配色；转轮放大；天穹钟塔、赤曜神坛顶部的门单独一排；赤曜神坛换上新的大奖动画</span></li><li><b>v2.5.1</b><span>天穹钟塔、赤曜神坛：「已解锁」叠在名字画面下沿，去掉下面的提示文字；转轮在手机上放大；赤曜神坛边框重做</span></li><li><b>v2.5.0</b> <i class="vmaj">新游戏</i><span>新增两台老虎机：天穹钟塔和赤曜神坛，并排放在大厅（6×5 加顶部六扇门，同一图案够数量就消除掉落，连续消除逐扇开门，倍数和免费旋转），每局 0.4–5，有加载画面和大奖动画；天穹钟塔顶替埃及日蚀 2 号机</span></li><li><b>v2.4.1</b><span>赛博夜城：去掉转轮右下角多出来的圈和中间的错位；顶部画面和大奖动画在手机上正常播放，大奖动画最后一帧留到结束</span></li><li><b>v2.4.0</b> <i class="vmaj">新游戏</i><span>新增老虎机：赛博夜城（5×3，中间横线 3 连以上中奖，6 颗以上能量核心锁定重转，整行锁满另有奖金），每局 0.4–5，有加载画面和大奖动画；顶替埃及日蚀 3 号机，现在埃及日蚀有 2 台</span></li><li><b>v2.3.6</b><span>埃及日蚀赢钱时黑日发光的效果回来了</span></li><li><b>v2.3.5</b><span>埃及日蚀机器顶部换成会动的神庙日蚀画面</span></li><li><b>v2.3.4</b><span>埃及日蚀大奖画面换上阿努比斯动画：日蚀光环亮起，他张开双手</span></li><li><b>v2.3.3</b><span>进入埃及日蚀时加入加载画面；转轮转动时图案不再模糊</span></li><li><b>v2.3.2</b><span>埃及日蚀新增免费旋转：一局 3 只以上圣甲虫送 6 次，百搭列整轮保留；差一只圣甲虫时后面的转轮放慢发光；几条线中奖时一条一条亮出并显示各赢多少；新的埃及大奖画面</span></li><li><b>v2.3.1</b><span>埃及日蚀转轮会真的转动，一列一列从左到右停下</span></li><li><b>v2.3.0</b> <i class="vmaj">新游戏</i><span>新增老虎机：3 台埃及日蚀（6×5、7 条线，圣甲虫展开整列日蚀百搭），每局 0.4–5；每局由服务器开奖，下注同样先用 NN</span></li><li><b>v2.2.1</b></li><li><b>v2.2.0</b></li><li><b>v2.1.24</b></li><li><b>v2.1.23</b></li><li><b>v2.1.22</b></li><li><b>v2.1.21</b></li><li><b>v2.1.20</b></li><li><b>v2.1.19</b></li><li><b>v2.1.18</b></li><li><b>v2.1.17</b></li><li><b>v2.1.16</b><span>小幅改进</span></li><li><b>v2.1.15</b><span>关闭充值和提款</span></li><li><b>v2.1.14</b><span>提款金额可以有小数（最多两位，例如 100.50），「全部」也会连小数一起提</span></li><li><b>v2.1.13</b><span>点充值自定义金额、提款金额等输入框时，页面不再自动放大</span></li><li><b>v2.1.12</b><span>21点：庄家的牌全部发完、结果出来以后，余额才增加、才提示赢了多少（下注扣的筹码还是马上扣）</span></li><li><b>v2.1.11</b><span>再修手机主屏幕 App 底部被一截黑色挡住的问题：打开后画面会延伸到屏幕最底部</span></li><li><b>v2.1.10</b><span>修复了21点有时按了按钮画面不动的问题：按下后马上显示新的牌；网络不稳或 App 从后台回来时，牌桌也会自动跟上</span></li><li><b>v2.1.9</b><span>修复了手机主屏幕 App 里大厅下方被一截黑色挡住的问题（页面仍然不能放大）</span></li><li><b>v2.1.8</b><span>21点改成 6 张桌子，都是 5–200，每张 3 个位置；坐了几个位置，下面就并排显示几个位置的牌和下注，点一下切换；新开关「所有位置同时下注」（默认打开）：下一注，自己的每个位置都下一样的金额；大厅右上角的限额不再用牌子，直接印上「最低–最高」，颜色跟限额等级</span></li><li><b>v2.1.7</b><span>页面不能再用两指或双击放大；21点一个人最多可以坐 3 个位置：点空位再坐一个，点自己的位置切换要下注的那一个，轮到哪个位置就打哪个，赢输合起来显示</span></li><li><b>v2.1.6</b><span>修复了 iPhone 主屏幕 App 里老虎机、21点等页面底部被挡住的问题；雷神之锤小幅改进</span></li><li><b>v2.1.5</b><span>新的牌背；百家乐、龙虎改成直接在 Imperial Club 牌桌上发牌：不再有荷官、牌靴和收牌盒，牌滑到桌上的牌位后柔软地翻开；路单一直显示，不再翻转；最低限额印在桌面左上角，颜色跟着限额等级；中奖播报放在牌桌右下角，一次最多 4 位；版面重新排过；小幅改进</span></li><li><b>v2.1.4</b><span>手机主屏幕 App 里大厅一直显示到屏幕最底部；顶部的 Imperial Club 名字完整显示</span></li><li><b>v2.1.3</b><span>顶部的 Imperial Club 名字不再被余额挡住；手机主屏幕 App 里大厅下方不再空一截，显示到屏幕底部</span></li><li><b>v2.1.2</b><span>扑克牌背面换成黑金 Imperial Club 新设计；百家乐、龙虎的「最后一局」切牌卡也换上新设计</span></li><li><b>v2.1.1</b><span>小幅改进</span></li><li><b>v2.1.0</b><span>管理员的收件箱按玩家列出留言，每个玩家一个对话框，可以直接在里面回复；新留言进来时弹出提示并响铃，收件箱显示红点</span></li><li><b>v2.0.17</b><span>手机主屏幕 App 里，菜单、收件箱、账号、管理、商场等页面的最上面往下移，不再被时间和信号栏挡住</span></li><li><b>v2.0.16</b><span>「联系管理员」改成收件箱里单独的对话页面，像聊天一样看你的留言和管理员的回复</span></li><li><b>v2.0.15</b><span>21点改成 2 张桌子，都是 5–200；大厅的桌子右上角也显示最低限额</span></li><li><b>v2.0.14</b><span>小幅改进</span></li><li><b>v2.0.13</b><span>收件箱可以直接留言给管理员，管理员会回复到收件箱；管理页新增「留言」分页；大厅的游戏分页可以用手指滑动选择，也可以在桌子列表上左右滑动切换；充值页普通配套也放上 1000 NN；打开 app 时的加载文字改成「正在加载…」</span></li><li><b>v2.0.12</b><span>百家乐 1–6 桌、龙虎 1–2 桌改成 5–200，百家乐 7–8 桌、龙虎 3–4 桌改成 10–500，每局合计最多下注 1,000；21点增加到 4 张桌子（1–2 桌 5–200，3–4 桌 10–500）；百家乐、龙虎开牌后马上可以下一局下注，不再卡住等收牌</span></li><li><b>v2.0.11</b><span>新增 2000 NN 配套（送 3%）；充值页分成推荐配套和普通配套，普通配套一排三个；可以自定义充值金额，同样送 3%</span></li><li><b>v2.0.10</b><span>充值配套格子统一大小，1000 NN 放在最上面并标上「推荐」</span></li><li><b>v2.0.9</b><span>打开 app 时等大厅路单都出来才进入；百家乐、龙虎、21点的加载画面改成和老虎机一样的样式</span></li><li><b>v2.0.8</b><span>新增充值配套 1000 NN，送 5%；百家乐、龙虎、21点换上新的加载画面，进桌时等路单出来才进入</span></li><li><b>v2.0.7</b><span>账号、管理、代理、收件箱、商场页面统一成玻璃风格；账号页重新排版，充值和提款并排；管理页分页按钮固定大小</span></li><li><b>v2.0.6</b><span>「增加筹码」改名「充值」，充值页面拿掉订单记录；新增提款：填要提的 CC 和 TNG 电话号码，发给管理员处理；管理页新增提款分页</span></li><li><b>v2.0.5</b><span>管理员可开启手机通知，app 关着也会收到新订单提醒；管理页订单默认折叠，点开看详情</span></li><li><b>v2.0.4</b><span>充值改成选配套：50 / 100 / 200 / 500 NN，每个都送 3%；付款后上传截图发送订单，管理员收到通知马上处理</span></li><li><b>v2.0.3</b><span>大厅顶部加上 Imperial Club 名字和图标</span></li><li><b>v2.0.2</b><span>百家乐、龙虎也加入加载画面</span></li><li><b>v2.0.1</b><span>进入 21点时加入加载画面；牌桌倒数改成平滑走动；菜单新增「检查更新」，有新版本时顶部会提示；多人同时玩老虎机更顺畅</span></li><li><b>v2.0.0</b> <i class="vmaj">大改版</i><span>全新现代玻璃风格：大厅、牌桌、加载画面统一换新；水晶筹码；毛玻璃下注区，赢的一格有金色光圈，停止下注时下注区变暗</span></li><li><b>v1.7.8</b><span>每次进入老虎机都有约 1.5 秒的加载画面；大小老虎改成橘色</span></li><li><b>v1.7.7</b><span>龙虎中间的「和 / 同花和」恢复原来的样子，「同花和 50:1」不再被切掉</span></li><li><b>v1.7.6</b><span>下注区改成毛玻璃；赢的下注格有金色光圈；龙虎恢复红龙金虎</span></li><li><b>v1.7.5</b><span>加载画面和牌桌也换成玻璃风格；停止下注时下注区会暗下去</span></li><li><b>v1.7.4</b><span>全新水晶筹码</span></li><li><b>v1.7.3</b><span>限额标签和新的圆角边框对齐</span></li><li><b>v1.7.2</b><span>加载出错时只留「重试」按钮</span></li><li><b>v1.7.1</b><span>老虎机转轮里去掉了横线</span></li><li><b>v1.7.0</b><span>全新现代玻璃风格（老虎机保持原样）；在大厅时不再显示「大厅」按钮</span></li><li><b>v1.6.17</b><span>三架雷神之锤各自记住自己的盘面、下注和赢取</span></li><li><b>v1.6.16</b><span>老虎机上方的雷神插画会动了（高清）</span></li><li><b>v1.6.15</b><span>「买免费旋转」按钮加了闪光特效</span></li><li><b>v1.6.14</b><span>进老虎机时加了雷神加载画面</span></li><li><b>v1.6.13</b><span>老虎机第一次旋转不用再等</span></li><li><b>v1.6.12</b><span>大厅游戏分页按钮移到广告下面</span></li><li><b>v1.6.11</b><span>雷神之锤大奖动画更清晰</span></li><li><b>v1.6.10</b><span>小幅改进</span></li><li><b>v1.6.9</b><span>雷神之锤大奖换上新的雷神动画</span></li><li><b>v1.6.8</b><span>老虎机在 iPhone 主屏幕 App 里也能一个画面放得下</span></li><li><b>v1.6.7</b><span>小幅改进</span></li><li><b>v1.6.6</b><span>小幅改进</span></li><li><b>v1.6.5</b><span>新增加载画面</span></li><li><b>v1.6.4</b><span>雷神之锤画面改进</span></li><li><b>v1.6.3</b><span>雷神之锤画面改进</span></li><li><b>v1.6.2</b><span>小幅改进</span></li><li><b>v1.6.1</b><span>雷神之锤新画面</span></li><li><b>v1.6.0</b><span>雷神之锤改成金银边框新风格：大标题、雷暴背景、格子转轮、金色旋转大圆钮；换上新的宝石和闪电图案；「买免费旋转」移到标题下方</span></li><li><b>v1.5.4</b><span>雷神之锤换上全新的符号图案（雷神之锤、护手、雷神之冠、闪电、五种宝石、雷电盾徽、雷球）；拿掉转轮下方的说明行，规则按钮融进画面右上角</span></li><li><b>v1.5.3</b><span>老虎机按钮移进机身里：上排显示余额、每局、赢，下排按钮，旋转大圆钮放在最下面正中间；每局的 − / + 改小；雷神画面放大</span></li><li><b>v1.5.2</b><span>21点加入投降：庄家确认没有 Blackjack 后，前两张牌时可以投降，退回一半下注（分牌后不能投降）</span></li><li><b>v1.5.1</b> <i class="vmaj">新游戏</i><span>新增老虎机：3 台雷神之锤（6×5 连环消除、雷球倍数、免费旋转、加注、买免费旋转），每局 0.5–20；每局由服务器开奖，下注同样先用 NN</span></li><li><b>v1.5.0</b> <i class="vmaj">新游戏</i><span>新增 21点（Blackjack）：1 张桌子，最多 5 位玩家同桌，牌桌是倾斜的立体桌面；服务器统一发牌和结算，Blackjack 赔 3 比 2，庄家 17 点停牌，可加倍、分牌；下注同样先用 NN</span></li><li><b>v1.4.9</b><span>大厅广告可以选「中英都播 / 只播中文 / 只播英文」；英文版改成直接内建（English 是单独打包好的页面，不再边显示边翻译，句子更通顺、切换更快）；打开更快：删掉用不到的旧游戏，页面小了一半，加载时显示 IMPERIAL CLUB 画面；抽佣 / 免佣改成按钮列左边的小开关（5% / ❌，点一下切换），筹码移到正中间；可以在菜单切换中文 / English；确认订单和找玩家加筹码时可以选赠送多少 %，按数量自动算成 NN，赠送的部分不算进盈亏；更新记录只有管理员看得到；大厅改版：左上方切换百家乐 / 龙虎，上方是 16:9 广告位；「重复」和「加倍」合成一个按钮（没下注时重复上局，有下注时加倍）；下注自动先用 NN；长按注码可以整堆拖到另一边；百家乐可选抽佣 / 免佣；百家乐 7、8 桌改成 5–500；免佣时龙宝换成大小老虎；新增收件箱；管理页可选日期看报表、设定每日本钱上限、发消息、设代理；代理可以邀请玩家成为下线（玩家同意后）并查看下线的盈亏、充值、退款</span></li><li><b>v1.4.8</b><span>VIP 大厅分成百家乐和龙虎两个页面，在大厅上方切换</span></li><li><b>v1.4.7</b><span>管理页写明是每日上限</span></li><li><b>v1.4.6</b><span>管理页的盈利数字改成绿色</span></li><li><b>v1.4.5</b><span>VIP 今日合计和累计输赢把 NN 也算进去，和报表一致</span></li><li><b>v1.4.4</b><span>商城商品可以一次放多张照片和视频，买了以后左右切换</span></li><li><b>v1.4.3</b><span>开牌后在荷官画面左下角播报这一局的赢家</span></li><li><b>v1.4.2</b><span>取消顶栏「＋」免费领 1,000 CC，「＋」改回打开增加筹码</span></li><li><b>v1.4.1</b><span>VIP 牌桌改由服务器统一开牌，开牌前 3.5 秒停止下注</span></li><li><b>v1.4.0</b><span>顶栏「＋」可以免费领 1,000 CC</span></li><li><b>v1.3.5</b><span>开牌更顺畅</span></li><li><b>v1.3.4</b><span>下注默认使用 NN，可以在牌桌下方切换成 CC</span></li><li><b>v1.3.3</b><span>小幅改进</span></li><li><b>v1.3.2</b><span>小幅改进</span></li><li><b>v1.3.1</b><span>小幅改进</span></li><li><b>v1.3.0</b> <i class="vmaj">大改版</i><span>新增蓝色 NN 筹码和 MP 积分：牌桌下方可以切换用 CC 或 NN 下注，NN 赢的钱会变成 CC；每累积下注 50 得 10 MP；商场可以用 MP 购买</span></li><li><b>v1.2.0</b> <i class="vmaj">大改版</i><span>百家乐增加到 8 桌、龙虎 4 桌，桌号改用数字；iPad 横屏、竖屏版面</span></li><li><b>v1.1.2</b><span>小幅改进</span></li><li><b>v1.1.1</b><span>小幅改进</span></li><li><b>v1.1.0</b> <i class="vmaj">大改版</i><span>修复了安全漏洞</span></li><li><b>v1.0.4</b><span>「增加筹码」可以一键保存二维码到相册，同一台手机也能付款</span></li><li><b>v1.0.3</b><span>管理页「找玩家」一定列出全部账号，不会漏人；换新的付款二维码</span></li><li><b>v1.0.2</b><span>提交订单后可以一键用 WhatsApp 通知管理员；右上角的「登录」文字也能点</span></li><li><b>v1.0.1</b><span>管理页一打开就列出全部玩家（两列、可筛选）；加 / 扣筹码用按钮切换，支持小数</span></li><li><b>v1.0.0</b> <i class="vmaj">首版</i><span>Imperial Club：VIP 百家乐 4 桌、龙虎 2 桌（荷官 8–13 号），只用筹码游玩，可多桌同时下注；账号、扫码充值与订单、商场、管理员面板</span></li></ol>
     <ol class="vlist" id="clubVlist"><li><b>v0.29.0</b> <i class="vmaj">大改版</i><span>VIP、账号、充值和商场搬到新 App「Imperial Club」；本 App 改回「俱乐部」，菜单里可以请我喝杯咖啡；筹码各面额不同颜色</span></li><li><b>v0.28.5</b><span>商场支持短视频；预览图模糊调整</span></li><li><b>v0.28.4</b><span>新增商场：用筹码购买图片，买了才能看大图</span></li><li><b>v0.28.3</b><span>付款后可在 App 里提交订单，确认后筹码自动到账；顶栏一直显示筹码；菜单按钮移到大厅左边</span></li><li><b>v0.28.2</b><span>改名 Imperial Club，换上新图标；新增 ☰ 菜单（公告、音乐、更新记录都在里面）；玩家账号：登录 / 注册、改昵称，筹码存在账号里</span></li><li><b>v0.28.1</b><span>咪牌时右上角显示咪牌倒计时</span></li><li><b>v0.28.0</b> <i class="vmaj">大改版</i><span>圣诞版：雪夜主题与圣诞装饰；百家乐新增 E、F 圣诞咪牌桌（雪儿、铃铃发牌），牌盖着发、自己咪牌；两则新公告；大厅百家乐 B、C 桌换新荷官，牌桌加收牌盒，名牌只显示名字，整个画面滑动换桌；联机页整合德州练习桌、开房按钮统一大小；限额牌新样式</span></li><li><b>v0.27.8</b><span>顶栏改成「公告」按钮，随时查看最新公告</span></li><li><b>v0.27.7</b><span>联机百家乐：荷官有了艺名，换班时从画面一侧走进走出；财神爷暂时下架</span></li><li><b>v0.27.6</b><span>修正部分画面一屏放不下</span></li><li><b>v0.27.5</b><span>更多老虎机可购买免费旋转；限额牌放大</span></li><li><b>v0.27.4</b><span>老虎机调整：更常中奖，起伏更小</span></li><li><b>v0.27.3</b><span>雷神之锤免费旋转更平稳</span></li><li><b>v0.27.2</b><span>洗牌时也能换桌</span></li><li><b>v0.27.1</b><span>联机换班恢复旧样式；各桌错开洗牌；路单稍后才记结果</span></li><li><b>v0.27.0</b> <i class="vmaj">大改版</i><span>牌桌限红</span></li><li><b>v0.26.8</b><span>十三张开局倒数、可取消准备</span></li><li><b>v0.26.7</b><span>修正荷官画面问题</span></li><li><b>v0.26.6</b><span>财神爷换新动画</span></li><li><b>v0.26.5</b><span>联机百家乐提示换位置</span></li><li><b>v0.26.4</b><span>换荷官不再遮挡画面</span></li><li><b>v0.26.3</b><span>修正荷官动画显示</span></li><li><b>v0.26.2</b><span>新荷官「财神爷」</span></li><li><b>v0.26.1</b><span>换荷官改在下一局</span></li><li><b>v0.26.0</b> <i class="vmaj">大改版</i><span>联机百家乐可选、换荷官</span></li><li><b>v0.25.0</b> <i class="vmaj">大改版</i><span>百家乐、龙虎全球同步牌桌</span></li><li><b>v0.24.3</b><span>荷官新发牌动作</span></li><li><b>v0.24.2</b><span>最后一局切牌卡</span></li><li><b>v0.24.1</b><span>荷官与桌面贴合</span></li><li><b>v0.24.0</b> <i class="vmaj">大改版</i><span>高清真人荷官回归</span></li><li><b>v0.23.0</b> <i class="vmaj">大改版</i><span>麻将新玩法「三人快打」；碰吃杠胡动画</span></li><li><b>v0.22.11</b><span>滚动公告</span></li><li><b>v0.22.10</b><span>荷官暂时下桌，直接显示牌局</span></li><li><b>v0.22.9</b><span>荷官动画优化</span></li><li><b>v0.22.8</b><span>修正荷官画面</span></li><li><b>v0.22.7</b><span>荷官新动画；龙虎新布局</span></li><li><b>v0.22.6</b><span>修正荷官闪烁</span></li><li><b>v0.22.5</b><span>百家乐牌面透视调整</span></li><li><b>v0.22.4</b><span>百家乐画面更大</span></li><li><b>v0.22.3</b><span>百家乐新牌桌造型</span></li><li><b>v0.22.2</b><span>牌桌对齐荷官；一屏放得下</span></li><li><b>v0.22.1</b><span>修正结算显示</span></li><li><b>v0.22.0</b> <i class="vmaj">大改版</i><span>新游戏「麻将」；十三张立体牌桌</span></li><li><b>v0.21.2</b><span>新增五位荷官</span></li><li><b>v0.21.1</b><span>荷官发牌动画；老虎机重绘</span></li><li><b>v0.21.0</b> <i class="vmaj">大改版</i><span>新游戏「十三张」</span></li><li><b>v0.20.2</b><span>收牌动画</span></li><li><b>v0.20.1</b><span>联机百家乐完整路单</span></li><li><b>v0.20.0</b><span>老虎机动画升级</span></li><li><b>v0.19.1</b><span>大奖动画优化</span></li><li><b>v0.19.0</b><span>老虎机中奖特效</span></li><li><b>v0.18.9</b><span>老虎机标题重做</span></li><li><b>v0.18.8</b><span>老虎机布局调整</span></li><li><b>v0.18.7</b><span>性能优化；德州摊牌显示牌型</span></li><li><b>v0.18.6</b><span>雷球动画</span></li><li><b>v0.18.5</b><span>金龙、雷神新动画</span></li><li><b>v0.18.4</b><span>金龙、雷神待机动画</span></li><li><b>v0.18.3</b><span>金龙、雷神奖励动画</span></li><li><b>v0.18.2</b><span>金龙、雷神动画</span></li><li><b>v0.18.1</b><span>龙腾财宝、雷神之锤重绘</span></li><li><b>v0.18.0</b> <i class="vmaj">大改版</i><span>新老虎机「雷神之锤」</span></li><li><b>v0.17.2</b><span>最后一局提醒</span></li><li><b>v0.17.1</b><span>爵士背景音乐；可加自己的歌</span></li><li><b>v0.17.0</b> <i class="vmaj">大改版</i><span>德州联机准备、发牌动画</span></li><li><b>v0.16.4</b><span>免费旋转按开始；修正转盘</span></li><li><b>v0.16.3</b><span>特殊玩法更易触发</span></li><li><b>v0.16.2</b><span>修正 iPhone 音量</span></li><li><b>v0.16.1</b><span>房间开始 / 暂停</span></li><li><b>v0.16.0</b> <i class="vmaj">大改版</i><span>背景音乐与新音效</span></li><li><b>v0.15.1</b><span>牛牛对子规则</span></li><li><b>v0.15.0</b> <i class="vmaj">大改版</i><span>真实录音音效</span></li><li><b>v0.14.9</b><span>音效重做</span></li><li><b>v0.14.8</b><span>洗牌显示调整</span></li><li><b>v0.14.7</b><span>修正联机百家乐</span></li><li><b>v0.14.6</b><span>清理旧代码</span></li><li><b>v0.14.5</b><span>龙虎路单配色</span></li><li><b>v0.14.4</b><span>修正结果公布时机</span></li><li><b>v0.14.3</b><span>龙虎新配色</span></li><li><b>v0.14.2</b><span>龙虎问路</span></li><li><b>v0.14.1</b><span>联机聊天</span></li><li><b>v0.14.0</b> <i class="vmaj">大改版</i><span>德州练习桌；联机合并入口</span></li><li><b>v0.13.0</b> <i class="vmaj">大改版</i><span>德州扑克联机房</span></li><li><b>v0.12.0</b> <i class="vmaj">大改版</i><span>联机房间</span></li><li><b>v0.11.1</b><span>牛牛对子；大厅排版</span></li><li><b>v0.11.0</b> <i class="vmaj">大改版</i><span>新老虎机「深海寻宝」</span></li><li><b>v0.10.0</b> <i class="vmaj">大改版</i><span>新游戏：龙虎、牛牛、水果转轮</span></li><li><b>v0.9.3</b><span>大厅显示洗牌过程</span></li><li><b>v0.9.2</b><span>发牌中可换桌</span></li><li><b>v0.9.1</b><span>滑动换桌更顺</span></li><li><b>v0.9.0</b> <i class="vmaj">大改版</i><span>新老虎机「宝石瀑布」</span></li><li><b>v0.8.10</b><span>加上版本号与更新记录</span></li><li><b>v0.8.9</b><span>金币锁定重转更易出金币，转动更久</span></li><li><b>v0.8.8</b><span>金币锁定更常出现，金币金额调低</span></li><li><b>v0.8.7</b><span>GRAND、MAJOR 数字滚动；大厅选机弹窗</span></li><li><b>v0.8.6</b><span>龙腾财宝中奖率提高；选机弹窗</span></li><li><b>v0.8.5</b><span>金币锁定由玩家旋转，空格有转轮效果</span></li><li><b>v0.8.4</b><span>老虎机直接选每局金额</span></li><li><b>v0.8.3</b><span>老虎机合并为系列；大奖动画 20 秒</span></li><li><b>v0.8.2</b><span>老虎机符号重绘为写实风格</span></li><li><b>v0.8.1</b><span>老虎机加速；大奖动画</span></li><li><b>v0.8.0</b> <i class="vmaj">大改版</i><span>新老虎机「龙腾财宝」：243 路、金币锁定、四级头奖</span></li><li><b>v0.7.2</b><span>老虎机自动旋转</span></li><li><b>v0.7.1</b><span>去掉重置 10,000 按钮</span></li><li><b>v0.7.0</b> <i class="vmaj">大改版</i><span>新游戏：德州扑克、老虎机；滑动换桌；大厅图标</span></li><li><b>v0.6.2</b><span>离开牌桌也照常开局并提示结果</span></li><li><b>v0.6.1</b><span>改名「俱乐部」；换牌靴动画与烧牌</span></li><li><b>v0.6.0</b> <i class="vmaj">大改版</i><span>黑金配色与新图标</span></li><li><b>v0.5.2</b><span>每个游戏加「重复」下注</span></li><li><b>v0.5.1</b><span>+100 万余额按钮；10k、100k 筹码</span></li><li><b>v0.5.0</b> <i class="vmaj">大改版</i><span>所有游戏统一界面；百家乐 4 桌；新游戏三张牌</span></li><li><b>v0.4.4</b><span>修 iPhone 主屏幕底部被裁</span></li><li><b>v0.4.3</b><span>修 iPhone 主屏幕顶部被挡</span></li><li><b>v0.4.2</b><span>21点也从牌靴发牌；修主屏幕位置</span></li><li><b>v0.4.1</b><span>音效；发牌从牌靴飞出并翻牌；筹码居中</span></li><li><b>v0.4.0</b> <i class="vmaj">大改版</i><span>百家乐改成真人桌布局：下三路、问路、龙宝、完美对子</span></li><li><b>v0.3.1</b><span>百家乐改为 15 秒自动开局</span></li><li><b>v0.3.0</b> <i class="vmaj">大改版</i><span>做成可加到主屏幕的 App（离线可用）</span></li><li><b>v0.2.1</b><span>大厅显示路单、路单保存、洗牌按钮</span></li><li><b>v0.2.0</b> <i class="vmaj">大改版</i><span>重新布局：整个画面一屏不用滑动</span></li><li><b>v0.1.4</b><span>21点投降；路单移到上方；筹码栏固定底部</span></li><li><b>v0.1.3</b><span>下注处显示筹码叠；百家乐 30 秒自动开局</span></li><li><b>v0.1.2</b><span>轮盘加分注、街注、角注、线注；修竖屏比例</span></li><li><b>v0.1.1</b><span>百家乐不下注也可发牌，改为大路</span></li><li><b>v0.1.0</b> <i class="vmaj">大改版</i><span>首版：百家乐、21点、轮盘，虚拟筹码</span></li></ol>
     <p class="note" style="margin-top:10px">音乐与音效的作者和授权：点右上角 ♪ 查看。</p>
   </div></div>
@@ -3844,7 +3890,7 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
       <div class="cabinet-crown tn-banner">
         <video class="tn-bvid" data-src="art/thor-banner.mp4" poster="art/thor-banner-v.webp" muted loop playsinline autoplay preload="auto" disablepictureinpicture aria-hidden="true"></video><span class="tn-bshade" aria-hidden="true"></span>
         <span class="tn-hero" aria-hidden="true"></span>
-        <div class="mg-title tn-head"><b>雷神之锤</b><span class="tn-rule" aria-hidden="true"></span><span class="note" id="tnMode">任意位置 8 个相同即中奖</span><button class="tn-buy" id="tnBuy" type="button"><svg class="tnb-zap" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1 4 14h6l-2 9 11-14h-6.5z"/></svg><small>买免费旋转</small><b id="tnBuyPrice">88</b><i class="tnb-spark s1" aria-hidden="true"></i><i class="tnb-spark s2" aria-hidden="true"></i></button></div>
+        <div class="mg-title tn-head"><b>雷神之锤</b><span class="tn-rule" aria-hidden="true"></span><span class="note" id="tnMode">任意位置 8 个相同即中奖</span></div>
         <!-- v1.6.3: the running multiplier sits in the sapphire under the painting, the spin's win beside it -->
         <span class="tn-gem" id="tnGem" aria-hidden="true"><span class="tn-mult" id="tnMult" hidden><i>×</i><b>0</b></span></span><span class="tn-win" id="tnWinNow" aria-live="polite"></span>
       </div>
@@ -3863,7 +3909,7 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
           <button class="tn-spin" id="tnSpin" type="button" aria-label="旋转">旋转</button>
         </span>
         <div class="tn-winbox"><small>赢取</small><b id="tnLast">0</b><span class="tn-balhid" hidden><b id="tnBal">0</b></span></div>
-        <div class="tn-keys l one">
+        <div class="tn-keys l">
           <span class="autowrap">
             <button class="tn-key autobtn" id="tnAuto" type="button" aria-expanded="false">自动</button>
             <span class="autopop" id="tnAutoPop" hidden>
@@ -3871,10 +3917,11 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
               <button type="button" data-n="10">10 次</button><button type="button" data-n="25">25 次</button><button type="button" data-n="50">50 次</button><button type="button" data-n="100">100 次</button><button type="button" data-n="0">一直转</button>
             </span>
           </span>
-        </div>
-        <div class="tn-keys r">
           <button class="tn-key spdbtn" id="tnSpeed" type="button" title="旋转速度" aria-label="旋转速度">1×</button>
           <button class="tn-key tn-ante" id="tnAnte" type="button" aria-pressed="false"><small>加注</small><b>×1.25</b></button>
+        </div>
+        <div class="tn-keys r">
+          <button class="tn-key tn-buy" id="tnBuy" type="button"><svg class="tnb-zap" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1 4 14h6l-2 9 11-14h-6.5z"/></svg><small>免费旋转</small><b id="tnBuyPrice">88</b><i class="tnb-spark s1" aria-hidden="true"></i><i class="tnb-spark s2" aria-hidden="true"></i></button>
         </div>
       </div>
       <i class="tn-orn tn-orn-b" aria-hidden="true"></i>
@@ -3913,7 +3960,7 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
         <video aria-hidden="true" class="eg-scenery eg-vid" src="art/egypt/hero.mp4" poster="art/egypt/hero-poster.webp" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
         <span aria-hidden="true" class="eg-sunbox"><i class="eg-sun"></i></span>
         <span aria-hidden="true" class="eg-shade"></span>
-        <div class="eg-heading"><h2 class="eg-title">埃及日蚀</h2><img class="eg-rule" src="art/egypt/title-underline.svg" alt="" draggable="false"><button class="ip-buy ip-hdbuy" id="egBuy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1 4 14h6l-2 9 11-14h-6.5z"/></svg><small>买免费旋转</small><b>100</b></button></div>
+        <div class="eg-heading"><h2 class="eg-title">埃及日蚀</h2><img class="eg-rule" src="art/egypt/title-underline.svg" alt="" draggable="false"></div>
       </div>
       <i class="ip-gem ip-mid" aria-hidden="true"></i>
       <div class="eg-panel eg-boardwrap">
@@ -3928,19 +3975,22 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
         <div class="eg-col">
           <small>下注</small>
           <div class="eg-amt" data-bb="eg"><button class="eg-gb" type="button" data-step="-1" aria-label="每局金额减少"><img src="art/egypt/minus.svg" alt=""></button><span class="eg-betwrap"><button class="eg-count" type="button" id="egBet" aria-expanded="false">1</button><span class="bb-pop eg-betpop" id="egBetPop" hidden></span></span><button class="eg-gb" type="button" data-step="1" aria-label="每局金额增加"><img src="art/egypt/plus.svg" alt=""></button></div>
-          <span class="eg-autowrap">
-            <button class="eg-gb eg-key" id="egAuto" type="button" aria-expanded="false">自动</button>
-            <span class="autopop eg-autopop" id="egAutoPop" hidden>
-              <span class="note">自动旋转</span>
-              <button type="button" data-n="10">10 次</button><button type="button" data-n="25">25 次</button><button type="button" data-n="50">50 次</button><button type="button" data-n="100">100 次</button><button type="button" data-n="0">一直转</button>
+          <div class="ip-keys">
+            <span class="eg-autowrap">
+              <button class="eg-gb eg-key" id="egAuto" type="button" aria-expanded="false">自动</button>
+              <span class="autopop eg-autopop" id="egAutoPop" hidden>
+                <span class="note">自动旋转</span>
+                <button type="button" data-n="10">10 次</button><button type="button" data-n="25">25 次</button><button type="button" data-n="50">50 次</button><button type="button" data-n="100">100 次</button><button type="button" data-n="0">一直转</button>
+              </span>
             </span>
-          </span>
+            <button class="eg-gb eg-key" id="egSpeed" type="button" title="旋转速度" aria-label="旋转速度">1×</button>
+          </div>
         </div>
         <button class="eg-spin" id="egSpin" type="button" aria-label="旋转"><span class="eg-spincap">旋转</span></button>
         <div class="eg-col">
           <small>赢取</small>
           <output class="eg-win" id="egLast">0</output>
-          <button class="eg-gb eg-key" id="egSpeed" type="button" title="旋转速度" aria-label="旋转速度">1×</button>
+          <button class="ip-buy ip-ctlbuy" id="egBuy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1 4 14h6l-2 9 11-14h-6.5z"/></svg><small>免费旋转</small><b>100</b></button>
         </div>
       </div>
     </div>
@@ -3965,7 +4015,7 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
       <div class="cy-hero">
         <video aria-hidden="true" class="cy-vid" src="art/cyber/hero.mp4" poster="art/cyber/hero-poster.webp" autoplay muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
         <span aria-hidden="true" class="cy-shade"></span>
-        <div class="cy-heading"><small class="cy-eyebrow">CYBER NIGHT CITY</small><h2 class="cy-title">赛博夜城</h2><img class="cy-rule" src="art/cyber/title-underline.svg" alt="" draggable="false"><button class="ip-buy ip-hdbuy" id="cyBuy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1 4 14h6l-2 9 11-14h-6.5z"/></svg><small>买锁定重转</small><b>100</b></button></div>
+        <div class="cy-heading"><small class="cy-eyebrow">CYBER NIGHT CITY</small><h2 class="cy-title">赛博夜城</h2><img class="cy-rule" src="art/cyber/title-underline.svg" alt="" draggable="false"></div>
       </div>
       <i class="ip-gem ip-mid" aria-hidden="true"></i>
       <div class="cy-frame cy-boardwrap">
@@ -3980,19 +4030,22 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
         <div class="cy-col">
           <small>下注</small>
           <div class="cy-amt" data-bb="cy"><button class="cy-gb" type="button" data-step="-1" aria-label="每局金额减少"><img src="art/cyber/minus.svg" alt=""></button><span class="cy-betwrap"><button class="cy-count" type="button" id="cyBet" aria-expanded="false">1</button><span class="bb-pop cy-betpop" id="cyBetPop" hidden></span></span><button class="cy-gb" type="button" data-step="1" aria-label="每局金额增加"><img src="art/cyber/plus.svg" alt=""></button></div>
-          <span class="cy-autowrap">
-            <button class="cy-gb cy-key" id="cyAuto" type="button" aria-expanded="false">自动</button>
-            <span class="autopop cy-autopop" id="cyAutoPop" hidden>
-              <span class="note">自动旋转</span>
-              <button type="button" data-n="10">10 次</button><button type="button" data-n="25">25 次</button><button type="button" data-n="50">50 次</button><button type="button" data-n="100">100 次</button><button type="button" data-n="0">一直转</button>
+          <div class="ip-keys">
+            <span class="cy-autowrap">
+              <button class="cy-gb cy-key" id="cyAuto" type="button" aria-expanded="false">自动</button>
+              <span class="autopop cy-autopop" id="cyAutoPop" hidden>
+                <span class="note">自动旋转</span>
+                <button type="button" data-n="10">10 次</button><button type="button" data-n="25">25 次</button><button type="button" data-n="50">50 次</button><button type="button" data-n="100">100 次</button><button type="button" data-n="0">一直转</button>
+              </span>
             </span>
-          </span>
+            <button class="cy-gb cy-key" id="cySpeed" type="button" title="旋转速度" aria-label="旋转速度">1×</button>
+          </div>
         </div>
         <button class="cy-spin" id="cySpin" type="button" aria-label="旋转"><span class="cy-spincap">旋转</span></button>
         <div class="cy-col">
           <small>赢取</small>
           <output class="cy-win" id="cyLast">0</output>
-          <button class="cy-gb cy-key" id="cySpeed" type="button" title="旋转速度" aria-label="旋转速度">1×</button>
+          <button class="ip-buy ip-ctlbuy" id="cyBuy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1 4 14h6l-2 9 11-14h-6.5z"/></svg><small>锁定重转</small><b>100</b></button>
         </div>
       </div>
     </div>
@@ -4019,7 +4072,7 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
       <div class="cx-hero">
         <video aria-hidden="true" class="cx-vid" src="art/caishen/hero.mp4" poster="art/caishen/hero-poster.webp" autoplay muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
         <span aria-hidden="true" class="cx-shade"></span>
-        <div class="cx-heading"><img class="cx-title" src="art/caishen/title.webp" alt="" draggable="false"><img class="cx-rule" src="art/caishen/title-underline.webp" alt="" draggable="false"><button class="ip-buy ip-hdbuy" id="cxBuy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1 4 14h6l-2 9 11-14h-6.5z"/></svg><small>买免费旋转</small><b>100</b></button></div>
+        <div class="cx-heading"><img class="cx-title" src="art/caishen/title.webp" alt="" draggable="false"><img class="cx-rule" src="art/caishen/title-underline.webp" alt="" draggable="false"></div>
       </div>
       <i class="ip-gem ip-mid" aria-hidden="true"></i>
       <div class="cx-lvbar"><img class="cx-lv" id="cxLv" src="art/caishen/level-1.svg" alt="" draggable="false"></div>
@@ -4034,19 +4087,22 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
         <div class="cx-col">
           <small>下注</small>
           <div class="cx-amt" data-bb="cx"><button class="cx-gb" type="button" data-step="-1" aria-label="每局金额减少">−</button><span class="cx-betwrap"><button class="cx-count" type="button" id="cxBet" aria-expanded="false">1</button><span class="bb-pop cx-betpop" id="cxBetPop" hidden></span></span><button class="cx-gb" type="button" data-step="1" aria-label="每局金额增加">+</button></div>
-          <span class="cx-autowrap">
-            <button class="cx-gb cx-key" id="cxAuto" type="button" aria-expanded="false">自动</button>
-            <span class="autopop cx-autopop" id="cxAutoPop" hidden>
-              <span class="note">自动旋转</span>
-              <button type="button" data-n="10">10 次</button><button type="button" data-n="25">25 次</button><button type="button" data-n="50">50 次</button><button type="button" data-n="100">100 次</button><button type="button" data-n="0">一直转</button>
+          <div class="ip-keys">
+            <span class="cx-autowrap">
+              <button class="cx-gb cx-key" id="cxAuto" type="button" aria-expanded="false">自动</button>
+              <span class="autopop cx-autopop" id="cxAutoPop" hidden>
+                <span class="note">自动旋转</span>
+                <button type="button" data-n="10">10 次</button><button type="button" data-n="25">25 次</button><button type="button" data-n="50">50 次</button><button type="button" data-n="100">100 次</button><button type="button" data-n="0">一直转</button>
+              </span>
             </span>
-          </span>
+            <button class="cx-gb cx-key" id="cxSpeed" type="button" title="旋转速度" aria-label="旋转速度">1×</button>
+          </div>
         </div>
         <button class="cx-spin" id="cxSpin" type="button" aria-label="旋转"><span class="cx-spincap">旋转</span></button>
         <div class="cx-col">
           <small>赢取</small>
           <output class="cx-win" id="cxLast">0</output>
-          <button class="cx-gb cx-key" id="cxSpeed" type="button" title="旋转速度" aria-label="旋转速度">1×</button>
+          <button class="ip-buy ip-ctlbuy" id="cxBuy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1 4 14h6l-2 9 11-14h-6.5z"/></svg><small>免费旋转</small><b>100</b></button>
         </div>
       </div>
     </div>
@@ -4075,7 +4131,7 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
       <div class="cz-hero">
         <video aria-hidden="true" class="cz-vid" src="art/sky/hero.mp4" poster="art/sky/hero-poster.webp" autoplay muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
         <span aria-hidden="true" class="cz-shade"></span>
-        <div class="cz-heading"><h2 class="cz-title">天穹钟塔</h2><img class="cz-rule" src="art/sky/title-underline.svg" alt="" draggable="false"><button class="ip-buy ip-hdbuy cz-buy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1 4 14h6l-2 9 11-14h-6.5z"/></svg><small>买免费旋转</small><b>100</b></button></div>
+        <div class="cz-heading"><h2 class="cz-title">天穹钟塔</h2><img class="cz-rule" src="art/sky/title-underline.svg" alt="" draggable="false"></div>
       </div>
       <div class="cz-prog"><span>已解锁 <b class="cz-n">0</b> / 6</span><span class="cz-fs"></span></div>
       <div class="cz-frame cz-boardwrap">
@@ -4089,19 +4145,22 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
         <div class="cz-col">
           <small>下注</small>
           <div class="cz-amt"><button class="cz-gb" type="button" data-step="-1" aria-label="每局金额减少">−</button><span class="cz-betwrap"><button class="cz-count" type="button" aria-expanded="false">1</button><span class="bb-pop cz-betpop" hidden></span></span><button class="cz-gb" type="button" data-step="1" aria-label="每局金额增加">+</button></div>
-          <span class="cz-autowrap">
-            <button class="cz-gb cz-key cz-auto" type="button" aria-expanded="false">自动</button>
-            <span class="autopop cz-autopop" hidden>
-              <span class="note">自动旋转</span>
-              <button type="button" data-n="10">10 次</button><button type="button" data-n="25">25 次</button><button type="button" data-n="50">50 次</button><button type="button" data-n="100">100 次</button><button type="button" data-n="0">一直转</button>
+          <div class="ip-keys">
+            <span class="cz-autowrap">
+              <button class="cz-gb cz-key cz-auto" type="button" aria-expanded="false">自动</button>
+              <span class="autopop cz-autopop" hidden>
+                <span class="note">自动旋转</span>
+                <button type="button" data-n="10">10 次</button><button type="button" data-n="25">25 次</button><button type="button" data-n="50">50 次</button><button type="button" data-n="100">100 次</button><button type="button" data-n="0">一直转</button>
+              </span>
             </span>
-          </span>
+            <button class="cz-gb cz-key cz-speed" type="button" title="旋转速度" aria-label="旋转速度">1×</button>
+          </div>
         </div>
         <button class="cz-spin" type="button" aria-label="旋转"><span class="cz-spincap">旋转</span></button>
         <div class="cz-col">
           <small>赢取</small>
           <output class="cz-win">0</output>
-          <button class="cz-gb cz-key cz-speed" type="button" title="旋转速度" aria-label="旋转速度">1×</button>
+          <button class="ip-buy ip-ctlbuy cz-buy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1 4 14h6l-2 9 11-14h-6.5z"/></svg><small>免费旋转</small><b>100</b></button>
         </div>
       </div>
     </div>
@@ -4128,7 +4187,7 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
       <div class="cz-hero">
         <video aria-hidden="true" class="cz-vid" src="art/crimson/hero.mp4" poster="art/crimson/hero-poster.webp" autoplay muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
         <span aria-hidden="true" class="cz-shade"></span>
-        <div class="cz-heading"><h2 class="cz-title">赤曜神坛</h2><small class="cz-sub">CRIMSON SOLSTICE</small><img class="cz-rule" src="art/crimson/underline.svg" alt="" draggable="false"><button class="ip-buy ip-hdbuy cz-buy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1 4 14h6l-2 9 11-14h-6.5z"/></svg><small>买免费旋转</small><b>100</b></button></div>
+        <div class="cz-heading"><h2 class="cz-title">赤曜神坛</h2><small class="cz-sub">CRIMSON SOLSTICE</small><img class="cz-rule" src="art/crimson/underline.svg" alt="" draggable="false"></div>
       </div>
       <div class="cz-prog"><span>已解锁 <b class="cz-n">0</b> / 6</span><span class="cz-fs"></span></div>
       <div class="cz-frame cz-boardwrap">
@@ -4142,19 +4201,22 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
         <div class="cz-col">
           <small>下注</small>
           <div class="cz-amt"><button class="cz-gb" type="button" data-step="-1" aria-label="每局金额减少">−</button><span class="cz-betwrap"><button class="cz-count" type="button" aria-expanded="false">1</button><span class="bb-pop cz-betpop" hidden></span></span><button class="cz-gb" type="button" data-step="1" aria-label="每局金额增加">+</button></div>
-          <span class="cz-autowrap">
-            <button class="cz-gb cz-key cz-auto" type="button" aria-expanded="false">自动</button>
-            <span class="autopop cz-autopop" hidden>
-              <span class="note">自动旋转</span>
-              <button type="button" data-n="10">10 次</button><button type="button" data-n="25">25 次</button><button type="button" data-n="50">50 次</button><button type="button" data-n="100">100 次</button><button type="button" data-n="0">一直转</button>
+          <div class="ip-keys">
+            <span class="cz-autowrap">
+              <button class="cz-gb cz-key cz-auto" type="button" aria-expanded="false">自动</button>
+              <span class="autopop cz-autopop" hidden>
+                <span class="note">自动旋转</span>
+                <button type="button" data-n="10">10 次</button><button type="button" data-n="25">25 次</button><button type="button" data-n="50">50 次</button><button type="button" data-n="100">100 次</button><button type="button" data-n="0">一直转</button>
+              </span>
             </span>
-          </span>
+            <button class="cz-gb cz-key cz-speed" type="button" title="旋转速度" aria-label="旋转速度">1×</button>
+          </div>
         </div>
         <button class="cz-spin" type="button" aria-label="旋转"><span class="cz-spincap">旋转</span></button>
         <div class="cz-col">
           <small>赢取</small>
           <output class="cz-win">0</output>
-          <button class="cz-gb cz-key cz-speed" type="button" title="旋转速度" aria-label="旋转速度">1×</button>
+          <button class="ip-buy ip-ctlbuy cz-buy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1 4 14h6l-2 9 11-14h-6.5z"/></svg><small>免费旋转</small><b>100</b></button>
         </div>
       </div>
     </div>
@@ -5326,7 +5388,7 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
   $("#drVer").addEventListener("click", () => drClose(() => { $("#verSheet").hidden = false; }));
   /* update check: an installed app (desktop or phone) may stay open for days and keep the copy it saved,
      so it asks the website now and then whether a newer build is out, and 检查更新 clears the saved copy and reloads */
-  const APP_BUILD = "58ca2f873546ce4e66";   // build_app.py writes the build's content hash here
+  const APP_BUILD = "0fcb3e7b4246ce4e66";   // build_app.py writes the build's content hash here
   let updBusy = false, updLast = 0;
   async function updLatest() {
     // ?clock= goes past the service worker straight to the website; no-store past the browser cache
@@ -10368,7 +10430,12 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
       if (Math.abs(want - ec) < 1) break;
       egApp.style.setProperty("--ec", want + "px");
     }
-    ipFill(egApp, "--er", 1.5);
+    const sun = egApp.querySelector(".eg-sunbox"), hero = egApp.querySelector(".eg-hero");
+    if (sun) ["width", "left", "right"].forEach((v) => sun.style.removeProperty(v));
+    // v2.8.3: what the reels can't use goes to the title clip, so no gap is left above the controls
+    ipFill(egApp, "--er", 1.5, 1.4);
+    // the clip is 3:1 and covers the picture; keep the eclipse glow on the eclipse when the picture is taller than 3:1
+    if (sun && hero && hero.style.height) { const b = hero.getBoundingClientRect(), w = Math.max(b.width, b.height * 3); sun.style.width = w + "px"; sun.style.left = (b.width - w) / 2 + "px"; sun.style.right = "auto"; }
   }
   addEventListener("resize", () => { if (S.view === "egypt") requestAnimationFrame(egFit); });
   addEventListener("orientationchange", () => setTimeout(() => { if (S.view === "egypt") egFit(); }, 300));
@@ -11182,7 +11249,7 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
         if (want === cc) break;
         cc = want; app.style.setProperty("--cc", cc + "px");
       }
-      ipFill(app, "--zr", 1.3);
+      ipFill(app, "--zr", 1.3, 1.4);   // v2.8.3: the title clip takes what the reels can't use
     }
     addEventListener("resize", () => { if (S.view === game) requestAnimationFrame(fit); });
     addEventListener("orientationchange", () => setTimeout(() => { if (S.view === game) fit(); }, 300));
