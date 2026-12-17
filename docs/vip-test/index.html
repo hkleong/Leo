@@ -5767,7 +5767,7 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
     // v2.8.4: a video starts muted (iPhones only autoplay muted ones); a tap on the banner turns its sound on or off,
     // and the choice carries to the next video while the page stays open
     const ADS = { list: [], i: 0, t: 0, sig: "", sound: false };
-    if (/[?&]demo=ad\b/.test(location.search)) { ADS.demo = true; setTimeout(() => { ADS.list = [{ id: "a", kind: "image", data: "art/promo-xmas.webp" }, { id: "b", kind: "video", data: "art/thor-banner.mp4" }, { id: "c", kind: "image", data: "art/promo-new-models.webp" }]; ADS.i = 1; adsPlay(); }, 300); }
+    if (/[?&]demo=ad\b/.test(location.search)) { ADS.demo = true; setTimeout(() => { ADS.list = [{ id: "a", kind: "image", data: "art/promo-xmas.webp" }, { id: "b", kind: "video", data: "art/demo-ad.webm" }, { id: "c", kind: "image", data: "art/promo-new-models.webp" }]; ADS.i = 1; adsPlay(); }, 300); }
     function adsSndKey() {
       const ms = $$("#vipAd .vip-ad-m"), v = ms[ms.length - 1], k = $("#vipAdSnd"), vid = !!v && v.tagName === "VIDEO";
       k.hidden = !vid; k.setAttribute("aria-pressed", String(ADS.sound)); k.classList.toggle("on", ADS.sound);
@@ -6964,7 +6964,7 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
       const { db, F } = FB;
       adAdsUnsub = F.onSnapshot(F.collection(db, "ads"), (snap) => adAdsRender(snap.docs), adFail);
     }
-    if (/[?&]demo=adadm\b/.test(location.search)) setTimeout(() => { adTab("m"); adAdsWatch(false); adBcWatch(false); $("#adBcList").innerHTML = "<p class=\"ad-empty\">（演示）</p>"; $("#adPage").hidden = false; const mk = (id, kind, data, order, extra) => ({ id, ref: null, data: () => Object.assign({ kind, data, order, active: true, lang: "all" }, extra || {}) }); adAdsRender([mk("a", "image", "art/promo-xmas.webp", 1), mk("b", "video", "art/thor-banner.mp4", 2), mk("c", "image", "art/promo-new-models.webp", 3, { active: false })]); }, 1500);
+    if (/[?&]demo=adadm\b/.test(location.search)) setTimeout(() => { adTab("m"); adAdsWatch(false); adBcWatch(false); $("#adBcList").innerHTML = "<p class=\"ad-empty\">（演示）</p>"; $("#adPage").hidden = false; const mk = (id, kind, data, order, extra) => ({ id, ref: null, data: () => Object.assign({ kind, data, order, active: true, lang: "all" }, extra || {}) }); adAdsRender([mk("a", "image", "art/promo-xmas.webp", 1), mk("b", "video", "art/demo-ad.webm", 2), mk("c", "image", "art/promo-new-models.webp", 3, { active: false })]); }, 1500);
     function adAdsRender(list) {
         const { db, F } = FB || {};
         const box = $("#adAdList"); box.innerHTML = "";
