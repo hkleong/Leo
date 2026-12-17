@@ -34,6 +34,16 @@ assert s.count(a)==1; s=s.replace(a,'  const CZ_DEMO = /[?&]demo\\b/.test(locati
 a='  const acClose = () => { $("#acPage").hidden = true; };'
 assert s.count(a)==1
 s=s.replace(a,a+'\n  { const q = location.search.match(/[?&]demo=(acct\\w*|login)/); if (q) setTimeout(() => { if (q[1] !== "login") { acUser = { email: "demo@example.com", providerData: [{ providerId: q[1] === "acctg" ? "google.com" : "password" }] }; acDoc = { name: "演示玩家", pid: "ABC234", chips: 1234 }; acRender(); } acOpen(); if (q[1] === "acctpw" || q[1] === "acctg") $("#acPwEdit").click(); }, 3000); }')
+# v2.8.4 (test build only): ?demo=ad plays three made-up lobby ads (a picture, a video, a picture) on this phone only;
+# ?demo=adadm opens the admin page's lobby-ad list with the same three (nothing is read from or written to the database)
+a='    const ADS = { list: [], i: 0, t: 0, sig: "", sound: false };'
+assert s.count(a)==1
+s=s.replace(a,a+'\n    if (/[?&]demo=ad\\b/.test(location.search)) { ADS.demo = true; setTimeout(() => { ADS.list = [{ id: "a", kind: "image", data: "art/promo-xmas.webp" }, { id: "b", kind: "video", data: "art/thor-banner.mp4" }, { id: "c", kind: "image", data: "art/promo-new-models.webp" }]; ADS.i = 1; adsPlay(); }, 300); }')
+a='        if (sig === ADS.sig) return;'
+assert s.count(a)==1; s=s.replace(a,'        if (sig === ADS.sig || ADS.demo) return;')
+a='      adAdsUnsub = F.onSnapshot(F.collection(db, "ads"), (snap) => adAdsRender(snap.docs), adFail);\n    }'
+assert s.count(a)==1
+s=s.replace(a,a+'\n    if (/[?&]demo=adadm\\b/.test(location.search)) setTimeout(() => { adTab("m"); adAdsWatch(false); adBcWatch(false); $("#adBcList").innerHTML = "<p class=\\"ad-empty\\">（演示）</p>"; $("#adPage").hidden = false; const mk = (id, kind, data, order, extra) => ({ id, ref: null, data: () => Object.assign({ kind, data, order, active: true, lang: "all" }, extra || {}) }); adAdsRender([mk("a", "image", "art/promo-xmas.webp", 1), mk("b", "video", "art/thor-banner.mp4", 2), mk("c", "image", "art/promo-new-models.webp", 3, { active: false })]); }, 1500);')
 open(p,'w').write(s)
 PY
 # test build only (2026-12-15): every test build gets its own offline-cache name, so a phone that kept an older test page
