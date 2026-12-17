@@ -3,10 +3,12 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
-  "老虎机的「买免费旋转」按钮移到下方按钮栏，和旋转、自动等按钮放在一起；「自动」和速度按钮并排": "The slots' Buy free spins button now sits in the button bar at the bottom with Spin, Auto and the rest; Auto and the speed key sit side by side",
+  "老虎机的「免费旋转」按钮移到下方按钮栏，和旋转、自动等按钮放在一起，颜色配合每台机器；「自动」和速度按钮并排": "The slots' Free spins button now sits in the button bar at the bottom with Spin, Auto and the rest, in each machine's own colours; Auto and the speed key sit side by side",
   "老虎机的「买免费旋转」按钮移到名字下方；大厅和机器里不再显示「几号机」": "The slots' Buy free spins button now sits under the name; the lobby and the machines no longer show machine numbers",
   "所有老虎机都可以买免费旋转：花 100 倍每局金额，和雷神之锤一样": "Every slot machine can now buy its free spins: 100 × the bet, like Thor",
   "买锁定重转": "Buy respins",
+  "免费旋转": "Free spins",
+  "锁定重转": "Respins",
   "买免费旋转：花 100 倍每局金额，直接触发 6 次免费旋转（保证出现 3 只圣甲虫）；买到的免费旋转里不会再出现新的圣甲虫，已经变成百搭的列照样整轮保留。": "Buy free spins: pay 100 × the bet to go straight to 6 free spins (3 scarabs guaranteed). No new scarabs land in bought free spins; the wild columns still stay for the whole round.",
   "买锁定重转：花 100 倍每局金额，直接触发锁定重转（保证出现 6 颗能量核心）；买到的这一局，每颗核心带 1–100 倍每局金额。": "Buy respins: pay 100 × the bet to go straight to the respins (6 cores guaranteed). In a bought round each core is worth 1–100 × the bet.",
   "买免费旋转：花 100 倍每局金额，直接触发 10 次免费旋转（保证出现 3 个免费游戏符号）。": "Buy free spins: pay 100 × the bet to go straight to 10 free spins (3 free game symbols guaranteed).",
