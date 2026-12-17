@@ -48,9 +48,10 @@ jobs:
           done
           [ "$ok" = 1 ] && exit 0
           for round in 1 2 3; do
-            failed=$(grep -o 'Failed to update function [A-Za-z0-9_]*' "$LOG" | awk '{print $5}' | sort -u)
+            # the names firebase-tools lists under "Functions deploy had errors with the following functions:", one per indented line
+            failed=$(grep -oE '^[[:space:]]+[A-Za-z0-9_]+\(asia-southeast1\)' "$LOG" | tr -d ' \t' | cut -d'(' -f1 | sort -u || true)
             if [ -z "$failed" ]; then echo "::error::the deploy failed for a reason other than a function update"; exit 1; fi
-            echo "Round $round, deploying again: $failed"
+            echo "Round $round, deploying again:" $failed
             sleep 90
             : > "$LOG"; ok=1
             for f in $failed; do fb "functions:$f" || ok=0; done
