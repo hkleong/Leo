@@ -5767,7 +5767,7 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
     // v2.8.4: a video starts muted (iPhones only autoplay muted ones); a tap on the banner turns its sound on or off,
     // and the choice carries to the next video while the page stays open
     const ADS = { list: [], i: 0, t: 0, sig: "", sound: false };
-    if (/[?&]demo=ad\b/.test(location.search)) { ADS.demo = true; setTimeout(() => { ADS.list = [{ id: "a", kind: "image", data: "art/promo-xmas.webp" }, { id: "b", kind: "video", data: "art/demo-ad.webm" }, { id: "c", kind: "image", data: "art/promo-new-models.webp" }]; ADS.i = 1; adsPlay(); }, 300); }
+    if (/[?&]demo=ad3?\b/.test(location.search)) { ADS.demo = true; setTimeout(() => { ADS.list = [{ id: "b", kind: "video", data: "art/demo-ad.webm" }]; if (/demo=ad3/.test(location.search)) ADS.list.unshift({ id: "a", kind: "image", data: "art/promo-xmas.webp" }), ADS.list.push({ id: "c", kind: "image", data: "art/promo-new-models.webp" }); ADS.i = 0; adsPlay(); }, 300); }
     function adsSndKey() {
       const ms = $$("#vipAd .vip-ad-m"), v = ms[ms.length - 1], k = $("#vipAdSnd"), vid = !!v && v.tagName === "VIDEO";
       k.hidden = !vid; k.setAttribute("aria-pressed", String(ADS.sound)); k.classList.toggle("on", ADS.sound);
