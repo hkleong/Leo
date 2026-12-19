@@ -3,6 +3,7 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+  "老虎机大奖动画里跳动的金额显示到小数点后两位，小数也跟着一起跳": "The amount that counts up in the slots' big-win animation now shows two decimals, and the decimals roll too",
   "老虎机的「免费旋转」按钮移到下方按钮栏，和旋转、自动等按钮放在一起，颜色配合每台机器；「自动」和速度按钮并排": "The slots' Free spins button now sits in the button bar at the bottom with Spin, Auto and the rest, in each machine's own colours; Auto and the speed key sit side by side",
   "老虎机的「买免费旋转」按钮移到名字下方；大厅和机器里不再显示「几号机」": "The slots' Buy free spins button now sits under the name; the lobby and the machines no longer show machine numbers",
   "所有老虎机都可以买免费旋转：花 100 倍每局金额，和雷神之锤一样": "Every slot machine can now buy its free spins: 100 × the bet, like Thor",
