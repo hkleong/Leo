@@ -7,6 +7,7 @@ const W = {
   "按列表顺序轮播：图片停 5 秒，视频播完再换下一张，可用 ↑ ↓ 调顺序。视频请用 MP4，最大约 700KB（建议 15 秒内、720p 以下），太大请先压缩；图片会自动缩小。": "They play in list order: a picture stays 5 s, a video plays to its end before the next one; use ↑ ↓ to change the order. Videos in MP4, at most about 700 KB (best under 15 s and 720p), so compress larger ones first; pictures are shrunk automatically.",
   "打开声音": "Sound on",
   "关闭声音": "Sound off",
+  "老虎机大奖动画里跳动的金额显示到小数点后两位，小数也跟着一起跳": "The amount that counts up in the slots' big-win animation now shows two decimals, and the decimals roll too",
   "老虎机的「免费旋转」按钮移到下方按钮栏，和旋转、自动等按钮放在一起，颜色配合每台机器；「自动」和速度按钮并排": "The slots' Free spins button now sits in the button bar at the bottom with Spin, Auto and the rest, in each machine's own colours; Auto and the speed key sit side by side",
   "老虎机的「买免费旋转」按钮移到名字下方；大厅和机器里不再显示「几号机」": "The slots' Buy free spins button now sits under the name; the lobby and the machines no longer show machine numbers",
   "所有老虎机都可以买免费旋转：花 100 倍每局金额，和雷神之锤一样": "Every slot machine can now buy its free spins: 100 × the bet, like Thor",
