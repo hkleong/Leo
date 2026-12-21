@@ -210,15 +210,126 @@ def widen_cuts(m, up=20, ratio=1.25, extra=30):
     return cut
 
 
-# 根部细线：
-#   房屋、喷泉 = 规划图地块的下沿轮廓（每块一条）；
-#   地块以外的矮墙、栏杆、摊位 = 结构层每列落地处；路灯、长椅等装饰、树 = 各自最下沿（只取根部附近几列）
-roots = (bottom_lines(lot, minrun=8)
-         | (bottom_lines(occ, minrun=6) & ~lotd)             # 伸进地块的屋顶等，落地点在地块里，不另画线
-         | widen_cuts(lot)                                     # 地块和下面的台阶矮墙连成一片时，在接缝处给房子补一条根线
-         | lower_lines(decor & ~lotd, min_area=150, reach=8)
-         | lower_lines(tree & ~lotd2, min_area=300, reach=10))
-roots &= ~yellow
+# 根部细线（约 2 像素宽，人走不过去；物件其余部分都能走进去，被遮住/透视）：
+#   房屋 = 每栋建筑正面墙脚的最下沿，左右两个底角往上折一小段（不能从侧面钻进房子再穿过去）；
+#   矮墙、栏杆、台阶挡墙、摊位 = 结构层每列落地处；喷泉、路灯等装饰 = 最下沿；树 = 树干根部。
+# 屋顶（红瓦、蓝瓦）：别的线不画在屋顶上
+roof = ((cR > 140) & (cR - cG > 75) & (cR - cB > 100) & (cG < 150)) | ((cB > cR + 40) & (cB > cG + 30) & (cG < 130))
+roof = np.asarray(Image.fromarray(roof.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))
+                  .filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5))) > 0
+roof &= ~gate_mask & ~outer
+# 每栋建筑正面墙脚线（按画面逐栋描的，底图像素坐标）：自动找墙脚会被窗户、灯光、前面房子的屋顶带偏，
+# 所以房屋根部一律手描。多段折线表示前后错开的两翼；两端会自动往上折一小段。
+BUILDINGS = {
+    'church': [(862, 375), (1034, 375), (1038, 380), (1082, 380), (1086, 375), (1232, 375)],
+    'observatory': [(1545, 332), (1560, 338), (1590, 344), (1630, 346), (1670, 344), (1700, 340), (1725, 332)],
+    'inn': [(317, 735), (652, 735)],
+    'library_house': [(607, 313), (860, 313)],
+    'n_house_f': [(1390, 285), (1540, 285)],
+    'n_house_g': [(1867, 272), (1972, 272)],
+    'ne_house_i': [(2112, 357), (2242, 357)],
+    'ne_house_h': [(2047, 485), (2172, 485)],
+    'ne_house_j': [(2222, 503), (2310, 503)],
+    'nw_house_a': [(307, 352), (435, 352)],
+    'nw_house_b': [(275, 485), (445, 485)],
+    'nw_house_c': [(520, 495), (668, 495)],
+    'blacksmith': [(1930, 728), (2305, 728)],
+    'w_house_l': [(747, 630), (800, 630)],
+    'w_house_m': [(802, 722), (900, 722)],
+    'w_house_n': [(952, 664), (1085, 664)],
+    'e_house_o': [(1457, 630), (1562, 630)],
+    'row_p_q': [(303, 899), (530, 899)],
+    'row_r_s': [(588, 900), (760, 900)],
+    'row_v': [(812, 895), (948, 895)],
+    'row_w': [(952, 892), (1092, 892)],
+    'market_t': [(373, 1028), (412, 1028)],
+    'market_u': [(262, 1148), (372, 1148)],
+    's_house_y': [(857, 1157), (957, 1157)],
+    's_house_z': [(990, 1022), (1165, 1022)],
+    's_house_aa': [(1068, 1108), (1095, 1108), (1095, 1162), (1187, 1162)],
+    'se_house_ab': [(1500, 913), (1630, 913)],
+    'se_house_ac': [(1370, 1090), (1520, 1090), (1520, 1057), (1556, 1057)],
+    'se_house_ad': [(1392, 1162), (1502, 1162)],
+    'se_house_ae': [(1556, 1162), (1657, 1162)],
+    'mid_house_ba': [(1785, 872), (1898, 872)],
+    'mid_house_bb': [(1955, 872), (2082, 872)],
+    'forge': [(2172, 932), (2303, 932)],
+    'se_corner_house': [(2240, 1095), (2322, 1095)],
+}
+FOLD, BH = 20, 130
+blines = np.zeros((H, W), bool)
+bzone = np.zeros((H, W), bool)
+yard = np.zeros((H, W), bool)
+_bi = Image.new('L', (W, H), 0); _bd = ImageDraw.Draw(_bi)
+FOLDS = {}
+for name, pts in BUILDINGS.items():
+    _bd.line(pts, fill=255, width=2)
+    tops = []
+    for (X, Y), dx in ((pts[0], 3), (pts[-1], -3)):
+        # 两端往上折到这一角的屋檐（侧墙有多高折多高）：侧面进不去房子，只能从房子后面走进屋顶底下
+        col = roof[max(0, Y - 150):Y - 4, X + dx][::-1]
+        hit = np.nonzero(col)[0]
+        top = Y - 4 - int(hit[0]) if len(hit) else Y - 40
+        top = min(Y - 45, max(Y - 90, top))   # 至少 45 像素高
+        _bd.line([(X, Y), (X, top)], fill=255, width=2)
+        tops.append(top)
+    FOLDS[name] = tops
+    for (xa, ya), (xb, yb) in zip(pts[:-1], pts[1:]):
+        if xa == xb:
+            continue
+        for X in range(min(xa, xb), max(xa, xb) + 1):
+            Y = int(round(ya + (yb - ya) * (X - xa) / (xb - xa)))
+            bzone[max(0, Y - BH):Y - 1, max(0, X - 2):X + 3] = True   # 房子本身（屋顶、墙面）：别的线不画在这里
+            yard[Y + 1:Y + 36, max(0, X - 20):X + 21] = True          # 房前院子：地块下沿的线不画在这里
+blines = np.asarray(_bi) > 0
+print('buildings', len(BUILDINGS))
+if os.environ.get('DBG'):
+    json.dump({k: [BUILDINGS[k], FOLDS[k]] for k in BUILDINGS}, open(out + 'folds.json', 'w'))
+trunkc = (cR > cG + 8) & (cG >= cB) & (cR - cB > 35) & ((cR * 3 + cG * 6 + cB) / 10 < 140)
+trunk = (A3 | A4) & trunkc & (np.asarray(Image.fromarray(tree.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(9))) > 0) & ~bzone
+# 城墙：只在墙脚（城内一侧）画一条细线，墙面、墙顶上不再有零碎线；城门处留口（城门区域用原来的可走图）
+WALL_IN = (214, 210, 2348, 1186)
+inner2 = Image.new('L', (W, H), 0); ImageDraw.Draw(inner2).rounded_rectangle(WALL_IN, radius=130, fill=255)
+inner2 = np.asarray(Image.fromarray(np.asarray(inner2)).filter(ImageFilter.MinFilter(9))) > 127
+wl_ = Image.new('L', (W, H), 0); ImageDraw.Draw(wl_).rounded_rectangle(WALL_IN, radius=130, outline=255, width=2)
+wall_line = (np.asarray(wl_) > 0) & ~gate_mask   # 贴墙的房子挡住的地方（屋顶上）下面再去掉
+r_occ = bottom_lines(occ & ~bzone, minrun=6) & ~bzone
+# 结构层的下沿如果接着的是树冠、屋顶、房子（被挡住了），那不是落地处，不画线
+obst = A4 | tree | plant | roof | bzone
+bad = np.zeros_like(obst)
+for k in range(2, 7):
+    bad[:-k] |= obst[k:]
+r_occ &= ~bad & ~(np.asarray(Image.fromarray(obst.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(7))) > 0)
+r_dec = lower_lines(decor & ~bzone, min_area=150, reach=8)
+r_tr = lower_lines(trunk, min_area=60, reach=10)
+# 台阶挡墙、广场高台等（画在纯地面层里，结构层找不到）：规划图地块下沿，但房前院子不算
+r_lot = bottom_lines(lot, minrun=8) & ~yard & ~bzone & ~bad
+roots = blines | r_occ | r_dec | r_tr | r_lot
+if os.environ.get('DBG'):
+    np.savez_compressed(out + 'dbg.npz', b=blines, o=r_occ | r_lot, d=r_dec, t=r_tr)
+small = (r_occ | r_lot | r_dec) & inner2 & ~gate_mask
+# 零碎短线、小点不要（不卡人）：矮墙、台阶、装饰的线短于约 40 像素的都去掉
+rl, rc = label(small, 2)
+small &= np.isin(rl, [c[0] for c in rc if c[5] >= 30])
+wall_line &= ~(np.asarray(Image.fromarray((roof | bzone).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(5))) > 0)
+tl_, tc_ = label(r_tr & inner2, 2)
+# 城里的台阶（按画面描的台阶范围）：台阶上不画线，上下都能走
+STAIRS = [
+    [(918, 402), (992, 402), (1040, 518), (958, 518)],        # 教堂西侧斜台阶
+    [(1240, 398), (1326, 398), (1326, 522), (1240, 522)],     # 中央大台阶
+    [(1554, 386), (1646, 386), (1594, 524), (1516, 524)],     # 天文台下的斜台阶
+    [(1914, 1098), (1996, 1098), (1996, 1188), (1914, 1188)], # 东南花园台阶
+]
+_si = Image.new('L', (W, H), 0)
+for poly in STAIRS:
+    ImageDraw.Draw(_si).polygon(poly, fill=255)
+stairs_m = np.asarray(_si) > 0
+small &= ~stairs_m
+roots = blines | small | (r_tr & inner2 & np.isin(tl_, [c[0] for c in tc_ if c[5] >= 6])) | wall_line
+# 城墙外密林：树干根部细线（和野外一样）
+otr = (A3 | A4) & outer & trunkc
+outer_roots = lower_lines(otr, min_area=60, reach=14)
+Image.fromarray(outer_roots.astype(np.uint8) * 255).save(out + 'outer_roots.png')
 Image.fromarray(roots.astype(np.uint8) * 255).save(out + 'town_roots.png')
 print('root px', int(roots.sum()))
 
