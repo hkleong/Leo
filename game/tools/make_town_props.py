@@ -130,38 +130,101 @@ for (x0, y0, x1, y1), base, wall, arch in GATES:
 
 # 4) 城内物件（房子、城墙、喷泉、摊位、树）：按“每列落地位置”排序，只在根部挡路。
 #    俯视角里一个物件在每一列是一段连续像素，最下端就是它在这一列落地的 y：
-#    人的脚在这个 y 之上（在物件后面）时物件盖住人；这一列落地处往上 ROOT 像素是“根部”，人走不进去。
+#    人的脚在这个 y 之上（在物件后面）时物件盖住人；落地处的轮廓画成细线，人走不过去。
 #    结构层里和纯地面几乎一样的像素（平台铺地、台阶）不算。
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from colruns import column_runs
 gate_mask = np.zeros((H, W), bool)
 for (gx0, gy0, gx1, gy1), *_ in GATES: gate_mask[gy0:gy1, gx0:gx1] = True
 occ = (ST[..., 3] > 0) & dg & ~gate_mask & ~outer
+# 院子里的草地不算房子：否则房子、院子、下面的矮墙在同一列连成一段，房子自己的根部就找不到了
+cR, cG, cB = (COMP[..., i].astype(np.int32) for i in range(3))
+grassy = np.asarray(Image.fromarray(((cG > cR + 6) & (cG > cB + 25)).astype(np.uint8) * 255).filter(ImageFilter.MinFilter(3))) > 0
+occ &= ~grassy
 # 烟囱、浅色屋脊等和地面颜色接近的地方会漏掉，闭运算补上小洞（只补结构层里的像素）
 oc = Image.fromarray(occ.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(9))
-occ |= (np.asarray(oc) > 0) & (ST[..., 3] > 0) & ~gate_mask & ~outer
+occ |= (np.asarray(oc) > 0) & (ST[..., 3] > 0) & ~gate_mask & ~outer & ~grassy
 tree = plant & ~gate_mask & ~occ
-ROOT, TROOT = 10, 8   # 房子等物件 / 树冠 的根部高度（底图像素）
-roots = np.zeros((H, W), bool)
-def depth_and_roots(mask, root, minrun):
-    base, top = column_runs(mask)
-    yy = np.arange(H)[:, None]
-    r = mask & (base - yy < root) & (base - top + 1 >= minrun)
-    return base, r
-bS, rS = depth_and_roots(occ, ROOT, 4)
-bT, rT = depth_and_roots(tree, TROOT, 24)
-roots = rS | rT
-# 规划图里的台阶、弯道（黄色）不设根部，免得台阶脚下被堵住
+from colruns import bottom_lines, lower_lines
+# 根部 = 每个物件在画面上落地处的轮廓细线（约 2 像素宽），人走不过去；物件其余部分都能走进去（会被遮住/透视）
+# 喷泉、路灯、花坛、长椅等在“树干与装饰”层里：和纯地面明显不同的像素才算物件（层里混着的地砖不算）
+dg2 = np.abs(COMP[..., :3].astype(np.int32) - np.asarray(clean).astype(np.int32)).mean(2) > 60
+decor = A3 & dg2 & ~outer & ~gate_mask & ~occ & ~tree
+decor = np.asarray(Image.fromarray(decor.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))) > 0
+decor &= A3
+dlab, dcs = label(decor, 2)
+decor &= np.isin(dlab, [c[0] for c in dcs if c[5] >= 40])
+bS, _ = column_runs(occ)
+bT, _ = column_runs(tree)
+bD, _ = column_runs(decor)
+# 道路规划图：蓝/绿/黄是路，其余（房屋地块、喷泉）是地块。规划图画在纯地面上，地块就是物件落地的范围。
 plan = np.asarray(Image.open(os.environ.get('PLAN', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'town_road_plan.png'))).convert('RGB')).astype(np.int32)
 pR, pG, pB = plan[..., 0], plan[..., 1], plan[..., 2]
-yellow = np.asarray(Image.fromarray(((pR > 190) & (pB < 95) & (pR - pB > 110)).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(9))) > 0
+yellow0 = (pR > 190) & (pB < 95) & (pR - pB > 110)
+# 地块砖纹里也有零星偏黄的像素，只保留成片的黄色
+yellow0 = np.asarray(Image.fromarray(yellow0.astype(np.uint8) * 255).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5))) > 0
+pok = ((pB > pR + 40) | ((pG > pR + 15) & (pB > 100)) | yellow0).astype(np.uint8) * 255
+pok = np.asarray(Image.fromarray(pok).filter(ImageFilter.BoxBlur(2))) > 127
+inner = Image.new('L', (W, H), 0); ImageDraw.Draw(inner).rounded_rectangle((215, 150, 2357, 1243), radius=110, fill=255)
+lot = ~pok & (np.asarray(inner) > 127) & ~gate_mask      # 去掉外圈城墙那一圈，免得所有地块连成一片
+lot = np.asarray(Image.fromarray(lot.astype(np.uint8) * 255).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(3))) > 0
+lotd = np.asarray(Image.fromarray(lot.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(13))) > 0
+lotd2 = np.asarray(Image.fromarray(lot.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(41))) > 0
+yellow = np.asarray(Image.fromarray(yellow0.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(9))) > 0
+def hrun(m):
+    """每个像素所在横向连续段的长度"""
+    h, w = m.shape
+    out = np.zeros((h, w), np.int32)
+    for y in range(h):
+        r = m[y]
+        if not r.any():
+            continue
+        d = np.diff(np.concatenate(([0], r.astype(np.int8), [0])))
+        st, en = np.nonzero(d == 1)[0], np.nonzero(d == -1)[0]
+        for a, b in zip(st, en):
+            out[y, a:b] = b - a
+    return out
+
+
+def widen_cuts(m, up=20, ratio=1.25, extra=30):
+    """地块往下突然连上一条很宽的带子（台阶矮墙、栏杆那一圈）时，在连接处画一条 2 像素的线"""
+    hr = hrun(m)
+    prev = np.zeros_like(hr); prev[up:] = hr[:-up]
+    above = np.zeros_like(m); above[up:] = m[:-up]
+    wide = m & above & (hr > prev * ratio + extra)
+    first = wide.copy(); first[1:] &= ~wide[:-1]
+    cut = first.copy(); cut[1:] |= first[:-1]
+    ys, xs = np.nonzero(first)          # 相邻两列的接缝高低差几像素时，竖着连起来，不留缝
+    col = {}
+    for y, x in zip(ys, xs):
+        col.setdefault(x, []).append(y)
+    for x, yl in col.items():
+        nx = col.get(x + 1)
+        if not nx:
+            continue
+        for y in yl:
+            y2 = min(nx, key=lambda v: abs(v - y))
+            if abs(y2 - y) <= 16:
+                a, b = sorted((y, y2))
+                cut[a:b + 2, x:x + 2] = True
+    return cut
+
+
+# 根部细线：
+#   房屋、喷泉 = 规划图地块的下沿轮廓（每块一条）；
+#   地块以外的矮墙、栏杆、摊位 = 结构层每列落地处；路灯、长椅等装饰、树 = 各自最下沿（只取根部附近几列）
+roots = (bottom_lines(lot, minrun=8)
+         | (bottom_lines(occ, minrun=6) & ~lotd)             # 伸进地块的屋顶等，落地点在地块里，不另画线
+         | widen_cuts(lot)                                     # 地块和下面的台阶矮墙连成一片时，在接缝处给房子补一条根线
+         | lower_lines(decor & ~lotd, min_area=150, reach=8)
+         | lower_lines(tree & ~lotd2, min_area=300, reach=10))
 roots &= ~yellow
 Image.fromarray(roots.astype(np.uint8) * 255).save(out + 'town_roots.png')
 print('root px', int(roots.sum()))
 
 BIN, GBIN = 8, 32
 nb, ng = 0, 0
-for mask, basey in ((occ, bS), (tree, bT)):
+for mask, basey in ((occ, bS), (tree, bT), (decor, bD)):
     key = np.where(basey >= 0, basey // BIN, -1)
     gkey = np.where(basey >= 0, basey // GBIN, -1)
     # 同一“组”（相连、落地位置相近，大致就是一栋房子/一棵树）在透视时整体变半透明
