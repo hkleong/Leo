@@ -5,7 +5,7 @@
 // enemy 为怪物可走遮罩（只在森林），spawnMinY 以下（底图像素）才刷怪。
 const MAPS = {
   world: { img: 'assets/world.webp', walk: 'assets/world_walk.png', enemy: 'assets/world_enemy.png',
-    w: 2560, h: 2880, scale: 1.2, cell: 4, start: [1280, 1000],
+    w: 2560, h: 2880, scale: 1.2, cell: 2, start: [1280, 1000],
     dummies: [[1180, 1000], [1380, 1000]], spawnMinY: 1450,
     canopy: { img: 'assets/world_canopy.webp', y: 0 }, // 城外与南边森林的树冠：始终画在角色之上
     props: { img: 'assets/world_props.webp', json: 'assets/world_props.json' }, // 城内树木：按底边与角色前后排序
@@ -193,14 +193,18 @@ function walkable(x, y) {
   if (gx < 0 || gy < 0 || gx >= gridW || gy >= gridH) return false;
   return walkGrid[gy * gridW + gx] === 1;
 }
-// 脚底矩形内按不超过 6px 的间隔取样，任何一点不可走即视为撞墙
-function hitsWorld(x, y, hw, hh) {
-  const nx = Math.ceil(hw * 2 / 6), ny = Math.ceil(hh * 2 / 6);
-  for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) {
-    if (!walkable(x - hw + hw * 2 * i / nx, y - hh + hh * 2 * j / ny)) return true;
+// 脚底矩形覆盖到的每一格都检查（挡人的是 2 像素宽的细线，取样稀了会漏）
+function rectHits(grid, x, y, hw, hh) {
+  const gx0 = Math.floor((x - hw) / WCELL), gx1 = Math.floor((x + hw) / WCELL);
+  const gy0 = Math.floor((y - hh) / WCELL), gy1 = Math.floor((y + hh) / WCELL);
+  if (gx0 < 0 || gy0 < 0 || gx1 >= gridW || gy1 >= gridH) return true;
+  for (let gy = gy0; gy <= gy1; gy++) {
+    const row = gy * gridW;
+    for (let gx = gx0; gx <= gx1; gx++) if (grid[row + gx] !== 1) return true;
   }
   return false;
 }
+function hitsWorld(x, y, hw, hh) { return rectHits(walkGrid, x, y, hw, hh); }
 function readMask(img) {
   const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
   const g = c.getContext('2d'); g.drawImage(img, 0, 0);
@@ -213,11 +217,13 @@ function loadWalkGrid(walkImg, enemyImg) {
   gridW = walkImg.width; gridH = walkImg.height;
   walkGrid = readMask(walkImg);
   enemyGrid = enemyImg ? readMask(enemyImg) : walkGrid;
-  walkCells = []; spawnCells = [];
-  const minGy = (MAP.spawnMinY || 0) / MAP.cell;
-  for (let i = 0; i < walkGrid.length; i++) {
-    if (walkGrid[i]) walkCells.push(i);
-    if (enemyGrid[i] && Math.floor(i / gridW) >= minGy) spawnCells.push(i);
+  const minI = Math.ceil((MAP.spawnMinY || 0) / MAP.cell) * gridW;
+  let nw = 0, ns = 0;
+  for (let i = 0; i < walkGrid.length; i++) { nw += walkGrid[i]; if (i >= minI) ns += enemyGrid[i]; }
+  walkCells = new Int32Array(nw); spawnCells = new Int32Array(ns);
+  for (let i = 0, a = 0, b = 0; i < walkGrid.length; i++) {
+    if (walkGrid[i]) walkCells[a++] = i;
+    if (i >= minI && enemyGrid[i]) spawnCells[b++] = i;
   }
 }
 // 怪物只能在森林里活动，进不了城
@@ -226,10 +232,7 @@ function enemyWalkable(x, y) {
   if (gx < 0 || gy < 0 || gx >= gridW || gy >= gridH) return false;
   return enemyGrid[gy * gridW + gx] === 1;
 }
-function hitsEnemyZone(x, y, hw, hh) {
-  for (const [dx, dy] of [[-hw, -hh], [hw, -hh], [-hw, hh], [hw, hh], [0, 0]]) if (!enemyWalkable(x + dx, y + dy)) return true;
-  return false;
-}
+function hitsEnemyZone(x, y, hw, hh) { return rectHits(enemyGrid, x, y, hw, hh); }
 function blocked(x, y) {
   if (hitsWorld(x, y, 11, 6)) return true;
   for (const d of dummies) if (!d.dead && Math.hypot(d.x - x, (d.y - y) * 1.6) < 20) return true;
@@ -237,8 +240,13 @@ function blocked(x, y) {
 }
 // 带碰撞的移动（分轴滑动）
 function moveWith(o, dx, dy, test) {
-  if (!test(o.x + dx, o.y)) o.x += dx;
-  if (!test(o.x, o.y + dy)) o.y += dy;
+  // 一步拆成不超过一格的小步，快速移动（闪避）时也不会跳过细线
+  const n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / WCELL));
+  const sx = dx / n, sy = dy / n;
+  for (let i = 0; i < n; i++) {
+    if (!test(o.x + sx, o.y)) o.x += sx;
+    if (!test(o.x, o.y + sy)) o.y += sy;
+  }
 }
 
 // ---------- 状态 ----------
@@ -1214,7 +1222,7 @@ function toggleSettings(open = !settingsOpen) {
   keys.clear(); touchMove.x = touchMove.y = 0;
   if (open) document.getElementById('ver').textContent = '版本 ' + APP_VERSION;
 }
-const APP_VERSION = '2026.12.21b';
+const APP_VERSION = '2026.12.21c';
 // 透视方式：a = 房屋半透明（默认），b = 房屋实心、显示人物轮廓
 let seeMode = localStorage.getItem('seeMode') === 'b' ? 'b' : 'a';
 function setSeeMode(m) {
