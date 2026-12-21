@@ -70,7 +70,7 @@ canopy.paste(Image.fromarray(top), (0, 0))
 canopy.paste(fc, (0, 1440))
 canopy.save(out + 'world_canopy.webp', quality=88, alpha_quality=90, method=6)
 
-# 2) 城内植物（现在不用：城里的树不挡人，PLANTS=1 可以重新打开）
+# 2) 城内植物：只算出遮罩 plant，切块和根部在第 4 步和房子一起做
 C = FG.astype(int)
 R, G, B = C[..., 0], C[..., 1], C[..., 2]
 fol = (A3 | A4) & (G > R + 6) & (G > B + 25) & ~outer
@@ -78,21 +78,8 @@ fol = (A3 | A4) & (G > R + 6) & (G > B + 25) & ~outer
 dil = np.asarray(Image.fromarray(fol.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(7))) > 0
 plant = dil & (A3 | A4) & ~outer
 plab, pcomps = label(plant)
+plant &= np.isin(plab, [c[0] for c in pcomps if c[5] >= 12])   # 零碎小草不要
 props = []
-for n, x0, y0, x1, y1, cnt in pcomps:
-    if cnt < 12:  # 零碎小草不要
-        continue
-    # 矮小的一整块按底边排序；很高的（花园那种连成片的）切成横条，每条按自己的底边排序
-    strips = [(y0, y1)] if y1 - y0 <= 170 else [(y, min(y + 32, y1)) for y in range(y0, y1, 32)]
-    for sy0, sy1 in strips:
-        m = (plab[sy0:sy1, x0:x1] == n)
-        if m.sum() < 40:
-            continue
-        ys, xs = np.nonzero(m)
-        bx0, bx1, by0, by1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
-        crop = FG[sy0:sy1, x0:x1][by0:by1, bx0:bx1].copy()
-        crop[..., 3] = np.where(m[by0:by1, bx0:bx1], crop[..., 3], 0)
-        if os.environ.get("PLANTS") == "1": props.append((crop, x0 + bx0, sy0 + by0, sy0 + by1))
 
 # 3) 城门：取结构层里城门本身的像素，按城墙前沿排序。
 #    结构层里南北门的门洞被抠成了三角形，和画面上的拱门对不上：先把三角形补回（用合成图的像素），
@@ -136,80 +123,79 @@ for (x0, y0, x1, y1), base, wall, arch in GATES:
         crop[(np.asarray(hole) > 0) & paving, 3] = 0   # 门洞里看得见的路面才透明；上方木梁和两侧木框照样挡人
     ys, xs = np.nonzero(crop[..., 3] > 0)
     bx0, bx1, by0, by1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
-    props.append((crop[by0:by1, bx0:bx1], x0 + bx0, y0 + by0, base))
+    props.append((crop[by0:by1, bx0:bx1], x0 + bx0, y0 + by0, base, 100000 + len(props)))
     if wall and len(sys.argv) > 4:  # 预览
         v = Image.alpha_composite(Image.new('RGBA', crop.shape[1::-1], (255, 0, 255, 255)), Image.fromarray(crop))
         v.crop((1216 - x0, 75 if y0 < 100 else 25, 1348 - x0, y1 - y0)).resize((300, 270), Image.NEAREST).save(sys.argv[4] + f'_{y0}.png')
 
-# 4) 城内建筑（结构层）：按“每列落地位置”排序。
-#    俯视角里房子在每一列是一段连续像素，最下端就是它在这一列落地的 y；
-#    人的脚在这个 y 之上（在房子后面）时，房子盖住人。落地位置相近（8px 内）且相连的像素合成一块。
-#    结构层里和纯地面几乎一样的像素（平台铺地、台阶）不算，免得把站在平台上的人盖住。
+# 4) 城内物件（房子、城墙、喷泉、摊位、树）：按“每列落地位置”排序，只在根部挡路。
+#    俯视角里一个物件在每一列是一段连续像素，最下端就是它在这一列落地的 y：
+#    人的脚在这个 y 之上（在物件后面）时物件盖住人；这一列落地处往上 ROOT 像素是“根部”，人走不进去。
+#    结构层里和纯地面几乎一样的像素（平台铺地、台阶）不算。
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from colruns import column_runs
 gate_mask = np.zeros((H, W), bool)
 for (gx0, gy0, gx1, gy1), *_ in GATES: gate_mask[gy0:gy1, gx0:gx1] = True
-# 能不能走只看道路规划图；这里只管画面前后：人走到房子后面（屋檐伸到路上那段）时屋顶盖在人上面。BUILDINGS=0 可关掉
-occ = (ST[..., 3] > 0) & dg & ~gate_mask & ~outer & (os.environ.get('BUILDINGS', '1') == '1')
-# 前后按道路规划图里的地块来算：结构像素往下找最近的地块（不能走的格子，160px 内），
-# 以这块地块的下沿作为它的“落地”位置。人在地块下沿之上（房子后面）就被盖住，在下沿之下（房子前面）就盖住房子。
-# 下方 160px 内没有地块的像素（路面上的灯柱、栏杆的地面部分等）不挡人。
-plan = np.asarray(Image.open(os.environ.get('PLAN', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'town_road_plan.png'))).convert('RGB')).astype(np.int32)
-pR, pG, pB = plan[..., 0], plan[..., 1], plan[..., 2]
-pok = ((pB > pR + 40) | ((pG > pR + 15) & (pB > 100)) | ((pR > 190) & (pB < 95) & (pR - pB > 110))).astype(np.uint8) * 255
-pok = np.asarray(Image.fromarray(pok).filter(ImageFilter.BoxBlur(2))) > 127
-cityi = Image.new('L', (W, H), 0); ImageDraw.Draw(cityi).rounded_rectangle((160, 95, 2412, 1298), radius=150, fill=255)
-lot = ~pok & (np.asarray(cityi) > 127)
-REACH = 160
+occ = (ST[..., 3] > 0) & dg & ~gate_mask & ~outer
 # 烟囱、浅色屋脊等和地面颜色接近的地方会漏掉，闭运算补上小洞（只补结构层里的像素）
 oc = Image.fromarray(occ.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(9))
 occ |= (np.asarray(oc) > 0) & (ST[..., 3] > 0) & ~gate_mask & ~outer
-basey = np.full((H, W), -1, np.int32)
-for x in range(W):
-    col = lot[:, x]
-    if not col.any(): continue
-    d = np.diff(np.concatenate(([0], col.astype(np.int8), [0])))
-    st, en = np.flatnonzero(d == 1), np.flatnonzero(d == -1) - 1   # 地块段 [st, en]
-    ys = np.flatnonzero(occ[:, x])
-    if ys.size == 0: continue
-    i = np.searchsorted(en, ys)               # 第一个下沿 >= y 的地块段
-    okk = i < len(st)
-    ii = np.minimum(i, len(st) - 1)
-    okk &= st[ii] - ys <= REACH
-    basey[ys[okk], x] = en[ii[okk]]
-occ &= basey >= 0
-if os.environ.get("DBG"): np.save("dbg_occ.npy", np.stack([ST[..., 3] > 0, dg, lot, basey >= 0]))
-BIN = 8
-key = np.where(basey >= 0, basey // BIN, -1)
-olab, ocomps = label(occ)
-nb = 0
-for n, x0, y0, x1, y1, cnt in ocomps:
-    if cnt < 6: continue
-    sub = (olab[y0:y1, x0:x1] == n) & occ[y0:y1, x0:x1]
-    ks = key[y0:y1, x0:x1]
-    for kv in np.unique(ks[sub]):
-      mk = sub & (ks == kv)
-      plab2, pc2 = label(mk, 2)   # 同一落地高度里再按连通拆开
-      for n2, *_ in pc2:
-        m = mk & (plab2 == n2)
-        if m.sum() < 30: continue
-        ys, xs = np.nonzero(m)
-        bx0, bx1, by0, by1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
-        crop = COMP[y0:y1, x0:x1][by0:by1, bx0:bx1].copy()
-        crop[..., 3] = np.where(m[by0:by1, bx0:bx1], 255, 0)
-        props.append((crop, x0 + bx0, y0 + by0, int(kv) * BIN + BIN - 1))
-        nb += 1
-print('building pieces', nb)
+tree = plant & ~gate_mask & ~occ
+ROOT, TROOT = 10, 8   # 房子等物件 / 树冠 的根部高度（底图像素）
+roots = np.zeros((H, W), bool)
+def depth_and_roots(mask, root, minrun):
+    base, top = column_runs(mask)
+    yy = np.arange(H)[:, None]
+    r = mask & (base - yy < root) & (base - top + 1 >= minrun)
+    return base, r
+bS, rS = depth_and_roots(occ, ROOT, 4)
+bT, rT = depth_and_roots(tree, TROOT, 24)
+roots = rS | rT
+# 规划图里的台阶、弯道（黄色）不设根部，免得台阶脚下被堵住
+plan = np.asarray(Image.open(os.environ.get('PLAN', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'town_road_plan.png'))).convert('RGB')).astype(np.int32)
+pR, pG, pB = plan[..., 0], plan[..., 1], plan[..., 2]
+yellow = np.asarray(Image.fromarray(((pR > 190) & (pB < 95) & (pR - pB > 110)).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(9))) > 0
+roots &= ~yellow
+Image.fromarray(roots.astype(np.uint8) * 255).save(out + 'town_roots.png')
+print('root px', int(roots.sum()))
+
+BIN, GBIN = 8, 32
+nb, ng = 0, 0
+for mask, basey in ((occ, bS), (tree, bT)):
+    key = np.where(basey >= 0, basey // BIN, -1)
+    gkey = np.where(basey >= 0, basey // GBIN, -1)
+    # 同一“组”（相连、落地位置相近，大致就是一栋房子/一棵树）在透视时整体变半透明
+    for gv in np.unique(gkey[mask]):
+        gm = mask & (gkey == gv)
+        glab, gcs = label(gm, 2)
+        for gn, gx0, gy0, gx1, gy1, gcnt in gcs:
+            sub = (glab[gy0:gy1, gx0:gx1] == gn) & gm[gy0:gy1, gx0:gx1]
+            if sub.sum() < 30: continue
+            ng += 1
+            ks = key[gy0:gy1, gx0:gx1]
+            for kv in np.unique(ks[sub]):
+                mk = sub & (ks == kv)
+                plab2, pc2 = label(mk, 2)   # 同一落地高度里再按连通拆开
+                for n2, *_ in pc2:
+                    m = mk & (plab2 == n2)
+                    if m.sum() < 20: continue
+                    ys, xs = np.nonzero(m)
+                    bx0, bx1, by0, by1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+                    crop = COMP[gy0:gy1, gx0:gx1][by0:by1, bx0:bx1].copy()
+                    crop[..., 3] = np.where(m[by0:by1, bx0:bx1], 255, 0)
+                    props.append((crop, gx0 + bx0, gy0 + by0, int(kv) * BIN + BIN - 1, ng))
+                    nb += 1
+print('object pieces', nb, 'groups', ng)
 
 # 货架法打包成图集
 props.sort(key=lambda p: -p[0].shape[0])
 AW = max(2048, max(p[0].shape[1] for p in props) + 1)
 x, y, rowh, placed = 0, 0, 0, []
-for crop, wx, wy, base in props:
+for crop, wx, wy, base, grp in props:
     h, w = crop.shape[:2]
     if x + w > AW:
         x, y, rowh = 0, y + rowh + 1, 0
-    placed.append((crop, x, y, wx, wy, base))
+    placed.append((crop, x, y, wx, wy, base, grp))
     x += w + 1; rowh = max(rowh, h)
 AH = y + rowh
 atlas = np.zeros((AH, AW, 4), np.uint8)
@@ -217,7 +203,7 @@ for crop, ax, ay, *_ in placed:
     h, w = crop.shape[:2]
     atlas[ay:ay + h, ax:ax + w] = crop
 Image.fromarray(atlas).save(out + 'world_props.webp', quality=90, alpha_quality=95, method=6)
-# 每项: [图集x, 图集y, 宽, 高, 世界x, 世界y, 底边y]（底图像素）
-json.dump([[int(v) for v in (ax, ay, c.shape[1], c.shape[0], wx, wy, base)] for c, ax, ay, wx, wy, base in placed],
+# 每项: [图集x, 图集y, 宽, 高, 世界x, 世界y, 底边y, 组号]（底图像素；同组一起变半透明）
+json.dump([[int(v) for v in (ax, ay, c.shape[1], c.shape[0], wx, wy, base, grp)] for c, ax, ay, wx, wy, base, grp in placed],
           open(out + 'world_props.json', 'w'), separators=(',', ':'))
 print('props', len(placed), 'atlas', AW, AH)

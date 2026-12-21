@@ -97,7 +97,7 @@ function loadImage(src) {
 
 // ---------- 画布与相机 ----------
 const canvas = document.getElementById('c');
-const ctx = canvas.getContext('2d');
+let ctx = canvas.getContext('2d');   // 画人物轮廓时会临时换成离屏画布
 let viewW = 0, viewH = 0, zoom = 1, dpr = 1;
 const IS_TOUCH = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 let rotated = false; // 手机竖握时整个游戏转 90°，画面始终是横屏
@@ -978,6 +978,32 @@ function drawRing(r) {
 
 // 森林树冠：画在角色之上；在角色（以及附近怪物）头顶挖一个渐变透明的洞，躲在树下也看得见
 let canopyCanvas = null, cctx = null, props = null;
+// 人物轮廓：只在挡住人物的物件范围内，用人物的剪影染色后叠上去（房子保持实心）
+let silCanvas = null, silCtx = null, actCanvas = null, actCtx = null;
+function drawSilhouette(a, cover, tf) {
+  if (!silCanvas || silCanvas.width !== canvas.width || silCanvas.height !== canvas.height) {
+    silCanvas = document.createElement('canvas'); silCanvas.width = canvas.width; silCanvas.height = canvas.height;
+    actCanvas = document.createElement('canvas'); actCanvas.width = canvas.width; actCanvas.height = canvas.height;
+    silCtx = silCanvas.getContext('2d'); actCtx = actCanvas.getContext('2d');
+  }
+  const g = silCtx, k = MAP.scale;
+  // 1) 人物单独画到一张离屏画布
+  actCtx.setTransform(1, 0, 0, 1, 0, 0); actCtx.clearRect(0, 0, actCanvas.width, actCanvas.height);
+  actCtx.setTransform(...tf);
+  const main = ctx; ctx = actCtx;
+  try { drawActor(a); } finally { ctx = main; }
+  // 2) 挡住他的物件做遮罩，只留人物落在遮罩里的部分，再染成角色颜色
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over';
+  g.clearRect(0, 0, silCanvas.width, silCanvas.height);
+  g.setTransform(...tf); g.imageSmoothingEnabled = false;
+  for (const [ax, ay, w, h, wx, wy] of cover) g.drawImage(images.props, ax, ay, w, h, wx * k, wy * k, w * k, h * k);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalCompositeOperation = 'source-in'; g.drawImage(actCanvas, 0, 0);
+  g.fillStyle = CHARS[a.key].color; g.fillRect(0, 0, silCanvas.width, silCanvas.height);
+  g.globalCompositeOperation = 'source-over';
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.75; ctx.drawImage(silCanvas, 0, 0); ctx.restore();
+}
+
 function drawCanopy(tf) {
   const C = MAP.canopy, img = images.canopy;
   if (!C || !img) return;
@@ -1083,19 +1109,38 @@ function render() {
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(images.map, x0, y0, x1 - x0, y1 - y0, x0 * k, y0 * k, (x1 - x0) * k, (y1 - y0) * k);
   } });
+  // 城门、房子、树：在视野内的才排序。人物在它们后面时：
+  //   (a) 整栋房子（同组）变半透明；(b) 房子保持实心，事后在被挡住的部分画出人物轮廓。
+  const hidden = [];   // [人物, 挡住他的物件块]
   if (props) {
-    // 城门、房子：在视野内的才排序；人走到后面时直接盖住人（屋顶叠在人物上面）
     const vx0 = cam.x / k, vy0 = cam.y / k, vx1 = (cam.x + viewW / zoom) / k, vy1 = (cam.y + viewH / zoom) / k;
-    for (const [ax, ay, w, h, wx, wy, base] of props) {
+    const vis = [], fadeGroups = new Set();
+    for (const pr of props) {
+      const [, , w, h, wx, wy] = pr;
       if (wx > vx1 || wx + w < vx0 || wy > vy1 || wy + h < vy0) continue;
+      vis.push(pr);
+    }
+    for (const a of party) {
+      if (a.dead) continue;
+      const ax = a.x / k, ay = a.y / k, x0 = ax - 18 / k, x1 = ax + 18 / k, y0 = ay - 62 / k;
+      const cover = vis.filter(([, , w, h, wx, wy, base]) => base > ay && wx < x1 && wx + w > x0 && wy < ay && wy + h > y0);
+      if (!cover.length) continue;
+      hidden.push([a, cover]);
+      for (const c of cover) fadeGroups.add(c[7]);
+    }
+    for (const [ax, ay, w, h, wx, wy, base, grp] of vis) {
+      const fade = seeMode === 'a' && fadeGroups.has(grp);
       list.push({ y: base * k, draw: () => {
         ctx.imageSmoothingEnabled = false;
+        if (fade) ctx.globalAlpha = 0.45;
         ctx.drawImage(images.props, ax, ay, w, h, wx * k, wy * k, w * k, h * k);
+        ctx.globalAlpha = 1;
       } });
     }
   }
   list.sort((a, b) => a.y - b.y);
   for (const o of list) o.draw();
+  if (seeMode === 'b') for (const [a, cover] of hidden) drawSilhouette(a, cover, tf);
   drawCanopy(tf);
   for (const n of npcs) drawNpcLabel(n);
 
@@ -1159,7 +1204,7 @@ function loop(now) {
   requestAnimationFrame(t => { last = t; requestAnimationFrame(loop); });
 })();
 
-window.__game = { get props() { return props; }, set props(v) { props = v; }, cam, get zoom() { return zoom; }, walkable, enemyWalkable, get npcs() { return npcs; }, spawnEnemy, get drops() { return drops; }, get coins() { return coins; }, buffs, get party() { return party; }, get enemies() { return enemies; }, get leader() { return leader; }, get kills() { return kills; }, hurtPlayer };
+window.__game = { setSeeMode, get props() { return props; }, set props(v) { props = v; }, cam, get zoom() { return zoom; }, walkable, enemyWalkable, get npcs() { return npcs; }, spawnEnemy, get drops() { return drops; }, get coins() { return coins; }, buffs, get party() { return party; }, get enemies() { return enemies; }, get leader() { return leader; }, get kills() { return kills; }, hurtPlayer };
 
 // ---------- 设置 / 网页应用 ----------
 let settingsOpen = false;
@@ -1169,7 +1214,15 @@ function toggleSettings(open = !settingsOpen) {
   keys.clear(); touchMove.x = touchMove.y = 0;
   if (open) document.getElementById('ver').textContent = '版本 ' + APP_VERSION;
 }
-const APP_VERSION = '2026.12.10h';
+const APP_VERSION = '2026.12.21a';
+// 透视方式：a = 房屋半透明（默认），b = 房屋实心、显示人物轮廓
+let seeMode = localStorage.getItem('seeMode') === 'b' ? 'b' : 'a';
+function setSeeMode(m) {
+  seeMode = m; localStorage.setItem('seeMode', m);
+  for (const b of document.querySelectorAll('#seeMode button')) b.classList.toggle('on', b.dataset.mode === m);
+}
+for (const b of document.querySelectorAll('#seeMode button')) b.addEventListener('click', () => setSeeMode(b.dataset.mode));
+setSeeMode(seeMode);
 document.getElementById('gear').addEventListener('click', () => toggleSettings(true));
 document.getElementById('closeSet').addEventListener('click', () => toggleSettings(false));
 document.getElementById('settings').addEventListener('click', e => { if (e.target.id === 'settings') toggleSettings(false); });
