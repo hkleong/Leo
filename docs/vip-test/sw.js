@@ -1,10 +1,10 @@
 // Offline support for the 俱乐部 home-screen app.
 // Bump VERSION whenever index.html changes so installed copies pick up the update.
-const VERSION = "icv-575789ac1c-t68e7fe95";
+const VERSION = "icv-5e5df6809c-t8c02f455";
 const PREFIX = "imperial:" + new URL(self.registration.scope).pathname + ":";
 const CACHE = PREFIX + VERSION;
 const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png",
-  "cabinet-test.css?v=cd8744d9-table-racks", "art/baccarat-discard-rack.webp", "art/promo-new-models.webp", "art/cabinets/NotoSerifSC-cabinet.otf", "art/fonts/cinzel-digits.woff2", "art/baccarat-shoe.webp"];
+  "cabinet-test.css?v=f7f389f5-table-racks", "art/baccarat-discard-rack.webp", "art/promo-new-models.webp", "art/cabinets/NotoSerifSC-cabinet.otf", "art/fonts/cinzel-digits.woff2", "art/baccarat-shoe.webp"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
