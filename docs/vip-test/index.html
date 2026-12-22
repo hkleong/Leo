@@ -4703,6 +4703,7 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
   // v1.4.9: no more CC / NN switch — NN is always used first; a hand with no bets yet takes NN while there is any
   Object.defineProperty(VIP, "cur", { get: () => (vipBal("nn") > 0 ? "nn" : "cc") });
   const CUR_NAME = { cc: "CC", nn: "NN" };
+  const DEMO_LOOK = /[?&]demo\b/.test(location.search);
   let vipReady = () => false, vipWrite = null, vipFlush = () => {};
   const tbCur = (t) => (sumBets(t.bets) > 0 || t.staked ? t.cur || "cc" : VIP.cur);
   function vipBal(cur) {
@@ -8956,7 +8957,7 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
       '<span class="road-scroll mini" id="lrs' + i + '"><span class="road" id="lr' + i + '"></span></span>' +
       '<span class="bt-stats" id="lst' + i + '"></span>' +
       '<span class="bt-shuf" id="lsh' + i + '" hidden><span class="bs-cards"><i></i><i></i><i></i><i></i></span><b>洗牌中</b><small></small></span>');
-    b.addEventListener("click", () => { if (tb.vip && !vipReady()) return; if (tables[i] !== bac || !bac.showing) { stopShuffle(bac, "#bacScene", "#bacShoeBox"); bac = tables[i]; bacSave(); selectBaccaratDealer(); if (bac.inDeal) drawInDeal(bac); else showLastHand(); renderRoad(); } go("baccarat"); });
+    b.addEventListener("click", () => { if (tb.vip && !DEMO_LOOK && !vipReady()) return; if (tables[i] !== bac || !bac.showing) { stopShuffle(bac, "#bacScene", "#bacShoeBox"); bac = tables[i]; bacSave(); selectBaccaratDealer(); if (bac.inDeal) drawInDeal(bac); else showLastHand(); renderRoad(); } go("baccarat"); });
     $(tb.vip ? "#vipBac" : "#lobbyBac").appendChild(b);
   });
   function renderLobby() {
@@ -9097,7 +9098,7 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
       // v2.0.15: the table minimum in the top-right corner, as at the baccarat and dragon tiger tiles
       limPrint(L.min, L.max);
     b.setAttribute("aria-label", bjTitle(t) + (EN ? ` · bets ${L.min}–${L.max}` : " · 下注 " + L.min + "–" + L.max));
-    b.addEventListener("click", () => { if (!vipReady()) return; bjS.cur = t; try { localStorage.setItem("ic-bj-table", t); } catch (e) {} go("bj"); });
+    b.addEventListener("click", () => { if (!DEMO_LOOK && !vipReady()) return; bjS.cur = t; try { localStorage.setItem("ic-bj-table", t); } catch (e) {} go("bj"); });
     const box = $("#vipBj"); if (box) box.appendChild(b);
   });
   bjLobby();
@@ -9135,6 +9136,7 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
   // the big view's hand boxes for seat s (null when it is not shown there)
   const bjBig = (s) => $('#bjmHands .bjm-col[data-s="' + s + '"] .bjm-ch');
   async function bjDo(data) {
+    if (DEMO_LOOK && !acUser) return;
     if (bjS.busy && data.action !== "tick") return;
     if (data.action !== "tick") bjS.busy = true;
     bjCtl();
@@ -9933,7 +9935,7 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
     b.type = "button"; b.className = "btile vip tntile"; b.dataset.m = m;
     b.innerHTML = '<span class="bt-head"><b>' + (EN ? `Thor` : "雷神之锤") + '</b></span><span class="tnt-art"></span><span class="tnt-st">' + fmt(TN_STAKES[0]) + "–" + fmt(TN_STAKES[TN_STAKES.length - 1]) + "</span>";
     b.addEventListener("click", () => {
-      if (!vipReady()) return;
+      if (!DEMO_LOOK && !vipReady()) return;
       if (m !== tn.machine) {
         if (tn.spinning) toast(EN ? `The other machine is still spinning` : "另一台这局还没转完");
         else { tnKeep(); tnUse(m); }
@@ -10410,7 +10412,7 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
     b.type = "button"; b.className = "btile vip tntile egtile"; b.dataset.eg = m;
     b.innerHTML = '<span class="bt-head"><b>' + (EN ? `Egypt Eclipse` : "埃及日蚀") + '</b></span><span class="tnt-art"></span><span class="tnt-st">' + fmt(EG_STAKES[0]) + "–" + fmt(EG_STAKES[EG_STAKES.length - 1]) + "</span>";
     b.addEventListener("click", () => {
-      if (!vipReady()) return;
+      if (!DEMO_LOOK && !vipReady()) return;
       if (m !== eg.machine) {
         if (eg.spinning) toast(EN ? `The other machine is still spinning` : "另一台这局还没转完");
         else { egKeep(); egUse(m); try { localStorage.setItem("ic-eg-machine", m); } catch (e) {} }
@@ -10798,7 +10800,7 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
     const b = document.createElement("button");
     b.type = "button"; b.className = "btile vip tntile cytile";
     b.innerHTML = '<span class="bt-head"><b>' + (EN ? `Cyber Night City` : "赛博夜城") + '</b></span><span class="tnt-art"></span><span class="tnt-st">' + fmt(CY_STAKES[0]) + "–" + fmt(CY_STAKES[CY_STAKES.length - 1]) + "</span>";
-    b.addEventListener("click", () => { if (!vipReady()) return; go("cyber"); });
+    b.addEventListener("click", () => { if (!DEMO_LOOK && !vipReady()) return; go("cyber"); });
     const box = $("#vipSlot"); if (box) box.appendChild(b);
   })();
   window.addEventListener("pagehide", () => { if (!cy.spinning) cyKeep(); });
@@ -11905,7 +11907,7 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
       '<span class="road-scroll mini" id="ldrs' + i + '"><span class="road" id="ldr' + i + '"></span></span>' +
       '<span class="bt-stats" id="ldst' + i + '"></span>' +
       '<span class="bt-shuf" id="ldsh' + i + '" hidden><span class="bs-cards"><i></i><i></i><i></i><i></i></span><b>洗牌中</b><small></small></span>');
-    b.addEventListener("click", () => { if (tb.vip && !vipReady()) return; if (dtTables[i] !== dt || !dt.showing) { stopShuffle(dt, "#dtScene", "#dtShoeBox"); dt = dtTables[i]; dtSave(); dtShowScene(); dtRoad(); } go("dt"); });
+    b.addEventListener("click", () => { if (tb.vip && !DEMO_LOOK && !vipReady()) return; if (dtTables[i] !== dt || !dt.showing) { stopShuffle(dt, "#dtScene", "#dtShoeBox"); dt = dtTables[i]; dtSave(); dtShowScene(); dtRoad(); } go("dt"); });
     $(tb.vip ? "#vipDt" : "#lobbyDt").appendChild(b);
   });
   // every table finds its place on the shared clock before anything is drawn
