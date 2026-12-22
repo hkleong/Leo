@@ -45,6 +45,21 @@ assert s.count(a)==1; s=s.replace(a,'        if (sig === ADS.sig || ADS.demo) re
 a='      adAdsUnsub = F.onSnapshot(F.collection(db, "ads"), (snap) => adAdsRender(snap.docs), adFail);\n    }'
 assert s.count(a)==1
 s=s.replace(a,a+'\n    if (/[?&]demo=adadm\\b/.test(location.search)) setTimeout(() => { adTab("m"); adAdsWatch(false); adBcWatch(false); $("#adBcList").innerHTML = "<p class=\\"ad-empty\\">（演示）</p>"; $("#adPage").hidden = false; const mk = (id, kind, data, order, extra) => ({ id, ref: null, data: () => Object.assign({ kind, data, order, active: true, lang: "all" }, extra || {}) }); adAdsRender([mk("a", "image", "art/promo-xmas.webp", 1), mk("b", "video", "art/demo-ad.webm", 2), mk("c", "image", "art/promo-new-models.webp", 3, { active: false })]); }, 1500);')
+# test build only (Leo, 2026-12-22 「加上演示」): with ?demo the other six games (百家乐, 龙虎, 21点, 雷神之锤, 埃及日蚀, 赛博夜城)
+# open from the lobby without signing in, to look at the layout only: betting, sitting down and spinning still ask to sign in,
+# and a signed-out 21点 table sends nothing to the server
+a='  let vipReady = () => false,'
+assert s.count(a)==1; s=s.replace(a,'  const DEMO_LOOK = /[?&]demo\\b/.test(location.search);\n'+a)
+for a in ['b.addEventListener("click", () => { if (tb.vip && !vipReady()) return; if (tables[i] !== bac',
+          'b.addEventListener("click", () => { if (tb.vip && !vipReady()) return; if (dtTables[i] !== dt',
+          'b.addEventListener("click", () => { if (!vipReady()) return; bjS.cur = t;',
+          'b.addEventListener("click", () => { if (!vipReady()) return; go("cyber"); });',
+          'if (!vipReady()) return;\n      if (m !== tn.machine)',
+          'if (!vipReady()) return;\n      if (m !== eg.machine)']:
+    assert s.count(a)==1, a
+    s=s.replace(a,a.replace('!vipReady()','!DEMO_LOOK && !vipReady()',1))
+a='  async function bjDo(data) {\n'
+assert s.count(a)==1; s=s.replace(a,a+'    if (DEMO_LOOK && !acUser) return;\n')
 open(p,'w').write(s)
 PY
 # test build only (2026-12-15): every test build gets its own offline-cache name, so a phone that kept an older test page
