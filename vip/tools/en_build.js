@@ -3,6 +3,7 @@
 // markup: text, placeholder / aria-label / title / alt, and the two rules sheets. It lists any Chinese it could not translate.
 "use strict";
 const W = {
+  "平板横屏：六台老虎机改成左右两栏，转轮更大；大厅的广告缩小，多看到一排游戏": "Tablets held sideways: the six slots now use two columns with bigger reels; the lobby ad is smaller, so one more row of games shows",
   "大厅广告的视频可以点一下打开声音（再点一下关闭）；管理后台的大厅广告可以往前、往后调顺序，并写明视频大小上限": "Lobby ad videos: tap once to turn the sound on (again to turn it off); in the admin page the lobby ads can be moved up or down, and the video size limit is written by the upload button",
   "按列表顺序轮播：图片停 5 秒，视频播完再换下一张，可用 ↑ ↓ 调顺序。视频请用 MP4，最大约 700KB（建议 15 秒内、720p 以下），太大请先压缩；图片会自动缩小。": "They play in list order: a picture stays 5 s, a video plays to its end before the next one; use ↑ ↓ to change the order. Videos in MP4, at most about 700 KB (best under 15 s and 720p), so compress larger ones first; pictures are shrunk automatically.",
   "打开声音": "Sound on",
