@@ -2732,7 +2732,7 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
 .bigwin[data-theme="caishen"] .bw-skip { margin-top: 10px; color: rgba(255,255,255,.8); text-shadow: 0 1px 3px #000, 0 0 6px #000; }
 .bigwin[data-theme="caishen"] canvas.bw-coins { -webkit-mask-image: linear-gradient(180deg, transparent 57%, #000 69%); mask-image: linear-gradient(180deg, transparent 57%, #000 69%); }
 </style>
-<link rel="stylesheet" href="cabinet-test.css?v=8ee6a248-table-racks">
+<link rel="stylesheet" href="cabinet-test.css?v=cd8744d9-table-racks">
 
 <script>
   // Christmas look (snowy night, lights, snow on the frames): "auto" = 1 December to 1 January, "on" / "off" to force it.
@@ -5396,7 +5396,7 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
   $("#drVer").addEventListener("click", () => drClose(() => { $("#verSheet").hidden = false; }));
   /* update check: an installed app (desktop or phone) may stay open for days and keep the copy it saved,
      so it asks the website now and then whether a newer build is out, and 检查更新 clears the saved copy and reloads */
-  const APP_BUILD = "d6946657758ee6a248";   // build_app.py writes the build's content hash here
+  const APP_BUILD = "2659a998fecd8744d9";   // build_app.py writes the build's content hash here
   let updBusy = false, updLast = 0;
   async function updLatest() {
     // ?clock= goes past the service worker straight to the website; no-store past the browser cache
@@ -9981,10 +9981,11 @@ html.on-caishen .hdr-tn, html.on-caishen .menubtn { background: linear-gradient(
       const R = landRoom(v, cab, cab.querySelector(".tn-banner")), e = bd.offsetWidth - bd.clientWidth;
       const tc = Math.max(40, Math.floor(Math.min((R.h - e) / 5, (R.w - e) / 6))), tw = Math.min(Math.floor(R.w), Math.round(tc * 6 * 1.06) + e);
       v.style.setProperty("--tc", tc + "px"); v.style.setProperty("--tw", tw + "px");
+      v.style.setProperty("--tg", Math.max(0, Math.floor((R.h - tc * 5 - e) / 2)) + "px");   // the right column starts and ends level with the reels
       cab.style.setProperty("--ipw", Math.ceil(tw + R.all - R.w) + "px");
       return;
     }
-    if (cab.dataset.land) { delete cab.dataset.land; cab.style.removeProperty("--ipw"); ["--tc", "--tw"].forEach((x) => v.style.removeProperty(x)); }
+    if (cab.dataset.land) { delete cab.dataset.land; cab.style.removeProperty("--ipw"); ["--tc", "--tw", "--tg"].forEach((x) => v.style.removeProperty(x)); }
     for (let k = 0; k < 3; k++) {
       const tc = $("#tnBoard").getBoundingClientRect().height / 5;
       const slack = m.getBoundingClientRect().bottom - pad - (cab.getBoundingClientRect().bottom + m.scrollTop);
