@@ -1003,6 +1003,72 @@ html.theme-xmas .menubtn { border-color: #fff; color: #fff; }
   .app-vip :is(#v-baccarat, #v-dt) .droad { --rc: 9px; }
 }
 
+/* v2.8.6 slots on a tablet's side (Leo, 2026-12-22: 左右两栏): the reels on the left as big as the screen allows, the title,
+   the level / unlock bar and the buttons in a column on the right. The script (ipLand) sizes the cells and hugs the frame round
+   both columns (--ipw). Upright tablets and phones keep the one-column cabinet. */
+@media (min-width: 1000px) and (orientation: landscape) and (min-height: 600px) {
+  .app-vip main > :is(#v-thor, #v-egypt, #v-cyber, #v-caishen, #v-sky, #v-crimson) { max-width: none !important;
+    --ipr: clamp(300px, 31vw, 430px); --iph: clamp(112px, 23dvh, 220px); --sp: clamp(118px, 24dvh, 236px); --pill: clamp(34px, 5.4dvh, 50px); }
+  .app-vip :is(#v-egypt, #v-cyber, #v-caishen, #v-sky, #v-crimson) .ip.ip {
+    display: grid; grid-template-columns: minmax(0, 1fr) var(--ipr); grid-template-rows: auto auto auto auto auto minmax(0, 1fr); column-gap: 18px;
+    width: min(calc(100% - 12px), var(--ipw, 100%)); max-width: none; padding: 20px 16px 20px; margin-bottom: 24px; }
+  .app-vip :is(#v-egypt, #v-cyber, #v-caishen, #v-sky, #v-crimson) .ip::before { width: 150px; }
+  .app-vip :is(#v-egypt, #v-cyber, #v-caishen, #v-sky, #v-crimson) .ip::after { width: 96px; }
+  .app-vip :is(#v-egypt, #v-cyber, #v-caishen, #v-sky, #v-crimson) .ip > * { grid-column: 2; min-width: 0; }
+  .app-vip :is(#v-egypt, #v-cyber, #v-caishen, #v-sky, #v-crimson) .ip > .ip-fr { grid-area: auto; }   /* the frame follows the box edge, not the columns */
+  .app-vip :is(#v-egypt, #v-cyber, #v-caishen, #v-sky, #v-crimson) .ip > [class*="-boardwrap"] { grid-column: 1; grid-row: 1 / -1; align-self: center; justify-self: center; margin: 0; }
+  .app-vip :is(#v-egypt, #v-cyber, #v-caishen, #v-sky, #v-crimson) .ip > [class$="-hero"] { grid-row: 1; height: var(--iph); container-type: inline-size; }
+  .app-vip :is(#v-egypt, #v-cyber, #v-caishen, #v-sky, #v-crimson) .ip > .ip-mid { grid-row: 2; }
+  .app-vip :is(#v-egypt, #v-cyber, #v-caishen, #v-sky, #v-crimson) .ip > :is(.cz-prog, .cx-lvbar) { grid-row: 3; margin: 12px auto 0; }
+  .app-vip :is(#v-egypt, #v-cyber, #v-caishen, #v-sky, #v-crimson) .ip > p[class*="-msg"] { grid-row: 4; margin: 14px 0 0; font-size: 12.5px; white-space: normal; }
+  .app-vip :is(#v-egypt, #v-cyber, #v-caishen, #v-sky, #v-crimson) .ip > .ip-sm { grid-row: 5; margin-top: 14px; }
+  .app-vip :is(#v-egypt, #v-cyber, #v-caishen, #v-sky, #v-crimson) .ip > .ip-sm::before { display: none; }   /* it would peek out half hidden */
+  /* the panel fills the rest of the column: the stake and the win side by side, the spin key big underneath */
+  .app-vip :is(#v-egypt, #v-cyber, #v-caishen, #v-sky, #v-crimson) .ip > [class*="-ctl"] { grid-row: 6; z-index: 9; container-type: inline-size; margin: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto; align-content: space-evenly; gap: 10px 14px; padding: 16px 14px 10px; }
+  .app-vip :is(#v-egypt, #v-cyber, #v-caishen, #v-sky, #v-crimson) .ip [class$="-col"] { gap: 7px; grid-row: 1; align-self: start; }
+  .app-vip :is(#v-egypt, #v-cyber, #v-caishen, #v-sky, #v-crimson) .ip [class$="-col"] > small { font-size: 13px; }
+  .app-vip :is(#v-egypt, #v-cyber, #v-caishen, #v-sky, #v-crimson) .ip :is([class$="-amt"], output[class*="-win"], button[class*="-key"], .ip-ctlbuy) { height: var(--pill); }
+  .app-vip :is(#v-egypt, #v-cyber, #v-caishen, #v-sky, #v-crimson) .ip :is([class$="-count"], output[class*="-win"]) { font-size: 19px; }
+  .app-vip :is(#v-egypt, #v-cyber, #v-caishen, #v-sky, #v-crimson) .ip button[class*="-key"] { font-size: 17px; }
+  .app-vip :is(#v-egypt, #v-cyber, #v-caishen, #v-sky, #v-crimson) .ip .ip-ctlbuy small { font-size: 13px; }
+  .app-vip :is(#v-egypt, #v-cyber, #v-caishen, #v-sky, #v-crimson) .ip .ip-ctlbuy b { font-size: 15px; }
+  .app-vip :is(#v-egypt, #v-cyber, #v-caishen, #v-sky, #v-crimson) .ip button[class*="-spin"] { grid-column: 1 / -1; grid-row: 2; justify-self: center; width: auto; height: var(--sp); margin: 0; }
+  .app-vip :is(#v-egypt, #v-cyber, #v-caishen, #v-sky, #v-crimson) .ip [class*="-spincap"] { font-size: calc(var(--sp) * .23); }
+  .app-vip :is(#v-egypt, #v-cyber, #v-caishen, #v-sky, #v-crimson) .ip [class*="-spincap"] small { font-size: calc(var(--sp) * .095); }
+  /* free spins: the unlock count and the spins left stay on one line in the narrower column */
+  .app-vip :is(#v-sky, #v-crimson).cz-fs-on .ip .cz-prog { width: 100%; font-size: 13px; letter-spacing: 0; }
+  .app-vip #v-cyber .cy-cell .val { font-size: 21px; border-radius: 8px; }
+
+  /* 雷神之锤 has its own cabinet */
+  .app-vip #v-thor .btable.col.cabinet { display: grid; grid-template-columns: minmax(0, 1fr) var(--ipr); grid-template-rows: auto minmax(0, 1fr); gap: 0 18px;
+    width: min(100%, var(--ipw, 100%)); align-self: center; padding: 18px 14px 18px; margin-bottom: 12px; overflow: clip; }   /* clip: nothing inside can scroll the machine out of its frame */
+  .app-vip #v-thor .btable.col.cabinet::before { width: 150px; }
+  .app-vip #v-thor .cabinet .tn-bar { display: none; }
+  .app-vip #v-thor .cabinet .tboard { grid-column: 1; grid-row: 1 / -1; align-self: center; justify-self: center; width: var(--tw, 100%); margin: 0; }
+  .app-vip #v-thor .cabinet :is(.gm-win, .mg-banner) { grid-column: 1; grid-row: 1 / -1; }
+  .app-vip #v-thor .cabinet :is(.tn-fx, .tn-sky) { grid-area: auto; }
+  .app-vip #v-thor .cabinet .tn-banner { grid-column: 2; grid-row: 1; height: var(--iph); margin-top: var(--tg, 0px); --gw: 46px; }
+  .app-vip #v-thor .cabinet .tn-banner .mg-title > b { max-height: 60px; }
+  .app-vip #v-thor .cabinet .tn-deck { grid-column: 2; grid-row: 2; z-index: 9; align-self: stretch; width: 100%; margin: 34px 0 var(--tg, 0px); padding: 16px 14px 14px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto; align-content: space-evenly; gap: 8px 14px; }
+  .app-vip #v-thor .cabinet .tn-deck::before { display: none; }   /* the title's own ornament is right above */
+  .app-vip #v-thor .cabinet .tn-deck :is(.tn-betbox, .tn-winbox) { grid-row: 1; }
+  .app-vip #v-thor .cabinet .tn-deck :is(.tn-betbox .bb-line, .tn-winbox > b#tnLast) { max-width: none; height: var(--pill); }
+  .app-vip #v-thor .cabinet .tn-deck .tn-winbox > b#tnLast { line-height: var(--pill); }
+  .app-vip #v-thor .cabinet .tn-deck .tn-betbox .bb-amt b { line-height: calc(var(--pill) - 2px); }
+  .app-vip #v-thor .cabinet .tn-deck .tn-keys.l { grid-column: 1 / -1; grid-row: 2; gap: 8px; }
+  .app-vip #v-thor .cabinet .tn-deck .tn-keys .tn-key { height: var(--pill); font-size: 16px; }
+  .app-vip #v-thor .cabinet .tn-deck .tn-keys.r { grid-column: 1 / -1; grid-row: 3; }
+  .app-vip #v-thor .cabinet .tn-deck .tn-keys.r .tn-key.tn-buy { max-width: 210px; }
+  .app-vip #v-thor .cabinet .tn-deck .tn-buy small { font-size: 13px; }
+  .app-vip #v-thor .cabinet .tn-deck .tn-spinwrap { grid-column: 1 / -1; grid-row: 4; --d: clamp(100px, 20dvh, 200px); }
+  .app-vip #v-thor .cabinet .tn-deck .tn-spin { --d: clamp(100px, 20dvh, 200px); font-size: calc(var(--d) * .25); }
+
+  /* the lobby: the ad gives way so that the second row of games shows without scrolling */
+  .app-vip #v-vip .vip-ad { max-width: clamp(320px, calc((100dvh - 466px) * 16 / 9), 720px); }
+}
+
 /* ---------- NN (blue chips) and MP (points) ---------- */
 .cur2 { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; font-family: var(--mono); font-size: 14px; color: var(--ivory); font-variant-numeric: tabular-nums; }
 .cur2[hidden] { display: none; }
